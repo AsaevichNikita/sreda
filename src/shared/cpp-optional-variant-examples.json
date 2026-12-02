@@ -1,0 +1,490 @@
+{
+  "typecheck_nonviable_condition": [
+    {
+      "id": "optional-presence",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number{0};\n  bool present = number;\n  return present;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number{0};\n  bool present = number.has_value();\n  return present;\n}",
+      "section": "optional.observe",
+      "messagePattern": "from 'std::(?:__\\w+::)?optional<[^']+>' to 'bool'",
+      "ru": "Чтобы узнать, есть ли значение, вызовите has_value(). Для optional<bool> с сохранённым false результат будет true.",
+      "en": "Use has_value() to test engagement. An optional<bool> holding false is engaged.",
+      "action": "Test whether the optional contains a value",
+      "actionRu": "Проверить наличие значения"
+    },
+    {
+      "id": "optional-extract",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  int value = number;\n  return value == 0;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  int value = number.value_or(0);\n  return value == 0;\n}",
+      "section": "optional.observe",
+      "messagePattern": "from 'std::(?:__\\w+::)?optional<int>' to 'int'",
+      "ru": "Для получения int из optional<int> определите, что вернуть при пустом значении. value_or(0) вернёт ноль, а value() выбросит bad_optional_access.",
+      "en": "Choose how to handle an empty optional<int>. value_or(0) supplies zero, whereas value() throws bad_optional_access.",
+      "action": "Read the integer, using zero when empty",
+      "actionRu": "Получить число или ноль при отсутствии значения"
+    },
+    {
+      "id": "variant-bool",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{0};\n  bool active = item;\n  return active;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{0};\n  bool active = !item.valueless_by_exception();\n  return active;\n}",
+      "section": "variant.status",
+      "messagePattern": "from 'std::(?:__\\w+::)?variant<[^']+>' to 'bool'",
+      "ru": "variant обычно содержит одну активную альтернативу. !valueless_by_exception() проверяет наличие любой альтернативы. Для проверки конкретного типа используйте holds_alternative<T>().",
+      "en": "A variant normally holds one active alternative. !valueless_by_exception() tests for any active alternative. Use holds_alternative<T>() to test for a specific type.",
+      "action": "Test whether any alternative is active",
+      "actionRu": "Проверить наличие активной альтернативы"
+    },
+    {
+      "id": "variant-unwrapped",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  int value = item;\n  return value == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  int value = std::get<int>(item);\n  return value == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "from 'std::(?:__\\w+::)?variant<[^']+>' to 'int'",
+      "ru": "Чтобы получить число из variant, выберите альтернативу через std::get<int>. Если тип во время выполнения неизвестен, проверьте результат std::get_if<int>.",
+      "en": "Use std::get<int> to select the integer alternative. If the active type is unknown, check the pointer returned by std::get_if<int>."
+    }
+  ],
+  "no_member": [
+    {
+      "id": "optional-empty-method",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  bool absent = number.empty();\n  return absent;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  bool absent = !number.has_value();\n  return absent;\n}",
+      "section": "optional.observe",
+      "messagePattern": "no member named 'empty' in 'std::(?:__\\w+::)?optional<",
+      "ru": "Пустой optional можно распознать по !has_value(). Значение 0 или пустая строка внутри optional всё равно считаются присутствующими.",
+      "en": "Test for an empty optional with !has_value(). Zero and the empty string are both present values.",
+      "action": "Test whether the optional is empty",
+      "actionRu": "Проверить отсутствие значения"
+    },
+    {
+      "id": "optional-clear",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number{42};\n  number.clear();\n  return !number.has_value();\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number{42};\n  number.reset();\n  return !number.has_value();\n}",
+      "section": "optional.mod",
+      "messagePattern": "no member named 'clear' in 'std::(?:__\\w+::)?optional<",
+      "ru": "reset() уничтожает находящийся в optional объект и переводит optional в пустое состояние.",
+      "en": "Call reset() to destroy the contained object and leave the optional disengaged.",
+      "action": "Clear the optional with reset()",
+      "actionRu": "Очистить optional через reset()"
+    },
+    {
+      "id": "variant-has-value",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  bool active = item.has_value();\n  return active;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  bool active = !item.valueless_by_exception();\n  return active;\n}",
+      "section": "variant.status",
+      "messagePattern": "no member named 'has_value' in 'std::(?:__\\w+::)?variant<",
+      "ru": "variant обычно содержит одну активную альтернативу. !valueless_by_exception() проверяет наличие любой альтернативы. Для проверки конкретного типа используйте holds_alternative<T>().",
+      "en": "A variant normally holds one active alternative. !valueless_by_exception() tests for any active alternative. Use holds_alternative<T>() to test for a specific type.",
+      "action": "Test whether any alternative is active",
+      "actionRu": "Проверить наличие активной альтернативы"
+    },
+    {
+      "id": "variant-member-get",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = item.get<int>();\n  return result == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<int>(item);\n  return result == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "no member named 'get' in 'std::(?:__\\w+::)?variant<",
+      "ru": "Используйте свободную функцию std::get<T>(объект). Тип должен встречаться ровно один раз и быть активен при вызове.",
+      "en": "Use the free function std::get<T>(object). The type must appear exactly once and be active when accessed.",
+      "action": "Call the free function std::get",
+      "actionRu": "Вызвать свободную функцию std::get"
+    },
+    {
+      "id": "variant-size",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto count = item.size();\n  return count == 2;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto count = std::variant_size_v<decltype(item)>;\n  return count == 2;\n}",
+      "section": "variant.helper",
+      "messagePattern": "no member named 'size' in 'std::(?:__\\w+::)?variant<",
+      "ru": "Количество объявленных альтернатив известно при компиляции. Используйте variant_size_v для типа variant. index() возвращает индекс текущей альтернативы.",
+      "en": "The number of declared alternatives is known at compile time. Use variant_size_v on the variant type. index() reports the active alternative's index."
+    },
+    {
+      "id": "variant-reset",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<std::monostate,int> item{42};\n  item.reset();\n  return item.index() == 0;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<std::monostate,int> item{42};\n  item.emplace<std::monostate>();\n  return item.index() == 0;\n}",
+      "section": "variant.mod",
+      "messagePattern": "no member named 'reset' in 'std::(?:__\\w+::)?variant<[^']*monostate",
+      "ru": "Для явного состояния «нет значения» можно использовать альтернативу std::monostate. emplace<std::monostate>() уничтожает текущее значение и делает активной эту альтернативу.",
+      "en": "Use the std::monostate alternative for an explicit empty state. emplace<std::monostate>() destroys the current value and activates that alternative.",
+      "action": "Activate the std::monostate alternative",
+      "actionRu": "Переключиться на std::monostate"
+    }
+  ],
+  "typecheck_call_too_many_args": [
+    {
+      "id": "optional-set",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  number.reset(42);\n  return number == 42;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  number.emplace(42);\n  return number == 42;\n}",
+      "section": "optional.assign",
+      "messagePattern": "too many arguments to function call, expected 0, have 1",
+      "ru": "reset() очищает optional и вызывается без аргументов. Чтобы создать новое значение из переданного аргумента, используйте emplace().",
+      "en": "reset() takes no arguments and clears the optional. Use emplace() to construct a replacement value from the argument.",
+      "action": "Construct a replacement with emplace()",
+      "actionRu": "Создать новое значение через emplace()",
+      "notePattern": "(?:<optional>|[/\\\\]optional:\\d+(?::\\d+)?) — 'reset' declared here",
+      "linePattern": "\\.reset\\s*\\("
+    }
+  ],
+  "ovl_no_viable_member_function_in_call": [
+    {
+      "id": "optional-value-default",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  int result = number.value(42);\n  return result == 42;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  int result = number.value_or(42);\n  return result == 42;\n}",
+      "section": "optional.observe",
+      "messagePattern": "no matching member function for call to 'value'",
+      "ru": "value() вызывается без аргументов. Если пустой optional должен вернуть запасное значение, передайте его в value_or().",
+      "en": "value() takes no arguments. To supply a fallback when the optional is empty, pass it to value_or().",
+      "action": "Use the argument as a fallback",
+      "actionRu": "Использовать аргумент как запасное значение",
+      "notePattern": "(?:<optional>|[/\\\\]optional:\\d+(?::\\d+)?) — candidate function not viable: requires 0 arguments, but 1 was provided"
+    },
+    {
+      "id": "optional-emplace-args",
+      "before": "#include <optional>\n#include <string>\nbool ok() {\n  std::optional<std::string> text;\n  text.emplace(3);\n  return text == \"xxx\";\n}",
+      "after": "#include <optional>\n#include <string>\nbool ok() {\n  std::optional<std::string> text;\n  text.emplace(3, 'x');\n  return text == \"xxx\";\n}",
+      "section": "optional.assign",
+      "messagePattern": "no matching member function for call to 'emplace'",
+      "ru": "emplace() передаёт аргументы конструктору хранимого типа. Для строки из нескольких одинаковых символов передайте количество и символ.",
+      "en": "emplace() forwards its arguments to the stored type's constructor. To construct a repeated string, pass both a count and a character.",
+      "notePattern": "(?:<optional>|[/\\\\]optional:\\d+(?::\\d+)?) — candidate template ignored: requirement 'is_constructible_v<std::(?:__\\w+::)?(?:string|basic_string<[^']+>), (?:int|unsigned int)>'"
+    }
+  ],
+  "ovl_no_viable_oper": [
+    {
+      "id": "optional-pointer",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  number = nullptr;\n  return !number;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  number = std::nullopt;\n  return !number;\n}",
+      "section": "optional.assign",
+      "messagePattern": "no viable overloaded '='",
+      "ru": "Пустое состояние optional обозначается std::nullopt. Для optional с указателем отдельно различайте отсутствие значения и хранимый нулевой указатель.",
+      "en": "Assign std::nullopt to disengage an optional. For an optional holding a pointer, an engaged null pointer and a disengaged optional are distinct.",
+      "action": "Disengage the optional with std::nullopt",
+      "actionRu": "Сбросить значение через std::nullopt",
+      "notePattern": "from 'std::nullptr_t' to '(?:std::)?nullopt_t'"
+    },
+    {
+      "id": "variant-assign-ambiguous",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,int> item;\n  item = 42;\n  return std::get<1>(item) == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,int> item;\n  item.emplace<1>(42);\n  return std::get<1>(item) == 42;\n}",
+      "section": "variant.assign",
+      "messagePattern": "no viable overloaded '='",
+      "ru": "Если один тип встречается несколько раз, присваивание такого значения не выбирает индекс. Используйте emplace<I>, чтобы явно выбрать и сконструировать альтернативу.",
+      "en": "When the same type occurs twice, assigning a value of that type cannot select its index. Use emplace<I> to construct the intended alternative.",
+      "notePattern": "from '([^']+)' to '(?:const )?variant<\\1, \\1>'"
+    }
+  ],
+  "no_member_overloaded_arrow": [
+    {
+      "id": "optional-member",
+      "before": "#include <optional>\n#include <string>\nbool ok() {\n  std::optional<std::string> label{\"Sreda\"};\n  auto length = label.size();\n  return length == 5;\n}",
+      "after": "#include <optional>\n#include <string>\nbool ok() {\n  std::optional<std::string> label{\"Sreda\"};\n  auto length = label ? label->size() : 0;\n  return length == 5;\n}",
+      "section": "optional.observe",
+      "messagePattern": "no member named '\\w+' in 'std::(?:__\\w+::)?optional<[^']+'.*use '->'",
+      "ru": "Метод принадлежит объекту внутри optional. Проверьте has_value() перед доступом через -> и выберите результат для пустого состояния.",
+      "en": "The member belongs to the contained object. Check engagement before using ->, and decide what to return for the empty case.",
+      "action": "Read size, using zero when empty",
+      "actionRu": "Получить размер или ноль при отсутствии значения"
+    }
+  ],
+  "typecheck_assign_const": [
+    {
+      "id": "optional-const",
+      "before": "#include <optional>\nbool ok() {\n  const std::optional<int> number{7};\n  *number = 42;\n  return number == 42;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number{7};\n  *number = 42;\n  return number == 42;\n}",
+      "section": "optional.observe",
+      "messagePattern": "cannot assign to return value because function 'operator\\*' returns a const value",
+      "ru": "Разыменование константного optional даёт константную ссылку. Если здесь нужно изменить объект, работайте с изменяемым optional или отдельной копией значения.",
+      "en": "Dereferencing a const optional yields a const reference. To modify the value, use a mutable optional or a separate copy.",
+      "notePattern": "(?:<optional>|[/\\\\]optional:\\d+(?::\\d+)?) — function 'operator\\*'.*const-qualified"
+    }
+  ],
+  "static_assert_requirement_failed": [
+    {
+      "id": "optional-void",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<void> state;\n  return !state;\n}",
+      "after": "#include <optional>\n#include <variant>\nbool ok() {\n  std::optional<std::monostate> state;\n  return !state;\n}",
+      "section": "optional.optional",
+      "messagePattern": "instantiation of optional with a non-object type",
+      "ru": "В C++20 optional<void> не может хранить объект. Для состояния без полезной нагрузки подойдёт optional<monostate>, а для простого признака успеха — bool.",
+      "en": "In C++20 optional<void> cannot contain an object. Use optional<monostate> for an engaged state without payload, or bool for a simple success flag.",
+      "action": "Use std::monostate for the empty payload",
+      "actionRu": "Использовать std::monostate как тип без данных",
+      "notePattern": "optional<void>"
+    },
+    {
+      "id": "optional-array",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int[2]> result;\n  return !result;\n}",
+      "after": "#include <optional>\n#include <array>\nbool ok() {\n  std::optional<std::array<int,2>> result;\n  return !result;\n}",
+      "section": "optional.optional",
+      "messagePattern": "instantiation of optional with an array type",
+      "ru": "optional не хранит встроенный массив. std::array<T, N> сохраняет число элементов и может служить значением optional.",
+      "en": "An optional cannot contain a built-in array. Use std::array<T, N> to keep the fixed element count.",
+      "action": "Store the fixed-size array as std::array",
+      "actionRu": "Хранить фиксированный массив через std::array"
+    },
+    {
+      "id": "optional-tag",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<std::nullopt_t> item;\n  return !item;\n}",
+      "after": "#include <optional>\n#include <variant>\nbool ok() {\n  std::optional<std::monostate> item;\n  return !item;\n}",
+      "section": "optional.optional",
+      "messagePattern": "instantiation of optional with nullopt_t is ill-formed",
+      "ru": "Тип nullopt_t служит для управления созданием optional. Выберите тип хранимых данных. std::monostate подходит для значения без данных.",
+      "en": "The tag nullopt_t controls optional construction. Select a payload type, such as std::monostate for a value with no data.",
+      "action": "Use std::monostate as the payload",
+      "actionRu": "Использовать std::monostate как тип значения"
+    },
+    {
+      "id": "optional-inplace-tag",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<std::in_place_t> item;\n  return !item;\n}",
+      "after": "#include <optional>\n#include <variant>\nbool ok() {\n  std::optional<std::monostate> item;\n  return !item;\n}",
+      "section": "optional.optional",
+      "messagePattern": "instantiation of optional with in_place_t is ill-formed",
+      "ru": "Тип in_place_t служит для управления созданием optional. Выберите тип хранимых данных. std::monostate подходит для значения без данных.",
+      "en": "The tag in_place_t controls optional construction. Select a payload type, such as std::monostate for a value with no data.",
+      "action": "Use std::monostate as the payload",
+      "actionRu": "Использовать std::monostate как тип значения"
+    },
+    {
+      "id": "optional-ref",
+      "before": "#include <optional>\n#include <functional>\nbool ok() {\n  int n = 7;\n  std::optional<int&> ref{n};\n  return ref->get() == 7;\n}",
+      "after": "#include <optional>\n#include <functional>\nbool ok() {\n  int n = 7;\n  std::optional<std::reference_wrapper<int>> ref{n};\n  return ref->get() == 7;\n}",
+      "section": "optional.optional",
+      "messagePattern": "instantiation of optional with a reference type",
+      "ru": "В C++20 optional<T&> недопустим. optional<reference_wrapper<T>> позволяет ссылаться на существующий объект. Объект должен жить дольше обращения через обёртку.",
+      "en": "C++20 does not support optional<T&>. An optional<reference_wrapper<T>> can refer to an existing object. Keep the referenced object alive through its last use.",
+      "documentation": "https://timsong-cpp.github.io/cppwp/n4861/optional.optional"
+    },
+    {
+      "id": "optional-fallback-optional",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> primary, backup{42};\n  auto result = primary.value_or(backup);\n  return result == 42;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> primary, backup{42};\n  auto result = primary.value_or(backup.value_or(0));\n  return result == 42;\n}",
+      "section": "optional.observe",
+      "messagePattern": "is_convertible_v<(?:(?:std::)?optional<).*optional<T>::value_or: U must be convertible to T",
+      "ru": "value_or() возвращает само значение. Если запасной вариант тоже optional, извлеките значение и из него или отдельно обработайте случай, когда пусты оба.",
+      "en": "value_or() returns the contained type. If the fallback is another optional, extract its value too or handle both being empty."
+    },
+    {
+      "id": "optional-bad-fallback",
+      "before": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  auto result = number.value_or(\"42\");\n  return result == 42;\n}",
+      "after": "#include <optional>\nbool ok() {\n  std::optional<int> number;\n  auto result = number.value_or(42);\n  return result == 42;\n}",
+      "section": "optional.observe",
+      "messagePattern": "is_convertible_v<(?!std::optional|optional<).*optional<T>::value_or: U must be convertible to T",
+      "ru": "Запасное значение должно неявно преобразовываться к типу внутри optional. Для optional<int> передайте число или явно разберите текст до вызова value_or().",
+      "en": "The fallback must be implicitly convertible to the stored type. For optional<int>, pass a number or parse text before calling value_or()."
+    },
+    {
+      "id": "optional-copy-fallback",
+      "before": "#include <optional>\n#include <memory>\nbool ok() {\n  std::optional<std::unique_ptr<int>> value{std::make_unique<int>(42)};\n  auto p = value.value_or(nullptr);\n  return p && *p == 42;\n}",
+      "after": "#include <optional>\n#include <memory>\n#include <utility>\nbool ok() {\n  std::optional<std::unique_ptr<int>> value{std::make_unique<int>(42)};\n  auto p = std::move(value).value_or(nullptr);\n  return p && *p == 42;\n}",
+      "section": "optional.observe",
+      "messagePattern": "optional<T>::value_or: T must be copy constructible",
+      "ru": "value_or() у lvalue копирует сохранённый объект. Для unique_ptr выберите передачу владения через std::move либо прочитайте объект по ссылке. После переноса указатель внутри optional может стать пустым.",
+      "en": "value_or() on an lvalue copies the contained object. Move the optional to transfer ownership, or access the value by reference. The contained pointer can be null after the move.",
+      "action": "Move the stored value into the result",
+      "actionRu": "Перенести хранимое значение в результат"
+    },
+    {
+      "id": "variant-missing-type",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<long>(item);\n  return result == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<0>(item);\n  return result == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "type not found in type list",
+      "ru": "Указанного типа нет среди альтернатив. Для доступа по типу выберите объявленную альтернативу или используйте её индекс. Если выбранная альтернатива неактивна, std::get выбрасывает bad_variant_access.",
+      "en": "The requested type is absent. Select a declared alternative by type or use its index. std::get throws bad_variant_access if the selected alternative is inactive.",
+      "notePattern": "(?:<variant>|[/\\\\]variant:\\d+(?::\\d+)?) — in instantiation of template class 'std::__find_exactly_one_t<",
+      "linePattern": "\\bstd::get\\s*<",
+      "action": "Read alternative 0 (int)",
+      "actionRu": "Прочитать альтернативу 0 (int)"
+    },
+    {
+      "id": "variant-double-type",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,int> item(std::in_place_index<1>,42);\n  auto result = std::get<int>(item);\n  return result == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,int> item(std::in_place_index<1>,42);\n  auto result = std::get<1>(item);\n  return result == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "type occurs more than once in type list",
+      "ru": "Доступ по типу требует ровно одного вхождения. Если альтернативы имеют одинаковый тип, выберите нужную по индексу, начиная с нуля. Если выбранная альтернатива неактивна, std::get выбрасывает bad_variant_access.",
+      "en": "Type-based access requires exactly one occurrence. Select a repeated type by its zero-based index. std::get throws bad_variant_access if the selected alternative is inactive.",
+      "notePattern": "(?:<variant>|[/\\\\]variant:\\d+(?::\\d+)?) — in instantiation of template class 'std::__find_exactly_one_t<",
+      "linePattern": "\\bstd::get\\s*<",
+      "action": "Read alternative 1 (int)",
+      "actionRu": "Прочитать альтернативу 1 (int)"
+    },
+    {
+      "id": "variant-index-range",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<2>(item);\n  return result == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<0>(item);\n  return result == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "Index out of bounds in std::variant_alternative",
+      "ru": "Индекс должен быть меньше количества альтернатив. У variant из двух типов допустимы 0 и 1. Активную альтернативу можно проверить через index(). Если выбранная альтернатива неактивна, std::get выбрасывает bad_variant_access.",
+      "en": "The index must be less than the number of alternatives. A two-type variant allows 0 and 1. Inspect index() to determine which alternative is active. std::get throws bad_variant_access if the selected alternative is inactive.",
+      "action": "Read alternative 0 (int)",
+      "actionRu": "Прочитать альтернативу 0 (int)"
+    },
+    {
+      "id": "variant-void",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<void,int> item;\n  return item.index() == 0;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<std::monostate,int> item;\n  return item.index() == 0;\n}",
+      "section": "variant.variant",
+      "messagePattern": "variant can not have a void type as an alternative",
+      "ru": "Тип void нельзя выбрать как альтернативу. Для состояния без данных добавьте std::monostate.",
+      "en": "void cannot be an alternative. Represent a state with no data with std::monostate.",
+      "action": "Use a std::monostate alternative",
+      "actionRu": "Использовать альтернативу std::monostate"
+    },
+    {
+      "id": "variant-array",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int[2],int> item;\n  return item.index()==0;\n}",
+      "after": "#include <variant>\n#include <array>\nbool ok() {\n  std::variant<std::array<int,2>,int> item;\n  return item.index()==0;\n}",
+      "section": "variant.variant",
+      "messagePattern": "variant can not have an array type as an alternative",
+      "ru": "Встроенный массив нельзя использовать как альтернативу. std::array сохраняет тип элементов и размер массива.",
+      "en": "A built-in array cannot be an alternative. Use std::array to preserve the element type and extent.",
+      "action": "Store the array as a std::array alternative",
+      "actionRu": "Хранить массив в альтернативе std::array"
+    },
+    {
+      "id": "variant-ref",
+      "before": "#include <variant>\n#include <functional>\nbool ok() {\n  int n=42;\n  std::variant<int&,double> item{n};\n  return item.index()==0;\n}",
+      "after": "#include <variant>\n#include <functional>\nbool ok() {\n  int n=42;\n  std::variant<std::reference_wrapper<int>,double> item{std::ref(n)};\n  return item.index()==0;\n}",
+      "section": "variant.variant",
+      "messagePattern": "variant can not have a reference type as an alternative",
+      "ru": "Ссылочный тип нельзя использовать как альтернативу. Для ссылки на живой объект подойдёт std::reference_wrapper<T>.",
+      "en": "A reference type cannot be an alternative. Use std::reference_wrapper<T> to refer to a live object."
+    },
+    {
+      "id": "variant-none",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<> item;\n  return item.index()==0;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<std::monostate> item;\n  return item.index()==0;\n}",
+      "section": "variant.variant",
+      "messagePattern": "variant must consist of at least one alternative",
+      "ru": "Укажите хотя бы одну альтернативу. variant<monostate> даёт один допустимый вариант без данных.",
+      "en": "Supply at least one alternative. variant<monostate> provides a single valid state with no payload.",
+      "action": "Add a std::monostate alternative",
+      "actionRu": "Добавить альтернативу std::monostate"
+    },
+    {
+      "id": "variant-visit-return",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::visit([](auto n){ return n; },item);\n  return result == 42.0;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::visit<double>([](auto n){ return n; },item);\n  return result == 42.0;\n}",
+      "section": "variant.visit",
+      "messagePattern": "std::visit.*requires the visitor to have a single return type",
+      "ru": "При выводе результата std::visit все ветви должны возвращать один тип с одинаковой категорией значения. В C++20 можно явно указать общий тип результата через std::visit<R>.",
+      "en": "When the result is deduced, every invocation of the visitor must have the same return type and value category. In C++20, specify std::visit<R> for a common result."
+    }
+  ],
+  "ovl_no_viable_function_in_init": [
+    {
+      "id": "optional-nullopt-construct",
+      "before": "#include <optional>\nbool ok() {\n  auto none = std::nullopt_t{};\n  return std::optional<int>{none} == std::nullopt;\n}",
+      "after": "#include <optional>\nbool ok() {\n  auto none = std::nullopt;\n  return std::optional<int>{none} == std::nullopt;\n}",
+      "section": "optional.nullopt",
+      "messagePattern": "no matching constructor for initialization of 'std::nullopt_t'",
+      "ru": "Чтобы указать отсутствие значения, используйте готовый объект std::nullopt. У типа std::nullopt_t нет открытого конструктора без аргументов.",
+      "en": "Use the supplied object std::nullopt to denote absence. Its tag type has no public default constructor.",
+      "action": "Use the std::nullopt object",
+      "actionRu": "Использовать объект std::nullopt"
+    },
+    {
+      "id": "variant-ambiguous",
+      "notePattern": "from '([^']+)' to '(?:const )?variant<\\1, \\1>'",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,int> item{42};\n  return std::get<1>(item) == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,int> item{std::in_place_index<1>,42};\n  return std::get<1>(item) == 42;\n}",
+      "section": "variant.ctor",
+      "messagePattern": "no matching constructor for initialization of 'std::(?:__\\w+::)?variant<([^,'<>]+), \\1>'",
+      "ru": "Конструктор по значению не может выбрать между одинаковыми альтернативами. При создании передайте std::in_place_index<I> и аргументы выбранного типа.",
+      "en": "A converting constructor cannot choose between repeated alternatives. Supply std::in_place_index<I> and the chosen alternative's constructor arguments."
+    },
+    {
+      "id": "variant-narrow",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,float> item{7.5};\n  return std::get<float>(item) == 7.5f;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,float> item{7.5f};\n  return std::get<float>(item) == 7.5f;\n}",
+      "section": "variant.ctor",
+      "messagePattern": "no matching constructor for initialization of 'std::(?:__\\w+::)?variant<int, float>'",
+      "ru": "Variant исключает сужающие преобразования при выборе альтернативы. Если нужен float, используйте float-литерал или явное проверенное преобразование.",
+      "en": "Variant excludes narrowing conversions when selecting an alternative. Use a float literal for a float result, or explicitly convert after checking the value.",
+      "action": "Use a float literal for the float alternative",
+      "actionRu": "Использовать float-литерал для альтернативы float",
+      "notePattern": "no known conversion from 'double'"
+    },
+    {
+      "id": "variant-default",
+      "before": "#include <variant>\nstruct Token { explicit Token(int) {} };\nbool ok() {\n  std::variant<Token,int> item;\n  return std::get<int>(item) == 42;\n}",
+      "after": "#include <variant>\nstruct Token { explicit Token(int) {} };\nbool ok() {\n  std::variant<Token,int> item{std::in_place_index<1>,42};\n  return std::get<int>(item) == 42;\n}",
+      "section": "variant.ctor",
+      "messagePattern": "no matching constructor for initialization of 'std::(?:__\\w+::)?variant<",
+      "ru": "При создании без аргументов variant конструирует первую альтернативу. Выберите другую через in_place_index или предусмотрите первую альтернативу с конструктором по умолчанию.",
+      "en": "Default construction initializes the first alternative. Select another using in_place_index, or provide a default-constructible first alternative.",
+      "notePattern": "is_default_constructible_v<.*was not satisfied"
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "optional-factory-type",
+      "before": "#include <optional>\nbool ok() {\n  auto value = std::make_optional();\n  return value.has_value() && *value == 0;\n}",
+      "after": "#include <optional>\nbool ok() {\n  auto value = std::make_optional<int>();\n  return value.has_value() && *value == 0;\n}",
+      "section": "optional.specalg",
+      "messagePattern": "no matching function for call to 'make_optional'",
+      "ru": "У вызова make_optional() без аргументов нет данных для вывода типа. Укажите тип в угловых скобках. Например, make_optional<int>() создаст присутствующий ноль.",
+      "en": "With no arguments, make_optional() cannot deduce the stored type. Specify it explicitly. For example, make_optional<int>() produces an engaged zero.",
+      "notePattern": "couldn't infer template argument",
+      "linePattern": "\\bstd::make_optional\\s*\\(\\s*\\)"
+    },
+    {
+      "id": "variant-get-pointer",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto p = std::get_if<int>(item);\n  return p && *p == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto p = std::get_if<int>(&item);\n  return p && *p == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "no matching function for call to 'get_if'",
+      "ru": "get_if<T> принимает адрес variant. Результат может быть nullptr, если активен другой тип. Проверьте указатель перед разыменованием.",
+      "en": "get_if<T> takes a pointer to the variant. If another alternative is active it returns nullptr. Check the result before dereferencing.",
+      "action": "Pass the address to std::get_if",
+      "actionRu": "Передать адрес в std::get_if",
+      "notePattern": "could not match '(?:const )?variant<[^']+> \\*' against 'std::(?:__\\w+::)?variant<[^']+>'",
+      "discussion": "https://stackoverflow.com/questions/69270929/is-there-any-practical-reason-why-stdget-if-stdvariant-takes-a-variant-arg"
+    },
+    {
+      "id": "variant-get-address",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<int>(&item);\n  return result == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::get<int>(item);\n  return result == 42;\n}",
+      "section": "variant.get",
+      "messagePattern": "no matching function for call to 'get'",
+      "ru": "std::get принимает сам variant. Обращение к неактивной альтернативе выбрасывает bad_variant_access. Для проверки можно использовать get_if с адресом.",
+      "en": "std::get takes the variant itself. Accessing an inactive alternative throws bad_variant_access. Use get_if with an address for a checked pointer.",
+      "action": "Pass the variant itself to std::get",
+      "actionRu": "Передать сам variant в std::get",
+      "notePattern": "could not match '(?:const )?variant<[^']+>' against 'std::(?:__\\w+::)?variant<[^']+> \\*'"
+    },
+    {
+      "id": "variant-holds-pointer",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  bool active = std::holds_alternative<int>(&item);\n  return active;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  bool active = std::holds_alternative<int>(item);\n  return active;\n}",
+      "section": "variant.get",
+      "messagePattern": "no matching function for call to 'holds_alternative'",
+      "ru": "holds_alternative<T> проверяет активный тип самого variant. Если уже взяли адрес объекта, передайте сам объект.",
+      "en": "holds_alternative<T> tests the variant itself. Pass the object when its address was taken just for this call.",
+      "action": "Pass the variant itself to std::holds_alternative",
+      "actionRu": "Передать сам variant в std::holds_alternative",
+      "notePattern": "could not match '(?:const )?variant<[^']+>' against 'std::(?:__\\w+::)?variant<[^']+> \\*'"
+    },
+    {
+      "id": "variant-visit-incomplete",
+      "before": "#include <variant>\n#include <string>\nbool ok() {\n  std::variant<int,std::string> item{\"hello\"};\n  auto result = std::visit([](int n) { return n; },item);\n  return result == 5;\n}",
+      "after": "#include <variant>\n#include <string>\n#include <type_traits>\nbool ok() {\n  std::variant<int,std::string> item{\"hello\"};\n  auto result = std::visit([](const auto& x) -> int {\n    if constexpr (std::is_integral_v<std::decay_t<decltype(x)>>) return x;\n    else return static_cast<int>(x.size());\n  },item);\n  return result == 5;\n}",
+      "section": "variant.visit",
+      "messagePattern": "no matching function for call to '__invoke'",
+      "ru": "Посетитель должен принимать каждую альтернативу, даже если сейчас активна только одна. Добавьте перегрузку для пропущенного типа или обработайте его в обобщённой лямбде.",
+      "en": "The visitor must accept every alternative, even when only one is active at runtime. Add the missing overload or handle that type in a generic lambda.",
+      "notePattern": "std::__variant_detail::__visitation.*__value_visitor",
+      "linePattern": "\\bstd::visit\\s*\\("
+    },
+    {
+      "id": "variant-visitor-pointer",
+      "before": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::visit([](auto n){ return int(n); },&item);\n  return result == 42;\n}",
+      "after": "#include <variant>\nbool ok() {\n  std::variant<int,double> item{42};\n  auto result = std::visit([](auto n){ return int(n); },item);\n  return result == 42;\n}",
+      "section": "variant.visit",
+      "messagePattern": "no matching function for call to 'visit'",
+      "ru": "После посетителя передавайте объекты variant. Если аргумент записан как &объект, уберите взятие адреса.",
+      "en": "Pass variant objects after the visitor. If an argument takes the address of the variant, pass the object itself.",
+      "notePattern": "_Vs = <std::(?:__\\w+::)?variant<[^']+> \\*>"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "loop-control-scope": {
+    "codes": [
+      "SC2104",
+      "SC2105"
+    ],
+    "ru": "break действует внутри цикла. Чтобы завершить функцию, используйте return. В ветке case для перехода к концу ветки достаточно ;;.",
+    "en": "Use break inside a loop. To leave a function use return. A case arm can end with ;;."
+  },
+  "pipeline-control-subshell": {
+    "codes": [
+      "SC2106"
+    ],
+    "ru": "Участок конвейера выполняется в отдельной оболочке. Проверяйте результат конвейера в теле цикла и вызывайте break там, где выполняется сам цикл.",
+    "en": "A pipeline stage can run in a subshell. Test the pipeline in the loop body and break from the shell running the loop."
+  },
+  "function-arguments-not-forwarded": {
+    "codes": [
+      "SC2119",
+      "SC2120"
+    ],
+    "ru": "У функции собственные позиционные аргументы. Передайте ей нужные значения при вызове. Запись \"$@\" передаёт аргументы скрипта с сохранением границ.",
+    "en": "A function has its own positional parameters. Pass the required arguments at the call site. Use \"$@\" to forward the script arguments individually."
+  },
+  "alias-positional-parameters": {
+    "codes": [
+      "SC2142"
+    ],
+    "ru": "Оболочка подставляет текст псевдонима в вызывающую команду. Определите функцию, чтобы $1 и \"$@\" относились к её аргументам.",
+    "en": "The shell expands an alias into the calling command. Define a function so $1 and \"$@\" refer to its arguments."
+  },
+  "file-test-glob": {
+    "codes": [
+      "SC2144"
+    ],
+    "ru": "Проверка -e принимает один путь. Маска может дать несколько имён или остаться буквальной. Переберите совпадения и проверяйте каждый путь отдельно.",
+    "en": "The -e test takes one path. A glob can expand to several names or remain literal. Iterate over matches and test each path separately."
+  },
+  "find-or-precedence": {
+    "codes": [
+      "SC2146"
+    ],
+    "ru": "В find неявное И имеет приоритет над -o. Сгруппируйте варианты имени через \\( и \\), чтобы последующее действие применялось к каждому совпадению.",
+    "en": "In find, implicit AND binds more tightly than -o. Group alternative names with \\( and \\) so the following action applies to every match."
+  },
+  "return-data-as-status": {
+    "codes": [
+      "SC2151",
+      "SC2152"
+    ],
+    "ru": "return передаёт вызывающей стороне один числовой статус. Для текстового результата используйте printf и считывайте стандартный вывод функции.",
+    "en": "Use return for a single numeric exit status. Write text results with printf and capture the function’s standard output."
+  },
+  "declaration-masks-status": {
+    "codes": [
+      "SC2155"
+    ],
+    "ru": "export, local и declare возвращают собственный статус. Разделите объявление и присваивание результата команды, если её ошибку должен увидеть вызывающий код.",
+    "en": "export, local and declare return their own status. Separate the declaration from the command-substitution assignment so callers can observe a failure."
+  },
+  "read-backslash": {
+    "codes": [
+      "SC2162"
+    ],
+    "ru": "read обрабатывает обратную косую черту как экранирование. Добавьте -r, если читаете пути или строки конфигурации и хотите сохранить символы буквально.",
+    "en": "read interprets backslashes as escapes. Add -r when reading paths or configuration lines whose backslashes should be preserved."
+  },
+  "nested-loop-variable": {
+    "codes": [
+      "SC2165",
+      "SC2167"
+    ],
+    "ru": "Оба цикла записывают значение в одну переменную. Дайте внутреннему циклу отдельное имя и обновите его использования в теле.",
+    "en": "Both loops write to the same variable. Give the inner loop its own variable and update its references."
+  },
+  "local-at-script-scope": {
+    "codes": [
+      "SC2168"
+    ],
+    "ru": "local создаёт переменную в выполняющейся функции. Перенесите объявление в функцию или используйте обычное присваивание на уровне скрипта.",
+    "en": "local declares a variable in the executing function. Move the declaration into a function or assign a script-level variable directly."
+  },
+  "signal-number-portability": {
+    "codes": [
+      "SC2172"
+    ],
+    "ru": "Номер сигнала зависит от платформы. Укажите в trap имя требуемого сигнала, например TERM для запроса завершения.",
+    "en": "Signal numbers vary by platform. Give trap the intended signal name, such as TERM for a termination request."
+  },
+  "uncatchable-signal": {
+    "codes": [
+      "SC2173"
+    ],
+    "ru": "Процесс не может обработать KILL или STOP. Для управляемого завершения настройте обработчик TERM или INT и посылайте этот сигнал процессу.",
+    "en": "Processes cannot handle KILL or STOP. For graceful shutdown install a TERM or INT handler and send the corresponding signal."
+  },
+  "parent-directory-permissions": {
+    "codes": [
+      "SC2174"
+    ],
+    "ru": "В mkdir -p параметр -m задаёт режим конечного каталога. Создайте промежуточные каталоги с нужным режимом отдельно или задайте подходящую umask.",
+    "en": "With mkdir -p, -m controls the final directory. Create intermediate directories with the intended permissions separately or set an appropriate umask."
+  },
+  "printf-argument-count": {
+    "codes": [
+      "SC2182",
+      "SC2183"
+    ],
+    "ru": "Сверьте спецификаторы формата printf с аргументами. Для строки нужен %s и соответствующее значение. При нехватке значений printf подставляет пустую строку или ноль.",
+    "en": "Match printf conversions to their arguments. Pair each string value with %s. Missing arguments can produce an empty string or zero."
+  },
+  "unset-index-glob": {
+    "codes": [
+      "SC2184"
+    ],
+    "ru": "В аргументе unset квадратные скобки могут стать файловой маской. Заключите имя элемента с индексом в кавычки.",
+    "en": "An unquoted subscript in an unset argument can expand against filenames. Quote the element name together with its subscript."
+  },
+  "detached-redirection": {
+    "codes": [
+      "SC2188",
+      "SC2189"
+    ],
+    "ru": "Перенаправление относится к простой команде или группе рядом с ним. Присоедините его к команде, которая должна читать файл или писать в него.",
+    "en": "A redirection belongs to its adjacent command or group. Attach it to the command that should read the file or write to it."
+  },
+  "case-shadowed-pattern": {
+    "codes": [
+      "SC2221",
+      "SC2222"
+    ],
+    "ru": "case проверяет ветки по порядку. Поставьте конкретный шаблон перед более общим, который перехватывает то же значение.",
+    "en": "case tests patterns in order. Put a specific pattern before the broader one that would consume the same value."
+  },
+  "pipeline-redirection-conflict": {
+    "codes": [
+      "SC2259",
+      "SC2260"
+    ],
+    "ru": "Явное перенаправление заменяет подключение соответствующего потока к конвейеру. Для нескольких входов объедините данные, а для копии вывода в файл используйте tee.",
+    "en": "An explicit redirection replaces the corresponding pipeline connection. Combine inputs deliberately, or use tee to copy piped output to a file."
+  },
+  "multiple-stream-redirections": {
+    "codes": [
+      "SC2261"
+    ],
+    "ru": "Повторные перенаправления одного дескриптора обрабатываются слева направо. Для нескольких входов передайте имена файлов команде, для нескольких выходов используйте tee.",
+    "en": "Repeated redirections of one descriptor are applied left to right. Pass multiple input files as arguments, or use tee for multiple outputs."
+  },
+  "declare-attribute-word": {
+    "codes": [
+      "SC2316"
+    ],
+    "ru": "Следующее за local слово readonly трактуется как имя переменной. Для локальной переменной только для чтения укажите local -r.",
+    "en": "After local, the word readonly is parsed as a variable name. Use local -r for a read-only local variable."
+  },
+  "unreachable-after-exit": {
+    "codes": [
+      "SC2317"
+    ],
+    "ru": "Управление не доходит до этой команды по найденному пути. Проверьте ранние exit и return и перенесите нужное действие до выхода. Для обратных вызовов проверьте косвенный вызов отдельно.",
+    "en": "Control cannot reach this command along the path ShellCheck found. Check earlier exit and return commands and move required work before them. Check indirect invocation separately for callbacks."
+  },
+  "declare-expansion-order": {
+    "codes": [
+      "SC2318"
+    ],
+    "ru": "Оболочка раскрывает аргументы declare до выполнения присваиваний. Если второе значение зависит от первого, задайте их отдельными командами.",
+    "en": "The shell expands declare arguments before performing assignments. Use separate commands when a later value depends on an earlier one."
+  },
+  "overwritten-exit-status": {
+    "codes": [
+      "SC2319",
+      "SC2320"
+    ],
+    "ru": "$? содержит статус последней выполненной команды. Сохраните его сразу после интересующего вызова, до проверки условия или вывода сообщения.",
+    "en": "$? holds the most recent command’s status. Save it immediately after the command of interest, before testing a condition or printing a message."
+  },
+  "append-instead-of-add": {
+    "codes": [
+      "SC2324"
+    ],
+    "ru": "Обычное присваивание += дописывает текст. Для числового счётчика используйте арифметическое присваивание, например count=$((count + step)).",
+    "en": "An ordinary += assignment appends text. Use an arithmetic assignment for a numeric counter, such as count=$((count + step))."
+  },
+  "substitution-diverted-output": {
+    "codes": [
+      "SC2327",
+      "SC2328"
+    ],
+    "ru": "Подстановка команды захватывает stdout. Если этот поток перенаправлен в файл, переменной достанется пустая строка. Выберите получателя вывода или скопируйте поток через tee.",
+    "en": "Command substitution captures stdout. Redirecting it to a file leaves the variable empty. Choose the intended destination or copy the stream with tee."
+  }
+}

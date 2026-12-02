@@ -1,0 +1,263 @@
+{
+  "unlinked-function": {
+    "code": "LNK2019",
+    "bad": {
+      "objects": "app.obj"
+    },
+    "summary": "LNK1120"
+  },
+  "duplicate-implementation": {
+    "code": "LNK2005",
+    "bad": {
+      "objects": "app.obj part.obj extra.obj"
+    },
+    "summary": "LNK1169"
+  },
+  "conflicting-library-abi": {
+    "code": "LNK2038",
+    "bad": {
+      "abi": "legacy"
+    },
+    "summary": "LNK1319"
+  },
+  "missing-object": {
+    "code": "LNK1181",
+    "bad": {
+      "flags": "absent.obj"
+    }
+  },
+  "non-object-input": {
+    "code": "LNK1107",
+    "bad": {
+      "flags": "text.obj"
+    }
+  },
+  "wrong-architecture": {
+    "code": "LNK1112",
+    "bad": {
+      "objects": "app.obj foreign.obj"
+    }
+  },
+  "unknown-machine": {
+    "code": "LNK4012",
+    "bad": {
+      "flags": "/MACHINE:w64"
+    },
+    "good": {
+      "flags": "/MACHINE:X64"
+    },
+    "warning": true
+  },
+  "bad-subsystem": {
+    "code": "LNK1117",
+    "bad": {
+      "flags": "/SUBSYSTEM:consol"
+    },
+    "good": {
+      "flags": "/SUBSYSTEM:CONSOLE"
+    }
+  },
+  "unsupported-subsystem-version": {
+    "code": "LNK4010",
+    "bad": {
+      "flags": "/SUBSYSTEM:CONSOLE,1.1"
+    },
+    "good": {
+      "flags": "/SUBSYSTEM:CONSOLE,6.01"
+    },
+    "warning": true
+  },
+  "section-alignment": {
+    "code": "LNK4043",
+    "bad": {
+      "flags": "/ALIGN:19"
+    },
+    "warning": true
+  },
+  "file-alignment": {
+    "code": "LNK4043",
+    "bad": {
+      "flags": "/FILEALIGN:17"
+    },
+    "good": {
+      "flags": "/FILEALIGN:512"
+    },
+    "warning": true
+  },
+  "stack-number": {
+    "code": "LNK1147",
+    "bad": {
+      "flags": "/STACK:bad"
+    },
+    "good": {
+      "flags": "/STACK:1048576,4096"
+    }
+  },
+  "stack-reserve": {
+    "code": "LNK1229",
+    "bad": {
+      "flags": "/STACK:4096,8192"
+    },
+    "good": {
+      "flags": "/STACK:1048576,8192"
+    }
+  },
+  "heap-reserve": {
+    "code": "LNK1229",
+    "bad": {
+      "flags": "/HEAP:64,900000"
+    },
+    "good": {
+      "flags": "/HEAP:1048576,4096"
+    }
+  },
+  "image-base": {
+    "code": "LNK4281",
+    "bad": {
+      "flags": "/BASE:42"
+    },
+    "warning": true
+  },
+  "nonnumeric-version": {
+    "code": "LNK1117",
+    "bad": {
+      "flags": "/VERSION:abc"
+    },
+    "good": {
+      "flags": "/VERSION:1.0"
+    }
+  },
+  "section-attributes": {
+    "code": "LNK1137",
+    "bad": {
+      "flags": "/SECTION:.text,1"
+    },
+    "good": {
+      "flags": "/SECTION:.text,ER"
+    }
+  },
+  "merge-same-section": {
+    "code": "LNK1145",
+    "bad": {
+      "flags": "/MERGE:.text=.text"
+    }
+  },
+  "merge-access": {
+    "code": "LNK4254",
+    "bad": {
+      "flags": "/MERGE:.text=.xdata"
+    },
+    "warning": true
+  },
+  "unknown-link-option": {
+    "code": "LNK4044",
+    "bad": {
+      "flags": "/DOESNOTEXIST"
+    },
+    "warning": true
+  },
+  "missing-order-file": {
+    "code": "LNK1104",
+    "bad": {
+      "flags": "/ORDER:@missing.order"
+    }
+  },
+  "manifest-without-embed": {
+    "code": "LNK1220",
+    "bad": {
+      "flags": "/MANIFESTINPUT:app.manifest"
+    }
+  },
+  "address-relocation-conflict": {
+    "code": "LNK1295",
+    "bad": {
+      "flags": "/DYNAMICBASE /FIXED"
+    },
+    "good": {
+      "flags": "/DYNAMICBASE"
+    }
+  },
+  "export-ordinal-zero": {
+    "code": "LNK1119",
+    "bad": {
+      "flags": "/EXPORT:answer,@0"
+    },
+    "good": {
+      "flags": "/EXPORT:answer,@1"
+    }
+  },
+  "export-ordinal-large": {
+    "code": "LNK1119",
+    "bad": {
+      "flags": "/EXPORT:answer,@70000"
+    },
+    "good": {
+      "flags": "/EXPORT:answer,@1024"
+    }
+  },
+  "export-empty-symbol": {
+    "code": "LNK1146",
+    "bad": {
+      "flags": "/EXPORT:"
+    },
+    "good": {
+      "flags": "/EXPORT:answer"
+    }
+  },
+  "export-unknown-symbol": {
+    "code": "LNK2001",
+    "bad": {
+      "flags": "/EXPORT:unknown_api"
+    },
+    "good": {
+      "flags": "/EXPORT:answer"
+    },
+    "summary": "LNK1120"
+  },
+  "unwritable-pdb-path": {
+    "code": "LNK1201",
+    "bad": {
+      "flags": "/PDB:no-dir/app.pdb /DEBUG"
+    },
+    "good": {
+      "flags": "/PDB:program.pdb /DEBUG"
+    }
+  },
+  "def-exports-typo": {
+    "code": "LNK4017",
+    "bad": {
+      "flags": "/DEF:api.def",
+      "def": "EXPROTS ; keep this comment\n  answer\n"
+    },
+    "good": {
+      "flags": "/DEF:api.def",
+      "def": "EXPORTS ; keep this comment\n  answer\n"
+    },
+    "warning": true,
+    "line": 1,
+    "action": "EXPORTS"
+  },
+  "def-unknown-statement": {
+    "code": "LNK4017",
+    "bad": {
+      "flags": "/DEF:api.def",
+      "def": "; module exports\nUNSUPPORTED item\n"
+    },
+    "good": {
+      "flags": "/DEF:api.def",
+      "def": "; module exports\nEXPORTS\n  answer\n"
+    },
+    "warning": true,
+    "line": 2
+  },
+  "export-entry": {
+    "code": "LNK4216",
+    "bad": {
+      "flags": "/EXPORT:entry"
+    },
+    "good": {
+      "flags": "/EXPORT:answer"
+    },
+    "warning": true
+  }
+}

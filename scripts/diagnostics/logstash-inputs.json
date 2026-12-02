@@ -1,0 +1,18 @@
+[
+  "src/main/logstash-pipeline.ts",
+  "src/main/logstash.ts",
+  "src/main/local-diagnostics.ts",
+  "src/main/language.ts",
+  "src/renderer/monaco.ts",
+  "src/shared/languages.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/shared/logstash-rules.ts",
+  "src/shared/logstash-plugins.json",
+  "scripts/diagnostics/check-logstash.ts",
+  "scripts/diagnostics/logstash-native.rb",
+  "scripts/diagnostics/logstash-plugin-cases.json",
+  "scripts/diagnostics/logstash-fixtures.ts",
+  "scripts/diagnostics/logstash-syntax-cases.ts",
+  "scripts/diagnostics/logstash-inputs.json",
+  "tests/e2e/logstash.spec.ts"
+]

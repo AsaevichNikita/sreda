@@ -1,0 +1,11 @@
+[
+  "src/main/jenkins.ts",
+  "src/main/jenkins-directives.ts",
+  "src/main/local-diagnostics.ts",
+  "src/shared/jenkins-rules.ts",
+  "resources/parsers/tree-sitter-groovy.wasm",
+  "scripts/diagnostics/check-jenkins.ts",
+  "scripts/diagnostics/jenkins-directive-cases.ts",
+  "scripts/diagnostics/jenkins-directive-inputs.json",
+  "tests/e2e/jenkins-directives.spec.ts"
+]

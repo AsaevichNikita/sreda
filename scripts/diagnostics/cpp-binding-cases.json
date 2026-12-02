@@ -1,0 +1,60 @@
+{
+  "count-short": {
+    "check": "total()==42",
+    "action": "Name the remaining elements"
+  },
+  "count-long": {
+    "check": "total()==42",
+    "action": "Remove unused excess names"
+  },
+  "explicit-type": {
+    "check": "total()==42",
+    "action": "Deduce the binding type with auto"
+  },
+  "pointer-declarator": {
+    "check": "total()==42",
+    "action": "Remove the pointer declarator"
+  },
+  "parenthesized": {
+    "check": "total()==42",
+    "action": "Remove the binding parentheses"
+  },
+  "no-initializer": {
+    "check": "total()==42"
+  },
+  "scalar": {
+    "check": "total()==42",
+    "action": "Use an ordinary variable"
+  },
+  "two-declarators": {
+    "check": "total()==42"
+  },
+  "base-plus-member": {
+    "check": "total()==42"
+  },
+  "ambiguous-base": {
+    "check": "total()==42"
+  },
+  "inaccessible-base": {
+    "check": "total()==42"
+  },
+  "inaccessible-field": {
+    "check": "total()==42"
+  },
+  "anonymous-union": {
+    "check": "total()==42"
+  },
+  "template": {
+    "check": "total<Point>()==42"
+  },
+  "constraint": {
+    "check": "total()==42",
+    "action": "remove 'PointLike'"
+  },
+  "tuple-missing-type": {
+    "check": "total()==42"
+  },
+  "tuple-size-runtime": {
+    "check": "total()==42"
+  }
+}

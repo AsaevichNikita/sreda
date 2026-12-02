@@ -1,0 +1,193 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Prometheus rule unit tests",
+  "type": "object",
+  "properties": {
+    "rule_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evaluation_interval": {
+      "type": [
+        "string",
+        "number",
+        "boolean"
+      ]
+    },
+    "group_eval_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fuzzy_compare": {
+      "type": "boolean"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/testGroup"
+      }
+    }
+  },
+  "definitions": {
+    "testGroup": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "interval": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "start_timestamp": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "input_series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/series"
+          }
+        },
+        "external_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "external_url": {
+          "type": "string"
+        },
+        "alert_rule_test": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/alertTest"
+          }
+        },
+        "promql_expr_test": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/queryTest"
+          }
+        }
+      }
+    },
+    "series": {
+      "type": "object",
+      "properties": {
+        "series": {
+          "type": "string"
+        },
+        "values": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      }
+    },
+    "alertTest": {
+      "type": "object",
+      "properties": {
+        "eval_time": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "alertname": {
+          "type": "string"
+        },
+        "exp_alerts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/alert"
+          }
+        }
+      }
+    },
+    "alert": {
+      "type": "object",
+      "properties": {
+        "exp_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "exp_annotations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      }
+    },
+    "queryTest": {
+      "type": "object",
+      "properties": {
+        "expr": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "eval_time": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        },
+        "exp_samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/sample"
+          }
+        }
+      }
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "type": "string"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ]
+        },
+        "histogram": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "negative-array": {
+    "ru": "Размер массива отрицателен. Укажите положительное число элементов. Проверьте знак, если размер получен вычислением.",
+    "en": "An array bound is negative. Choose a positive element count and check the sign of the expression.",
+    "before": "int a[-2];",
+    "after": "int a[2];",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "decl_negative_array_size",
+      "cpp": "decl_negative_array_size"
+    }
+  },
+  "float-array": {
+    "ru": "Размер массива задан дробным числом. Выберите целое количество элементов с учётом нужной ёмкости.",
+    "en": "The array bound has floating-point type. Choose a whole number of elements with the required capacity.",
+    "before": "int a[2.5];",
+    "after": "int a[2];",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "array_size_non_int",
+      "cpp": "typecheck_converted_constant_expression_disallowed"
+    }
+  },
+  "array-functions": {
+    "ru": "Объявление описывает массив функций. Для таблицы вызовов храните указатели на функции с нужной сигнатурой.",
+    "en": "An array cannot store functions as elements. A dispatch table can store pointers to functions of the required signature.",
+    "before": "int a[2](void);",
+    "after": "int (*a[2])(void);",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "illegal_decl_array_of_functions",
+      "cpp": "illegal_decl_array_of_functions"
+    }
+  },
+  "array-of-void": {
+    "ru": "У элемента типа void нет размера. Для буфера байтов выберите символьный тип, а для адресов используйте void*.",
+    "en": "A void element has no size. Choose a character type for a byte buffer or void* for a table of addresses.",
+    "before": "void a[2];",
+    "after": "char a[2];",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "array_incomplete_or_sizeless_type",
+      "cpp": "array_incomplete_or_sizeless_type"
+    }
+  },
+  "missing-inner-bound": {
+    "ru": "Для вложенного массива требуется длина строки. По ней компилятор вычисляет адрес следующей строки.",
+    "en": "An inner array needs a bound. Its width determines the distance between consecutive rows.",
+    "before": "int a[2][];",
+    "after": "int a[2][3];",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "array_incomplete_or_sizeless_type",
+      "cpp": "array_incomplete_or_sizeless_type"
+    }
+  },
+  "incomplete-element": {
+    "ru": "На месте объявления массива компилятору ещё неизвестен размер структуры. Переместите полное определение типа выше объявления массива.",
+    "en": "The structure is incomplete where the array is declared. Place its full definition before the array declaration.",
+    "before": "struct V; struct V a[3];",
+    "after": "struct V { int x; }; struct V a[3];",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "array_incomplete_or_sizeless_type",
+      "cpp": "typecheck_decl_incomplete_type"
+    }
+  },
+  "return-array": {
+    "ru": "Функция объявлена с возвращаемым типом «массив». Можно вернуть структуру с массивом или указатель на массив с подходящим временем жизни.",
+    "en": "The function declares an array return type. Return a structure containing the array, or a pointer to an array whose lifetime is sufficient.",
+    "before": "int make(void)[3];",
+    "after": "int (*make(void))[3];",
+    "section": "dcl.fct",
+    "cPage": 151,
+    "codes": {
+      "c": "func_returning_array_function",
+      "cpp": "func_returning_array_function"
+    }
+  },
+  "assign-array": {
+    "ru": "Встроенные массивы нельзя присвоить целиком оператором =. Скопируйте элементы или поместите массив в структуру, поддерживающую присваивание.",
+    "en": "A built-in array cannot be assigned as a whole. Copy its elements, or wrap it in an assignable structure.",
+    "before": "void f(void){int a[2]={0}, b[2]={0}; a=b;}",
+    "after": "void f(void){int a[2]={0}, b[2]={0}; a[0]=b[0]; a[1]=b[1];}",
+    "section": "expr.assign",
+    "cPage": 119,
+    "codes": {
+      "c": "typecheck_array_not_modifiable_lvalue",
+      "cpp": "typecheck_array_not_modifiable_lvalue"
+    }
+  },
+  "incomplete-sizeof": {
+    "ru": "Компилятор видит объявление массива без длины. Для sizeof укажите фактическую длину в объявлении либо перенесите вычисление туда, где виден полный тип.",
+    "en": "Only an array of unknown bound is visible here. Supply its actual bound or move sizeof to a point where the complete type is visible.",
+    "before": "extern int a[]; enum {len=sizeof a};",
+    "after": "extern int a[3]; enum {len=sizeof a};",
+    "section": "expr.sizeof",
+    "cPage": 108,
+    "codes": {
+      "c": "sizeof_alignof_incomplete_or_sizeless_type",
+      "cpp": "sizeof_alignof_incomplete_or_sizeless_type"
+    }
+  },
+  "initializer-overflow": {
+    "ru": "В списке инициализации больше значений, чем мест в массиве. Пустые скобки в объявлении позволят вывести длину по всем значениям.",
+    "en": "The initializer supplies more elements than the declared array can hold. Omit the bound to infer the length from all the values.",
+    "before": "int a[1]={1,2};",
+    "after": "int a[]={1,2};",
+    "section": "dcl.init.aggr",
+    "cPage": 157,
+    "codes": {
+      "c": "-Wexcess-initializers",
+      "cpp": "excess_initializers"
+    }
+  },
+  "unspecified-array": {
+    "ru": "У локального массива нет ни длины, ни начальных значений. Укажите размер или добавьте список элементов, по которому его можно вычислить.",
+    "en": "This local array has neither a bound nor initial values. Specify the length or supply an initializer from which to infer it.",
+    "before": "int f(void){int a[];return a[0];}",
+    "after": "int f(void){int a[]={1};return a[0];}",
+    "section": "dcl.array",
+    "cPage": 148,
+    "codes": {
+      "c": "typecheck_incomplete_array_needs_initializer",
+      "cpp": "typecheck_incomplete_array_needs_initializer"
+    }
+  },
+  "noninteger-index": {
+    "ru": "Индекс встроенного массива должен быть целым. Выберите нужный элемент и проверьте, что индекс укладывается в длину массива.",
+    "en": "A built-in array needs an integer subscript. Choose the intended element and check that its index is in bounds.",
+    "before": "int f(void){int a[2]={2,3}; return a[1.5];}",
+    "after": "int f(void){int a[2]={2,3}; return a[1];}",
+    "section": "expr.sub",
+    "cPage": 98,
+    "codes": {
+      "c": "typecheck_subscript_not_integer",
+      "cpp": "typecheck_subscript_not_integer"
+    }
+  },
+  "index-on-scalar": {
+    "ru": "Скобки индексации применены к значению, которое нельзя индексировать. Проверьте объявление переменной и тип выражения слева от скобок.",
+    "en": "This value cannot be subscripted. Check the declaration and the type of the expression to the left of the brackets.",
+    "before": "int f(void){int a=2;return a[0];}",
+    "after": "int f(void){int a[]={2};return a[0];}",
+    "section": "expr.sub",
+    "cPage": 98,
+    "codes": {
+      "c": "typecheck_subscript_value",
+      "cpp": "typecheck_subscript_value"
+    }
+  },
+  "bitfield-negative": {
+    "ru": "Ширина битового поля отрицательна. Укажите число битов, необходимое для хранения значения.",
+    "en": "The bit-field width is negative. Choose the number of bits required for the value.",
+    "before": "struct V { unsigned flag:-1; };",
+    "after": "struct V { unsigned flag:1; };",
+    "section": "class.bit",
+    "codes": {
+      "cpp": "bitfield_has_negative_width"
+    }
+  },
+  "bitfield-zero": {
+    "ru": "Нулевая ширина разрешена для безымянного поля выравнивания. Именованному флагу нужен хотя бы один бит.",
+    "en": "Zero width is reserved for an unnamed alignment field. A named flag needs at least one bit.",
+    "before": "struct V { unsigned flag:0; };",
+    "after": "struct V { unsigned flag:1; };",
+    "section": "class.bit",
+    "codes": {
+      "cpp": "bitfield_has_zero_width"
+    }
+  },
+  "bitfield-float": {
+    "ru": "Битовое поле не может хранить число с плавающей точкой. Для флага подойдёт целочисленный тип. Для дробной величины уберите ограничение ширины.",
+    "en": "A bit-field cannot store a floating-point number. Use an integral type for a flag, or remove the bit width to keep a floating-point member.",
+    "before": "struct V { double flag:1; };",
+    "after": "struct V { unsigned flag:1; };",
+    "section": "class.bit",
+    "codes": {
+      "cpp": "not_integral_type_bitfield"
+    }
+  },
+  "bitfield-address": {
+    "ru": "У отдельного битового поля нельзя взять адрес. Скопируйте значение в обычную переменную, если получателю нужен адрес копии.",
+    "en": "A bit-field has no independently addressable storage. Copy the value into a regular variable when the consumer needs the address of a copy.",
+    "before": "struct V { unsigned flag:1; }; void f(struct V x){(void)&x.flag;}",
+    "after": "struct V { unsigned flag:1; }; void f(struct V x){unsigned local=x.flag;(void)&local;}",
+    "section": "class.bit",
+    "cPage": 132,
+    "codes": {
+      "c": "typecheck_address_of",
+      "cpp": "typecheck_address_of"
+    }
+  },
+  "bitfield-sizeof": {
+    "ru": "sizeof нельзя применить к битовому полю. Для размера обычного целого используйте его тип или копию значения. Ширина самого поля задаётся в битах в объявлении.",
+    "en": "sizeof cannot measure a bit-field. Use its ordinary integer type or a value copy for a size in bytes. The declaration gives the field width in bits.",
+    "before": "struct V { unsigned flag:1; }; void f(struct V x){(void)sizeof x.flag;}",
+    "after": "struct V { unsigned flag:1; }; void f(struct V x){unsigned local=x.flag;(void)sizeof local;}",
+    "section": "expr.sizeof",
+    "cPage": 108,
+    "codes": {
+      "c": "sizeof_alignof_typeof_bitfield",
+      "cpp": "sizeof_alignof_typeof_bitfield"
+    }
+  },
+  "array-negative-designator": {
+    "ru": "Номер элемента в инициализаторе C начинается с нуля. Укажите индекс того элемента, которому предназначено значение.",
+    "en": "A C array initializer designates elements starting at zero. Select the index that should receive this value.",
+    "before": "int a[2]={[-1]=3};",
+    "after": "int a[2]={[0]=3};",
+    "cPage": 157,
+    "codes": {
+      "c": "array_designator_negative"
+    }
+  },
+  "array-outside-designator": {
+    "ru": "Индекс в инициализаторе вышел за объявленную длину. Увеличьте массив, чтобы сохранить выбранный индекс, либо укажите существующий элемент.",
+    "en": "The designated index is outside the declared bound. Enlarge the array to keep that index or select an existing element.",
+    "before": "int a[2]={[3]=7};",
+    "after": "int a[4]={[3]=7};",
+    "cPage": 157,
+    "codes": {
+      "c": "array_designator_too_large"
+    }
+  },
+  "struct-unknown-designator": {
+    "ru": "Имя после точки отсутствует в объявлении структуры. Сверьте написание поля с объявлением и выберите предложенную компилятором замену.",
+    "en": "The name after the dot does not match a structure member. Check the declaration and review the compiler's suggested spelling.",
+    "before": "struct V {int size;}; struct V v={.siz=2};",
+    "after": "struct V {int size;}; struct V v={.size=2};",
+    "cPage": 157,
+    "codes": {
+      "c": "field_designator_unknown_suggest"
+    }
+  },
+  "struct-array-designator": {
+    "ru": "Объект инициализации — структура. Обратитесь к полю по имени через точку или перечислите значения в порядке объявления полей.",
+    "en": "This initializer targets a structure. Select its member by name with a dot or initialize its members in declaration order.",
+    "before": "struct V {int size;}; struct V v={[0]=2};",
+    "after": "struct V {int size;}; struct V v={.size=2};",
+    "cPage": 157,
+    "codes": {
+      "c": "array_designator_non_array"
+    }
+  },
+  "array-field-designator": {
+    "ru": "Инициализируется массив. Выберите элемент по индексу в квадратных скобках или укажите значения по порядку.",
+    "en": "This initializer targets an array. Designate an element with a bracketed index or list the values in order.",
+    "before": "int a[3]={.size=2};",
+    "after": "int a[3]={[1]=2};",
+    "cPage": 157,
+    "codes": {
+      "c": "field_designator_non_aggr"
+    }
+  },
+  "array-of-reference": {
+    "ru": "Ссылка не может быть элементом встроенного массива. Для набора ссылок используйте std::reference_wrapper или массив указателей с явной политикой хранения.",
+    "en": "A built-in array cannot have reference elements. Use reference wrappers or an array of pointers with an appropriate lifetime policy.",
+    "before": "using Ref=int&; Ref a[2];",
+    "after": "using Ptr=int*; Ptr a[2];",
+    "section": "dcl.array",
+    "codes": {
+      "cpp": "illegal_decl_array_of_references"
+    }
+  },
+  "array-of-abstract": {
+    "ru": "Массив по значению требует создания каждого элемента. Выберите конкретный тип либо храните указатели на объекты, реализующие чисто виртуальные функции.",
+    "en": "An array of values constructs each element. Use a concrete type or store pointers to objects that implement the pure virtual functions.",
+    "before": "struct A {virtual void f()=0;}; A a[2];",
+    "after": "struct A {virtual void f()=0;}; A *a[2];",
+    "section": "class.abstract",
+    "codes": {
+      "cpp": "array_of_abstract_type"
+    }
+  },
+  "bitfield-reference": {
+    "ru": "Изменяемую ссылку нельзя связать с битовым полем. Для чтения сохраните значение в копии. Чтобы изменить поле, присвойте ему значение напрямую.",
+    "en": "A mutable reference cannot bind to a bit-field. Read into a value copy, or assign directly to the field when mutation is required.",
+    "before": "struct V {unsigned x:2;}; unsigned f(V v){unsigned &r=v.x;return r;}",
+    "after": "struct V {unsigned x:2;}; unsigned f(V v){unsigned r=v.x;return r;}",
+    "section": "class.bit",
+    "codes": {
+      "cpp": "reference_bind_to_bitfield"
+    }
+  },
+  "array-copy-init": {
+    "ru": "Встроенный массив нельзя инициализировать другим массивом такого же типа. Используйте список значений или std::array, если требуется копирование по значению.",
+    "en": "A built-in array cannot be initialized from another array of the same type. Use an initializer list or std::array for value copying.",
+    "before": "int a[3]={}; int b[3]=a;",
+    "after": "int a[3]={}; int b[3]={a[0],a[1],a[2]};",
+    "section": "dcl.init",
+    "codes": {
+      "cpp": "array_init_not_init_list"
+    }
+  },
+  "array-delete-stack": {
+    "ru": "Локальный массив освобождается при выходе из области видимости. Удалите вызов delete[], который предназначен для памяти, полученной через new[].",
+    "en": "A local array is destroyed at scope exit. Remove the delete[] expression, which is intended for storage obtained with array new.",
+    "before": "void f(){int a[3];delete[] a;}",
+    "after": "void f(){int a[3];(void)a;}",
+    "section": "expr.delete",
+    "codes": {
+      "cpp": "delete_operand"
+    }
+  }
+}

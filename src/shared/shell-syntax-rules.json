@@ -1,0 +1,398 @@
+{
+  "literal-backslash": {
+    "codes": [
+      "SC1001"
+    ],
+    "ru": "Обратная косая черта перед обычной буквой снимается при разборе слова. Для буквального пути заключите его в одинарные кавычки или удвойте обратную косую черту.",
+    "en": "A backslash before an ordinary letter is removed while parsing an unquoted word. Quote the path or double the backslash to preserve it."
+  },
+  "single-quote-in-literal": {
+    "codes": [
+      "SC1003"
+    ],
+    "ru": "В одинарных кавычках обратная косая черта тоже буквальна. Закройте строку перед апострофом, добавьте экранированный апостроф и откройте кавычки снова.",
+    "en": "A backslash is literal inside single quotes. Close the string, add an escaped apostrophe, then reopen the string."
+  },
+  "space-after-assignment": {
+    "codes": [
+      "SC1007"
+    ],
+    "ru": "Пробел после знака равенства отделяет следующую команду от пустого присваивания. Уберите пробел, если следующее слово должно стать значением переменной.",
+    "en": "A space after the equals sign turns the next word into a command and assigns an empty value. Join the value to the assignment if it belongs to the variable."
+  },
+  "command-before-keyword": {
+    "codes": [
+      "SC1010",
+      "SC1063"
+    ],
+    "ru": "Завершите предыдущую команду переводом строки или точкой с запятой, чтобы оболочка распознала ключевое слово, которое начинает или завершает блок.",
+    "en": "Terminate the previous command with a newline or semicolon so the shell can recognize the block keyword."
+  },
+  "status-or-output-test": {
+    "codes": [
+      "SC1014"
+    ],
+    "ru": "В условии if команду можно вызвать напрямую и проверить её код завершения. Чтобы сравнить напечатанное значение, получите его через подстановку команды и сравните как строку.",
+    "en": "Run the command directly in if to test its exit status. To test its output, capture that output and compare it as a string."
+  },
+  "test-operand-missing": {
+    "codes": [
+      "SC1019",
+      "SC1027"
+    ],
+    "ru": "Проверьте число аргументов у оператора условия. Например, -n принимает строку, а сравнение -eq требует числа с каждой стороны.",
+    "en": "Check the operand count of the test operator. For example, -n takes one string and -eq needs an integer on either side."
+  },
+  "test-delimiter-needs-space": {
+    "codes": [
+      "SC1020",
+      "SC1069"
+    ],
+    "ru": "Квадратные скобки условия и соседние слова должны быть отдельными аргументами. Вставьте пробел со стороны подчёркнутой скобки.",
+    "en": "Separate the test bracket from the adjacent word with whitespace so it forms its own token."
+  },
+  "test-group-parentheses": {
+    "codes": [
+      "SC1026",
+      "SC1029"
+    ],
+    "ru": "Внутри [[ … ]] скобки группируют выражения. Оставьте их без экранирования и отделите пробелами от условий.",
+    "en": "Inside [[ … ]], use unescaped parentheses separated from the conditions to group expressions."
+  },
+  "single-bracket-group": {
+    "codes": [
+      "SC1028"
+    ],
+    "ru": "Внутри [ … ] оболочка сама разбирает круглые скобки. Проще записать несколько отдельных проверок и соединить их через && или ||.",
+    "en": "The shell parses parentheses before passing arguments to [. Use separate test commands joined with && or || to express the grouping."
+  },
+  "test-bracket-mismatch": {
+    "codes": [
+      "SC1033"
+    ],
+    "ru": "Закройте условие той же парой скобок, которой открыли. Выбор между [ ] и [[ ]] также зависит от диалекта скрипта.",
+    "en": "Use the closing delimiter that matches the opener, and choose a test syntax supported by the script’s shell."
+  },
+  "negation-spacing": {
+    "codes": [
+      "SC1035",
+      "SC1129"
+    ],
+    "ru": "Чтобы ! инвертировал код завершения, отделите его пробелами от соседних слов. Слитное написание меняет имя или аргумент команды.",
+    "en": "Separate ! from adjacent words so the shell recognizes status negation instead of treating it as part of a word."
+  },
+  "positional-two-digits": {
+    "codes": [
+      "SC1037"
+    ],
+    "ru": "Для аргумента с двузначным номером заключите номер в фигурные скобки. Иначе оболочка подставит первый аргумент и добавит следующую цифру как текст.",
+    "en": "Enclose a multi-digit positional parameter in braces. Otherwise the shell expands the first digit and appends the remainder as text."
+  },
+  "process-substitution-redirection": {
+    "codes": [
+      "SC1038",
+      "SC1142"
+    ],
+    "ru": "Перенаправление из результата подстановки процесса состоит из двух частей. Сначала запишите оператор ввода, затем отдельное слово <(команда).",
+    "en": "Redirect input from a process substitution by writing the input operator followed by a separate <(command) word."
+  },
+  "heredoc-indentation": {
+    "codes": [
+      "SC1039",
+      "SC1040"
+    ],
+    "ru": "У обычного here-document завершающая метка начинается в первом столбце. Вариант <<- допускает начальные символы табуляции.",
+    "en": "Place the closing here-document delimiter in column one, or use <<- with leading tab characters."
+  },
+  "heredoc-end-line": {
+    "codes": [
+      "SC1041",
+      "SC1119",
+      "SC1120",
+      "SC1121"
+    ],
+    "ru": "Оставьте завершающую метку here-document на отдельной строке. Комментарий, закрывающую скобку или операторы команды перенесите на соответствующую соседнюю строку.",
+    "en": "Put the closing here-document delimiter on a line of its own. Move any comment, closing parenthesis or command terminator to the surrounding command."
+  },
+  "heredoc-terminator": {
+    "codes": [
+      "SC1043",
+      "SC1044"
+    ],
+    "ru": "Проверьте, что метка завершения here-document совпадает с открывающей посимвольно, включая регистр букв. Добавьте её, если документ закончился раньше.",
+    "en": "Match the closing here-document delimiter to the opening word exactly, including case, and supply it if it is missing."
+  },
+  "background-terminator": {
+    "codes": [
+      "SC1045"
+    ],
+    "ru": "Оператор & уже завершает команду и запускает её в фоне. Следующую команду запишите после него через пробел или на новой строке.",
+    "en": "The background operator already terminates the command. Put the next command after whitespace or on another line."
+  },
+  "if-needs-fi": {
+    "codes": [
+      "SC1046"
+    ],
+    "ru": "Найдите начало незавершённого if и добавьте соответствующий fi после последней ветви. Проверьте вложенность соседних условий.",
+    "en": "Match each if to its closing fi after the last branch, checking nested conditionals as you go."
+  },
+  "empty-command-list": {
+    "codes": [
+      "SC1048",
+      "SC1055",
+      "SC1060"
+    ],
+    "ru": "Между началом и концом блока должна быть команда. Если пустой блок задуман, используйте встроенную команду : как явную пустую операцию.",
+    "en": "A block needs a command list. Put the shell builtin : in a deliberately empty block."
+  },
+  "if-needs-then": {
+    "codes": [
+      "SC1049",
+      "SC1050"
+    ],
+    "ru": "После команды-условия нужен разделитель и then. Начните тело ветви на следующей строке или после then с пробелом.",
+    "en": "Terminate the test command, then introduce the branch body with then."
+  },
+  "separator-after-block-start": {
+    "codes": [
+      "SC1051",
+      "SC1053",
+      "SC1059"
+    ],
+    "ru": "После then, else или do уже начинается список команд. Уберите стоящую сразу за этим словом точку с запятой и поместите первую команду в тело блока.",
+    "en": "Begin the command list after then, else or do. Remove the semicolon immediately following the keyword."
+  },
+  "brace-group-spacing": {
+    "codes": [
+      "SC1054",
+      "SC1095"
+    ],
+    "ru": "Открывающая фигурная скобка группы должна быть отдельным словом. Разделите имя функции, скобку и первую команду пробелами или переводами строк.",
+    "en": "Separate a brace group’s opening brace from the function header and first command using whitespace."
+  },
+  "brace-group-end": {
+    "codes": [
+      "SC1056",
+      "SC1083"
+    ],
+    "ru": "Закончите последнюю команду группы переводом строки или точкой с запятой, затем поставьте закрывающую фигурную скобку отдельным словом.",
+    "en": "Terminate the last command in the group, then put the closing brace in its own word."
+  },
+  "loop-needs-do": {
+    "codes": [
+      "SC1057",
+      "SC1058"
+    ],
+    "ru": "После заголовка цикла поставьте do. Проверьте, что заголовок завершён и слово do отделено от предыдущей команды.",
+    "en": "Terminate the loop header and insert do before the loop body."
+  },
+  "loop-needs-done": {
+    "codes": [
+      "SC1061"
+    ],
+    "ru": "У каждого do в цикле должен быть соответствующий done. Проверьте вложенные циклы и добавьте завершение в конце нужного тела.",
+    "en": "Match the loop’s do with done at the end of its body, accounting for nested loops."
+  },
+  "function-needs-body": {
+    "codes": [
+      "SC1064"
+    ],
+    "ru": "После объявления функции требуется составная команда. Для обычного тела откройте группу фигурной скобкой, напишите команды и закройте группу.",
+    "en": "Follow the function header with a compound command, usually a brace-enclosed group of commands."
+  },
+  "function-positional-args": {
+    "codes": [
+      "SC1065"
+    ],
+    "ru": "В круглых скобках объявления shell-функции оставьте пустой список. Обращайтесь к переданным значениям в теле через позиционные параметры.",
+    "en": "Leave the parentheses in a shell function declaration empty. Read the arguments using positional parameters in the body."
+  },
+  "case-arm-terminator": {
+    "codes": [
+      "SC1074",
+      "SC1085"
+    ],
+    "ru": "Поставьте ;; после последней команды текущей ветви case и перед следующим шаблоном.",
+    "en": "Place the case arm terminator after the last command of the current arm and before the next pattern."
+  },
+  "elif-vs-nested-if": {
+    "codes": [
+      "SC1075",
+      "SC1131"
+    ],
+    "ru": "Для следующего условия того же блока используйте elif. Если нужен вложенный if в ветви else, добавьте ему собственный fi.",
+    "en": "Use elif for another condition in the same block. A nested if inside an else branch needs its own fi."
+  },
+  "arithmetic-test": {
+    "codes": [
+      "SC1076"
+    ],
+    "ru": "Сначала вычислите целочисленное выражение в арифметической подстановке, затем сравните результат числовым оператором условия.",
+    "en": "Evaluate the integer expression in arithmetic expansion, then use a numeric test operator to compare the result."
+  },
+  "unterminated-double-quote": {
+    "codes": [
+      "SC1078"
+    ],
+    "ru": "Проверьте начало строки в двойных кавычках и место, где она должна закончиться. Незакрытая кавычка может захватить несколько следующих строк скрипта.",
+    "en": "Find the string’s opening double quote and close it where the value should end. An unmatched quote can consume later lines of the script."
+  },
+  "newline-in-test": {
+    "codes": [
+      "SC1080"
+    ],
+    "ru": "Для переноса команды [ … ] поместите обратную косую черту непосредственно перед переводом строки либо запишите проверку на одной строке.",
+    "en": "Continue a single-bracket test with a backslash immediately before the newline or keep the test on one line."
+  },
+  "keyword-case": {
+    "codes": [
+      "SC1081"
+    ],
+    "ru": "Ключевые слова оболочки чувствительны к регистру. Запишите управляющее слово строчными буквами.",
+    "en": "Shell keywords are case-sensitive. Use the lowercase spelling for the control keyword."
+  },
+  "shebang-prefix": {
+    "codes": [
+      "SC1084",
+      "SC1104",
+      "SC1113",
+      "SC1114",
+      "SC1115",
+      "SC1128"
+    ],
+    "ru": "Строка выбора интерпретатора должна начинаться с #! в первых двух байтах файла. Перенесите комментарии ниже и уберите пробел между этими знаками.",
+    "en": "Start the first line with the two bytes #! followed by the interpreter path. Move comments below the line and remove any intervening space."
+  },
+  "loop-variable-name": {
+    "codes": [
+      "SC1086"
+    ],
+    "ru": "После for укажите имя переменной цикла без знака $. Подстановка значения понадобится внутри тела цикла.",
+    "en": "Put the loop variable’s name after for. Expand the variable when reading it inside the loop body."
+  },
+  "array-expansion-braces": {
+    "codes": [
+      "SC1087"
+    ],
+    "ru": "Заключите имя массива и индекс в фигурные скобки при подстановке. Иначе индекс может стать обычным текстом после значения.",
+    "en": "Enclose the array name and subscript together in braces during expansion so the index is applied to the array."
+  },
+  "assign-or-compare": {
+    "codes": [
+      "SC1097"
+    ],
+    "ru": "Для присваивания соедините имя и значение одиночным знаком =. Для проверки равенства поместите сравнение в условное выражение.",
+    "en": "Use a single equals sign in an assignment. Put an equality comparison inside a test expression."
+  },
+  "comment-token-boundary": {
+    "codes": [
+      "SC1099"
+    ],
+    "ru": "Символ # внутри уже начатого слова входит в его текст. Отделите комментарий пробелом, если он должен завершать команду.",
+    "en": "A hash inside an existing word becomes part of that word. Insert whitespace before the comment marker."
+  },
+  "unicode-dash": {
+    "codes": [
+      "SC1100"
+    ],
+    "ru": "Опция команды начинается с обычного дефиса ASCII. Замените типографское тире или похожий символ, попавший при копировании.",
+    "en": "Use the ASCII hyphen in command options. Replace typographic dashes introduced when copying text."
+  },
+  "line-continuation-spaces": {
+    "codes": [
+      "SC1101"
+    ],
+    "ru": "Для продолжения строки обратная косая черта должна быть последним символом перед переводом строки. Удалите следующий за ней пробел.",
+    "en": "Place the continuation backslash immediately before the newline. Remove trailing whitespace after it."
+  },
+  "ambiguous-arithmetic-open": {
+    "codes": [
+      "SC1102",
+      "SC1116"
+    ],
+    "ru": "Уточните, начинается ли здесь арифметическая подстановка или подстановка команды с группой. Запишите соответствующее начало выражения и проверьте парные скобки.",
+    "en": "Disambiguate arithmetic expansion from command substitution containing a group. Use the matching opener and balance the parentheses."
+  },
+  "unknown-shell-dialect": {
+    "codes": [
+      "SC1103"
+    ],
+    "ru": "Укажите распознаваемое имя оболочки в директиве ShellCheck или исправьте путь интерпретатора в первой строке.",
+    "en": "Select a supported shell dialect in the ShellCheck directive or correct the interpreter on the first line."
+  },
+  "arithmetic-operator-syntax": {
+    "codes": [
+      "SC1106"
+    ],
+    "ru": "В арифметическом контексте используйте операторы сравнения чисел вроде <. Словесный оператор -lt предназначен для команды проверки.",
+    "en": "Use arithmetic comparison operators such as < in an arithmetic expression. Reserve -lt for a test command."
+  },
+  "comparison-token-spacing": {
+    "codes": [
+      "SC1108"
+    ],
+    "ru": "В команде проверки отделите знак сравнения от обоих операндов пробелами, чтобы оболочка передала три аргумента.",
+    "en": "Separate the comparison operator from both operands so the test command receives three arguments."
+  },
+  "html-entity-in-code": {
+    "codes": [
+      "SC1109"
+    ],
+    "ru": "Если код скопирован из HTML, восстановите настоящий оператор вместо текстовой сущности. Если сущность нужна как данные, заключите её в кавычки.",
+    "en": "Replace a pasted HTML entity with the intended operator, or quote it when the entity itself is data."
+  },
+  "typographic-quote": {
+    "codes": [
+      "SC1110",
+      "SC1111",
+      "SC1112"
+    ],
+    "ru": "Типографские кавычки считаются обычными буквами. Используйте прямые кавычки для группировки аргументов или заключите декоративные кавычки в строку как текст.",
+    "en": "Typographic quotes are ordinary characters to the shell. Use straight quotes for argument grouping or quote the typographic marks as data."
+  },
+  "directive-placement": {
+    "codes": [
+      "SC1123",
+      "SC1124",
+      "SC1126"
+    ],
+    "ru": "Поместите директиву ShellCheck перед всей командой, на которую она распространяется. Для if или case используйте строку перед началом блока.",
+    "en": "Place the ShellCheck directive before the complete command to which it applies, including the start of an if or case block."
+  },
+  "directive-assignment": {
+    "codes": [
+      "SC1125"
+    ],
+    "ru": "После имени параметра в директиве ShellCheck укажите знак равенства и значение. Проверьте разделение нескольких параметров.",
+    "en": "Write the directive setting as a key-value assignment and separate any additional settings."
+  },
+  "leading-chain-operator": {
+    "codes": [
+      "SC1133"
+    ],
+    "ru": "При переносе конвейера или цепочки условий оставьте соединяющий оператор в конце предыдущей строки. Тогда оболочка ожидает продолжение команды.",
+    "en": "Put the pipe or conditional connector at the end of the preceding line so the shell expects the command to continue."
+  },
+  "arithmetic-for-opener": {
+    "codes": [
+      "SC1137",
+      "SC1138"
+    ],
+    "ru": "В арифметическом цикле Bash две открывающие круглые скобки должны стоять подряд. Проверьте также соответствующее закрытие заголовка.",
+    "en": "In a Bash arithmetic for loop, keep the two opening parentheses together and match them at the end of the header."
+  },
+  "combine-test-commands": {
+    "codes": [
+      "SC1139"
+    ],
+    "ru": "Две самостоятельные команды проверки соединяются оператором ||. Оператор -o внутри одной команды [ имеет другую область действия.",
+    "en": "Join separate test commands using ||. The -o argument belongs inside a single test command."
+  },
+  "comment-continuation": {
+    "codes": [
+      "SC1143"
+    ],
+    "ru": "Всё после # до конца строки входит в комментарий. Перенесите комментарий, чтобы обратная косая черта могла продолжить саму команду.",
+    "en": "A comment extends through the end of its line. Move the comment so the continuation backslash belongs to the command."
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "kubernetes.core.k8s.merge_type": [
+    "Укажите порядок типов слияния, которые пробует модуль при обновлении ресурса.",
+    "List the patch merge types in the order the module should try them."
+  ],
+  "kubernetes.core.k8s.server_side_apply": [
+    "Передайте настройки server-side apply, включая владельца полей field_manager.",
+    "Supply server-side apply settings, including the field_manager identity."
+  ],
+  "kubernetes.core.k8s.wait_sleep": [
+    "Задайте паузу между запросами состояния ресурса в секундах.",
+    "Set the delay between resource status checks in seconds."
+  ],
+  "kubernetes.core.k8s.wait_timeout": [
+    "Задайте время ожидания готовности ресурса в секундах.",
+    "Set the resource readiness timeout in seconds."
+  ],
+  "kubernetes.core.k8s.append_hash": [
+    "True добавляет хеш содержимого к имени ConfigMap или Secret.",
+    "True adds a content hash to the ConfigMap or Secret name."
+  ],
+  "kubernetes.core.k8s_scale.replicas": [
+    "Укажите целевое количество реплик.",
+    "Specify the target replica count."
+  ],
+  "kubernetes.core.k8s_scale.current_replicas": [
+    "Изменение масштаба выполняется при совпадении с указанным текущим числом реплик.",
+    "Scaling proceeds if the current replica count matches this value."
+  ],
+  "kubernetes.core.k8s_service.type": [
+    "ClusterIP даёт внутренний адрес, NodePort публикует порт на узлах, а LoadBalancer запрашивает балансировщик.",
+    "ClusterIP provides an internal address, NodePort exposes a node port, and LoadBalancer requests a load balancer."
+  ],
+  "kubernetes.core.k8s_log.tail_lines": [
+    "Укажите, сколько последних строк журнала получить.",
+    "Specify the number of lines to read from the end of the log."
+  ],
+  "kubernetes.core.k8s_log.previous": [
+    "True запрашивает журнал предыдущего экземпляра контейнера в поде.",
+    "True requests the log from the previous container instance in the pod."
+  ],
+  "kubernetes.core.k8s_cp.copy_timeout": [
+    "Задайте предельное время передачи в секундах.",
+    "Set the transfer timeout in seconds."
+  ],
+  "kubernetes.core.helm.history_max": [
+    "Укажите предельное число сохраняемых ревизий релиза.",
+    "Set the maximum number of release revisions to retain."
+  ],
+  "kubernetes.core.helm.release_values": [
+    "Передайте переопределения значений чарта в виде словаря YAML.",
+    "Supply chart value overrides as a YAML mapping."
+  ],
+  "kubernetes.core.helm.wait_for_jobs": [
+    "При ожидании готовности релиза True дополнительно ждёт завершения Jobs.",
+    "When waiting for release readiness, True also waits for Jobs to finish."
+  ],
+  "kubernetes.core.helm.cleanup_on_fail": [
+    "True удаляет новые ресурсы, созданные при неудачном обновлении релиза.",
+    "True removes resources newly created by a failed release upgrade."
+  ],
+  "community.docker.docker_compose_v2.pull": [
+    "Выберите, когда Compose должен загрузить образы сервисов.",
+    "Specify when Compose should pull service images."
+  ],
+  "community.docker.docker_compose_v2.build": [
+    "Выберите, должен ли Compose собирать образы сервисов из исходников.",
+    "Choose whether Compose should build service images from their sources."
+  ],
+  "community.docker.docker_compose_v2.recreate": [
+    "Укажите, когда Compose должен пересоздать существующие контейнеры.",
+    "Specify when Compose should recreate existing containers."
+  ],
+  "community.docker.docker_compose_v2.scale": [
+    "Передайте имена сервисов и требуемое число экземпляров каждого.",
+    "Map service names to their desired replica counts."
+  ],
+  "community.docker.docker_compose_v2.wait_timeout": [
+    "Укажите время ожидания запущенных или здоровых контейнеров в секундах.",
+    "Specify how many seconds to wait for containers to be running or healthy."
+  ],
+  "community.docker.docker_image_build.rebuild": [
+    "Выберите, нужно ли пересобирать уже существующий образ.",
+    "Choose whether a locally existing image should be rebuilt."
+  ],
+  "community.docker.docker_image_build.args": [
+    "Передайте имена и значения аргументов сборки Dockerfile.",
+    "Map Dockerfile build arguments to their values."
+  ],
+  "community.docker.docker_container_copy_into.mode_parse": [
+    "Выберите, как интерпретировать режим доступа mode перед копированием файла.",
+    "Choose how to interpret the file mode before copying."
+  ],
+  "community.docker.docker_container_exec.detach": [
+    "True запускает команду в фоне внутри контейнера.",
+    "True starts the command in the background inside the container."
+  ],
+  "community.docker.docker_volume.recreate": [
+    "Выберите, когда пересоздавать том при изменении его конфигурации.",
+    "Choose when a volume may be recreated after its configuration changes."
+  ],
+  "community.docker.docker_network.enable_ipv6": [
+    "True включает IPv6 для сети Docker.",
+    "True enables IPv6 for the Docker network."
+  ],
+  "ansible.windows.win_dns_record.ttl": [
+    "Укажите срок хранения DNS-записи в кэше в секундах.",
+    "Set the DNS record cache lifetime in seconds."
+  ],
+  "ansible.windows.win_dns_record.priority": [
+    "Укажите приоритет цели SRV. Меньшему числу соответствует более высокий приоритет.",
+    "Set the SRV target priority. A lower value has higher priority."
+  ],
+  "ansible.windows.win_environment.level": [
+    "Укажите область переменной окружения: сеанс процесса, пользователь или компьютер.",
+    "Select the environment variable scope: process, user, or machine."
+  ],
+  "ansible.windows.win_find.get_checksum": [
+    "True вычисляет контрольные суммы найденных файлов.",
+    "True calculates checksums for matching files."
+  ],
+  "ansible.windows.win_firewall.profiles": [
+    "Перечислите профили Windows Firewall, к которым применяется изменение.",
+    "List the Windows Firewall profiles the change applies to."
+  ],
+  "ansible.windows.win_powershell.error_action": [
+    "Выберите, как PowerShell обрабатывает ошибки выполнения скрипта.",
+    "Choose how PowerShell handles errors produced by the script."
+  ],
+  "ansible.windows.win_powershell.depth": [
+    "Укажите глубину сериализации объектов из результата и вывода.",
+    "Set the object serialization depth for the result and output."
+  ],
+  "ansible.windows.win_regedit.type": [
+    "Выберите тип значения реестра, например строку, DWORD или массив строк.",
+    "Choose the registry value type, such as a string, DWORD, or string array."
+  ],
+  "ansible.windows.win_stat.get_size": [
+    "True включает вычисление размера в результате stat для существующего пути.",
+    "True includes size calculation for an existing path in the stat result."
+  ],
+  "ansible.windows.win_updates.server_selection": [
+    "Выберите источник обновлений: обычные настройки Windows, управляемый сервер или Windows Update.",
+    "Choose the update source: the Windows default, the managed server, or Windows Update."
+  ],
+  "ansible.windows.win_updates.reboot_timeout": [
+    "Укажите время ожидания доступности Windows после перезапуска в секундах.",
+    "Set how many seconds to wait for Windows after a reboot."
+  ],
+  "ansible.windows.win_user.groups_action": [
+    "Выберите, добавить группы, удалить их из членства или заменить список групп.",
+    "Choose whether to add groups, remove memberships, or replace the membership list."
+  ]
+}

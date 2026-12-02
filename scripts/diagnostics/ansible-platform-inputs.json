@@ -1,0 +1,12 @@
+[
+  "src/main/ansible-arguments.ts",
+  "src/shared/ansible.ts",
+  "src/shared/ansible-platform-modules.json",
+  "src/shared/ansible-platform-meanings.json",
+  "scripts/diagnostics/ansible-platform-sources.py",
+  "scripts/diagnostics/ansible-platform-specs.py",
+  "scripts/diagnostics/check-ansible-windows.ps1",
+  "scripts/diagnostics/check-ansible-platform.py",
+  "scripts/diagnostics/ansible-platform-inputs.json",
+  "tests/e2e/ansible-collections.spec.ts"
+]

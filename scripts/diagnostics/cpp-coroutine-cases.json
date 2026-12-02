@@ -1,0 +1,111 @@
+{
+  "ordinary-return": {
+    "check": "completes(work(), 42, 2)",
+    "action": "Complete the coroutine with co_return"
+  },
+  "constexpr": {
+    "check": "completes(work(), 42)",
+    "action": "Remove constexpr from the coroutine"
+  },
+  "consteval": {
+    "check": "completes(work(), 42)",
+    "action": "Remove consteval from the coroutine"
+  },
+  "auto-result": {
+    "check": "completes(work(), 42)"
+  },
+  "c-varargs": {
+    "check": "completes(work(42), 42)"
+  },
+  "constructor": {
+    "check": "completes(Worker{}.work(), 42)"
+  },
+  "destructor": {
+    "check": "completes(Worker{}.close(), 42)"
+  },
+  "catch-suspension": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "unevaluated": {
+    "check": "completes(work(), 42)"
+  },
+  "global-await": {
+    "check": "completes(work(), 42)"
+  },
+  "missing-promise": {
+    "check": "completes(work(), 42)"
+  },
+  "nonclass-promise": {
+    "check": "completes(work(), 42)"
+  },
+  "incomplete-promise": {
+    "check": "completes(work(), 42)"
+  },
+  "both-returns": {
+    "check": "completes(work(), 42)"
+  },
+  "void-completion": {
+    "check": "completes(work(), 42)"
+  },
+  "value-completion": {
+    "check": "completes(work(), 42)"
+  },
+  "value-yield": {
+    "check": "[] { auto job = work(); job.handle.resume(); if (job.handle.done() || job.handle.promise().result != 10) return false; job.handle.resume(); return job.handle.done() && job.handle.promise().result == 42; }()"
+  },
+  "throwing-final": {
+    "check": "completes(work(), 42)",
+    "action": "Declare final_suspend noexcept"
+  },
+  "allocator-static": {
+    "check": "completes(work(), 42)",
+    "action": "Make the allocation failure handler static"
+  },
+  "missing-ready": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "missing-suspend": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "missing-resume": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "suspend-result": {
+    "check": "completes(work(), 42, 2)",
+    "action": "Return a suspension decision as bool"
+  },
+  "ready-result": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "allocator-throws": {
+    "check": "completes(work(), 42)",
+    "action": "Declare the nonthrowing frame allocator noexcept"
+  },
+  "allocator-params": {
+    "check": "completes(work(), 42)"
+  },
+  "transform-filter": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "await-void": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "suspend-parameters": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "suspend-handle-type": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "yield-awaitable": {
+    "check": "completes(work(), 42, 2)"
+  },
+  "initial-awaitable": {
+    "check": "completes(work(), 42)"
+  },
+  "return-object": {
+    "check": "completes(work(), 42)"
+  },
+  "unhandled-deleted": {
+    "check": "completes(work(), -77)"
+  }
+}

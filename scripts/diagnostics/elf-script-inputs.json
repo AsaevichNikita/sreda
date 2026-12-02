@@ -1,0 +1,17 @@
+[
+  "src/main/elf-linker-diagnostics.ts",
+  "src/shared/elf-linker-rules.ts",
+  "src/main/linker-diagnostics.ts",
+  "src/shared/linker-diagnostics.ts",
+  "src/main/project.ts",
+  "src/shared/types.ts",
+  "src/renderer/quick-fixes.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/main/cmake-link-diagnostics.ts",
+  "src/main/diagnostics.ts",
+  "tests/e2e/elf-script.spec.ts",
+  "scripts/diagnostics/elf-script-fixtures.ts",
+  "scripts/diagnostics/elf-script-cases.json",
+  "scripts/diagnostics/check-elf-scripts.ts",
+  "scripts/diagnostics/elf-script-inputs.json"
+]

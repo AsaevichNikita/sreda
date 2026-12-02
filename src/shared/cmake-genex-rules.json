@@ -1,0 +1,411 @@
+{
+  "genex-boolean": {
+    "operator": "IF|AND|OR|NOT",
+    "match": "must resolve to (?:either|exactly one)",
+    "title": [
+      "Условию нужно значение 0 или 1",
+      "The condition requires 0 or 1"
+    ],
+    "ru": "Условие IF и аргументы AND, OR и NOT принимают 0 или 1. Для константы запишите соответствующую цифру. Для переменного значения используйте $<BOOL:значение>, чтобы CMake преобразовал его при генерации.",
+    "en": "IF conditions and logical operands take 0 or 1. Write the corresponding digit for a constant. Wrap a computed value in $<BOOL:...> so CMake converts it during generation.",
+    "discussion": "https://stackoverflow.com/questions/34490294/what-does-configdebugrelease-mean-in-cmake",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#logical-operators"
+  },
+  "genex-conditional-head": {
+    "operator": "ON|OFF|TRUE|FALSE|YES|NO|Y|N",
+    "match": "not evaluate to a known",
+    "title": [
+      "Неверное условие перед двоеточием",
+      "Invalid conditional shorthand"
+    ],
+    "ru": "В записи $<условие:библиотека> условие должно вычислиться в 0 или 1. Используйте $<1:...> для включения или вложите $<BOOL:...> для вычисляемого значения.",
+    "en": "The condition before the colon must evaluate to 0 or 1. Use $<1:...> for unconditional inclusion or nest $<BOOL:...> for a computed condition.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#conditional-expressions"
+  },
+  "genex-compare-arity": {
+    "operator": "STREQUAL",
+    "match": "requires 2 comma separated parameters",
+    "title": [
+      "STREQUAL нужны две строки",
+      "STREQUAL needs two strings"
+    ],
+    "ru": "Укажите обе сравниваемые строки через запятую. Для сравнения с пустой строкой оставьте второе поле пустым после запятой.",
+    "en": "Separate the two strings with a comma. To compare with an empty string, keep the comma and leave the second field empty.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#primary-comparison-expressions"
+  },
+  "genex-not-arity": {
+    "operator": "NOT",
+    "match": "requires exactly one parameter",
+    "title": [
+      "NOT принимает одно условие",
+      "NOT takes one condition"
+    ],
+    "ru": "Передайте NOT один логический результат. Для нескольких условий сначала объедините их с помощью AND или OR.",
+    "en": "Pass one Boolean result to NOT. Combine several conditions with AND or OR before negating the result.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#logical-operators"
+  },
+  "genex-equal-integer": {
+    "operator": "EQUAL",
+    "match": "not a valid integer",
+    "title": [
+      "EQUAL ожидает целые числа",
+      "EQUAL expects integers"
+    ],
+    "ru": "Для числового равенства оба операнда EQUAL должны обозначать целые числа. Для сравнения текстовых меток используйте STREQUAL.",
+    "en": "Both EQUAL operands must represent integers. Use STREQUAL when comparing text labels.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#primary-comparison-expressions"
+  },
+  "genex-config-name": {
+    "operator": "CONFIG",
+    "match": "syntax not recognized",
+    "title": [
+      "Недопустимое имя конфигурации",
+      "Invalid configuration name"
+    ],
+    "ru": "Проверьте имя после CONFIG. Для нескольких конфигураций укажите отдельные имена через запятую, например $<CONFIG:Debug,Release>.",
+    "en": "Check the spelling after CONFIG. Supply multiple configuration names separated by commas, as in $<CONFIG:Debug,Release>.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#configuration-expressions"
+  },
+  "genex-compile-in-link": {
+    "operator": "COMPILE_LANGUAGE|COMPILE_LANG_AND_ID",
+    "match": "may only be used",
+    "title": [
+      "Условие компиляции использовано при компоновке",
+      "Compile-language condition used during linking"
+    ],
+    "ru": "Библиотеки цели выбираются для шага компоновки. Укажите LINK_LANGUAGE для проверки языка компоновки или LINK_LANG_AND_ID для одновременной проверки языка и компилятора. Параметры компиляции можно задать через target_compile_options.",
+    "en": "Library selection runs in the link context. Use LINK_LANGUAGE to test the link language or LINK_LANG_AND_ID to test both language and compiler. Apply compile options with target_compile_options.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#toolchain-and-language-expressions"
+  },
+  "genex-unknown-target": {
+    "operator": "TARGET_(?:FILE(?:_\\w+)?|PROPERTY|OBJECTS|RUNTIME_DLLS|LINKER_FILE(?:_\\w+)?)",
+    "match": "^(?:No target \"|Target \".+\" not found)",
+    "title": [
+      "Не найдена цель внутри выражения",
+      "Target inside the expression was not found"
+    ],
+    "ru": "Сверьте имя цели с add_library или add_executable. Если цель предоставляет пакет, проверьте, выполнился ли find_package в области, где это имя доступно.",
+    "en": "Check the target name against add_library or add_executable. For a package target, check that find_package ran in a scope where the target is visible.",
+    "discussion": "https://stackoverflow.com/questions/64084656/cmake-cant-find-the-external-libraries-when-subdirectory-is-used-to-build-depen",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-property-arity": {
+    "operator": "TARGET_PROPERTY",
+    "match": "requires one or two parameters",
+    "title": [
+      "У TARGET_PROPERTY лишние аргументы",
+      "Invalid TARGET_PROPERTY argument count"
+    ],
+    "ru": "Для свойства текущей цели укажите имя свойства. Для другой цели укажите цель и имя свойства через одну запятую. Несколько свойств считываются отдельными выражениями.",
+    "en": "Supply the property name for the current target, or a target and property name separated by a comma. Read multiple properties with separate expressions.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-property-name": {
+    "operator": "TARGET_PROPERTY",
+    "match": "non-empty property name|Property name not supported",
+    "title": [
+      "Проверьте имя свойства цели",
+      "Check the target property name"
+    ],
+    "ru": "После имени цели укажите непустое имя свойства, например OUTPUT_NAME. Проверьте пробелы и значение переменной, из которой подставляется имя.",
+    "en": "Supply a nonempty property name such as OUTPUT_NAME after the target. Check for spaces and for variables expanding to an empty name.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-target-file-kind": {
+    "operator": "TARGET_FILE(?:_\\w+)?",
+    "match": "is not an executable or library",
+    "title": [
+      "У цели нет файла исполняемой программы или библиотеки",
+      "The target has no executable or library file"
+    ],
+    "ru": "TARGET_FILE возвращает путь к построенной программе или библиотеке. У пользовательской или интерфейсной цели может не быть такого файла. Выберите цель, которая его создаёт.",
+    "en": "TARGET_FILE returns the path to a built executable or library. Custom and interface targets may have no such artifact. Refer to the target that creates the file.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-self-link-language": {
+    "operator": "TARGET_LINKER_FILE(?:_\\w+)?",
+    "match": "require the linker language may not be used while evaluating link libraries",
+    "title": [
+      "Выбор библиотек зависит от ещё не определённого языка компоновки",
+      "Library selection depends on the unresolved link language"
+    ],
+    "ru": "CMake выбирает язык компоновки по составу цели и её зависимостям. Уберите из выбора этих зависимостей выражение, которому уже нужен язык компоновки этой цели. Локальную библиотеку обычно можно передать по имени цели.",
+    "en": "CMake determines the link language from a target and its dependencies. Avoid selecting those dependencies using an expression that already requires that target's link language. An in-tree library can usually be linked by target name.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#toolchain-and-language-expressions"
+  },
+  "genex-objects-kind": {
+    "operator": "TARGET_OBJECTS",
+    "match": "not one of the allowed target types",
+    "title": [
+      "У этой цели нельзя запросить объектные файлы",
+      "This target cannot supply object files"
+    ],
+    "ru": "Проверьте тип цели в TARGET_OBJECTS. Для повторного использования скомпилированных объектов создайте библиотеку OBJECT или выберите подходящую цель, у которой есть объектные файлы.",
+    "en": "Check the target kind passed to TARGET_OBJECTS. To reuse compiled objects, define an OBJECT library or select an eligible target that provides object files.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-runtime-dlls-kind": {
+    "operator": "TARGET_RUNTIME_DLLS",
+    "match": "not one of the allowed target types",
+    "title": [
+      "Список DLL запрошен у неподходящей цели",
+      "Cannot collect runtime DLLs from this target"
+    ],
+    "ru": "TARGET_RUNTIME_DLLS перечисляет зависимости времени выполнения для EXECUTABLE, SHARED и MODULE. Для упаковки приложения запросите список у самого приложения.",
+    "en": "TARGET_RUNTIME_DLLS collects runtime dependencies of EXECUTABLE, SHARED and MODULE targets. When packaging an application, query the executable target.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-soname-platform": {
+    "operator": "TARGET_SONAME_FILE(?:_\\w+)?",
+    "match": "not allowed for DLL target platforms",
+    "title": [
+      "На этой платформе у DLL нет SONAME",
+      "This DLL platform has no SONAME artifact"
+    ],
+    "ru": "TARGET_SONAME_FILE используется на платформах с SONAME. Для самой библиотеки используйте TARGET_FILE, для её файла компоновки проверьте TARGET_LINKER_FILE.",
+    "en": "Use TARGET_SONAME_FILE on platforms with SONAME artifacts. Use TARGET_FILE for the actual library and check TARGET_LINKER_FILE when you need its link-time artifact.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-bundle-target": {
+    "operator": "TARGET_BUNDLE_(?:DIR|CONTENT_DIR)(?:_NAME)?",
+    "match": "allowed only for Bundle targets",
+    "title": [
+      "Цель не создаёт пакет приложения",
+      "The target does not produce a bundle"
+    ],
+    "ru": "Выражение запрашивает каталог пакета приложения или фреймворка. Для обычной библиотеки получите файл через TARGET_FILE или его каталог через TARGET_FILE_DIR.",
+    "en": "This expression requests a bundle directory. Use TARGET_FILE for an ordinary library artifact or TARGET_FILE_DIR for its directory.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  },
+  "genex-list-operation": {
+    "operator": "LIST",
+    "match": "^[\\w]+: invalid option",
+    "title": [
+      "Неизвестная операция LIST",
+      "Unknown LIST operation"
+    ],
+    "ru": "Сразу после LIST: укажите операцию, например GET, JOIN или REVERSE. Проверьте порядок букв и наличие операции в используемой версии CMake.",
+    "en": "Put the operation immediately after LIST:, for example GET, JOIN or REVERSE. Check its spelling and availability in your CMake version.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-list-range": {
+    "operator": "LIST",
+    "match": "(?:begin )?index: -?\\d+ (?:is )?out of range",
+    "title": [
+      "Индекс выходит за границы списка",
+      "List index outside its bounds"
+    ],
+    "ru": "Сообщение показывает допустимый диапазон для текущего списка и операции. Проверьте размер после раскрытия выражения. В GET индекс 0 указывает на первый элемент, а -1 — на последний непустого списка.",
+    "en": "The message reports the range allowed for this list and operation. Check the size after expansion. In GET, 0 selects the first element and -1 the last element of a nonempty list.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-list-index-integer": {
+    "operator": "LIST",
+    "match": "not a valid index",
+    "title": [
+      "Индекс списка должен быть целым",
+      "A list index must be an integer"
+    ],
+    "ru": "Для последнего элемента непустого списка запишите -1. Для поиска по значению сначала получите позицию через LIST:FIND и проверьте результат.",
+    "en": "Use -1 for the last element of a nonempty list. To locate a value, obtain its position with LIST:FIND and check the result.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-sublist-length": {
+    "operator": "LIST",
+    "match": "length: -?\\d+ should be -1 or greater",
+    "title": [
+      "Недопустимая длина подсписка",
+      "Invalid sublist length"
+    ],
+    "ru": "Укажите неотрицательную длину или -1, чтобы взять все элементы от начальной позиции до конца списка.",
+    "en": "Use a nonnegative length or -1 to take all remaining elements from the start position.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-filter-mode": {
+    "operator": "FILTER|LIST",
+    "match": "(?:must be|must be either) (?:either )?INCLUDE or EXCLUDE",
+    "title": [
+      "Выберите режим фильтра списка",
+      "Choose a list filter mode"
+    ],
+    "ru": "INCLUDE сохраняет совпавшие с регулярным выражением элементы, EXCLUDE убирает их. Укажите один из этих режимов перед шаблоном.",
+    "en": "INCLUDE keeps elements matching the regular expression and EXCLUDE removes them. Supply one of these modes before the pattern.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-filter-pattern": {
+    "operator": "FILTER|LIST",
+    "match": "failed to compile regex",
+    "title": [
+      "CMake не смог разобрать регулярное выражение фильтра",
+      "Invalid regular expression in the filter"
+    ],
+    "ru": "Проверьте парность скобок, символьные классы и экранирование в шаблоне. Для выбора точного имени можно ограничить шаблон началом и концом строки.",
+    "en": "Check paired brackets, character classes and escaping in the pattern. Anchor the pattern at the beginning and end to select an exact name.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-transform-action": {
+    "operator": "LIST",
+    "match": "sub-command TRANSFORM, .+ invalid action",
+    "title": [
+      "Неизвестное действие TRANSFORM",
+      "Unknown TRANSFORM action"
+    ],
+    "ru": "Выберите действие преобразования, например TOLOWER, STRIP или REPLACE. После действия укажите его аргументы, затем при необходимости селектор элементов.",
+    "en": "Choose a transformation such as TOLOWER, STRIP or REPLACE. Follow the action with its arguments and an optional element selector.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-transform-selector": {
+    "operator": "LIST",
+    "match": "sub-command TRANSFORM, .+unexpected argument",
+    "title": [
+      "Проверьте аргументы после TRANSFORM",
+      "Unexpected arguments to TRANSFORM"
+    ],
+    "ru": "После аргументов действия можно ограничить обработку селектором AT, FOR или REGEX. Убедитесь, что селектор указан после всех аргументов выбранного действия.",
+    "en": "After the action's arguments, an optional AT, FOR or REGEX selector restricts which elements are transformed. Check the selector's position after the action-specific arguments.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-transform-step": {
+    "operator": "LIST",
+    "match": "selector FOR expects positive numeric value for <step>",
+    "title": [
+      "Шаг селектора FOR должен быть положительным",
+      "FOR selection requires a positive step"
+    ],
+    "ru": "Задайте положительный целый шаг между индексами. Для последовательной обработки соседних элементов подходит шаг 1.",
+    "en": "Supply a positive integer increment between selected indices. Use 1 for consecutive elements.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-sort-comparison": {
+    "operator": "LIST",
+    "match": "invalid COMPARE option",
+    "title": [
+      "Неизвестный способ сравнения LIST:SORT",
+      "Unknown LIST:SORT comparison"
+    ],
+    "ru": "COMPARE принимает STRING, FILE_BASENAME или NATURAL. При NATURAL числовые части имён сортируются по величине.",
+    "en": "Set COMPARE to STRING, FILE_BASENAME or NATURAL. NATURAL compares numeric portions of names by value.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-sort-order": {
+    "operator": "LIST",
+    "match": "invalid ORDER option",
+    "title": [
+      "Неизвестный порядок сортировки",
+      "Unknown sort order"
+    ],
+    "ru": "Для ORDER укажите ASCENDING или DESCENDING. Это значение определяет направление сортировки списка.",
+    "en": "Set ORDER to ASCENDING or DESCENDING to choose the sort direction.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-sort-case": {
+    "operator": "LIST",
+    "match": "invalid CASE option",
+    "title": [
+      "Неизвестный режим сравнения регистра",
+      "Unknown case comparison mode"
+    ],
+    "ru": "CASE принимает SENSITIVE или INSENSITIVE. Выбор определяет, считаются ли прописные и строчные буквы различными при сортировке.",
+    "en": "Set CASE to SENSITIVE or INSENSITIVE to control whether sort comparisons distinguish letter case.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-sort-repeat": {
+    "operator": "LIST",
+    "match": "sub-command SORT, \\w+ option has been specified multiple times",
+    "title": [
+      "Настройка сортировки задана дважды",
+      "Repeated sort option"
+    ],
+    "ru": "Укажите COMPARE, CASE и ORDER максимум по одному разу. Если повторения задают разные значения, выберите нужное для этого списка.",
+    "en": "Specify COMPARE, CASE and ORDER at most once each. Choose the intended value when repetitions disagree.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-sort-key": {
+    "operator": "LIST",
+    "match": "sub-command SORT, option .+ is invalid",
+    "title": [
+      "Неизвестная настройка сортировки",
+      "Unknown sort setting"
+    ],
+    "ru": "Укажите настройку SORT в виде COMPARE:значение, CASE:значение или ORDER:значение.",
+    "en": "Write each SORT setting as COMPARE:value, CASE:value or ORDER:value.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#list-expressions"
+  },
+  "genex-path-operation": {
+    "operator": "PATH",
+    "match": "^[\\w]+: invalid option",
+    "title": [
+      "Неизвестная операция над путём",
+      "Unknown path operation"
+    ],
+    "ru": "Проверьте имя операции после PATH:. Например, GET_FILENAME извлекает последний компонент, а GET_STEM — имя без расширения.",
+    "en": "Check the operation after PATH:. GET_FILENAME returns the last path component and GET_STEM extracts its stem.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#path-expressions"
+  },
+  "genex-path-stem": {
+    "operator": "PATH",
+    "match": "\\$<PATH:GET_(?:STEM|EXTENSION)> expression requires exactly one parameter",
+    "title": [
+      "Проверьте аргументы для извлечения части пути",
+      "Check the path component arguments"
+    ],
+    "ru": "После GET_STEM или GET_EXTENSION укажите путь. Чтобы учитывать только последнее расширение, перед путём поместите ключ LAST_ONLY.",
+    "en": "Pass the path after GET_STEM or GET_EXTENSION. Insert LAST_ONLY before the path to select just the final extension.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#path-expressions"
+  },
+  "genex-path-normalize": {
+    "operator": "PATH",
+    "match": "\\$<PATH:(?:CMAKE_PATH|NATIVE_PATH)> expression requires exactly one parameter",
+    "title": [
+      "Проверьте параметры преобразования пути",
+      "Check the path conversion parameters"
+    ],
+    "ru": "При преобразовании пути необязательный ключ NORMALIZE ставится перед путём. Проверьте его написание и количество аргументов.",
+    "en": "Place the optional NORMALIZE keyword before the path to normalize during conversion. Check its spelling and the argument count.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#path-expressions"
+  },
+  "genex-path-base": {
+    "operator": "PATH",
+    "match": "\\$<PATH:RELATIVE_PATH> expression requires exactly two parameters",
+    "title": [
+      "Не указан базовый каталог для относительного пути",
+      "Relative path needs a base directory"
+    ],
+    "ru": "После RELATIVE_PATH передайте исходный путь и базовый каталог через запятую. CMake вычислит путь относительно этого каталога.",
+    "en": "Pass the input path and base directory separated by a comma. CMake computes the path relative to that directory.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#path-expressions"
+  },
+  "genex-shell-absolute": {
+    "operator": "SHELL_PATH",
+    "match": "not an absolute path",
+    "title": [
+      "SHELL_PATH требует абсолютный путь",
+      "SHELL_PATH requires an absolute path"
+    ],
+    "ru": "Сначала вычислите абсолютный путь относительно нужного исходного каталога или каталога сборки. Затем передайте результат в SHELL_PATH для преобразования в форму командной оболочки.",
+    "en": "Resolve the path against the intended source or build directory first. Pass the absolute result to SHELL_PATH for shell-specific formatting.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#path-expressions"
+  },
+  "genex-unknown-feature": {
+    "operator": "COMPILE_FEATURES",
+    "match": "specified unknown feature",
+    "title": [
+      "Неизвестная возможность компилятора",
+      "Unknown compiler feature"
+    ],
+    "ru": "Проверьте имя возможности в перечне известных CMake возможностей выбранного языка. Например, c_std_11 обозначает стандарт C11, а cxx_std_20 — C++20.",
+    "en": "Check the feature name against CMake's known features for the selected language. For example, c_std_11 designates C11 and cxx_std_20 designates C++20.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#toolchain-and-language-expressions"
+  },
+  "genex-policy-context": {
+    "operator": "TARGET_POLICY",
+    "match": "may only be used with a limited number of policies",
+    "title": [
+      "Политику нельзя проверить через TARGET_POLICY",
+      "Policy unavailable through TARGET_POLICY"
+    ],
+    "ru": "TARGET_POLICY поддерживает определённый набор политик, перечисленный CMake в ошибке. Для доступности произвольной политики используйте if(POLICY CMP...) при конфигурации.",
+    "en": "TARGET_POLICY supports the policies listed in this diagnostic. Use if(POLICY CMP...) during configuration to check whether another policy exists.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#target-dependent-expressions"
+  }
+}

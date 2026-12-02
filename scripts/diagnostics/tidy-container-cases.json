@@ -1,0 +1,169 @@
+{
+  "bugprone-inaccurate-erase": {
+    "check": "remaining({2,1,2,3}) == 2 && remaining({1}) == 1",
+    "action": "insert ', v.end()'"
+  },
+  "bugprone-missing-end-comparison": {
+    "check": "!trial()",
+    "action": "result of standard algorithm used as 'bool'; did you mean to compare with the end iterator?"
+  },
+  "bugprone-dangling-handle": {
+    "check": "length() == 15",
+    "action": "Keep the string alive while its view is used"
+  },
+  "bugprone-return-const-ref-from-parameter": {
+    "check": "echo(std::string(\"ok\")) == \"ok\""
+  },
+  "bugprone-incorrect-enable-shared-from-this": {
+    "check": "owns()",
+    "action": "insert 'public '"
+  },
+  "bugprone-bool-pointer-implicit-conversion": {
+    "check": "!enabled(nullptr) && !trial()",
+    "action": "Check the pointer and its boolean value"
+  },
+  "bugprone-stringview-nullptr": {
+    "check": "blank().empty()",
+    "action": "change 'nullptr' to '{}'"
+  },
+  "bugprone-suspicious-stringview-data-usage": {
+    "check": "own(std::string_view(\"abcdef\", 3)) == \"abc\"",
+    "action": "Copy exactly the characters in the view"
+  },
+  "bugprone-unintended-char-ostream-output": {
+    "check": "number(65) == \"65\"",
+    "action": "change 'n' to 'static_cast<unsigned int>(n)'"
+  },
+  "bugprone-unique-ptr-array-mismatch": {
+    "check": "first() == 7",
+    "action": "Use array ownership and read the first element"
+  },
+  "bugprone-shared-ptr-array-mismatch": {
+    "check": "first() == 7",
+    "action": "insert '[]'"
+  },
+  "bugprone-move-forwarding-reference": {
+    "check": "trial()",
+    "action": "change 'std::move' to 'std::forward<T>'"
+  },
+  "bugprone-copy-constructor-init": {
+    "check": "trial() == 9",
+    "action": "insert ' : Base(other) '"
+  },
+  "performance-inefficient-algorithm": {
+    "check": "[] { const int raw[]{2,3,5}; std::set<int> keys{2,3,5}; for (int i=0;i<7;++i) if (has(keys,i) != (std::count(raw,raw+3,i) != 0)) return false; return true; }()",
+    "action": "change 'std::find(keys.begin(), keys.end(), k)' to 'keys.find(k)'"
+  },
+  "performance-string-view-conversions": {
+    "check": "[] { std::string owner = \"abc\"; return run(owner) == 3 && run({}) == 0; }()",
+    "action": "change 'std::string(v)' to 'v'"
+  },
+  "performance-avoid-endl": {
+    "check": "line() == \"7\\n\"",
+    "action": "change 'std::endl' to ''\\n''"
+  },
+  "performance-move-const-arg": {
+    "check": "own({1,\"abc\"}) == \"abc\"",
+    "action": "std::move of the const expression has no effect; remove std::move()"
+  },
+  "performance-prefer-single-char-overloads": {
+    "check": "spot(\"ax\") == 1",
+    "action": "change '\"x\"' to ''x''"
+  },
+  "performance-unnecessary-copy-initialization": {
+    "check": "length(\"abc\") == 3",
+    "action": "insert '&'"
+  },
+  "performance-unnecessary-value-param": {
+    "check": "width(\"abc\") == 3",
+    "action": "insert '&'"
+  },
+  "performance-for-range-copy": {
+    "check": "count({\"ab\",\"c\"}) == 3",
+    "action": "use reference type 'const std::string &' to prevent copying"
+  },
+  "readability-container-contains": {
+    "check": "has({3},3) && !has({3},2)",
+    "action": "use 'contains' to check for membership"
+  },
+  "readability-container-data-pointer": {
+    "check": "[] { std::vector<int> v{3}; return raw(v) == v.data(); }()",
+    "action": "change '&v[0]' to 'v.data()'"
+  },
+  "readability-container-size-empty": {
+    "check": "blank({}) && !blank({7})",
+    "action": "change 'v.size() == 0' to 'v.empty()'"
+  },
+  "readability-delete-null-pointer": {
+    "check": "trial()",
+    "action": "remove 'if (p)'"
+  },
+  "readability-redundant-smartptr-get": {
+    "check": "read(std::make_unique<int>(7)) == 7",
+    "action": "change 'p.get()' to 'p'"
+  },
+  "modernize-make-unique": {
+    "check": "*number() == 7",
+    "action": "use std::make_unique instead"
+  },
+  "modernize-make-shared": {
+    "check": "*number() == 7",
+    "action": "use std::make_shared instead"
+  },
+  "modernize-use-emplace": {
+    "check": "width() == 4",
+    "action": "use emplace_back instead of push_back"
+  },
+  "readability-ambiguous-smartptr-reset-call": {
+    "check": "run()",
+    "action": "Reset the object's state and keep ownership",
+    "selectActionRu": "Сбросить состояние объекта и сохранить владение"
+  },
+  "bugprone-pointer-arithmetic-on-polymorphic-object": {
+    "check": "trial() == 7"
+  },
+  "bugprone-casting-through-void": {
+    "check": "[] { Both b; return right(&b) == static_cast<Right*>(&b) && right(&b)->b == 7; }()"
+  },
+  "bugprone-multi-level-implicit-pointer-conversion": {
+    "check": "trial()"
+  },
+  "bugprone-copy-constructor-mutates-argument": {
+    "check": "trial()"
+  },
+  "bugprone-capturing-this-in-member-variable": {
+    "check": "[] { std::function<int()> test=trial; return test()==7; }()"
+  },
+  "performance-move-constructor-init": {
+    "check": "trial()",
+    "action": "Move the member into the new object"
+  },
+  "bugprone-bitwise-pointer-cast": {
+    "check": "bits(1.0f) == 0x3f800000u"
+  },
+  "bugprone-suspicious-memory-comparison": {
+    "check": "[] { Pair a{'X',7},b{a}; char tag='X'; return same(a,b) && !same(a,{'X',9}) && std::memcmp(&a.tag,&tag,1)==0; }()"
+  },
+  "bugprone-too-small-loop-variable": {
+    "check": "count(std::vector<int>(40000,1)) == 40000",
+    "action": "Use the container's size type for the index"
+  },
+  "bugprone-derived-method-shadowing-base-method": {
+    "check": "value(Derived{}) == 7"
+  },
+  "bugprone-forwarding-reference-overload": {
+    "check": "[] { Key x; Key copy(x); static_assert(std::is_copy_constructible_v<Key>); return copy.n==7 && Key(0).n==0; }()"
+  },
+  "bugprone-signed-char-misuse": {
+    "check": "index(static_cast<signed char>(-1)) == 255 && sizeof(std::byte)==1"
+  },
+  "bugprone-compare-pointer-to-member-virtual-function": {
+    "check": "is_reader(&Base::read) && !is_reader(nullptr)"
+  },
+  "bugprone-multiple-statement-macro": {
+    "check": "total(false)==0 && total(true)==2"
+  },
+  "bugprone-macro-repeated-side-effects": {
+    "check": "total(2)==6"
+  }
+}

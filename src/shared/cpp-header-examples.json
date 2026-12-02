@@ -1,0 +1,529 @@
+{
+  "different_language_linkage": [
+    {
+      "id": "conflicting-language-linkage",
+      "ru": "У объявлений одной функции разное языковое связывание. Укажите одно и то же связывание в заголовке и определении.",
+      "en": "Declarations of this function specify different language linkage. Use the same linkage in its header and definition.",
+      "before": "extern \"C\" int convert(int);\nextern \"C++\" int convert(int);",
+      "after": "extern \"C\" int convert(int);\nextern \"C\" int convert(int);",
+      "section": "dcl.link"
+    }
+  ],
+  "language_linkage_spec_unknown": [
+    {
+      "id": "unknown-linkage-language",
+      "ru": "В кавычках после extern указывается язык связывания. Для интерфейса C++ напишите \"C++\", для интерфейса C — \"C\".",
+      "en": "The string after extern selects language linkage. Use \"C++\" for a C++ interface or \"C\" for a C interface.",
+      "before": "extern \"Cpp\" int read_value();",
+      "after": "extern \"C++\" int read_value();",
+      "section": "dcl.link"
+    }
+  ],
+  "conflicting_types": [
+    {
+      "id": "c-linkage-overloaded",
+      "linePattern": "^\\s*extern\\s+\"C\"\\s+[^;{}]+\\(",
+      "ru": "У функций со связыванием C совпало внешнее имя. Если нужны обе сигнатуры, дайте функциям отдельные имена или используйте перегрузку со связыванием C++.",
+      "en": "These C-linkage functions share one external name. Give each signature its own name or provide C++ overloads.",
+      "before": "extern \"C\" int read_value(int);\nextern \"C\" int read_value(double);",
+      "after": "extern \"C\" int read_int(int);\nextern \"C\" int read_double(double);",
+      "section": "dcl.link"
+    }
+  ],
+  "template_linkage": [
+    {
+      "id": "template-c-linkage",
+      "linePattern": "^\\s*template\\s*<\\s*[^>\\s]",
+      "ru": "Шаблону требуется связывание C++. Вынесите его за границу блока extern \"C\". Обёртка для вызова из C может остаться в блоке.",
+      "en": "A template requires C++ linkage. Move it outside the extern \"C\" block. A wrapper callable from C can stay inside.",
+      "before": "extern \"C\" {\ntemplate <class T> T id(T x) {\n  return x;\n}\n}",
+      "after": "template <class T> T id(T x) {\n  return x;\n}",
+      "section": "temp.pre",
+      "discussion": "https://stackoverflow.com/questions/12369632/error-c2894-templates-cannot-be-declared-to-have-c-linkage"
+    },
+    {
+      "id": "template-specialization-c-linkage",
+      "linePattern": "^\\s*template\\s*<\\s*>",
+      "ru": "Явная специализация шаблона функции попала в блок extern \"C\". Вынесите её из блока. Для определения специализации в общем заголовке укажите inline.",
+      "en": "Move the explicit function template specialization out of the extern \"C\" block. Mark its definition inline if it lives in a shared header.",
+      "before": "template <class T> T id(T x) {\n  return x;\n}\nextern \"C\" {\ntemplate <> int id(int x) {\n  return x + 1;\n}\n}",
+      "after": "template <class T> T id(T x) {\n  return x;\n}\ntemplate <> inline int id(int x) {\n  return x + 1;\n}",
+      "section": "temp.expl.spec"
+    }
+  ],
+  "expected_unqualified_id": [
+    {
+      "id": "block-language-linkage",
+      "linePattern": "^\\s*extern\\s+\"(?:C|C\\+\\+)\"",
+      "ru": "Спецификация языкового связывания должна находиться в области пространства имён. Перенесите extern \"C\" перед функцией, которая вызывает объявленный символ.",
+      "en": "A language linkage specification belongs at namespace scope. Move the extern \"C\" declaration above the calling function.",
+      "before": "inline int call() {\n  extern \"C\" int get();\n  return get();\n}",
+      "after": "extern \"C\" int get();\ninline int call() {\n  return get();\n}",
+      "section": "dcl.link"
+    },
+    {
+      "id": "unnamed-type-alias",
+      "linePattern": "^\\s*using\\s*=",
+      "ru": "У псевдонима типа пропущено имя. В записи using оно ставится между using и знаком равенства.",
+      "en": "The alias declaration is missing its name. Put an identifier between using and the equals sign.",
+      "before": "using = int;",
+      "after": "using Count = int;",
+      "section": "dcl.typedef"
+    }
+  ],
+  "static_non_static": [
+    {
+      "id": "internal-after-external",
+      "ru": "Первое объявление даёт функции внешнее связывание, а последующее static задаёт внутреннее. Выберите связывание и согласуйте объявления. При внутреннем связывании каждый исходный файл получит свою функцию.",
+      "en": "The first declaration gives the function external linkage and the later static declaration requests internal linkage. Use consistent declarations. Internal linkage gives each translation unit its own function.",
+      "before": "int value();\nstatic int value() {\n  return 42;\n}",
+      "after": "static inline int value();\nstatic inline int value() {\n  return 42;\n}\nstatic inline int read_header() {\n  return value();\n}",
+      "section": "basic.link"
+    }
+  ],
+  "block_extern_cant_init": [
+    {
+      "id": "extern-initializer-block",
+      "ru": "Локальное объявление extern ссылается на объект с определением в другом месте. Перенесите инициализатор к определению или уберите extern, если нужна локальная переменная.",
+      "en": "A block-scope extern declaration refers to an object defined elsewhere. Initialize the object at its definition, or remove extern if a local variable is intended.",
+      "before": "inline int read() {\n  extern int n = 42;\n  return n;\n}",
+      "after": "inline int read() {\n  int n = 42;\n  return n;\n}",
+      "section": "dcl.stc"
+    }
+  ],
+  "function_definition_not_allowed": [
+    {
+      "id": "function-definition-block",
+      "ru": "Определение именованной функции нельзя вложить в другую функцию. Вынесите определение наружу или используйте локальную лямбду.",
+      "en": "A named function definition cannot be nested inside another function. Move it to namespace scope or use a local lambda.",
+      "before": "inline int f() {\n  int g() {\n    return 42;\n  }\n  return g();\n}",
+      "after": "inline int g() {\n  return 42;\n}\ninline int f() {\n  return g();\n}",
+      "section": "dcl.fct.def.general"
+    }
+  ],
+  "namespace_nonnamespace_scope": [
+    {
+      "id": "namespace-definition-block",
+      "ru": "Определение namespace допустимо на верхнем уровне или внутри другого пространства имён. Перенесите блок за пределы функции.",
+      "en": "Define a namespace at global scope or inside another namespace. Move the whole namespace block outside the function.",
+      "before": "inline int f() {\n  namespace cfg {\n  int v = 42;\n  }\n  return cfg::v;\n}",
+      "after": "namespace cfg {\ninline int v = 42;\n}\ninline int f() {\n  return cfg::v;\n}",
+      "section": "namespace.def"
+    }
+  ],
+  "expected_namespace_name": [
+    {
+      "id": "namespace-alias-nontarget",
+      "linePattern": "^\\s*namespace\\s+\\w+\\s*=",
+      "ru": "Справа от знака равенства в псевдониме namespace должно стоять пространство имён. Для сокращённого имени типа используйте using.",
+      "en": "A namespace alias must designate a namespace. To give a type a shorter name, declare a type alias with using.",
+      "before": "struct Device {\n  static constexpr int value = 42;\n};\nnamespace D = Device;",
+      "after": "struct Device {\n  static constexpr int value = 42;\n};\nusing D = Device;",
+      "section": "namespace.alias"
+    },
+    {
+      "id": "using-namespace-names-type",
+      "linePattern": "^\\s*using\\s+namespace\\b",
+      "ru": "После using namespace требуется имя пространства имён. Для типа используйте его имя с :: или введите псевдоним типа через using.",
+      "en": "A using namespace directive must name a namespace. Qualify members of a type with :: or introduce a type alias with using.",
+      "before": "struct Data {\n  static constexpr int n = 42;\n};\nusing namespace Data;",
+      "after": "struct Data {\n  static constexpr int n = 42;\n};\nusing Current = Data;",
+      "section": "namespace.udir"
+    }
+  ],
+  "no_member": [
+    {
+      "id": "namespace-qualified-unknown",
+      "message": "in namespace '",
+      "ru": "В указанном пространстве имён нет видимого объявления с таким именем. Сверьте имя после :: и проверьте, что нужный заголовок включён до обращения.",
+      "en": "Qualified lookup found no declaration with this name in the namespace. Check the spelling after :: and include the declaring header before use.",
+      "before": "namespace cfg {\ninline int answer = 42;\n}\ninline int get() {\n  return cfg::missing;\n}",
+      "after": "namespace cfg {\ninline int answer = 42;\n}\ninline int get() {\n  return cfg::answer;\n}",
+      "section": "basic.lookup.qual"
+    }
+  ],
+  "inline_namespace_mismatch": [
+    {
+      "id": "inline-namespace-reopen",
+      "ru": "Первое определение пространства имён определяет, будет ли оно inline. Если нужен inline namespace, поставьте inline при первом определении.",
+      "en": "The initial namespace definition determines whether it is inline. Put inline on the initial definition if inline namespace lookup is intended.",
+      "before": "namespace api {\nnamespace v1 {\ninline int n = 42;\n}\ninline namespace v1 {}\n} // namespace api",
+      "after": "namespace api {\ninline namespace v1 {\ninline int n = 42;\n}\ninline namespace v1 {}\n} // namespace api",
+      "section": "namespace.def"
+    }
+  ],
+  "inline_nested_namespace_definition": [
+    {
+      "id": "nested-inline-first",
+      "ru": "В записи вложенного пространства имён inline перед namespace относится ко всему определению и здесь недопустим. Выделите вложенное пространство и поставьте inline у нужного имени.",
+      "en": "In a nested namespace definition, leading inline is invalid. Split the definition and mark the intended inner namespace inline.",
+      "before": "inline namespace api::v1 {\ninline int n = 42;\n}",
+      "after": "namespace api {\ninline namespace v1 {\ninline int n = 42;\n}\n} // namespace api",
+      "section": "namespace.def"
+    }
+  ],
+  "using_namespace_in_class": [
+    {
+      "id": "using-namespace-in-class",
+      "ru": "Директива using namespace недопустима в теле класса. Уберите директиву и укажите пространство имён у используемых из неё символов.",
+      "en": "A using namespace directive cannot appear in a class. Remove the directive and qualify names that relied on it.",
+      "before": "namespace util {\ninline constexpr int n = 42;\n}\nstruct A {\n  using namespace util;\n  static constexpr int value = n;\n};",
+      "after": "namespace util {\ninline constexpr int n = 42;\n}\nstruct A {\n  static constexpr int value = util::n;\n};",
+      "section": "namespace.udir"
+    }
+  ],
+  "using_decl_can_not_refer_to_namespace": [
+    {
+      "id": "using-decl-namespace",
+      "ru": "Объявление using не вводит имя самого пространства имён. Для короткого имени создайте псевдоним namespace. Директива using namespace открывает доступ к его содержимому.",
+      "en": "A using-declaration cannot introduce a namespace itself. Create a namespace alias for a shorter name. A using namespace directive makes its members available for lookup.",
+      "before": "namespace cfg {\nnamespace v1 {\ninline int n = 42;\n}\n} // namespace cfg\nusing cfg::v1;",
+      "after": "namespace cfg {\nnamespace v1 {\ninline int n = 42;\n}\n} // namespace cfg\nnamespace v1 = cfg::v1;\ninline int read_header() {\n  return v1::n;\n}",
+      "section": "namespace.udecl"
+    }
+  ],
+  "using_requires_qualname": [
+    {
+      "id": "using-needs-qualifier",
+      "ru": "Укажите перед именем в объявлении using область, в которой оно объявлено. Например, using cfg::value вводит именно cfg::value.",
+      "en": "Qualify the name in the using-declaration with its declaring scope. For example, using cfg::value introduces that particular declaration.",
+      "before": "namespace cfg {\ninline int value = 42;\n}\nnamespace api {\nusing value;\n}",
+      "after": "namespace cfg {\ninline int value = 42;\n}\nnamespace api {\nusing cfg::value;\n}",
+      "section": "namespace.udecl"
+    }
+  ],
+  "using_decl_can_not_refer_to_class_member": [
+    {
+      "id": "using-member-in-namespace",
+      "ru": "Объявление using в пространстве имён не переносит туда поле класса. Обратитесь к статическому полю через имя класса или явно определите доступное снаружи значение.",
+      "en": "A namespace-scope using-declaration cannot introduce a class data member. Qualify the static member with its class or define a separate value.",
+      "before": "struct A {\n  static constexpr int value = 42;\n};\nusing A::value;",
+      "after": "struct A {\n  static constexpr int value = 42;\n};\ninline constexpr int value = A::value;",
+      "section": "namespace.udecl"
+    }
+  ],
+  "using_decl_nested_name_specifier_is_not_base_class": [
+    {
+      "id": "using-nonbase-member",
+      "ru": "Внутри класса using может открыть доступ к члену базового класса. Проверьте наследование. Для отдельного объекта обратитесь к члену через этот объект.",
+      "en": "A member using-declaration can introduce a member from a base class. Check the inheritance relationship. For a separate object, access its member through the object.",
+      "before": "struct A {\n  int f() {\n    return 42;\n  }\n};\nstruct D {\n  using A::f;\n};",
+      "after": "struct A {\n  int f() {\n    return 42;\n  }\n};\nstruct D : A {\n  using A::f;\n};",
+      "section": "namespace.udecl"
+    }
+  ],
+  "unknown_typename": [
+    {
+      "id": "using-decl-enumerator",
+      "linePattern": "\\busing\\s+enum\\s+\\w+(?:::\\w+)+\\s*;",
+      "ru": "После using enum нужен тип перечисления. Чтобы ввести все его элементы, укажите само перечисление. Для одного элемента C++20 допускает using с полным именем этого элемента.",
+      "en": "A using enum declaration needs an enumeration type. Name the enum to introduce all its enumerators, or use a qualified using-declaration for one enumerator in C++20.",
+      "before": "enum class State { ready = 42 };\nusing enum State::ready;",
+      "after": "enum class State { ready = 42 };\nusing enum State;",
+      "section": "enum.udecl"
+    }
+  ],
+  "redefinition_different_typedef": [
+    {
+      "id": "using-conflicting-type-alias",
+      "message": "Type alias redefinition",
+      "ru": "Имя псевдонима уже обозначает другой тип в этой области. Выберите одно определение типа или дайте второму типу отдельное имя.",
+      "en": "This alias already designates a different type in the same scope. Use a consistent underlying type or give the second type a separate name.",
+      "before": "using Size = int;\nusing Size = double;",
+      "after": "using Size = int;\nusing Ratio = double;",
+      "section": "dcl.typedef"
+    },
+    {
+      "id": "typedef-same-name-different",
+      "message": "Typedef redefinition",
+      "ru": "Два объявления typedef связывают одно имя с разными типами в одной области. Согласуйте типы или переименуйте один из псевдонимов.",
+      "en": "These typedef declarations give the same name to different types in one scope. Use the same type or rename one alias.",
+      "before": "typedef int Count;\ntypedef long Count;",
+      "after": "typedef int Count;\ntypedef long Offset;",
+      "section": "dcl.typedef"
+    }
+  ],
+  "typename_nested_not_type": [
+    {
+      "id": "typename-outside-dependent",
+      "ru": "Имя после typename обозначает значение. Если нужен тип переменной, используйте decltype с её именем.",
+      "en": "The name after typename denotes a value. If you need the declared type of a variable, apply decltype to its name.",
+      "before": "namespace api {\ninline int n = 42;\n}\nusing T = typename api::n;",
+      "after": "namespace api {\ninline int n = 42;\n}\nusing T = decltype(api::n);",
+      "section": "dcl.type.decltype"
+    }
+  ],
+  "invalid_declarator_scope": [
+    {
+      "id": "qualified-member-wrong-namespace",
+      "ru": "Внешнее определение метода находится в постороннем пространстве имён. Перенесите его в пространство класса или в охватывающую область и укажите полное имя.",
+      "en": "The out-of-class definition is in an unrelated namespace. Move it into the class's namespace or an enclosing scope and qualify the name.",
+      "before": "namespace a {\nstruct C {\n  int f();\n};\n} // namespace a\nnamespace b {\nint a::C::f() {\n  return 42;\n}\n} // namespace b",
+      "after": "namespace a {\nstruct C {\n  int f();\n};\n} // namespace a\ninline int a::C::f() {\n  return 42;\n}",
+      "section": "class.mfct"
+    }
+  ],
+  "member_decl_does_not_match": [
+    {
+      "id": "qualified-member-no-declaration",
+      "ru": "Определению метода вне класса не соответствует объявление внутри класса. Сверьте имя, типы параметров и квалификаторы с объявлением или добавьте объявление.",
+      "en": "No declaration in the class matches this out-of-class definition. Check the name, parameter types and qualifiers, or declare the method in the class.",
+      "before": "struct C {};\nint C::f() {\n  return 42;\n}",
+      "after": "struct C {\n  int f();\n};\ninline int C::f() {\n  return 42;\n}",
+      "section": "class.mfct"
+    }
+  ],
+  "static_out_of_line": [
+    {
+      "id": "out-of-line-storage-static",
+      "linePattern": "\\bstatic\\b[^;{}]*::\\w+\\s*\\(",
+      "ru": "Признак static у метода указывают в объявлении внутри класса. Уберите повторный static у внешнего определения. Для определения в общем заголовке можно оставить inline.",
+      "en": "Declare a static member function with static inside its class. Remove static from the out-of-class definition. An inline definition may stay in a shared header.",
+      "before": "struct C {\n  static int get();\n};\nstatic inline int C::get() {\n  return 42;\n}",
+      "after": "struct C {\n  static int get();\n};\ninline int C::get() {\n  return 42;\n}",
+      "section": "class.static"
+    }
+  ],
+  "param_default_argument_redefinition": [
+    {
+      "id": "default-argument-repeated",
+      "ru": "Аргумент по умолчанию уже задан в видимом объявлении. Уберите повторное значение из определения, даже если оба значения одинаковы.",
+      "en": "A visible declaration already supplies this default argument. Remove the repeated default from the definition, even if the values are identical.",
+      "before": "int f(int x = 42);\ninline int f(int x = 42) {\n  return x;\n}",
+      "after": "int f(int x = 42);\ninline int f(int x) {\n  return x;\n}",
+      "section": "dcl.fct.default",
+      "discussion": "https://stackoverflow.com/questions/34610955/default-parameter-given-for-parameter-x-of-function-y/34611216"
+    }
+  ],
+  "param_default_argument_missing_name": [
+    {
+      "id": "default-argument-trailing",
+      "ru": "После параметра со значением по умолчанию каждый следующий обычный параметр тоже должен иметь доступное значение по умолчанию. Укажите подходящее значение или измените интерфейс функции.",
+      "en": "After a parameter with a default, each following ordinary parameter must also have a visible default. Supply the intended value or change the interface.",
+      "before": "inline int f(int a = 40, int b) {\n  return a + b;\n}",
+      "after": "inline int f(int a = 40, int b = 2) {\n  return a + b;\n}",
+      "section": "dcl.fct.default"
+    }
+  ],
+  "param_default_argument_references_local": [
+    {
+      "id": "default-argument-local",
+      "ru": "Значение локальной переменной из окружающей функции нельзя прочитать в аргументе по умолчанию. Передайте его явно при вызове.",
+      "en": "A default argument cannot read this enclosing function's local variable. Pass its value explicitly at the call site.",
+      "before": "inline int f() {\n  int n = 42;\n  int g(int x = n);\n  return g();\n}",
+      "after": "inline int g(int x) {\n  return x;\n}\ninline int f() {\n  int n = 42;\n  return g(n);\n}",
+      "section": "dcl.fct.default"
+    }
+  ],
+  "param_default_argument_references_param": [
+    {
+      "id": "default-argument-parameter",
+      "ru": "Значение другого параметра нельзя читать при вычислении аргумента по умолчанию. Если второе значение зависит от первого, передайте оба явно или добавьте перегрузку.",
+      "en": "A default argument cannot evaluate another parameter's value. Pass both values explicitly or provide an overload that computes the second.",
+      "before": "inline int f(int a, int b = a) {\n  return b;\n}",
+      "after": "inline int f(int, int b) {\n  return b;\n}\ninline int f(int a) {\n  return f(a, a);\n}",
+      "section": "dcl.fct.default"
+    }
+  ],
+  "invalid_this_use": [
+    {
+      "id": "default-argument-this",
+      "linePattern": "\\([^()]*=\\s*this\\b",
+      "ru": "В аргументе по умолчанию недоступен this. Перенесите чтение поля в тело метода, например в перегрузку без аргумента.",
+      "en": "A default argument cannot use this. Read the instance member in the method body, for example in a zero-argument overload.",
+      "before": "struct C {\n  int n = 42;\n  int f(int x = this->n) {\n    return x;\n  }\n};",
+      "after": "struct C {\n  int n = 42;\n  int f(int x) {\n    return x;\n  }\n  int f() {\n    return f(n);\n  }\n};",
+      "section": "dcl.fct.default"
+    }
+  ],
+  "invalid_non_static_member_use": [
+    {
+      "id": "default-argument-nonstatic",
+      "linePattern": "\\([^()]*=\\s*\\w+\\s*[,)]",
+      "ru": "Для чтения нестатического поля в аргументе по умолчанию нужен конкретный объект. Прочитайте поле внутри метода и передайте значение в перегрузку.",
+      "en": "Reading an instance field here needs an object. Read it in the method body and pass its value to the overload.",
+      "before": "struct C {\n  int n = 42;\n  int f(int x = n) {\n    return x;\n  }\n};",
+      "after": "struct C {\n  int n = 42;\n  int f(int x) {\n    return x;\n  }\n  int f() {\n    return f(n);\n  }\n};",
+      "section": "dcl.fct.default"
+    }
+  ],
+  "param_default_argument_nonfunc": [
+    {
+      "id": "default-on-function-pointer",
+      "ru": "Значение параметра по умолчанию задают в объявлении функции. Уберите инициализатор из типа указателя и передавайте аргумент при косвенном вызове.",
+      "en": "Default arguments belong on function declarations. Remove the default from the pointer type and supply the argument when calling through the pointer.",
+      "before": "using F = int (*)(int n = 42);",
+      "after": "using F = int (*)(int n);",
+      "section": "dcl.fct.default"
+    }
+  ],
+  "func_returning_array_function": [
+    {
+      "id": "function-returns-function",
+      "message": "return function type",
+      "ru": "Функция не может возвращать другую функцию по значению. Чтобы вызвать её через результат, верните указатель или ссылку на функцию нужной сигнатуры.",
+      "en": "A function cannot return a function by value. Return a pointer or reference to a function with the required signature.",
+      "before": "using Callback = int(int);\nCallback make();",
+      "after": "using Callback = int(int);\nCallback *make();",
+      "section": "dcl.fct"
+    }
+  ],
+  "inline_declaration_block_scope": [
+    {
+      "id": "inline-block-variable",
+      "linePattern": "\\binline\\s+\\w+(?:\\s+\\w+)+\\s*[;=]",
+      "ru": "Локальную переменную нельзя объявить inline. Уберите inline, чтобы переменная создавалась при каждом входе в блок.",
+      "en": "A block-scope variable declaration cannot specify inline. Remove inline for an ordinary local variable.",
+      "before": "inline int f() {\n  inline int n = 42;\n  return n;\n}",
+      "after": "inline int f() {\n  int n = 42;\n  return n;\n}",
+      "section": "dcl.inline"
+    }
+  ],
+  "inline_non_function": [
+    {
+      "id": "inline-nonstatic-field",
+      "linePattern": "\\binline\\s+\\w+(?:\\s+\\w+)+\\s*[;=]",
+      "ru": "Для поля каждого экземпляра класса inline недопустим. Уберите inline, если каждый объект должен иметь собственное поле.",
+      "en": "An instance data member cannot be inline. Remove inline to keep a separate member in each object.",
+      "before": "struct C {\n  inline int n = 42;\n};",
+      "after": "struct C {\n  int n = 42;\n};",
+      "section": "dcl.inline"
+    }
+  ],
+  "invalid_thread": [
+    {
+      "id": "thread-local-nonstatic-field",
+      "linePattern": "^\\s*thread_local\\s+\\w+(?:\\s+\\w+)+\\s*(?:[;=]|\\[)",
+      "ru": "Поле отдельного экземпляра нельзя сделать thread_local. Если нужно одно значение на поток для всего класса, объявите статическое поле с thread_local.",
+      "en": "An instance field cannot be thread_local. For one value per thread shared by the class, declare a static thread_local member.",
+      "before": "struct C {\n  thread_local int n;\n};",
+      "after": "struct C {\n  inline static thread_local int n = 42;\n};",
+      "section": "dcl.stc"
+    }
+  ],
+  "non_thread_thread": [
+    {
+      "id": "threadlocal-redeclaration",
+      "ru": "Предыдущее объявление задало хранение по одному объекту на поток. Повторите thread_local при объявлении или определении этой переменной.",
+      "en": "The earlier declaration specifies one object per thread. Repeat thread_local on the redeclaration or definition of the variable.",
+      "before": "extern thread_local int n;\ninline int n = 42;",
+      "after": "extern thread_local int n;\ninline thread_local int n = 42;",
+      "section": "dcl.stc"
+    }
+  ],
+  "in_class_initializer_non_const": [
+    {
+      "id": "static-array-init-in-class",
+      "linePattern": "\\bstatic\\b[^;{}]*\\[",
+      "ru": "Такое статическое поле требует отдельного определения или объявления inline static. Начиная с C++17 inline static позволяет оставить инициализатор внутри класса в заголовке.",
+      "en": "This static member needs a separate definition or an inline static declaration. Since C++17, inline static permits the initializer inside the class in a header.",
+      "before": "struct C {\n  static int data[2] = {40, 2};\n};",
+      "after": "struct C {\n  inline static int data[2] = {40, 2};\n};",
+      "section": "class.static.data"
+    }
+  ],
+  "-Wstatic-float-init": [
+    {
+      "id": "nonintegral-static-const",
+      "ru": "Инициализатор статического поля с плавающей точкой нельзя оставить в классе только с const. Если значение известно при компиляции, объявите поле constexpr.",
+      "en": "Const alone does not allow this in-class floating-point static member initializer. Use constexpr when the value is a constant expression.",
+      "before": "struct C {\n  static const double value = 42.0;\n};",
+      "after": "struct C {\n  static constexpr double value = 42.0;\n};",
+      "section": "class.static.data"
+    }
+  ],
+  "invalid_constexpr_member": [
+    {
+      "id": "constexpr-nonstatic-data",
+      "message": "Non-static data member cannot be constexpr",
+      "ru": "Нестатическое поле нельзя объявить constexpr. Для общей константы класса добавьте static. Для значения каждого объекта можно выбрать const.",
+      "en": "An instance data member cannot be constexpr. Add static for a class-wide constant, or use const for a value held by each object.",
+      "before": "struct C {\n  constexpr int value = 42;\n};",
+      "after": "struct C {\n  static constexpr int value = 42;\n};",
+      "section": "class.static.data"
+    }
+  ],
+  "constinit_local_variable": [
+    {
+      "id": "constinit-local",
+      "ru": "constinit требует статической или потоковой длительности хранения. Если значение должно сохраняться между вызовами, добавьте static. Для обычной локальной переменной уберите constinit.",
+      "en": "Constinit requires static or thread storage duration. Add static if the value should persist between calls, or remove constinit for an ordinary local variable.",
+      "before": "inline int f() {\n  constinit int n = 42;\n  return n;\n}",
+      "after": "inline int f() {\n  static constinit int n = 42;\n  return n;\n}",
+      "section": "dcl.constinit"
+    }
+  ],
+  "require_constant_init_failed": [
+    {
+      "id": "constinit-runtime",
+      "ru": "Инициализатор constinit обязан допускать статическую инициализацию. Проверьте вызовы внутри выражения. В примере функцию с постоянным результатом можно объявить constexpr.",
+      "en": "A constinit variable must be statically initialized. Check calls in the initializer. The function in the example can be constexpr.",
+      "before": "inline int read() {\n  return 42;\n}\ninline constinit int n = read();",
+      "after": "inline constexpr int read() {\n  return 42;\n}\ninline constinit int n = read();",
+      "section": "dcl.constinit"
+    }
+  ],
+  "constexpr_wrong_decl_kind": [
+    {
+      "id": "constinit-function",
+      "message": "Constinit can only",
+      "ru": "Ключевое слово constinit применяется к переменной. Если объявляется функция для вычислений во время компиляции, проверьте её тело и используйте constexpr.",
+      "en": "Constinit applies to variables. For a function intended for constant evaluation, check that its body is eligible and use constexpr.",
+      "before": "constinit int f() {\n  return 42;\n}",
+      "after": "constexpr int f() {\n  return 42;\n}",
+      "section": "dcl.constinit"
+    },
+    {
+      "id": "consteval-variable",
+      "message": "Consteval can only",
+      "ru": "Ключевое слово consteval относится к функции. Для переменной, значение которой вычисляется при компиляции, укажите constexpr.",
+      "en": "Consteval applies to functions. Use constexpr for a variable that must be initialized by a constant expression.",
+      "before": "consteval int value = 42;",
+      "after": "constexpr int value = 42;",
+      "section": "dcl.constexpr"
+    }
+  ],
+  "constexpr_redecl_mismatch": [
+    {
+      "id": "conflicting-constexpr-redeclaration",
+      "message": "follows constexpr declaration",
+      "ru": "Если у функции есть объявление constexpr, все её объявления и определение тоже должны содержать constexpr.",
+      "en": "If any declaration of this function is constexpr, specify constexpr on all its declarations and its definition.",
+      "before": "constexpr int calc();\ninline int calc() {\n  return 42;\n}",
+      "after": "constexpr int calc();\nconstexpr int calc() {\n  return 42;\n}",
+      "section": "dcl.constexpr"
+    }
+  ],
+  "invalid_consteval_call": [
+    {
+      "id": "consteval-runtime-argument",
+      "ru": "В этом вызове consteval передан аргумент, значение которого известно только во время выполнения. Передайте константу или разрешите обычные вызовы, объявив функцию constexpr.",
+      "en": "This immediate call depends on a runtime argument. Supply a constant expression, or use constexpr on the function to allow runtime calls.",
+      "before": "consteval int twice(int n) {\n  return n * 2;\n}\ninline int apply(int x) {\n  return twice(x);\n}",
+      "after": "constexpr int twice(int n) {\n  return n * 2;\n}\ninline int apply(int x) {\n  return twice(x);\n}",
+      "section": "expr.const"
+    }
+  ],
+  "invalid_consteval_take_address": [
+    {
+      "id": "consteval-function-pointer",
+      "ru": "Указатель на немедленную функцию нельзя сохранить таким способом. Вызовите consteval непосредственно либо используйте constexpr, если указатель нужен во время выполнения.",
+      "en": "A pointer to an immediate function cannot escape in this initializer. Call the consteval function directly, or use constexpr if a runtime function pointer is needed.",
+      "before": "consteval int answer() {\n  return 42;\n}\ninline auto fn = &answer;",
+      "after": "constexpr int answer() {\n  return 42;\n}\ninline auto fn = &answer;",
+      "section": "expr.const"
+    }
+  ],
+  "typecheck_decl_incomplete_type": [
+    {
+      "id": "constexpr-void-object",
+      "message": "incomplete type 'void'",
+      "linePattern": "\\bconstexpr\\s+void\\s+\\w+\\s*=",
+      "ru": "Переменной нужен объектный тип, а void обозначает отсутствие значения. Укажите тип результата выражения или выведите его через auto.",
+      "en": "A variable needs an object type. Void denotes the absence of a value. Choose the expression's result type or deduce it with auto.",
+      "before": "constexpr void v = 42;",
+      "after": "constexpr int v = 42;",
+      "section": "basic.types"
+    }
+  ]
+}

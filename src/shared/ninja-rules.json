@@ -1,0 +1,177 @@
+{
+  "unknown-rule": {
+    "match": "^unknown build rule",
+    "ru": "Указанное после двоеточия правило ещё не объявлено в этой области. Проверьте имя и подключите файл с rule перед строкой build.",
+    "en": "Declare or include the named rule in this scope before using it in a build statement."
+  },
+  "duplicate-rule": {
+    "match": "^duplicate rule",
+    "ru": "В одной области два правила с одним именем. Оставьте одно определение либо переименуйте второе и его вызовы.",
+    "en": "Two rules in this scope share a name. Keep one definition or rename the second rule and its uses."
+  },
+  "rule-command-required": {
+    "match": "^expected 'command =' line",
+    "ru": "В блоке rule нужна строка command с отступом из пробелов. Укажите команду, которая создаёт выходной файл.",
+    "en": "Add an indented command binding to this rule that produces its output."
+  },
+  "binding": {
+    "match": "^unexpected variable",
+    "ru": "Проверьте имя параметра и блок с отступом. В rule допустимы параметры правила, например command и description. В pool задаётся depth.",
+    "en": "Check the binding against its enclosing block. Rules accept keys such as command and description. Pools accept depth."
+  },
+  "rspfile": {
+    "match": "^rspfile and rspfile_content",
+    "ru": "Для файла аргументов правило задаёт путь rspfile и его содержимое rspfile_content вместе. Передайте путь к файлу команде инструментом, который поддерживает такой ввод.",
+    "en": "Provide both the response file path and its contents, and pass the file to a tool that supports response files."
+  },
+  "pool-unknown": {
+    "match": "^unknown pool name",
+    "ru": "Сборка ссылается на неизвестный пул параллельных задач. Объявите pool до использования и проверьте его имя.",
+    "en": "Declare the pool before assigning it to a rule or build edge, and check the spelling of its name."
+  },
+  "pool-duplicate": {
+    "match": "^duplicate pool",
+    "ru": "Имя пула уже занято. Объедините ограничения в одном объявлении или выберите отдельное имя для второго пула.",
+    "en": "This pool name is already in use. Share the existing pool or give the second pool a distinct name."
+  },
+  "pool-no-depth": {
+    "match": "^expected 'depth =' line",
+    "ru": "Добавьте в блок pool строку depth с отступом. Это предел числа одновременно выполняемых задач пула.",
+    "en": "Add an indented depth binding to set the maximum number of simultaneous jobs in this pool."
+  },
+  "pool-negative": {
+    "match": "^invalid pool depth",
+    "ru": "Укажите неотрицательную целую глубину пула. Глубина 1 подходит, когда задачи должны выполняться по очереди.",
+    "en": "Specify a nonnegative integer pool depth. Use 1 when jobs must run one at a time."
+  },
+  "default-unknown": {
+    "match": "^unknown target",
+    "ru": "Ninja ищет готовый узел графа при чтении default. Проверьте имя и поместите default после build или include, который объявляет цель.",
+    "en": "The named target must already exist when Ninja reads default. Check its spelling and place default after the relevant build or include."
+  },
+  "default-empty": {
+    "match": "^expected target name",
+    "ru": "После default укажите хотя бы одну уже объявленную цель.",
+    "en": "List at least one previously declared target after default."
+  },
+  "output-missing": {
+    "match": "^expected path",
+    "ru": "Ninja ожидает путь в указанной позиции. У build перед двоеточием должен быть хотя бы один выходной файл.",
+    "en": "Supply the missing path at the reported position. A build edge needs at least one output before its colon."
+  },
+  "output-duplicate": {
+    "match": "^multiple rules generate",
+    "ru": "Несколько шагов записывают один выходной путь. Назначьте файлу один шаг сборки или разведите пути результатов.",
+    "en": "Only one edge may produce an output path. Merge the producers or assign distinct outputs."
+  },
+  "input-missing": {
+    "match": "missing and no known rule to make it",
+    "ru": "Входной файл отсутствует, и граф не содержит шага для его создания. Проверьте путь от рабочего каталога Ninja и выходы генератора.",
+    "en": "The input is missing and has no producer. Check the path relative to Ninja’s working directory and the outputs of the generating edge."
+  },
+  "cycle": {
+    "match": "^(?:dependency cycle:|could not determine root nodes of build graph)",
+    "ru": "Проверьте цепочку зависимостей на замкнутый круг. Если Ninja не нашёл ни одной конечной цели, начните с выходов, которые одновременно служат входами друг для друга.",
+    "en": "Inspect the dependency chain for a cycle. If Ninja reports no root nodes, check outputs that depend on one another."
+  },
+  "bad-escape": {
+    "match": "^bad \\$-escape",
+    "ru": "Проверьте выражение с $. Для буквального доллара напишите $$, для подстановки имени используйте $name или ${name}.",
+    "en": "Check the dollar expression. Write $$ for a literal dollar, or use $name or ${name} for a variable."
+  },
+  "expected-equals": {
+    "match": "^expected '=', got",
+    "ru": "Для присваивания между именем переменной и значением нужен знак =. Если это объявление, проверьте написание ключевого слова, например rule.",
+    "en": "Assignments require an equals sign. If this starts a declaration, check the spelling of the keyword, such as rule."
+  },
+  "unexpected-indent": {
+    "match": "^unexpected indent",
+    "ru": "Строка с отступом должна принадлежать предшествующему блоку. Объявление верхнего уровня начните с первого столбца.",
+    "en": "Indent a binding only within its owning block. Start a top-level declaration in the first column."
+  },
+  "missing-colon": {
+    "match": "^expected ':', got",
+    "ru": "В строке build разделите выходные файлы и имя правила двоеточием. Для двоеточия внутри имени пути используется $:.",
+    "en": "Separate build outputs from the rule with a colon. Escape a colon that belongs to the path as $:."
+  },
+  "empty-rule-name": {
+    "match": "^expected rule name",
+    "ru": "У объявления rule должно быть имя. В строке build после двоеточия также указывается имя правила.",
+    "en": "Give the rule a name, and name the rule after the colon when using it on a build edge."
+  },
+  "empty-path": {
+    "match": "^empty path",
+    "ru": "Подстановка дала пустой путь. Проверьте значение переменной в месте объявления входного или выходного файла.",
+    "en": "Expansion produced an empty path. Check the variable used as an input or output at this point in the manifest."
+  },
+  "include-missing": {
+    "match": "^loading '",
+    "ru": "Ninja не смог прочитать указанный файл. Проверьте путь относительно каталога сборки, имя файла и результат генерации манифеста.",
+    "en": "Ninja could not read the indicated file. Check its path from the build directory and confirm the generator produced it."
+  },
+  "minimum-version": {
+    "match": "^ninja version .*incompatible",
+    "ru": "Манифест запрашивает более новую версию Ninja. Выберите подходящий исполняемый файл Ninja в настройках инструментов или пересоздайте манифест для доступной версии.",
+    "en": "Select a compatible Ninja executable in tool settings or regenerate a manifest supported by the installed version."
+  },
+  "dyndep-not-input": {
+    "match": "^dyndep .* is not an input",
+    "ru": "Файл dyndep должен быть входом того же шага build. Добавьте путь в список входов, обычно после ||, чтобы сначала дождаться его генерации.",
+    "en": "List the dyndep file as an input of this build edge, typically after || so the file is ready before the edge runs."
+  },
+  "deps-unknown": {
+    "match": "^unknown deps type",
+    "ru": "Выберите формат зависимостей, который выдаёт действующий компилятор. Для gcc задают depfile, для msvc используют вывод включаемых заголовков.",
+    "en": "Use the dependency format emitted by your compiler. The gcc mode reads a depfile, while msvc reads include-report output."
+  },
+  "unexpected-eof": {
+    "match": "^unexpected EOF",
+    "ru": "Ninja достиг конца файла внутри объявления. Проверьте завершающий перевод строки и переносы строк с символом $.",
+    "en": "Ninja reached the end of the file inside a declaration. Check its terminating newline and any dollar continuations."
+  },
+  "dd-version-required": {
+    "match": "^expected 'ninja_dyndep_version",
+    "ru": "Первой инструкцией файла динамических зависимостей задайте ninja_dyndep_version = 1, затем перечислите строки build.",
+    "en": "Start the dynamic dependency file with ninja_dyndep_version = 1 before listing its build edges."
+  },
+  "dd-version-unsupported": {
+    "match": "^unsupported 'ninja_dyndep_version",
+    "ru": "Проверьте версию формата у программы, записывающей файл динамических зависимостей. Эта версия Ninja читает формат 1.0.",
+    "en": "Check the version emitted by the dyndep generator. This Ninja reader supports dyndep format 1.0."
+  },
+  "dd-rule": {
+    "match": "^expected build command name 'dyndep'",
+    "ru": "В файле динамических зависимостей после двоеточия укажите специальное правило dyndep. Команда компиляции остаётся в основном манифесте.",
+    "en": "Use dyndep as the rule on this edge in the dynamic dependency file. Keep the compiler rule in the main manifest."
+  },
+  "dd-explicit-output": {
+    "match": "^explicit outputs not supported",
+    "ru": "У записи dyndep должен быть один явный выход, по которому Ninja находит исходный шаг. Дополнительные выходы укажите после | перед двоеточием.",
+    "en": "Identify the existing edge with one explicit output. Put additional, implicit outputs after a pipe before the colon."
+  },
+  "dd-explicit-input": {
+    "match": "^explicit inputs not supported",
+    "ru": "Дополнительные зависимости файла dyndep перечисляются после | справа от имени правила. Явные входы задаются в основном манифесте.",
+    "en": "List dynamically discovered inputs after a pipe on the right of the rule. Define explicit inputs in the main manifest."
+  },
+  "dd-order-input": {
+    "match": "^order-only inputs not supported",
+    "ru": "Файл dyndep описывает неявные зависимости. Входы, нужные только для порядка выполнения (||), укажите в основном build.ninja.",
+    "en": "Record order-only prerequisites in the main manifest. A dyndep record carries implicit dependencies."
+  },
+  "dd-unknown-edge": {
+    "match": "^no build statement exists for",
+    "ru": "Указанный выход должен принадлежать уже существующему шагу основного графа. Сверьте путь, который записал генератор dyndep.",
+    "en": "Match this output to an existing edge in the main graph. Check the path emitted by the dyndep generator."
+  },
+  "dd-duplicate-edge": {
+    "match": "^multiple statements for",
+    "ru": "Данные одного шага повторяются в файле dyndep. Соберите все найденные зависимости этого шага в одной строке build.",
+    "en": "Combine the discovered dependencies for this edge into one build record in the dyndep file."
+  },
+  "dd-block-key": {
+    "match": "^binding is not 'restat'",
+    "ru": "На шаге файла dyndep допустима привязка restat. Другие параметры правила запишите в основном манифесте.",
+    "en": "Use restat as the edge binding in the dyndep file. Put other rule bindings in the main manifest."
+  }
+}

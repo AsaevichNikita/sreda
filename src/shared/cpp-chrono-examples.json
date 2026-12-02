@@ -1,0 +1,412 @@
+{
+  "typecheck_nonviable_condition": [
+    {
+      "id": "ticks-from-duration",
+      "section": "time.duration.observer",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42};\n  long ticks = elapsed;\n  return ticks == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42};\n  long ticks = elapsed.count();\n  return ticks == 42;\n}",
+      "ru": "У duration есть единица измерения. Вызов count() возвращает число тиков именно в этой единице. Если нужны другие единицы, сначала примените duration_cast.",
+      "en": "A duration carries a unit. Read count() for ticks in that unit, or use duration_cast before count() when the receiving API expects another unit.",
+      "messagePattern": "from '(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'(?: \\(aka '[^']+'\\))? to '(?:unsigned |signed )?(?:long(?: long)?|short|int|double|float|char)(?: int)?'",
+      "action": "Read the duration's tick count",
+      "actionRu": "Получить число тиков через count()"
+    },
+    {
+      "id": "duration-from-ticks",
+      "section": "time.duration.cons",
+      "before": "#include <chrono>\nbool ok() {\n  int ticks = 42;\n  std::chrono::milliseconds elapsed = ticks;\n  return elapsed.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  int ticks = 42;\n  std::chrono::milliseconds elapsed{ticks};\n  return elapsed.count() == 42;\n}",
+      "ru": "Конструктор duration из числа тиков объявлен explicit. Для целого числа используйте прямую инициализацию и укажите единицу типом переменной.",
+      "en": "The duration constructor from a tick count is explicit. Use direct initialization for an integer count and specify its unit in the variable's type.",
+      "messagePattern": "from '(?:unsigned |signed )?(?:long(?: long)?|short|int|double|float|char)(?: int)?'(?: \\(aka '[^']+'\\))? to '(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'",
+      "action": "Construct the duration from ticks",
+      "actionRu": "Создать длительность из числа тиков"
+    },
+    {
+      "id": "duration-coarsening",
+      "section": "time.duration.cons",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{1999};\n  std::chrono::seconds seconds = elapsed;\n  return seconds.count() == 1;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{1999};\n  std::chrono::seconds seconds = std::chrono::duration_cast<std::chrono::seconds>(elapsed);\n  return seconds.count() == 1;\n}",
+      "ru": "Переход к более крупным целым тикам может потерять остаток. Для усечения к нулю используйте duration_cast с типом результата. Чтобы сохранить остаток, оставьте более мелкую единицу.",
+      "en": "Converting to coarser integral ticks may discard a remainder. Use duration_cast to truncate toward zero, or keep the finer unit to retain the remainder.",
+      "messagePattern": "from '(?:std::chrono::)?duration<(?!(?:float|double|long double)\\b)[^']+>' to '(?:std::chrono::)?duration<",
+      "notePattern": "std::chrono::treat_as_floating_point<.+ratio<.+>::den == 1",
+      "action": "Convert to the declared duration, truncating partial ticks",
+      "actionRu": "Преобразовать длительность с усечением дробной части"
+    },
+    {
+      "id": "duration-float-to-integer",
+      "section": "time.duration.cons",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::duration<double> elapsed{-1.9};\n  std::chrono::seconds whole = elapsed;\n  return whole.count() == -1;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::duration<double> elapsed{-1.9};\n  std::chrono::seconds whole = std::chrono::duration_cast<std::chrono::seconds>(elapsed);\n  return whole.count() == -1;\n}",
+      "ru": "Дробная длительность может потерять часть тика при переходе к целому типу. duration_cast отбрасывает дробь к нулю, в том числе для отрицательных значений. Для другого округления выберите floor, ceil или round.",
+      "en": "Converting a floating duration to integral ticks can lose a partial tick. duration_cast truncates toward zero, including for negative durations. Use floor, ceil or round for another rounding policy.",
+      "messagePattern": "from '(?:std::chrono::)?duration<(?:double|float|long double)\\b[^']*>' to '(?:std::chrono::)?duration<",
+      "notePattern": "std::chrono::",
+      "action": "Convert to the declared duration, truncating partial ticks",
+      "actionRu": "Преобразовать длительность с усечением дробной части"
+    },
+    {
+      "id": "point-coarsening",
+      "section": "time.point.cast",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::sys_time<std::chrono::milliseconds> precise{std::chrono::milliseconds{42999}};\n  std::chrono::sys_seconds coarse = precise;\n  return coarse.time_since_epoch().count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::sys_time<std::chrono::milliseconds> precise{std::chrono::milliseconds{42999}};\n  std::chrono::sys_seconds coarse = std::chrono::time_point_cast<std::chrono::seconds>(precise);\n  return coarse.time_since_epoch().count() == 42;\n}",
+      "ru": "Переход к более крупной целой единице может потерять долю тика. time_point_cast меняет точность точки времени с усечением интервала от эпохи к нулю.",
+      "en": "A coarser integral unit may discard a partial tick. time_point_cast changes a time point's precision by truncating its duration from the epoch toward zero.",
+      "messagePattern": "from '(?:std::chrono::)?sys_time<duration<[^']+>' to '(?:std::chrono::)?sys_time<duration<",
+      "notePattern": "is_convertible<.*duration",
+      "action": "Convert to whole seconds, preserving the clock",
+      "actionRu": "Отбросить неполные секунды и сохранить тип часов"
+    },
+    {
+      "id": "steady-to-time-t",
+      "section": "time.clock.system",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::steady_clock::time_point clock_value{std::chrono::seconds{42}};\n  return std::chrono::system_clock::to_time_t(clock_value) == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::system_clock::time_point clock_value{std::chrono::seconds{42}};\n  return std::chrono::system_clock::to_time_t(clock_value) == 42;\n}",
+      "ru": "Для to_time_t нужна точка system_clock. Монотонные часы предназначены для интервалов. Чтобы записать календарное время события, снимите также показание system_clock в момент события.",
+      "en": "to_time_t takes a system_clock time point. A steady clock measures intervals. Capture system_clock at the event when you also need a wall-clock timestamp.",
+      "messagePattern": "from 'time_point<steady_clock[^']*>' to 'const time_point<system_clock",
+      "linePattern": "system_clock::to_time_t\\s*\\("
+    },
+    {
+      "id": "calendar-day-number",
+      "section": "time.cal.day.members",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::day day{28};\n  unsigned n = day;\n  return n == 28;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::day day{28};\n  unsigned n = static_cast<unsigned>(day);\n  return n == 28;\n}",
+      "ru": "Преобразование календарного дня в число объявлено explicit. Вызовите static_cast<unsigned>, чтобы получить номер дня месяца.",
+      "en": "A calendar day has an explicit conversion to unsigned. Use static_cast<unsigned> to read the day of the month.",
+      "messagePattern": "from '(?:std::(?:__\\w+::)?chrono::)day'(?: \\(aka '[^']+'\\))? to 'unsigned int'",
+      "action": "Read the calendar day number",
+      "actionRu": "Получить номер дня месяца"
+    },
+    {
+      "id": "weekday-number",
+      "section": "time.cal.wd.members",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::weekday day = std::chrono::Sunday;\n  unsigned n = day;\n  return n == 7;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::weekday day = std::chrono::Sunday;\n  unsigned n = day.iso_encoding();\n  return n == 7;\n}",
+      "ru": "Для номера дня недели выберите соглашение. В iso_encoding() понедельник равен 1, воскресенье равно 7. В c_encoding() воскресенье равно 0.",
+      "en": "Choose the weekday numbering convention. iso_encoding() numbers Monday as 1 and Sunday as 7. c_encoding() numbers Sunday as 0.",
+      "messagePattern": "from '(?:std::(?:__\\w+::)?chrono::)weekday'(?: \\(aka '[^']+'\\))? to 'unsigned int'",
+      "action": "Read the ISO weekday number (Monday = 1)",
+      "actionRu": "Получить номер дня по ISO (понедельник = 1)"
+    },
+    {
+      "id": "time-point-initializer",
+      "section": "time.point.cons",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::seconds elapsed{42};\n  std::chrono::sys_seconds start = elapsed;\n  return start.time_since_epoch().count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::seconds elapsed{42};\n  std::chrono::sys_seconds start{elapsed};\n  return start.time_since_epoch().count() == 42;\n}",
+      "ru": "Для создания точки времени из интервала от эпохи используйте прямую инициализацию. Этот конструктор time_point объявлен explicit.",
+      "en": "Direct-initialize the time point from its duration since the epoch. The time_point constructor taking that duration is explicit.",
+      "messagePattern": "from '(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'(?: \\(aka '[^']+'\\))? to '(?:std::(?:__\\w+::)?chrono::)(?:sys_(?:seconds|days|time<[^']+>)|(?:\\w+_clock::)?time_point(?:<[^']+>)?)'",
+      "notePattern": "Explicit constructor is not a candidate",
+      "action": "Construct the time point from its epoch offset",
+      "actionRu": "Создать точку из интервала от эпохи"
+    },
+    {
+      "id": "calendar-month-number",
+      "section": "time.cal.month.members",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::month month = std::chrono::February;\n  unsigned n = month;\n  return n == 2;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::month month = std::chrono::February;\n  unsigned n = static_cast<unsigned>(month);\n  return n == 2;\n}",
+      "ru": "Для номера месяца используйте явное преобразование month в unsigned. Январь имеет номер 1.",
+      "en": "Use the explicit unsigned conversion to read a month number. January is 1.",
+      "messagePattern": "from '(?:std::(?:__\\w+::)?chrono::)month'(?: \\(aka '[^']+'\\))? to 'unsigned int'",
+      "action": "Read the calendar month number",
+      "actionRu": "Получить номер месяца"
+    },
+    {
+      "id": "calendar-year-number",
+      "section": "time.cal.year.members",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::year year{2024};\n  int n = year;\n  return n == 2024;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::year year{2024};\n  int n = static_cast<int>(year);\n  return n == 2024;\n}",
+      "ru": "У year есть явное преобразование к int. Оно возвращает номер года со знаком.",
+      "en": "Use year's explicit int conversion to obtain its signed year number.",
+      "messagePattern": "from '(?:std::(?:__\\w+::)?chrono::)year'(?: \\(aka '[^']+'\\))? to 'int'",
+      "action": "Read the calendar year number",
+      "actionRu": "Получить номер года"
+    },
+    {
+      "id": "calendar-invalid-bool",
+      "section": "time.cal.ymd.members",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::year_month_day date = std::chrono::year{2023}/std::chrono::February/29;\n  bool valid = date;\n  return !valid;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::year_month_day date = std::chrono::year{2023}/std::chrono::February/29;\n  bool valid = date.ok();\n  return !valid;\n}",
+      "ru": "Для проверки календарной даты вызовите ok(). Метод учитывает число дней в месяце и високосные годы.",
+      "en": "Call ok() to test whether the calendar date exists. It checks month length and leap years.",
+      "messagePattern": "from 'std::chrono::year_month_day'(?: \\(aka '[^']+'\\))? to 'bool'",
+      "action": "Check whether the calendar date exists",
+      "actionRu": "Проверить существование даты"
+    }
+  ],
+  "ovl_no_viable_function_in_init": [
+    {
+      "id": "duration-fraction",
+      "section": "time.duration.cons",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42.75};\n  return elapsed.count() == 42.75;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::duration<double, std::milli> elapsed{42.75};\n  return elapsed.count() == 42.75;\n}",
+      "ru": "Целочисленная длительность не принимает дробное число тиков напрямую. Для дробных миллисекунд используйте duration<double, std::milli>. При необходимости целых миллисекунд отдельно выберите способ округления.",
+      "en": "An integral duration cannot be constructed directly from a floating tick count. Use duration<double, std::milli> for fractional milliseconds, or explicitly choose how to round to whole ticks.",
+      "messagePattern": "matching constructor for initialization of '(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'",
+      "notePattern": "(?:treat_as_floating_point<(?:float|double|long double)>|from '(?:float|double|long double)' to 'const duration)"
+    },
+    {
+      "id": "point-number",
+      "section": "time.point.cons",
+      "before": "#include <chrono>\nbool ok() {\n  int ticks = 42;\n  std::chrono::sys_seconds start{ticks};\n  return start.time_since_epoch().count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  int ticks = 42;\n  std::chrono::sys_seconds start{std::chrono::seconds{ticks}};\n  return start.time_since_epoch().count() == 42;\n}",
+      "ru": "Конструктор точки времени принимает длительность от эпохи её часов. Оберните число в тип единицы, например seconds для sys_seconds.",
+      "en": "A time point constructor takes a duration from the clock's epoch. Wrap the number in its intended unit, such as seconds for sys_seconds.",
+      "messagePattern": "matching constructor for initialization of '(?:std::(?:__\\w+::)?chrono::)(?:sys_(?:seconds|days|time<[^']+>)|(?:\\w+_clock::)?time_point(?:<[^']+>)?)'",
+      "notePattern": "conversion from '(?:int|long|short)' to 'const (?:std::chrono::)?duration",
+      "action": "Construct seconds since the clock epoch",
+      "actionRu": "Создать точку из числа секунд от эпохи"
+    }
+  ],
+  "typecheck_invalid_operands": [
+    {
+      "id": "add-duration-number",
+      "section": "time.duration.nonmember",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{40};\n  auto total = elapsed + 2;\n  return total.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{40};\n  auto total = elapsed + std::chrono::milliseconds{2};\n  return total.count() == 42;\n}",
+      "ru": "Чтобы добавить время к duration, задайте единицу правого операнда. В примере добавляются две миллисекунды.",
+      "en": "Give the right operand a time unit to add it to a duration. The example adds two milliseconds.",
+      "messagePattern": "binary expression \\('(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'(?: \\(aka '[^']+'\\))? and '(?:unsigned |signed )?(?:long(?: long)?|short|int|double|float|char)(?: int)?'\\)",
+      "operator": "+",
+      "action": "Add ticks in the left operand's unit",
+      "actionRu": "Прибавить тики в единицах левого операнда"
+    },
+    {
+      "id": "compare-zero",
+      "section": "time.duration.comparisons",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{0};\n  bool empty = elapsed == 0;\n  return empty;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{0};\n  bool empty = elapsed == std::chrono::milliseconds::zero();\n  return empty;\n}",
+      "ru": "Для сравнения duration с нулём используйте zero() её типа. Так обе стороны сравнения имеют единицу времени.",
+      "en": "Use the duration type's zero() to compare with zero elapsed time. Both comparison operands then have time units.",
+      "messagePattern": "binary expression \\('(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'(?: \\(aka '[^']+'\\))? and '(?:unsigned )?int'\\)",
+      "linePattern": "^==\\s*0\\b",
+      "operator": "==",
+      "action": "Compare with zero duration",
+      "actionRu": "Сравнить с нулевой длительностью"
+    },
+    {
+      "id": "duration-product",
+      "section": "time.duration.nonmember",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::seconds step{7};\n  std::chrono::seconds factor{6};\n  auto total = step * factor;\n  return total.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::seconds step{7};\n  std::chrono::seconds factor{6};\n  auto total = step * factor.count();\n  return total.count() == 42;\n}",
+      "ru": "Длительность можно умножить на скаляр. Если второй аргумент означает число повторений, передайте безразмерный коэффициент. Проверьте его единицы перед вызовом count().",
+      "en": "A duration can be scaled by a number. If the second argument represents a repetition count, pass a dimensionless multiplier. Check its unit before using count().",
+      "messagePattern": "binary expression \\('(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'(?: \\(aka '[^']+'\\))? and '(?:std::(?:__\\w+::)?chrono::)(?:milliseconds|microseconds|nanoseconds|seconds|minutes|hours|days|weeks|duration<[^']+>)'",
+      "operator": "*"
+    },
+    {
+      "id": "round-float-type",
+      "section": "time.duration.cast",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{2500};\n  auto rounded = std::chrono::round<std::chrono::duration<double>>(elapsed);\n  return rounded.count() == 2;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{2500};\n  auto rounded = std::chrono::round<std::chrono::seconds>(elapsed);\n  return rounded.count() == 2;\n}",
+      "ru": "Для chrono::round нужна целочисленная длительность результата. При равном расстоянии round выбирает чётное число тиков. В примере 2,5 секунды дают 2.",
+      "en": "chrono::round requires an integral-like destination duration. Ties go to the even tick count, so 2.5 seconds rounds to 2 in the example.",
+      "messagePattern": "invalid operands to binary expression",
+      "notePattern": "std::chrono::round<std::chrono::duration<(?:double|float|long double)"
+    },
+    {
+      "id": "two-time-points",
+      "section": "time.point.nonmember",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds start{std::chrono::seconds{3}};\n  std::chrono::sys_seconds end{std::chrono::seconds{45}};\n  auto elapsed = end + start;\n  return elapsed.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds start{std::chrono::seconds{3}};\n  std::chrono::sys_seconds end{std::chrono::seconds{45}};\n  auto elapsed = end - start;\n  return elapsed.count() == 42;\n}",
+      "ru": "К точке времени можно прибавить интервал. Чтобы измерить время между двумя точками одних часов, вычтите начальную точку из конечной.",
+      "en": "A time point can be advanced by a duration. To measure elapsed time between two points on one clock, subtract the start from the finish.",
+      "messagePattern": "binary expression \\('(?:std::(?:__\\w+::)?chrono::)(?:sys_(?:seconds|days|time<[^']+>)|(?:\\w+_clock::)?time_point(?:<[^']+>)?)'(?: \\(aka '[^']+'\\))? and '(?:std::(?:__\\w+::)?chrono::)(?:sys_(?:seconds|days|time<[^']+>)|(?:\\w+_clock::)?time_point(?:<[^']+>)?)'",
+      "operator": "+",
+      "action": "Measure the difference between the time points",
+      "actionRu": "Вычислить разность точек времени"
+    },
+    {
+      "id": "cross-clock-difference",
+      "section": "time.point.nonmember",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::system_clock::time_point start{std::chrono::seconds{3}};\n  std::chrono::steady_clock::time_point end{std::chrono::seconds{45}};\n  return std::chrono::duration_cast<std::chrono::seconds>(end - start).count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::system_clock::time_point start{std::chrono::seconds{3}};\n  std::chrono::system_clock::time_point end{std::chrono::seconds{45}};\n  return std::chrono::duration_cast<std::chrono::seconds>(end - start).count() == 42;\n}",
+      "ru": "Вычитать можно точки одних часов. Для измерения интервала снимите оба показания одних монотонных часов. Для календарного времени используйте подходящие для него часы.",
+      "en": "Time point subtraction requires the same clock. Measure both ends of an interval on one steady clock, or use a wall clock for calendar timestamps.",
+      "messagePattern": "binary expression \\(.*(?:steady_clock.* and '.*system_clock|system_clock.* and '.*steady_clock)",
+      "operator": "-"
+    },
+    {
+      "id": "point-plus-ticks",
+      "section": "time.point.nonmember",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds start{std::chrono::seconds{40}};\n  auto finish = start + 2;\n  return finish.time_since_epoch().count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds start{std::chrono::seconds{40}};\n  auto finish = start + std::chrono::seconds{2};\n  return finish.time_since_epoch().count() == 42;\n}",
+      "ru": "Смещение точки времени должно быть длительностью. Укажите единицу у числа, например seconds{2}.",
+      "en": "A time point offset must be a duration. Give the number its intended unit, such as seconds{2}.",
+      "messagePattern": "binary expression \\('(?:std::(?:__\\w+::)?chrono::)(?:sys_(?:seconds|days|time<[^']+>)|(?:\\w+_clock::)?time_point(?:<[^']+>)?)'(?: \\(aka '[^']+'\\))? and '(?:unsigned |signed )?(?:long(?: long)?|short|int|double|float|char)(?: int)?'\\)",
+      "operator": "+"
+    },
+    {
+      "id": "calendar-days",
+      "section": "time.cal.ymd.nonmembers",
+      "before": "#include <chrono>\nbool ok() {\n  auto date = std::chrono::year{2024}/std::chrono::February/28;\n  auto tomorrow = date + std::chrono::days{1};\n  return tomorrow == std::chrono::year{2024}/std::chrono::February/29;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  auto date = std::chrono::year{2024}/std::chrono::February/28;\n  auto tomorrow = std::chrono::year_month_day{std::chrono::sys_days{date} + std::chrono::days{1}};\n  return tomorrow == std::chrono::year{2024}/std::chrono::February/29;\n}",
+      "ru": "Для смещения даты на сутки переведите корректную дату в sys_days, прибавьте days и преобразуйте результат обратно в year_month_day. Такой переход учитывает границы месяцев и високосные годы.",
+      "en": "Convert a valid calendar date to sys_days, add days, then construct year_month_day from the result. This crosses month boundaries and leap days correctly.",
+      "messagePattern": "binary expression \\('(?:std::chrono::)?year_month_day'.* and 'std::chrono::days'",
+      "operator": "+"
+    }
+  ],
+  "ovl_no_viable_oper": [
+    {
+      "id": "add-assign-duration",
+      "section": "time.duration.arithmetic",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{40};\n  elapsed += 2;\n  return elapsed.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{40};\n  elapsed += std::chrono::milliseconds{2};\n  return elapsed.count() == 42;\n}",
+      "ru": "Оператор += длительности принимает длительность. Оберните прибавляемое число в тип нужной единицы, например milliseconds.",
+      "en": "Duration's += takes a duration. Wrap the count in the intended unit, such as milliseconds.",
+      "messagePattern": "no viable overloaded '\\+='",
+      "notePattern": "conversion from '(?:unsigned )?(?:int|long|short)' to 'const (?:std::chrono::)?duration<"
+    }
+  ],
+  "typecheck_member_reference_struct_union": [
+    {
+      "id": "duration-ratio-count",
+      "section": "time.duration.nonmember",
+      "before": "#include <chrono>\nbool ok() {\n  auto n = (std::chrono::milliseconds{420} / std::chrono::milliseconds{10}).count();\n  return n == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  auto n = (std::chrono::milliseconds{420} / std::chrono::milliseconds{10});\n  return n == 42;\n}",
+      "ru": "Деление одной длительности на другую даёт безразмерное число. Используйте частное напрямую. При целых представлениях тип результата также целый.",
+      "en": "Dividing a duration by a duration gives a dimensionless number. Use the quotient directly. Two integral representations produce an integral quotient.",
+      "messagePattern": "member reference base type .*(?:common_type|long|int).*not a structure or union",
+      "linePattern": "std::chrono::\\w+\\{[^{}]+\\}\\s*\\/\\s*std::chrono::\\w+\\{[^{}]+\\}\\s*\\)\\s*\\.\\s*count\\s*\\("
+    }
+  ],
+  "no_member": [
+    {
+      "id": "point-ticks",
+      "section": "time.point.observer",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds start{std::chrono::seconds{42}};\n  auto ticks = start.count();\n  return ticks == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds start{std::chrono::seconds{42}};\n  auto ticks = start.time_since_epoch().count();\n  return ticks == 42;\n}",
+      "ru": "Время от эпохи часов возвращает time_since_epoch(). Затем count() даёт число тиков длительности. Единица зависит от типа time_point.",
+      "en": "Call time_since_epoch() to get the duration since this clock's epoch. Then count() returns ticks in that time point's duration unit.",
+      "messagePattern": "no member named 'count' in '(?:std::(?:__\\w+::)?chrono::)time_point<",
+      "action": "Read ticks since the clock epoch",
+      "actionRu": "Получить число тиков от эпохи часов",
+      "discussion": "https://stackoverflow.com/questions/18022927/convert-high-resolution-clock-time-into-an-integer-chrono"
+    },
+    {
+      "id": "duration-epoch",
+      "section": "time.duration.observer",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::seconds elapsed{42};\n  auto ticks = elapsed.time_since_epoch().count();\n  return ticks == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::seconds elapsed{42};\n  auto ticks = elapsed.count();\n  return ticks == 42;\n}",
+      "ru": "В переменной уже хранится длительность. У неё можно вызвать count() напрямую. Эпоха относится к точкам времени часов.",
+      "en": "This value already is a duration. Call count() on it directly. A clock epoch belongs to time points.",
+      "messagePattern": "no member named 'time_since_epoch' in '(?:std::(?:__\\w+::)?chrono::)duration<",
+      "action": "Read the duration directly",
+      "actionRu": "Прочитать тики длительности напрямую"
+    },
+    {
+      "id": "point-to-time-t",
+      "section": "time.clock.system",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds time{std::chrono::seconds{42}};\n  auto seconds = time.to_time_t();\n  return std::chrono::system_clock::from_time_t(seconds) == time;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::sys_seconds time{std::chrono::seconds{42}};\n  auto seconds = std::chrono::system_clock::to_time_t(time);\n  return std::chrono::system_clock::from_time_t(seconds) == time;\n}",
+      "ru": "to_time_t — статическая функция system_clock. Передайте ей точку этих часов, чтобы получить time_t.",
+      "en": "to_time_t is a static system_clock function. Pass it a time point on that clock to obtain a time_t.",
+      "messagePattern": "no member named 'to_time_t' in '(?:std::(?:__\\w+::)?chrono::)time_point<(?:std::chrono::)?system_clock",
+      "action": "Call system_clock::to_time_t",
+      "actionRu": "Вызвать system_clock::to_time_t"
+    },
+    {
+      "id": "hhmmss-duration",
+      "section": "time.hms.members",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::hh_mm_ss parts{std::chrono::seconds{42}};\n  auto ticks = parts.count();\n  return ticks == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::hh_mm_ss parts{std::chrono::seconds{42}};\n  auto ticks = parts.to_duration().count();\n  return ticks == 42;\n}",
+      "ru": "hh_mm_ss хранит разложение времени на компоненты. to_duration() собирает их в длительность с исходным знаком. Затем можно вызвать count().",
+      "en": "hh_mm_ss decomposes a duration into components. to_duration() puts them back together with their sign. Then count() reads the ticks.",
+      "messagePattern": "no member named 'count' in '(?:std::(?:__\\w+::)?chrono::)hh_mm_ss<",
+      "action": "Read ticks from the recomposed duration",
+      "actionRu": "Получить тики собранной длительности"
+    },
+    {
+      "id": "clock-zero",
+      "section": "time.point.cons",
+      "before": "#include <chrono>\nbool ok() {\n  auto epoch = std::chrono::sys_seconds::zero();\n  return epoch.time_since_epoch() == std::chrono::seconds::zero();\n}",
+      "after": "#include <chrono>\nbool ok() {\n  auto epoch = std::chrono::sys_seconds{};\n  return epoch.time_since_epoch() == std::chrono::seconds::zero();\n}",
+      "ru": "Точка времени, созданная по умолчанию, представляет эпоху своих часов. Используйте пустые фигурные скобки у типа точки.",
+      "en": "A default-constructed time point represents its clock's epoch. Use empty braces on the time point type.",
+      "messagePattern": "no member named 'zero' in '(?:std::(?:__\\w+::)?chrono::)time_point<",
+      "action": "Construct the clock epoch",
+      "actionRu": "Создать точку начала эпохи"
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "duration-cast-point",
+      "section": "time.point.cast",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::sys_time<std::chrono::milliseconds> start{std::chrono::milliseconds{42123}};\n  auto coarse = std::chrono::duration_cast<std::chrono::seconds>(start);\n  return coarse.time_since_epoch().count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::sys_time<std::chrono::milliseconds> start{std::chrono::milliseconds{42123}};\n  auto coarse = std::chrono::time_point_cast<std::chrono::seconds>(start);\n  return coarse.time_since_epoch().count() == 42;\n}",
+      "ru": "Чтобы поменять точность точки времени и сохранить часы, используйте time_point_cast с единицей результата. Для преобразования интервала сначала получите time_since_epoch().",
+      "en": "Use time_point_cast with the desired duration type to change a time point's precision while preserving its clock. Call time_since_epoch() first if you need an interval.",
+      "messagePattern": "no matching function for call to 'duration_cast'",
+      "linePattern": "std::chrono::duration_cast\\s*<",
+      "notePattern": "could not match 'duration' against 'time_point'",
+      "action": "Keep the clock with time_point_cast",
+      "actionRu": "Сохранить тип часов через time_point_cast"
+    },
+    {
+      "id": "point-cast-duration",
+      "section": "time.duration.cast",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42123};\n  auto coarse = std::chrono::time_point_cast<std::chrono::seconds>(elapsed);\n  return coarse.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42123};\n  auto coarse = std::chrono::duration_cast<std::chrono::seconds>(elapsed);\n  return coarse.count() == 42;\n}",
+      "ru": "Для смены единицы интервала используйте duration_cast. time_point_cast принимает точку времени и сохраняет её часы.",
+      "en": "Use duration_cast to change the unit of an interval. time_point_cast expects a time point and preserves its clock.",
+      "messagePattern": "no matching function for call to 'time_point_cast'",
+      "linePattern": "std::chrono::time_point_cast\\s*<",
+      "notePattern": "could not match 'time_point' against 'duration'",
+      "action": "Convert the interval with duration_cast",
+      "actionRu": "Преобразовать интервал через duration_cast"
+    },
+    {
+      "id": "cast-count-type",
+      "section": "time.duration.cast",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42123};\n  auto ticks = std::chrono::duration_cast<int>(elapsed);\n  return ticks == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::milliseconds elapsed{42123};\n  auto ticks = std::chrono::duration_cast<std::chrono::seconds>(elapsed).count();\n  return ticks == 42;\n}",
+      "ru": "Аргумент шаблона duration_cast задаёт тип длительности, например seconds. Чтобы получить число в выбранной единице, вызовите count() у результата.",
+      "en": "The template argument to duration_cast must be a duration type, such as seconds. Call count() on the converted duration to read a number in that unit.",
+      "messagePattern": "no matching function for call to 'duration_cast'",
+      "linePattern": "std::chrono::duration_cast\\s*<",
+      "notePattern": "is_duration(?:_v)?<"
+    },
+    {
+      "id": "abs-unsigned",
+      "section": "time.duration.alg",
+      "before": "#include <chrono>\nbool ok() {\n  std::chrono::duration<unsigned> elapsed{42};\n  auto magnitude = std::chrono::abs(elapsed);\n  return magnitude.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  std::chrono::duration<unsigned> elapsed{42};\n  auto magnitude = elapsed;\n  return magnitude.count() == 42;\n}",
+      "ru": "chrono::abs требует знакового представления. Беззнаковая длительность уже неотрицательна, её можно использовать напрямую.",
+      "en": "chrono::abs requires a signed representation. An unsigned duration is already nonnegative and can be used directly.",
+      "messagePattern": "no matching function for call to 'abs'",
+      "linePattern": "std::chrono::abs\\s*\\(",
+      "notePattern": "numeric_limits<.+>::is_signed",
+      "action": "Use the unsigned duration directly",
+      "actionRu": "Использовать беззнаковую длительность напрямую"
+    }
+  ],
+  "ovl_no_viable_literal_operator": [
+    {
+      "id": "duration-literal",
+      "section": "time.duration.literals",
+      "before": "#include <chrono>\nbool ok() {\n  auto elapsed = 42ms;\n  return elapsed.count() == 42;\n}",
+      "after": "#include <chrono>\nbool ok() {\n  auto elapsed = std::chrono::milliseconds{42};\n  return elapsed.count() == 42;\n}",
+      "ru": "Суффиксы времени объявлены в std::chrono_literals и доступны с C++14 после подключения <chrono>. Можно указать тип длительности явно и сохранить локальную область имён.",
+      "en": "Time suffixes are declared in std::chrono_literals and are available since C++14 with <chrono>. You can spell out the duration type at the use site.",
+      "messagePattern": "no matching literal operator for call to 'operator\"\"(?:ns|us|ms|min|h|s)'",
+      "action": "Spell out the duration unit",
+      "actionRu": "Указать единицу времени явно"
+    }
+  ],
+  "no_member_suggest": [
+    {
+      "id": "duration-now",
+      "section": "time.clock.req",
+      "before": "#include <chrono>\nbool ok() {\n  auto point = std::chrono::milliseconds::now();\n  return point <= std::chrono::steady_clock::now();\n}",
+      "after": "#include <chrono>\nbool ok() {\n  auto point = std::chrono::steady_clock::now();\n  return point <= std::chrono::steady_clock::now();\n}",
+      "ru": "Текущее показание возвращает now() у часов. Для измерения интервала используйте steady_clock::now(), для календарного времени — system_clock::now().",
+      "en": "Call now() on a clock. Use steady_clock::now() to measure an interval and system_clock::now() for a wall-clock timestamp.",
+      "messagePattern": "no member named 'now' in '(?:std::(?:__\\w+::)?chrono::)duration<",
+      "action": "Read the steady clock for interval timing",
+      "actionRu": "Прочитать монотонные часы для измерения интервала"
+    }
+  ]
+}

@@ -1,0 +1,7281 @@
+{
+  "dnf": {
+    "options": {
+      "allow_downgrade": {
+        "type": "bool"
+      },
+      "allowerasing": {
+        "type": "bool"
+      },
+      "autoremove": {
+        "type": "bool"
+      },
+      "best": {
+        "type": "bool"
+      },
+      "bugfix": {
+        "type": "bool"
+      },
+      "cacheonly": {
+        "type": "bool"
+      },
+      "conf_file": {
+        "type": "str"
+      },
+      "disable_excludes": {
+        "type": "str"
+      },
+      "disable_gpg_check": {
+        "type": "bool"
+      },
+      "disable_plugin": {
+        "type": "list",
+        "elements": "str"
+      },
+      "disablerepo": {
+        "type": "list",
+        "elements": "str"
+      },
+      "download_only": {
+        "type": "bool"
+      },
+      "download_dir": {
+        "type": "str"
+      },
+      "enable_plugin": {
+        "type": "list",
+        "elements": "str"
+      },
+      "enablerepo": {
+        "type": "list",
+        "elements": "str"
+      },
+      "exclude": {
+        "type": "list",
+        "elements": "str"
+      },
+      "installroot": {
+        "type": "str"
+      },
+      "install_weak_deps": {
+        "type": "bool"
+      },
+      "list": {
+        "type": "str"
+      },
+      "name": {
+        "type": "list",
+        "aliases": [
+          "pkg"
+        ],
+        "elements": "str"
+      },
+      "nobest": {
+        "type": "bool"
+      },
+      "releasever": {
+        "type": "str"
+      },
+      "security": {
+        "type": "bool"
+      },
+      "skip_broken": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "installed",
+          "latest",
+          "present",
+          "removed"
+        ]
+      },
+      "update_cache": {
+        "type": "bool",
+        "aliases": [
+          "expire-cache"
+        ]
+      },
+      "update_only": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "sslverify": {
+        "type": "bool"
+      },
+      "lock_timeout": {
+        "type": "int"
+      },
+      "use_backend": {
+        "type": "str",
+        "choices": [
+          "auto",
+          "dnf",
+          "yum",
+          "yum4",
+          "dnf4",
+          "dnf5"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "use_backend"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "use_backend": "autox"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "use_backend": "auto"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "absentx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allowerasing"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "allowerasing": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "allowerasing": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "cacheonly"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "cacheonly": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "cacheonly": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "bugfix"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "bugfix": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "bugfix": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "skip_broken"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "skip_broken": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "skip_broken": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "security"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "security": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "security": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "download_only"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "download_only": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "download_only": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "install_weak_deps"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "install_weak_deps": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "install_weak_deps": true
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "lock_timeout"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "lock_timeout": "three"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "lock_timeout": 30
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "name",
+          "list"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "list": "installed"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ]
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "best",
+          "nobest"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "best": true,
+          "nobest": true
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "best": true
+        }
+      }
+    ]
+  },
+  "dnf5": {
+    "options": {
+      "allow_downgrade": {
+        "type": "bool"
+      },
+      "allowerasing": {
+        "type": "bool"
+      },
+      "autoremove": {
+        "type": "bool"
+      },
+      "best": {
+        "type": "bool"
+      },
+      "bugfix": {
+        "type": "bool"
+      },
+      "cacheonly": {
+        "type": "bool"
+      },
+      "conf_file": {
+        "type": "str"
+      },
+      "disable_excludes": {
+        "type": "str"
+      },
+      "disable_gpg_check": {
+        "type": "bool"
+      },
+      "disable_plugin": {
+        "type": "list",
+        "elements": "str"
+      },
+      "disablerepo": {
+        "type": "list",
+        "elements": "str"
+      },
+      "download_only": {
+        "type": "bool"
+      },
+      "download_dir": {
+        "type": "str"
+      },
+      "enable_plugin": {
+        "type": "list",
+        "elements": "str"
+      },
+      "enablerepo": {
+        "type": "list",
+        "elements": "str"
+      },
+      "exclude": {
+        "type": "list",
+        "elements": "str"
+      },
+      "installroot": {
+        "type": "str"
+      },
+      "install_weak_deps": {
+        "type": "bool"
+      },
+      "list": {
+        "type": "str"
+      },
+      "name": {
+        "type": "list",
+        "aliases": [
+          "pkg"
+        ],
+        "elements": "str"
+      },
+      "nobest": {
+        "type": "bool"
+      },
+      "releasever": {
+        "type": "str"
+      },
+      "security": {
+        "type": "bool"
+      },
+      "skip_broken": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "installed",
+          "latest",
+          "present",
+          "removed"
+        ]
+      },
+      "update_cache": {
+        "type": "bool",
+        "aliases": [
+          "expire-cache"
+        ]
+      },
+      "update_only": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "sslverify": {
+        "type": "bool"
+      },
+      "lock_timeout": {
+        "type": "int"
+      },
+      "auto_install_module_deps": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "absentx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "auto_install_module_deps"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "auto_install_module_deps": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "auto_install_module_deps": true
+        }
+      }
+    ]
+  },
+  "ansible.posix.acl": {
+    "options": {
+      "path": {
+        "type": "path",
+        "aliases": [
+          "name"
+        ]
+      },
+      "entry": {
+        "type": "str"
+      },
+      "entity": {
+        "type": "str"
+      },
+      "etype": {
+        "type": "str",
+        "choices": [
+          "group",
+          "mask",
+          "other",
+          "user"
+        ]
+      },
+      "permissions": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present",
+          "query"
+        ]
+      },
+      "follow": {
+        "type": "bool"
+      },
+      "default": {
+        "type": "bool"
+      },
+      "recursive": {
+        "type": "bool",
+        "aliases": [
+          "recurse"
+        ]
+      },
+      "recalculate_mask": {
+        "type": "str",
+        "choices": [
+          "default",
+          "mask",
+          "no_mask"
+        ]
+      },
+      "use_nfsv4_acls": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "etype"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "userx",
+          "entity": "svc",
+          "permissions": "rx"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "presentx",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "follow": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "follow": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "default"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "default": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "default": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "recursive"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "recursive": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "recursive": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "recalculate_mask"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "recalculate_mask": "defaultx"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "recalculate_mask": "default"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_nfsv4_acls"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "use_nfsv4_acls": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx",
+          "use_nfsv4_acls": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx"
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "present",
+          "etype": "user",
+          "entity": "svc",
+          "permissions": "rx"
+        }
+      }
+    ]
+  },
+  "ansible.posix.at": {
+    "options": {
+      "command": {
+        "type": "str"
+      },
+      "script_file": {
+        "type": "str"
+      },
+      "count": {
+        "type": "int"
+      },
+      "units": {
+        "type": "str",
+        "choices": [
+          "minutes",
+          "hours",
+          "days",
+          "weeks"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "unique": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "count"
+        ],
+        "before": {
+          "command": "printf ready",
+          "count": "three",
+          "units": "minutes"
+        },
+        "after": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "units"
+        ],
+        "before": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutesx"
+        },
+        "after": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes",
+          "state": "presentx"
+        },
+        "after": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "unique"
+        ],
+        "before": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes",
+          "unique": "maybe"
+        },
+        "after": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes",
+          "unique": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "command",
+          "script_file"
+        ],
+        "before": {
+          "count": 5,
+          "units": "minutes",
+          "command": "printf ready",
+          "script_file": "/srv/app/job.sh"
+        },
+        "after": {
+          "count": 5,
+          "units": "minutes",
+          "command": "printf ready"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "command",
+          "script_file"
+        ],
+        "before": {
+          "count": 5,
+          "units": "minutes"
+        },
+        "after": {
+          "command": "printf ready",
+          "count": 5,
+          "units": "minutes"
+        }
+      }
+    ]
+  },
+  "ansible.posix.authorized_key": {
+    "options": {
+      "user": {
+        "type": "str"
+      },
+      "key": {
+        "type": "str"
+      },
+      "path": {
+        "type": "path"
+      },
+      "manage_dir": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "key_options": {
+        "type": "str"
+      },
+      "exclusive": {
+        "type": "bool"
+      },
+      "comment": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "follow": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "manage_dir"
+        ],
+        "before": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present",
+          "manage_dir": "maybe"
+        },
+        "after": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present",
+          "manage_dir": true
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "presentx"
+        },
+        "after": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "exclusive"
+        ],
+        "before": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present",
+          "exclusive": "maybe"
+        },
+        "after": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present",
+          "exclusive": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present",
+          "follow": "maybe"
+        },
+        "after": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present",
+          "follow": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "user"
+        ],
+        "before": {
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present"
+        },
+        "after": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "key"
+        ],
+        "before": {
+          "user": "svc",
+          "state": "present"
+        },
+        "after": {
+          "user": "svc",
+          "key": "ssh-ed25519 fixture-read-only",
+          "state": "present"
+        }
+      }
+    ]
+  },
+  "ansible.posix.firewalld": {
+    "options": {
+      "icmp_block": {
+        "type": "str"
+      },
+      "icmp_block_inversion": {
+        "type": "bool"
+      },
+      "service": {
+        "type": "str"
+      },
+      "protocol": {
+        "type": "str"
+      },
+      "port": {
+        "type": "str"
+      },
+      "port_forward": {
+        "type": "list",
+        "elements": "dict"
+      },
+      "rich_rule": {
+        "type": "str"
+      },
+      "zone": {
+        "type": "str"
+      },
+      "immediate": {
+        "type": "bool"
+      },
+      "source": {
+        "type": "str"
+      },
+      "permanent": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "disabled",
+          "enabled",
+          "present"
+        ]
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "interface": {
+        "type": "str"
+      },
+      "forward": {
+        "type": "bool"
+      },
+      "masquerade": {
+        "type": "bool"
+      },
+      "offline": {
+        "type": "bool"
+      },
+      "target": {
+        "type": "str",
+        "choices": [
+          "default",
+          "ACCEPT",
+          "DROP",
+          "%%REJECT%%"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true,
+          "timeout": "three"
+        },
+        "after": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true,
+          "timeout": 0
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "immediate"
+        ],
+        "before": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true,
+          "immediate": "maybe"
+        },
+        "after": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true,
+          "immediate": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "permanent"
+        ],
+        "before": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": "maybe"
+        },
+        "after": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "offline"
+        ],
+        "before": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true,
+          "offline": "maybe"
+        },
+        "after": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true,
+          "offline": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "enabledx",
+          "service": "http",
+          "zone": "public",
+          "permanent": true
+        },
+        "after": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "service": "http",
+          "zone": "public",
+          "permanent": true
+        },
+        "after": {
+          "state": "enabled",
+          "service": "http",
+          "zone": "public",
+          "permanent": true
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "icmp_block",
+          "icmp_block_inversion",
+          "service",
+          "protocol",
+          "port",
+          "port_forward",
+          "rich_rule",
+          "interface",
+          "forward",
+          "masquerade",
+          "source",
+          "target"
+        ],
+        "before": {
+          "state": "enabled",
+          "zone": "public",
+          "permanent": true,
+          "service": "http",
+          "port": "8080/tcp"
+        },
+        "after": {
+          "state": "enabled",
+          "zone": "public",
+          "permanent": true,
+          "service": "http"
+        }
+      },
+      {
+        "kind": "required-by",
+        "keys": [
+          "interface",
+          "zone"
+        ],
+        "before": {
+          "state": "enabled",
+          "permanent": true,
+          "interface": "eth0"
+        },
+        "after": {
+          "state": "enabled",
+          "zone": "public",
+          "permanent": true,
+          "interface": "eth0"
+        }
+      },
+      {
+        "kind": "required-by",
+        "keys": [
+          "target",
+          "zone"
+        ],
+        "before": {
+          "state": "enabled",
+          "permanent": true,
+          "target": "default"
+        },
+        "after": {
+          "state": "enabled",
+          "zone": "public",
+          "permanent": true,
+          "target": "default"
+        }
+      }
+    ]
+  },
+  "ansible.posix.firewalld_info": {
+    "options": {
+      "active_zones": {
+        "type": "bool"
+      },
+      "zones": {
+        "type": "list",
+        "elements": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "active_zones"
+        ],
+        "before": {
+          "active_zones": "maybe"
+        },
+        "after": {
+          "active_zones": false
+        }
+      }
+    ]
+  },
+  "ansible.posix.mount": {
+    "options": {
+      "boot": {
+        "type": "bool"
+      },
+      "dump": {
+        "type": "str"
+      },
+      "fstab": {
+        "type": "str"
+      },
+      "fstype": {
+        "type": "str"
+      },
+      "path": {
+        "type": "path",
+        "aliases": [
+          "name"
+        ]
+      },
+      "opts": {
+        "type": "str"
+      },
+      "opts_no_log": {
+        "type": "bool"
+      },
+      "passno": {
+        "type": "str"
+      },
+      "src": {
+        "type": "path"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "absent_from_fstab",
+          "mounted",
+          "present",
+          "unmounted",
+          "remounted",
+          "ephemeral"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "state": "mountedx",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "boot"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4",
+          "boot": "maybe"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4",
+          "boot": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "opts_no_log"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4",
+          "opts_no_log": "maybe"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4",
+          "opts_no_log": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "src",
+          "fstype"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "state": "mounted"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "mounted",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        },
+        "conditionId": "mounted"
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "src",
+          "fstype"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "state": "present"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "present",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        },
+        "conditionId": "present"
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "src",
+          "fstype"
+        ],
+        "before": {
+          "path": "/mnt/data",
+          "state": "ephemeral"
+        },
+        "after": {
+          "path": "/mnt/data",
+          "state": "ephemeral",
+          "src": "/dev/sdb1",
+          "fstype": "ext4"
+        },
+        "conditionId": "ephemeral"
+      }
+    ]
+  },
+  "ansible.posix.seboolean": {
+    "options": {
+      "ignore_selinux_state": {
+        "type": "bool"
+      },
+      "name": {
+        "type": "str"
+      },
+      "persistent": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "persistent"
+        ],
+        "before": {
+          "name": "httpd_can_network_connect",
+          "state": false,
+          "persistent": "maybe"
+        },
+        "after": {
+          "name": "httpd_can_network_connect",
+          "state": false,
+          "persistent": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignore_selinux_state"
+        ],
+        "before": {
+          "name": "httpd_can_network_connect",
+          "state": false,
+          "ignore_selinux_state": "maybe"
+        },
+        "after": {
+          "name": "httpd_can_network_connect",
+          "state": false,
+          "ignore_selinux_state": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "httpd_can_network_connect",
+          "state": "maybe"
+        },
+        "after": {
+          "name": "httpd_can_network_connect",
+          "state": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": false
+        },
+        "after": {
+          "name": "httpd_can_network_connect",
+          "state": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "httpd_can_network_connect"
+        },
+        "after": {
+          "name": "httpd_can_network_connect",
+          "state": false
+        }
+      }
+    ]
+  },
+  "ansible.posix.selinux": {
+    "options": {
+      "policy": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "enforcing",
+          "permissive",
+          "disabled"
+        ]
+      },
+      "configfile": {
+        "type": "str",
+        "aliases": [
+          "conf",
+          "file"
+        ]
+      },
+      "update_kernel_param": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "policy": "targeted",
+          "state": "enforcingx"
+        },
+        "after": {
+          "policy": "targeted",
+          "state": "enforcing"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "update_kernel_param"
+        ],
+        "before": {
+          "policy": "targeted",
+          "state": "enforcing",
+          "update_kernel_param": "maybe"
+        },
+        "after": {
+          "policy": "targeted",
+          "state": "enforcing",
+          "update_kernel_param": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "policy": "targeted"
+        },
+        "after": {
+          "policy": "targeted",
+          "state": "enforcing"
+        }
+      }
+    ]
+  },
+  "ansible.posix.synchronize": {
+    "options": {
+      "src": {
+        "type": "path"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "dest_port": {
+        "type": "int"
+      },
+      "delete": {
+        "type": "bool"
+      },
+      "private_key": {
+        "type": "path"
+      },
+      "rsync_path": {
+        "type": "str"
+      },
+      "archive": {
+        "type": "bool"
+      },
+      "checksum": {
+        "type": "bool"
+      },
+      "compress": {
+        "type": "bool"
+      },
+      "existing_only": {
+        "type": "bool"
+      },
+      "dirs": {
+        "type": "bool"
+      },
+      "recursive": {
+        "type": "bool"
+      },
+      "links": {
+        "type": "bool"
+      },
+      "copy_links": {
+        "type": "bool"
+      },
+      "perms": {
+        "type": "bool"
+      },
+      "times": {
+        "type": "bool"
+      },
+      "owner": {
+        "type": "bool"
+      },
+      "group": {
+        "type": "bool"
+      },
+      "set_remote_user": {
+        "type": "bool"
+      },
+      "rsync_timeout": {
+        "type": "int"
+      },
+      "rsync_opts": {
+        "type": "list",
+        "elements": "str"
+      },
+      "use_ssh_args": {
+        "type": "bool"
+      },
+      "ssh_connection_multiplexing": {
+        "type": "bool"
+      },
+      "partial": {
+        "type": "bool"
+      },
+      "verify_host": {
+        "type": "bool"
+      },
+      "delay_updates": {
+        "type": "bool"
+      },
+      "mode": {
+        "type": "str",
+        "choices": [
+          "pull",
+          "push"
+        ]
+      },
+      "link_dest": {
+        "type": "list",
+        "elements": "path"
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "dest_port"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "dest_port": "three"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "dest_port": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "archive"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "archive": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "archive": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "copy_links"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "copy_links": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "copy_links": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "perms"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "perms": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "perms": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "times"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "times": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "times": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "owner"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "owner": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "owner": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "group"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "group": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "group": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "dirs"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "dirs": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "dirs": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "compress"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "compress": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "compress": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "existing_only"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "existing_only": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "existing_only": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "delay_updates"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "delay_updates": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "delay_updates": true
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "mode"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "mode": "pushx"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "mode": "push"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "rsync_timeout"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "rsync_timeout": "three"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "rsync_timeout": 0
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "verify_host"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "verify_host": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "verify_host": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ssh_connection_multiplexing"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "ssh_connection_multiplexing": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "ssh_connection_multiplexing": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "set_remote_user"
+        ],
+        "before": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "set_remote_user": "maybe"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/",
+          "set_remote_user": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "src"
+        ],
+        "before": {
+          "dest": "/srv/app/"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {
+          "src": "/var/app/"
+        },
+        "after": {
+          "src": "/var/app/",
+          "dest": "/srv/app/"
+        }
+      }
+    ]
+  },
+  "ansible.posix.sysctl": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "key"
+        ]
+      },
+      "value": {
+        "type": "str",
+        "aliases": [
+          "val"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "reload": {
+        "type": "bool"
+      },
+      "sysctl_set": {
+        "type": "bool"
+      },
+      "ignoreerrors": {
+        "type": "bool"
+      },
+      "sysctl_file": {
+        "type": "path"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "presentx"
+        },
+        "after": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "reload"
+        ],
+        "before": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present",
+          "reload": "maybe"
+        },
+        "after": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present",
+          "reload": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "sysctl_set"
+        ],
+        "before": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present",
+          "sysctl_set": "maybe"
+        },
+        "after": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present",
+          "sysctl_set": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignoreerrors"
+        ],
+        "before": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present",
+          "ignoreerrors": "maybe"
+        },
+        "after": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present",
+          "ignoreerrors": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "value": "30",
+          "state": "present"
+        },
+        "after": {
+          "name": "vm.swappiness",
+          "value": "30",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "value"
+        ],
+        "before": {
+          "name": "vm.swappiness",
+          "state": "present"
+        },
+        "after": {
+          "name": "vm.swappiness",
+          "state": "present",
+          "value": "30"
+        },
+        "conditionId": "present"
+      }
+    ]
+  },
+  "community.general.apk": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "installed",
+          "absent",
+          "removed",
+          "latest"
+        ]
+      },
+      "name": {
+        "type": "list",
+        "elements": "str"
+      },
+      "no_cache": {
+        "type": "bool"
+      },
+      "repository": {
+        "type": "list",
+        "elements": "str"
+      },
+      "update_cache": {
+        "type": "bool"
+      },
+      "upgrade": {
+        "type": "bool"
+      },
+      "available": {
+        "type": "bool"
+      },
+      "world": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "presentx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "available"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "available": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "available": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_cache"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "no_cache": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "no_cache": false
+        }
+      }
+    ]
+  },
+  "community.general.archive": {
+    "options": {
+      "mode": {
+        "type": "raw"
+      },
+      "owner": {
+        "type": "str"
+      },
+      "group": {
+        "type": "str"
+      },
+      "seuser": {
+        "type": "str"
+      },
+      "serole": {
+        "type": "str"
+      },
+      "selevel": {
+        "type": "str"
+      },
+      "setype": {
+        "type": "str"
+      },
+      "attributes": {
+        "type": "str",
+        "aliases": [
+          "attr"
+        ]
+      },
+      "unsafe_writes": {
+        "type": "bool"
+      },
+      "path": {
+        "type": "list",
+        "elements": "path"
+      },
+      "format": {
+        "type": "str",
+        "choices": [
+          "bz2",
+          "gz",
+          "tar",
+          "xz",
+          "zip",
+          "zstd"
+        ]
+      },
+      "dest": {
+        "type": "path"
+      },
+      "exclude_path": {
+        "type": "list",
+        "elements": "path"
+      },
+      "exclusion_patterns": {
+        "type": "list",
+        "elements": "path"
+      },
+      "force_archive": {
+        "type": "bool"
+      },
+      "remove": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "format"
+        ],
+        "before": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gzx"
+        },
+        "after": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_archive"
+        ],
+        "before": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz",
+          "force_archive": "maybe"
+        },
+        "after": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz",
+          "force_archive": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "remove"
+        ],
+        "before": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz",
+          "remove": "maybe"
+        },
+        "after": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz",
+          "remove": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz"
+        },
+        "after": {
+          "path": [
+            "/srv/app/config"
+          ],
+          "dest": "/tmp/config.tar.gz",
+          "format": "gz"
+        }
+      }
+    ]
+  },
+  "community.general.composer": {
+    "options": {
+      "command": {
+        "type": "str"
+      },
+      "arguments": {
+        "type": "str"
+      },
+      "executable": {
+        "type": "path",
+        "aliases": [
+          "php_path"
+        ]
+      },
+      "working_dir": {
+        "type": "path"
+      },
+      "global_command": {
+        "type": "bool"
+      },
+      "prefer_source": {
+        "type": "bool"
+      },
+      "prefer_dist": {
+        "type": "bool"
+      },
+      "no_dev": {
+        "type": "bool"
+      },
+      "no_scripts": {
+        "type": "bool"
+      },
+      "no_plugins": {
+        "type": "bool"
+      },
+      "apcu_autoloader": {
+        "type": "bool"
+      },
+      "optimize_autoloader": {
+        "type": "bool"
+      },
+      "classmap_authoritative": {
+        "type": "bool"
+      },
+      "ignore_platform_reqs": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "composer_executable": {
+        "type": "path"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "prefer_dist"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "prefer_dist": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "prefer_dist": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "prefer_source"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "prefer_source": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "prefer_source": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_dev"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "no_dev": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "no_dev": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_scripts"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "no_scripts": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "no_scripts": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_plugins"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "no_plugins": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "no_plugins": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "apcu_autoloader"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "apcu_autoloader": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "apcu_autoloader": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "optimize_autoloader"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "optimize_autoloader": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "optimize_autoloader": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "classmap_authoritative"
+        ],
+        "before": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "classmap_authoritative": "maybe"
+        },
+        "after": {
+          "command": "install",
+          "working_dir": "/srv/app",
+          "global_command": false,
+          "classmap_authoritative": false
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "global_command",
+          "working_dir"
+        ],
+        "before": {
+          "command": "install",
+          "global_command": false
+        },
+        "after": {
+          "command": "install",
+          "global_command": false,
+          "working_dir": "/srv/app"
+        },
+        "conditionId": "false"
+      }
+    ]
+  },
+  "community.general.flatpak": {
+    "options": {
+      "name": {
+        "type": "list",
+        "elements": "str"
+      },
+      "from_url": {
+        "type": "str"
+      },
+      "remote": {
+        "type": "str"
+      },
+      "method": {
+        "type": "str",
+        "choices": [
+          "user",
+          "system"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present",
+          "latest"
+        ]
+      },
+      "no_dependencies": {
+        "type": "bool"
+      },
+      "executable": {
+        "type": "path"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "method"
+        ],
+        "before": {
+          "name": "org.gnome.Calculator",
+          "state": "present",
+          "method": "systemx"
+        },
+        "after": {
+          "name": "org.gnome.Calculator",
+          "state": "present",
+          "method": "system"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "org.gnome.Calculator",
+          "state": "presentx"
+        },
+        "after": {
+          "name": "org.gnome.Calculator",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_dependencies"
+        ],
+        "before": {
+          "name": "org.gnome.Calculator",
+          "state": "present",
+          "no_dependencies": "maybe"
+        },
+        "after": {
+          "name": "org.gnome.Calculator",
+          "state": "present",
+          "no_dependencies": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": "org.gnome.Calculator",
+          "state": "present"
+        }
+      }
+    ]
+  },
+  "community.general.flatpak_remote": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "flatpakrepo_url": {
+        "type": "str"
+      },
+      "method": {
+        "type": "str",
+        "choices": [
+          "user",
+          "system"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "executable": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "method"
+        ],
+        "before": {
+          "name": "example",
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo",
+          "method": "systemx"
+        },
+        "after": {
+          "name": "example",
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo",
+          "method": "system"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "example",
+          "state": "presentx",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo"
+        },
+        "after": {
+          "name": "example",
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "enabled"
+        ],
+        "before": {
+          "name": "example",
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo",
+          "enabled": "maybe"
+        },
+        "after": {
+          "name": "example",
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo",
+          "enabled": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo"
+        },
+        "after": {
+          "name": "example",
+          "state": "present",
+          "flatpakrepo_url": "https://example.invalid/repo.flatpakrepo"
+        }
+      }
+    ]
+  },
+  "community.general.gem": {
+    "options": {
+      "executable": {
+        "type": "path"
+      },
+      "gem_source": {
+        "type": "path"
+      },
+      "include_dependencies": {
+        "type": "bool"
+      },
+      "name": {
+        "type": "str"
+      },
+      "repository": {
+        "type": "str",
+        "aliases": [
+          "source"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent",
+          "latest"
+        ]
+      },
+      "user_install": {
+        "type": "bool"
+      },
+      "install_dir": {
+        "type": "path"
+      },
+      "bindir": {
+        "type": "path"
+      },
+      "norc": {
+        "type": "bool"
+      },
+      "pre_release": {
+        "type": "bool"
+      },
+      "include_doc": {
+        "type": "bool"
+      },
+      "env_shebang": {
+        "type": "bool"
+      },
+      "version": {
+        "type": "str"
+      },
+      "build_flags": {
+        "type": "str"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "override_platform_install_dir": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "presentx"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "include_dependencies"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "include_dependencies": "maybe"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "include_dependencies": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "user_install"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "user_install": "maybe"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "user_install": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "pre_release"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "pre_release": "maybe"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "pre_release": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "include_doc"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "include_doc": "maybe"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "include_doc": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "env_shebang"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "env_shebang": "maybe"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "env_shebang": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "gem_source",
+          "repository"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "gem_source": "/tmp/rake.gem",
+          "repository": "https://example.invalid/gems"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "gem_source": "/tmp/rake.gem"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "gem_source",
+          "version"
+        ],
+        "before": {
+          "name": "rake",
+          "state": "present",
+          "gem_source": "/tmp/rake.gem",
+          "version": "1.0.0"
+        },
+        "after": {
+          "name": "rake",
+          "state": "present",
+          "gem_source": "/tmp/rake.gem"
+        }
+      }
+    ]
+  },
+  "community.general.ini_file": {
+    "options": {
+      "mode": {
+        "type": "raw"
+      },
+      "owner": {
+        "type": "str"
+      },
+      "group": {
+        "type": "str"
+      },
+      "seuser": {
+        "type": "str"
+      },
+      "serole": {
+        "type": "str"
+      },
+      "selevel": {
+        "type": "str"
+      },
+      "setype": {
+        "type": "str"
+      },
+      "attributes": {
+        "type": "str",
+        "aliases": [
+          "attr"
+        ]
+      },
+      "unsafe_writes": {
+        "type": "bool"
+      },
+      "path": {
+        "type": "path",
+        "aliases": [
+          "dest"
+        ]
+      },
+      "section": {
+        "type": "str"
+      },
+      "section_has_values": {
+        "type": "list",
+        "elements": "dict"
+      },
+      "option": {
+        "type": "str"
+      },
+      "value": {
+        "type": "str"
+      },
+      "values": {
+        "type": "list",
+        "elements": "str"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "exclusive": {
+        "type": "bool"
+      },
+      "no_extra_spaces": {
+        "type": "bool"
+      },
+      "ignore_spaces": {
+        "type": "bool"
+      },
+      "allow_no_value": {
+        "type": "bool"
+      },
+      "modify_inactive_option": {
+        "type": "bool"
+      },
+      "create": {
+        "type": "bool"
+      },
+      "follow": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "presentx"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "exclusive"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "exclusive": "maybe"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "exclusive": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_extra_spaces"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "no_extra_spaces": "maybe"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "no_extra_spaces": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignore_spaces"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "ignore_spaces": "maybe"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "ignore_spaces": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_no_value"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "allow_no_value": "maybe"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "allow_no_value": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "modify_inactive_option"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "modify_inactive_option": "maybe"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "modify_inactive_option": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "create"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "create": "maybe"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present",
+          "create": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present"
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "value": "8080",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "value",
+          "values"
+        ],
+        "before": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "state": "present",
+          "value": "8080",
+          "values": [
+            "8080",
+            "8081"
+          ]
+        },
+        "after": {
+          "path": "/etc/sample.ini",
+          "section": "app",
+          "option": "port",
+          "state": "present",
+          "value": "8080"
+        }
+      }
+    ]
+  },
+  "community.general.java_cert": {
+    "options": {
+      "mode": {
+        "type": "raw"
+      },
+      "owner": {
+        "type": "str"
+      },
+      "group": {
+        "type": "str"
+      },
+      "seuser": {
+        "type": "str"
+      },
+      "serole": {
+        "type": "str"
+      },
+      "selevel": {
+        "type": "str"
+      },
+      "setype": {
+        "type": "str"
+      },
+      "attributes": {
+        "type": "str",
+        "aliases": [
+          "attr"
+        ]
+      },
+      "unsafe_writes": {
+        "type": "bool"
+      },
+      "cert_url": {
+        "type": "str"
+      },
+      "cert_path": {
+        "type": "path"
+      },
+      "cert_content": {
+        "type": "str"
+      },
+      "pkcs12_path": {
+        "type": "path"
+      },
+      "pkcs12_password": {
+        "type": "str"
+      },
+      "pkcs12_alias": {
+        "type": "str"
+      },
+      "cert_alias": {
+        "type": "str"
+      },
+      "cert_port": {
+        "type": "int"
+      },
+      "keystore_path": {
+        "type": "path"
+      },
+      "keystore_pass": {
+        "type": "str"
+      },
+      "trust_cacert": {
+        "type": "bool"
+      },
+      "keystore_create": {
+        "type": "bool"
+      },
+      "keystore_type": {
+        "type": "str"
+      },
+      "executable": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "cert_port"
+        ],
+        "before": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present",
+          "cert_port": "three"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present",
+          "cert_port": 443
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "trust_cacert"
+        ],
+        "before": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present",
+          "trust_cacert": "maybe"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present",
+          "trust_cacert": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "keystore_create"
+        ],
+        "before": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present",
+          "keystore_create": "maybe"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present",
+          "keystore_create": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "presentx"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "keystore_pass"
+        ],
+        "before": {
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "cert_url",
+          "cert_path",
+          "cert_content",
+          "pkcs12_path"
+        ],
+        "before": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "state": "present",
+          "cert_url": "example.invalid",
+          "cert_path": "/tmp/ca.crt"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "state": "present",
+          "cert_url": "example.invalid"
+        }
+      },
+      {
+        "kind": "together",
+        "keys": [
+          "keystore_path",
+          "keystore_pass"
+        ],
+        "before": {
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "cert_path": "/tmp/ca.crt",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "cert_path",
+          "cert_url",
+          "cert_content",
+          "pkcs12_path"
+        ],
+        "before": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "state": "present"
+        },
+        "after": {
+          "keystore_pass": "fixture",
+          "keystore_path": "/tmp/app.jks",
+          "state": "present",
+          "cert_path": "/tmp/ca.crt"
+        },
+        "conditionId": "present",
+        "any": true
+      }
+    ]
+  },
+  "community.general.java_keystore": {
+    "options": {
+      "mode": {
+        "type": "raw"
+      },
+      "owner": {
+        "type": "str"
+      },
+      "group": {
+        "type": "str"
+      },
+      "seuser": {
+        "type": "str"
+      },
+      "serole": {
+        "type": "str"
+      },
+      "selevel": {
+        "type": "str"
+      },
+      "setype": {
+        "type": "str"
+      },
+      "attributes": {
+        "type": "str",
+        "aliases": [
+          "attr"
+        ]
+      },
+      "unsafe_writes": {
+        "type": "bool"
+      },
+      "name": {
+        "type": "str"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "certificate": {
+        "type": "str"
+      },
+      "certificate_path": {
+        "type": "path"
+      },
+      "private_key": {
+        "type": "str"
+      },
+      "private_key_path": {
+        "type": "path"
+      },
+      "private_key_passphrase": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "ssl_backend": {
+        "type": "str",
+        "choices": [
+          "openssl",
+          "cryptography"
+        ]
+      },
+      "keystore_type": {
+        "type": "str",
+        "choices": [
+          "jks",
+          "pkcs12"
+        ]
+      },
+      "force": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "ssl_backend"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem",
+          "ssl_backend": "opensslx"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem",
+          "ssl_backend": "openssl"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "keystore_type"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem",
+          "keystore_type": "jksx"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem",
+          "keystore_type": "jks"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {
+          "name": "app",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "password"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "certificate",
+          "certificate_path"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "private_key_path": "/tmp/key.pem",
+          "certificate": "fixture-cert",
+          "certificate_path": "/tmp/ca.crt"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "private_key_path": "/tmp/key.pem",
+          "certificate": "fixture-cert"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "private_key",
+          "private_key_path"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key": "fixture-key",
+          "private_key_path": "/tmp/key.pem"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key": "fixture-key"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "certificate",
+          "certificate_path"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "private_key_path": "/tmp/key.pem"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "private_key",
+          "private_key_path"
+        ],
+        "before": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt"
+        },
+        "after": {
+          "name": "app",
+          "dest": "/tmp/app.jks",
+          "password": "fixture",
+          "certificate_path": "/tmp/ca.crt",
+          "private_key_path": "/tmp/key.pem"
+        }
+      }
+    ]
+  },
+  "community.general.logstash_plugin": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "plugin_bin": {
+        "type": "path"
+      },
+      "proxy_host": {
+        "type": "str"
+      },
+      "proxy_port": {
+        "type": "str"
+      },
+      "version": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "logstash-input-beats",
+          "state": "presentx"
+        },
+        "after": {
+          "name": "logstash-input-beats",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": "logstash-input-beats",
+          "state": "present"
+        }
+      }
+    ]
+  },
+  "community.general.lvg": {
+    "options": {
+      "vg": {
+        "type": "str"
+      },
+      "pvs": {
+        "type": "list",
+        "elements": "str"
+      },
+      "pesize": {
+        "type": "str"
+      },
+      "pv_options": {
+        "type": "str"
+      },
+      "pvresize": {
+        "type": "bool"
+      },
+      "vg_options": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present",
+          "active",
+          "inactive"
+        ]
+      },
+      "force": {
+        "type": "bool"
+      },
+      "reset_vg_uuid": {
+        "type": "bool"
+      },
+      "reset_pv_uuid": {
+        "type": "bool"
+      },
+      "remove_extra_pvs": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "pvresize"
+        ],
+        "before": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present",
+          "pvresize": "maybe"
+        },
+        "after": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present",
+          "pvresize": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "presentx"
+        },
+        "after": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "remove_extra_pvs"
+        ],
+        "before": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present",
+          "remove_extra_pvs": "maybe"
+        },
+        "after": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present",
+          "remove_extra_pvs": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "vg"
+        ],
+        "before": {
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present"
+        },
+        "after": {
+          "vg": "data",
+          "pvs": [
+            "/dev/sdb1"
+          ],
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "reset_pv_uuid",
+          "pvs"
+        ],
+        "before": {
+          "vg": "data",
+          "state": "present",
+          "reset_pv_uuid": true
+        },
+        "after": {
+          "vg": "data",
+          "state": "present",
+          "reset_pv_uuid": true,
+          "pvs": [
+            "/dev/sdb1"
+          ]
+        },
+        "conditionId": "true"
+      }
+    ]
+  },
+  "community.general.lvol": {
+    "options": {
+      "vg": {
+        "type": "str"
+      },
+      "lv": {
+        "type": "str"
+      },
+      "size": {
+        "type": "str"
+      },
+      "opts": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "force": {
+        "type": "bool"
+      },
+      "shrink": {
+        "type": "bool"
+      },
+      "active": {
+        "type": "bool"
+      },
+      "snapshot": {
+        "type": "str"
+      },
+      "pvs": {
+        "type": "list",
+        "elements": "str"
+      },
+      "resizefs": {
+        "type": "bool"
+      },
+      "thinpool": {
+        "type": "str"
+      },
+      "pool_metadata_size": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "presentx"
+        },
+        "after": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "shrink"
+        ],
+        "before": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present",
+          "shrink": "maybe"
+        },
+        "after": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present",
+          "shrink": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "active"
+        ],
+        "before": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present",
+          "active": "maybe"
+        },
+        "after": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present",
+          "active": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "resizefs"
+        ],
+        "before": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present",
+          "resizefs": "maybe"
+        },
+        "after": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present",
+          "resizefs": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "vg"
+        ],
+        "before": {
+          "lv": "app",
+          "size": "1G",
+          "state": "present"
+        },
+        "after": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "lv",
+          "thinpool"
+        ],
+        "before": {
+          "vg": "data",
+          "size": "1G",
+          "state": "present"
+        },
+        "after": {
+          "vg": "data",
+          "lv": "app",
+          "size": "1G",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required-by",
+        "keys": [
+          "pool_metadata_size",
+          "thinpool"
+        ],
+        "before": {
+          "vg": "data",
+          "size": "1G",
+          "state": "present",
+          "pool_metadata_size": "64M"
+        },
+        "after": {
+          "vg": "data",
+          "size": "1G",
+          "state": "present",
+          "pool_metadata_size": "64M",
+          "thinpool": "pool"
+        }
+      }
+    ]
+  },
+  "community.general.make": {
+    "options": {
+      "target": {
+        "type": "str"
+      },
+      "targets": {
+        "type": "list",
+        "elements": "str"
+      },
+      "params": {
+        "type": "dict"
+      },
+      "chdir": {
+        "type": "path"
+      },
+      "file": {
+        "type": "path"
+      },
+      "make": {
+        "type": "path"
+      },
+      "jobs": {
+        "type": "int"
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "jobs"
+        ],
+        "before": {
+          "chdir": "/srv/app",
+          "target": "build",
+          "jobs": "three"
+        },
+        "after": {
+          "chdir": "/srv/app",
+          "target": "build",
+          "jobs": 3
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "params"
+        ],
+        "before": {
+          "chdir": "/srv/app",
+          "target": "build",
+          "params": [
+            "demo"
+          ]
+        },
+        "after": {
+          "chdir": "/srv/app",
+          "target": "build",
+          "params": {
+            "mode": "demo"
+          }
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "chdir"
+        ],
+        "before": {
+          "target": "build"
+        },
+        "after": {
+          "chdir": "/srv/app",
+          "target": "build"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "target",
+          "targets"
+        ],
+        "before": {
+          "chdir": "/srv/app",
+          "target": "build",
+          "targets": [
+            "build",
+            "check"
+          ]
+        },
+        "after": {
+          "chdir": "/srv/app",
+          "target": "build"
+        }
+      }
+    ]
+  },
+  "community.general.maven_artifact": {
+    "options": {
+      "mode": {
+        "type": "raw"
+      },
+      "owner": {
+        "type": "str"
+      },
+      "group": {
+        "type": "str"
+      },
+      "seuser": {
+        "type": "str"
+      },
+      "serole": {
+        "type": "str"
+      },
+      "selevel": {
+        "type": "str"
+      },
+      "setype": {
+        "type": "str"
+      },
+      "attributes": {
+        "type": "str",
+        "aliases": [
+          "attr"
+        ]
+      },
+      "unsafe_writes": {
+        "type": "bool"
+      },
+      "group_id": {
+        "type": "str"
+      },
+      "artifact_id": {
+        "type": "str"
+      },
+      "version": {
+        "type": "str"
+      },
+      "version_by_spec": {
+        "type": "str"
+      },
+      "classifier": {
+        "type": "str"
+      },
+      "extension": {
+        "type": "str"
+      },
+      "repository_url": {
+        "type": "str"
+      },
+      "username": {
+        "type": "str",
+        "aliases": [
+          "aws_secret_key"
+        ]
+      },
+      "password": {
+        "type": "str",
+        "aliases": [
+          "aws_secret_access_key"
+        ]
+      },
+      "headers": {
+        "type": "dict"
+      },
+      "force_basic_auth": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "client_cert": {
+        "type": "path"
+      },
+      "client_key": {
+        "type": "path"
+      },
+      "keep_name": {
+        "type": "bool"
+      },
+      "keep_name_only_when_resolved": {
+        "type": "bool"
+      },
+      "verify_checksum": {
+        "type": "str",
+        "choices": [
+          "never",
+          "download",
+          "change",
+          "always"
+        ]
+      },
+      "checksum_alg": {
+        "type": "str",
+        "choices": [
+          "md5",
+          "sha1",
+          "sha256",
+          "sha512"
+        ]
+      },
+      "unredirected_headers": {
+        "type": "list",
+        "elements": "str"
+      },
+      "directory_mode": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "dict",
+        "keys": [
+          "headers"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "headers": [
+            "demo"
+          ]
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "headers": {
+            "mode": "demo"
+          }
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "timeout": "three"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "timeout": 10
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "verify_checksum"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "verify_checksum": "downloadx"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "verify_checksum": "download"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "checksum_alg"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "checksum_alg": "md5x"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "checksum_alg": "md5"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "keep_name"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "keep_name": "maybe"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "keep_name": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "keep_name_only_when_resolved"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "keep_name_only_when_resolved": "maybe"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "keep_name_only_when_resolved": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "group_id"
+        ],
+        "before": {
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "artifact_id"
+        ],
+        "before": {
+          "group_id": "example",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "version": "1.0.0"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "version",
+          "version_by_spec"
+        ],
+        "before": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0",
+          "version_by_spec": "[1.0,2.0)"
+        },
+        "after": {
+          "group_id": "example",
+          "artifact_id": "demo",
+          "dest": "/tmp/demo.jar",
+          "version": "1.0.0"
+        }
+      }
+    ]
+  },
+  "community.general.modprobe": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "params": {
+        "type": "str"
+      },
+      "persistent": {
+        "type": "str",
+        "choices": [
+          "disabled",
+          "present",
+          "absent"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "loop",
+          "state": "presentx"
+        },
+        "after": {
+          "name": "loop",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "persistent"
+        ],
+        "before": {
+          "name": "loop",
+          "state": "present",
+          "persistent": "disabledx"
+        },
+        "after": {
+          "name": "loop",
+          "state": "present",
+          "persistent": "disabled"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": "loop",
+          "state": "present"
+        }
+      }
+    ]
+  },
+  "community.general.nmcli": {
+    "options": {
+      "ignore_unsupported_suboptions": {
+        "type": "bool"
+      },
+      "autoconnect": {
+        "type": "bool"
+      },
+      "autoconnect_priority": {
+        "type": "int"
+      },
+      "autoconnect_retries": {
+        "type": "int"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present",
+          "up",
+          "down"
+        ]
+      },
+      "conn_name": {
+        "type": "str"
+      },
+      "conn_reload": {
+        "type": "bool"
+      },
+      "master": {
+        "type": "str"
+      },
+      "slave_type": {
+        "type": "str",
+        "choices": [
+          "bond",
+          "bridge",
+          "team",
+          "ovs-port",
+          "vrf"
+        ]
+      },
+      "ifname": {
+        "type": "str"
+      },
+      "type": {
+        "type": "str",
+        "choices": [
+          "bond",
+          "bond-slave",
+          "bridge",
+          "bridge-slave",
+          "dummy",
+          "ethernet",
+          "generic",
+          "gre",
+          "infiniband",
+          "ipip",
+          "sit",
+          "team",
+          "team-slave",
+          "vlan",
+          "vxlan",
+          "wifi",
+          "gsm",
+          "macvlan",
+          "wireguard",
+          "vpn",
+          "loopback",
+          "ovs-interface",
+          "ovs-bridge",
+          "ovs-port",
+          "vrf"
+        ]
+      },
+      "ip4": {
+        "type": "list",
+        "elements": "str"
+      },
+      "gw4": {
+        "type": "str"
+      },
+      "gw4_ignore_auto": {
+        "type": "bool"
+      },
+      "routes4": {
+        "type": "list",
+        "elements": "str"
+      },
+      "routes4_extended": {
+        "type": "list",
+        "elements": "dict"
+      },
+      "route_metric4": {
+        "type": "int"
+      },
+      "route_table4": {
+        "type": "int"
+      },
+      "routing_rules4": {
+        "type": "list",
+        "elements": "str"
+      },
+      "never_default4": {
+        "type": "bool"
+      },
+      "dns4": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns4_search": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns4_options": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns4_ignore_auto": {
+        "type": "bool"
+      },
+      "method4": {
+        "type": "str",
+        "choices": [
+          "auto",
+          "link-local",
+          "manual",
+          "shared",
+          "disabled"
+        ]
+      },
+      "may_fail4": {
+        "type": "bool"
+      },
+      "dhcp_client_id": {
+        "type": "str"
+      },
+      "ip6": {
+        "type": "list",
+        "elements": "str"
+      },
+      "gw6": {
+        "type": "str"
+      },
+      "gw6_ignore_auto": {
+        "type": "bool"
+      },
+      "dns6": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns6_search": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns6_options": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns6_ignore_auto": {
+        "type": "bool"
+      },
+      "routes6": {
+        "type": "list",
+        "elements": "str"
+      },
+      "routes6_extended": {
+        "type": "list",
+        "elements": "dict"
+      },
+      "route_metric6": {
+        "type": "int"
+      },
+      "route_table6": {
+        "type": "int"
+      },
+      "routing_rules6": {
+        "type": "list",
+        "elements": "str"
+      },
+      "method6": {
+        "type": "str",
+        "choices": [
+          "ignore",
+          "auto",
+          "dhcp",
+          "link-local",
+          "manual",
+          "shared",
+          "disabled"
+        ]
+      },
+      "ip_privacy6": {
+        "type": "str",
+        "choices": [
+          "disabled",
+          "prefer-public-addr",
+          "prefer-temp-addr",
+          "unknown"
+        ]
+      },
+      "addr_gen_mode6": {
+        "type": "str",
+        "choices": [
+          "default",
+          "default-or-eui64",
+          "eui64",
+          "stable-privacy"
+        ]
+      },
+      "mode": {
+        "type": "str",
+        "choices": [
+          "802.3ad",
+          "active-backup",
+          "balance-alb",
+          "balance-rr",
+          "balance-tlb",
+          "balance-xor",
+          "broadcast"
+        ]
+      },
+      "bond_mode_behavior": {
+        "type": "str",
+        "choices": [
+          "preserve",
+          "reset"
+        ]
+      },
+      "miimon": {
+        "type": "int"
+      },
+      "downdelay": {
+        "type": "int"
+      },
+      "updelay": {
+        "type": "int"
+      },
+      "xmit_hash_policy": {
+        "type": "str"
+      },
+      "fail_over_mac": {
+        "type": "str",
+        "choices": [
+          "none",
+          "active",
+          "follow"
+        ]
+      },
+      "arp_interval": {
+        "type": "int"
+      },
+      "arp_ip_target": {
+        "type": "str"
+      },
+      "primary": {
+        "type": "str"
+      },
+      "mtu": {
+        "type": "int"
+      },
+      "mac": {
+        "type": "str"
+      },
+      "zone": {
+        "type": "str"
+      },
+      "stp": {
+        "type": "bool"
+      },
+      "priority": {
+        "type": "int"
+      },
+      "slavepriority": {
+        "type": "int"
+      },
+      "forwarddelay": {
+        "type": "int"
+      },
+      "hellotime": {
+        "type": "int"
+      },
+      "maxage": {
+        "type": "int"
+      },
+      "ageingtime": {
+        "type": "int"
+      },
+      "hairpin": {
+        "type": "bool"
+      },
+      "path_cost": {
+        "type": "int"
+      },
+      "runner": {
+        "type": "str",
+        "choices": [
+          "broadcast",
+          "roundrobin",
+          "activebackup",
+          "loadbalance",
+          "lacp"
+        ]
+      },
+      "runner_hwaddr_policy": {
+        "type": "str",
+        "choices": [
+          "same_all",
+          "by_active",
+          "only_active"
+        ]
+      },
+      "runner_fast_rate": {
+        "type": "bool"
+      },
+      "vlanid": {
+        "type": "int"
+      },
+      "vlandev": {
+        "type": "str"
+      },
+      "flags": {
+        "type": "str"
+      },
+      "ingress": {
+        "type": "str"
+      },
+      "egress": {
+        "type": "str"
+      },
+      "vxlan_id": {
+        "type": "int"
+      },
+      "vxlan_parent": {
+        "type": "str"
+      },
+      "vxlan_local": {
+        "type": "str"
+      },
+      "vxlan_remote": {
+        "type": "str"
+      },
+      "ip_tunnel_dev": {
+        "type": "str"
+      },
+      "ip_tunnel_local": {
+        "type": "str"
+      },
+      "ip_tunnel_remote": {
+        "type": "str"
+      },
+      "ip_tunnel_input_key": {
+        "type": "str"
+      },
+      "ip_tunnel_output_key": {
+        "type": "str"
+      },
+      "ssid": {
+        "type": "str"
+      },
+      "wifi": {
+        "type": "dict"
+      },
+      "wifi_sec": {
+        "type": "dict"
+      },
+      "gsm": {
+        "type": "dict"
+      },
+      "macvlan": {
+        "type": "dict"
+      },
+      "wireguard": {
+        "type": "dict"
+      },
+      "vpn": {
+        "type": "dict"
+      },
+      "sriov": {
+        "type": "dict"
+      },
+      "table": {
+        "type": "int"
+      },
+      "transport_mode": {
+        "type": "str",
+        "choices": [
+          "datagram",
+          "connected"
+        ]
+      },
+      "infiniband_mac": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "presentx",
+          "conn_name": "lan",
+          "type": "ethernet"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernetx"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "autoconnect"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "autoconnect": "maybe"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "autoconnect": true
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "autoconnect_priority"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "autoconnect_priority": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "autoconnect_priority": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "autoconnect_retries"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "autoconnect_retries": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "autoconnect_retries": 3
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "method4"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "method4": "autox"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "method4": "auto"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "method6"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "method6": "ignorex"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "method6": "ignore"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "route_metric4"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_metric4": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_metric4": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "route_metric6"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_metric6": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_metric6": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "route_table4"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_table4": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_table4": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "route_table6"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_table6": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "route_table6": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "vlanid"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "vlanid": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "vlanid": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "vxlan_id"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "vxlan_id": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "vxlan_id": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "mtu"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "mtu": "three"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "mtu": 3
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "ip_privacy6"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "ip_privacy6": "disabledx"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "ip_privacy6": "disabled"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "addr_gen_mode6"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "addr_gen_mode6": "defaultx"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "addr_gen_mode6": "default"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "never_default4"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "never_default4": "maybe"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "never_default4": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "dns4_ignore_auto"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "dns4_ignore_auto": "maybe"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "dns4_ignore_auto": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "stp"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "stp": "maybe"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "stp": true
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "fail_over_mac"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "fail_over_mac": "nonex"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "fail_over_mac": "none"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "conn_name": "lan",
+          "type": "ethernet"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "conn_name"
+        ],
+        "before": {
+          "state": "present",
+          "type": "ethernet"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "never_default4",
+          "gw4"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "never_default4": true,
+          "gw4": "192.0.2.1"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "never_default4": true
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "routes4_extended",
+          "routes4"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "routes4_extended": [
+            {
+              "ip": "192.0.2.0/24"
+            }
+          ],
+          "routes4": [
+            "192.0.2.0/24"
+          ]
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "routes4_extended": [
+            {
+              "ip": "192.0.2.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "routes6_extended",
+          "routes6"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "routes6_extended": [
+            {
+              "ip": "2001:db8::/64"
+            }
+          ],
+          "routes6": [
+            "2001:db8::/64"
+          ]
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "routes6_extended": [
+            {
+              "ip": "2001:db8::/64"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "ssid"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "wifi"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "wifi",
+          "ssid": "demo"
+        },
+        "conditionId": "wifi"
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "master",
+          "ifname"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "team-slave"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "team-slave",
+          "master": "bridge0",
+          "ifname": "eth0"
+        },
+        "conditionId": "team-slave"
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "slave_type",
+          "master",
+          "ifname"
+        ],
+        "before": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "slave_type": "team"
+        },
+        "after": {
+          "state": "present",
+          "conn_name": "lan",
+          "type": "ethernet",
+          "slave_type": "team",
+          "master": "bridge0",
+          "ifname": "eth0"
+        },
+        "conditionId": "team"
+      }
+    ]
+  },
+  "community.general.npm": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "path": {
+        "type": "path"
+      },
+      "version": {
+        "type": "str"
+      },
+      "production": {
+        "type": "bool"
+      },
+      "executable": {
+        "type": "path"
+      },
+      "registry": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent",
+          "latest"
+        ]
+      },
+      "ignore_scripts": {
+        "type": "bool"
+      },
+      "unsafe_perm": {
+        "type": "bool"
+      },
+      "ci": {
+        "type": "bool"
+      },
+      "no_optional": {
+        "type": "bool"
+      },
+      "no_bin_links": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "global": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "presentx",
+          "global": false
+        },
+        "after": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "production"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "production": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "production": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignore_scripts"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "ignore_scripts": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "ignore_scripts": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ci"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "ci": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "ci": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_optional"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "no_optional": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "no_optional": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_bin_links"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "no_bin_links": "maybe"
+        },
+        "after": {
+          "path": "/srv/app",
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "no_bin_links": false
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "name"
+        ],
+        "before": {
+          "path": "/srv/app",
+          "state": "absent",
+          "global": false
+        },
+        "after": {
+          "path": "/srv/app",
+          "state": "absent",
+          "global": false,
+          "name": "demo"
+        },
+        "conditionId": "absent"
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "global",
+          "path"
+        ],
+        "before": {
+          "name": "demo",
+          "state": "present",
+          "global": false
+        },
+        "after": {
+          "name": "demo",
+          "state": "present",
+          "global": false,
+          "path": "/srv/app"
+        },
+        "conditionId": "false"
+      }
+    ]
+  },
+  "community.general.pacman": {
+    "options": {
+      "name": {
+        "type": "list",
+        "aliases": [
+          "pkg",
+          "package"
+        ],
+        "elements": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "installed",
+          "latest",
+          "absent",
+          "removed"
+        ]
+      },
+      "force": {
+        "type": "bool"
+      },
+      "remove_nosave": {
+        "type": "bool"
+      },
+      "executable": {
+        "type": "str"
+      },
+      "extra_args": {
+        "type": "str"
+      },
+      "root": {
+        "type": "path"
+      },
+      "cachedir": {
+        "type": "path"
+      },
+      "config": {
+        "type": "path"
+      },
+      "upgrade": {
+        "type": "bool"
+      },
+      "upgrade_extra_args": {
+        "type": "str"
+      },
+      "update_cache": {
+        "type": "bool"
+      },
+      "update_cache_extra_args": {
+        "type": "str"
+      },
+      "reason": {
+        "type": "str",
+        "choices": [
+          "explicit",
+          "dependency"
+        ]
+      },
+      "reason_for": {
+        "type": "str",
+        "choices": [
+          "new",
+          "all"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "presentx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "reason"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "reason": "explicitx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "reason": "explicit"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "reason_for"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "reason_for": "newx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "reason_for": "new"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "remove_nosave"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "remove_nosave": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "remove_nosave": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "name",
+          "upgrade"
+        ],
+        "before": {
+          "state": "present",
+          "name": [
+            "jq"
+          ],
+          "upgrade": true
+        },
+        "after": {
+          "state": "present",
+          "name": [
+            "jq"
+          ]
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "name",
+          "update_cache",
+          "upgrade"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present"
+        }
+      }
+    ]
+  },
+  "community.general.sefcontext": {
+    "options": {
+      "ignore_selinux_state": {
+        "type": "bool"
+      },
+      "target": {
+        "type": "str",
+        "aliases": [
+          "path"
+        ]
+      },
+      "ftype": {
+        "type": "str",
+        "choices": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "f",
+          "l",
+          "p",
+          "s"
+        ]
+      },
+      "setype": {
+        "type": "str"
+      },
+      "substitute": {
+        "type": "str",
+        "aliases": [
+          "equal"
+        ]
+      },
+      "seuser": {
+        "type": "str"
+      },
+      "selevel": {
+        "type": "str",
+        "aliases": [
+          "serange"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "reload": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "ftype"
+        ],
+        "before": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present",
+          "ftype": "ax"
+        },
+        "after": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present",
+          "ftype": "a"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "reload"
+        ],
+        "before": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present",
+          "reload": "maybe"
+        },
+        "after": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present",
+          "reload": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignore_selinux_state"
+        ],
+        "before": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present",
+          "ignore_selinux_state": "maybe"
+        },
+        "after": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present",
+          "ignore_selinux_state": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "target"
+        ],
+        "before": {
+          "setype": "httpd_sys_content_t",
+          "state": "present"
+        },
+        "after": {
+          "target": "/srv/app(/.*)?",
+          "setype": "httpd_sys_content_t",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "setype",
+          "substitute"
+        ],
+        "before": {
+          "target": "/srv/app(/.*)?",
+          "state": "present",
+          "setype": "httpd_sys_content_t",
+          "substitute": "/var/www"
+        },
+        "after": {
+          "target": "/srv/app(/.*)?",
+          "state": "present",
+          "setype": "httpd_sys_content_t"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "setype",
+          "substitute"
+        ],
+        "before": {
+          "target": "/srv/app(/.*)?",
+          "state": "present"
+        },
+        "after": {
+          "target": "/srv/app(/.*)?",
+          "state": "present",
+          "setype": "httpd_sys_content_t"
+        },
+        "conditionId": "present",
+        "any": true
+      }
+    ]
+  },
+  "community.general.supervisorctl": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "config": {
+        "type": "path"
+      },
+      "server_url": {
+        "type": "str"
+      },
+      "username": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "supervisorctl_path": {
+        "type": "path"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "started",
+          "restarted",
+          "stopped",
+          "absent",
+          "signalled"
+        ]
+      },
+      "stop_before_removing": {
+        "type": "bool"
+      },
+      "signal": {
+        "type": "str"
+      },
+      "wait": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "web",
+          "state": "startedx"
+        },
+        "after": {
+          "name": "web",
+          "state": "started"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "stop_before_removing"
+        ],
+        "before": {
+          "name": "web",
+          "state": "started",
+          "stop_before_removing": "maybe"
+        },
+        "after": {
+          "name": "web",
+          "state": "started",
+          "stop_before_removing": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "wait"
+        ],
+        "before": {
+          "name": "web",
+          "state": "started",
+          "wait": "maybe"
+        },
+        "after": {
+          "name": "web",
+          "state": "started",
+          "wait": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "started"
+        },
+        "after": {
+          "name": "web",
+          "state": "started"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "web"
+        },
+        "after": {
+          "name": "web",
+          "state": "started"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "signal"
+        ],
+        "before": {
+          "name": "web",
+          "state": "signalled"
+        },
+        "after": {
+          "name": "web",
+          "state": "signalled",
+          "signal": "HUP"
+        },
+        "conditionId": "signalled"
+      }
+    ]
+  },
+  "community.general.timezone": {
+    "options": {
+      "hwclock": {
+        "type": "str",
+        "aliases": [
+          "rtc"
+        ],
+        "choices": [
+          "local",
+          "UTC"
+        ]
+      },
+      "name": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "hwclock"
+        ],
+        "before": {
+          "name": "Etc/UTC",
+          "hwclock": "localx"
+        },
+        "after": {
+          "name": "Etc/UTC",
+          "hwclock": "local"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "hwclock",
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "Etc/UTC"
+        }
+      }
+    ]
+  },
+  "community.general.ufw": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "enabled",
+          "disabled",
+          "reloaded",
+          "reset"
+        ]
+      },
+      "default": {
+        "type": "str",
+        "aliases": [
+          "policy"
+        ],
+        "choices": [
+          "allow",
+          "deny",
+          "reject"
+        ]
+      },
+      "logging": {
+        "type": "str",
+        "choices": [
+          "full",
+          "high",
+          "low",
+          "medium",
+          "off",
+          "on"
+        ]
+      },
+      "direction": {
+        "type": "str",
+        "choices": [
+          "in",
+          "incoming",
+          "out",
+          "outgoing",
+          "routed"
+        ]
+      },
+      "delete": {
+        "type": "bool"
+      },
+      "route": {
+        "type": "bool"
+      },
+      "insert": {
+        "type": "int"
+      },
+      "insert_relative_to": {
+        "type": "str",
+        "choices": [
+          "zero",
+          "first-ipv4",
+          "last-ipv4",
+          "first-ipv6",
+          "last-ipv6"
+        ]
+      },
+      "rule": {
+        "type": "str",
+        "choices": [
+          "allow",
+          "deny",
+          "limit",
+          "reject"
+        ]
+      },
+      "interface": {
+        "type": "str",
+        "aliases": [
+          "if"
+        ]
+      },
+      "interface_in": {
+        "type": "str",
+        "aliases": [
+          "if_in"
+        ]
+      },
+      "interface_out": {
+        "type": "str",
+        "aliases": [
+          "if_out"
+        ]
+      },
+      "log": {
+        "type": "bool"
+      },
+      "from_ip": {
+        "type": "str",
+        "aliases": [
+          "from",
+          "src"
+        ]
+      },
+      "from_port": {
+        "type": "str"
+      },
+      "to_ip": {
+        "type": "str",
+        "aliases": [
+          "dest",
+          "to"
+        ]
+      },
+      "to_port": {
+        "type": "str",
+        "aliases": [
+          "port"
+        ]
+      },
+      "proto": {
+        "type": "str",
+        "aliases": [
+          "protocol"
+        ],
+        "choices": [
+          "ah",
+          "any",
+          "esp",
+          "ipv6",
+          "tcp",
+          "udp",
+          "gre",
+          "igmp",
+          "vrrp"
+        ]
+      },
+      "name": {
+        "type": "str",
+        "aliases": [
+          "app"
+        ]
+      },
+      "comment": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "state": "enabledx"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "state": "enabled"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "default"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "default": "allowx"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "default": "allow"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "direction"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "direction": "inx"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "direction": "in"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "insert"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "insert": "three"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "insert": 3
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "insert_relative_to"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "insert_relative_to": "zerox"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "insert_relative_to": "zero"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "rule"
+        ],
+        "before": {
+          "rule": "allowx",
+          "port": "443",
+          "proto": "tcp"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "log"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "log": "maybe"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "log": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "proto"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcpx"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "route"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "route": "maybe"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "route": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "name",
+          "proto",
+          "logging"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "name": "OpenSSH",
+          "proto": "tcp"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "name": "OpenSSH"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "direction",
+          "interface_in"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "direction": "in",
+          "interface_in": "eth0"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "direction": "in"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "direction",
+          "interface_out"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "direction": "in",
+          "interface_out": "eth1"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "direction": "in"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "state",
+          "default",
+          "rule",
+          "logging"
+        ],
+        "before": {
+          "port": "443",
+          "proto": "tcp"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp"
+        }
+      },
+      {
+        "kind": "required-by",
+        "keys": [
+          "interface",
+          "direction"
+        ],
+        "before": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "interface": "eth0"
+        },
+        "after": {
+          "rule": "allow",
+          "port": "443",
+          "proto": "tcp",
+          "interface": "eth0",
+          "direction": "in"
+        }
+      }
+    ]
+  },
+  "community.general.xattr": {
+    "options": {
+      "path": {
+        "type": "path",
+        "aliases": [
+          "name"
+        ]
+      },
+      "namespace": {
+        "type": "str"
+      },
+      "key": {
+        "type": "str"
+      },
+      "value": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "all",
+          "keys",
+          "present",
+          "read"
+        ]
+      },
+      "follow": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "path": "/tmp/notes",
+          "state": "readx",
+          "key": "user.note"
+        },
+        "after": {
+          "path": "/tmp/notes",
+          "state": "read",
+          "key": "user.note"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "path": "/tmp/notes",
+          "state": "read",
+          "key": "user.note",
+          "follow": "maybe"
+        },
+        "after": {
+          "path": "/tmp/notes",
+          "state": "read",
+          "key": "user.note",
+          "follow": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "state": "read",
+          "key": "user.note"
+        },
+        "after": {
+          "path": "/tmp/notes",
+          "state": "read",
+          "key": "user.note"
+        }
+      }
+    ]
+  },
+  "community.general.zfs": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "origin": {
+        "type": "str"
+      },
+      "extra_zfs_properties": {
+        "type": "dict"
+      },
+      "create_only_mismatch": {
+        "type": "str",
+        "choices": [
+          "fail",
+          "warn",
+          "ignore"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "create_only_mismatch"
+        ],
+        "before": {
+          "name": "tank/app",
+          "state": "present",
+          "create_only_mismatch": "failx"
+        },
+        "after": {
+          "name": "tank/app",
+          "state": "present",
+          "create_only_mismatch": "fail"
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "extra_zfs_properties"
+        ],
+        "before": {
+          "name": "tank/app",
+          "state": "present",
+          "extra_zfs_properties": [
+            "demo"
+          ]
+        },
+        "after": {
+          "name": "tank/app",
+          "state": "present",
+          "extra_zfs_properties": {}
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": "tank/app",
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "tank/app"
+        },
+        "after": {
+          "name": "tank/app",
+          "state": "present"
+        }
+      }
+    ]
+  },
+  "community.general.zpool_facts": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "pool",
+          "zpool"
+        ]
+      },
+      "parsable": {
+        "type": "bool"
+      },
+      "properties": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "parsable"
+        ],
+        "before": {
+          "parsable": "maybe"
+        },
+        "after": {
+          "parsable": false
+        }
+      }
+    ]
+  },
+  "community.general.zypper": {
+    "options": {
+      "name": {
+        "type": "list",
+        "aliases": [
+          "pkg"
+        ],
+        "elements": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "installed",
+          "latest",
+          "present",
+          "removed",
+          "dist-upgrade"
+        ]
+      },
+      "type": {
+        "type": "str",
+        "choices": [
+          "package",
+          "patch",
+          "pattern",
+          "product",
+          "srcpackage",
+          "application"
+        ]
+      },
+      "extra_args_precommand": {
+        "type": "str"
+      },
+      "disable_gpg_check": {
+        "type": "bool"
+      },
+      "auto_import_keys": {
+        "type": "bool"
+      },
+      "disable_recommends": {
+        "type": "bool"
+      },
+      "install_recommends": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "force_resolution": {
+        "type": "bool"
+      },
+      "update_cache": {
+        "type": "bool",
+        "aliases": [
+          "refresh"
+        ]
+      },
+      "oldpackage": {
+        "type": "bool"
+      },
+      "extra_args": {
+        "type": "str"
+      },
+      "allow_vendor_change": {
+        "type": "bool"
+      },
+      "replacefiles": {
+        "type": "bool"
+      },
+      "clean_deps": {
+        "type": "bool"
+      },
+      "simple_errors": {
+        "type": "bool"
+      },
+      "quiet": {
+        "type": "bool"
+      },
+      "skip_post_errors": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "presentx"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "type": "packagex"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "type": "package"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_vendor_change"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "allow_vendor_change": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "allow_vendor_change": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_resolution"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "force_resolution": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "force_resolution": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "oldpackage"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "oldpackage": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "oldpackage": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "replacefiles"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "replacefiles": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "replacefiles": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "clean_deps"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "clean_deps": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "clean_deps": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "simple_errors"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "simple_errors": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "simple_errors": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "quiet"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "quiet": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "quiet": true
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "skip_post_errors"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "skip_post_errors": "maybe"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "skip_post_errors": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "state": "present"
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "disable_recommends",
+          "install_recommends"
+        ],
+        "before": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "disable_recommends": true,
+          "install_recommends": true
+        },
+        "after": {
+          "name": [
+            "jq"
+          ],
+          "state": "present",
+          "disable_recommends": true
+        }
+      }
+    ]
+  }
+}

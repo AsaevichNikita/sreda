@@ -1,0 +1,17 @@
+{
+  "native": [
+    "scripts/diagnostics/preprocessor-inputs.json", "scripts/diagnostics/check-preprocessor.ts",
+    "scripts/diagnostics/preprocessor-fixtures.ts", "scripts/diagnostics/editor-probe.ts",
+    "src/main/language.ts", "src/main/language-spec.ts", "src/main/diagnostic-catalog.ts",
+    "resources/diagnostics/clang.json", "src/main/preprocessor-fix.ts",
+    "src/shared/preprocessor-examples.json", "src/shared/diagnostic-example.ts", "src/shared/diagnostic-help.ts",
+    "src/main/main.ts"
+  ],
+  "ui": [
+    "scripts/diagnostics/preprocessor-inputs.json", "tests/e2e/preprocessor.spec.ts",
+    "scripts/diagnostics/preprocessor-fixtures.ts", "src/renderer/Editor.tsx",
+    "src/renderer/quick-fixes.ts", "src/renderer/App.tsx", "src/renderer/DiagnosticExplanation.tsx",
+    "src/main/language.ts", "src/main/preprocessor-fix.ts", "src/shared/preprocessor-examples.json",
+    "src/shared/diagnostic-example.ts", "src/main/main.ts"
+  ]
+}

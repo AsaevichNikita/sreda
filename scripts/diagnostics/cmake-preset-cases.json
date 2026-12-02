@@ -1,0 +1,684 @@
+[
+  {
+    "id": "extra-root",
+    "code": "unknown-key",
+    "ptr": "/configurePresets",
+    "op": "rename",
+    "value": "configurPresets",
+    "fix": "\"configurePresets\""
+  },
+  {
+    "id": "extra-config",
+    "code": "unknown-key",
+    "ptr": "/configurePresets/0/generator",
+    "op": "rename",
+    "value": "generatr",
+    "fix": "\"generator\""
+  },
+  {
+    "id": "extra-build",
+    "code": "unknown-key",
+    "ptr": "/buildPresets/0/configurePreset",
+    "op": "rename",
+    "value": "configurePresett",
+    "fix": "\"configurePreset\""
+  },
+  {
+    "id": "extra-test",
+    "code": "unknown-key",
+    "ptr": "/testPresets/0/configurePreset",
+    "op": "rename",
+    "value": "configurePresett",
+    "fix": "\"configurePreset\""
+  },
+  {
+    "id": "extra-arch",
+    "code": "unknown-key",
+    "ptr": "/configurePresets/0/architecture",
+    "op": "set",
+    "value": {
+      "vaule": "x64",
+      "strategy": "external"
+    },
+    "good": {
+      "value": "x64",
+      "strategy": "external"
+    },
+    "fix": "\"value\""
+  },
+  {
+    "id": "extra-cache",
+    "code": "unknown-key",
+    "ptr": "/configurePresets/0/cacheVariables/FLAG",
+    "op": "set",
+    "value": {
+      "tyep": "BOOL",
+      "value": true
+    },
+    "good": {
+      "type": "BOOL",
+      "value": true
+    },
+    "fix": "\"type\""
+  },
+  {
+    "id": "extra-output",
+    "code": "unknown-key",
+    "ptr": "/testPresets/0/output",
+    "op": "set",
+    "value": {
+      "outputOnFailue": true
+    },
+    "good": {
+      "outputOnFailure": true
+    },
+    "fix": "\"outputOnFailure\""
+  },
+  {
+    "id": "version-type",
+    "code": "version-type",
+    "ptr": "/version",
+    "op": "set",
+    "value": "8",
+    "good": 8,
+    "fix": "8"
+  },
+  {
+    "id": "version-future",
+    "code": "version-range",
+    "ptr": "/version",
+    "op": "set",
+    "value": 88
+  },
+  {
+    "id": "min-required",
+    "code": "minimum",
+    "ptr": "/cmakeMinimumRequired",
+    "op": "set",
+    "value": {
+      "major": 98,
+      "minor": 0
+    }
+  },
+  {
+    "id": "config-list-type",
+    "code": "collection",
+    "ptr": "/configurePresets",
+    "op": "set",
+    "value": {}
+  },
+  {
+    "id": "preset-item-type",
+    "code": "preset-object",
+    "ptr": "/configurePresets/0",
+    "op": "set",
+    "value": "dev"
+  },
+  {
+    "id": "name-missing",
+    "code": "name",
+    "ptr": "/configurePresets/0/name",
+    "op": "delete"
+  },
+  {
+    "id": "name-empty",
+    "code": "name",
+    "ptr": "/configurePresets/0/name",
+    "op": "set",
+    "value": ""
+  },
+  {
+    "id": "name-repeated",
+    "code": "duplicate-name",
+    "ptr": "/configurePresets/1/name",
+    "op": "set",
+    "value": "dev"
+  },
+  {
+    "id": "generator-type",
+    "code": "string",
+    "ptr": "/configurePresets/0/generator",
+    "op": "set",
+    "value": 22
+  },
+  {
+    "id": "bin-type",
+    "code": "string",
+    "ptr": "/configurePresets/0/binaryDir",
+    "op": "set",
+    "value": false
+  },
+  {
+    "id": "hidden-string",
+    "code": "bool",
+    "ptr": "/configurePresets/0/hidden",
+    "op": "set",
+    "value": "false",
+    "good": false,
+    "fix": "false"
+  },
+  {
+    "id": "cache-array",
+    "code": "cache-map",
+    "ptr": "/configurePresets/0/cacheVariables",
+    "op": "set",
+    "value": [
+      "FLAG"
+    ]
+  },
+  {
+    "id": "cache-numeric",
+    "code": "cache-value",
+    "ptr": "/configurePresets/0/cacheVariables/FLAG",
+    "op": "set",
+    "value": 2,
+    "good": "2",
+    "fix": "\"2\""
+  },
+  {
+    "id": "cache-missing-value",
+    "code": "cache-value",
+    "ptr": "/configurePresets/0/cacheVariables/FLAG",
+    "op": "set",
+    "value": {
+      "type": "BOOL"
+    }
+  },
+  {
+    "id": "env-type",
+    "code": "env-value",
+    "ptr": "/configurePresets/0/environment",
+    "op": "set",
+    "value": {
+      "ABC": 3
+    },
+    "good": {
+      "ABC": "3"
+    },
+    "fix": "\"3\""
+  },
+  {
+    "id": "env-cycle",
+    "code": "environment-cycle",
+    "ptr": "/configurePresets/0/environment",
+    "op": "set",
+    "value": {
+      "ONE": "$env{TWO}",
+      "TWO": "$env{ONE}"
+    }
+  },
+  {
+    "id": "env-self",
+    "code": "environment-cycle",
+    "ptr": "/configurePresets/0/environment",
+    "op": "set",
+    "value": {"PROJECT_DIR":"$env{PROJECT_DIR}/suffix"},
+    "good": {"PROJECT_DIR":"$penv{PROJECT_DIR}/suffix"},
+    "fix": "\"$penv{PROJECT_DIR}/suffix\""
+  },
+  {
+    "id": "macro-typo",
+    "code": "macro",
+    "ptr": "/configurePresets/0/binaryDir",
+    "op": "set",
+    "value": "${sourceDr}/out/dev",
+    "good": "${sourceDir}/out/dev",
+    "fix": "\"${sourceDir}/out/dev\""
+  },
+  {
+    "id": "macro",
+    "code": "macro",
+    "ptr": "/configurePresets/0/binaryDir",
+    "op": "set",
+    "value": "${sourceRoot}/out/dev"
+  },
+  {
+    "id": "inherit-missing",
+    "code": "inherit-missing",
+    "ptr": "/configurePresets/0/inherits",
+    "op": "set",
+    "value": "baes",
+    "good": "base",
+    "fix": "\"base\""
+  },
+  {
+    "id": "inherit-visibility",
+    "code": "inherit-visibility",
+    "ptr": "/include",
+    "op": "set",
+    "value": ["presets/shared.json","presets/child.json"]
+  },
+  {
+    "id": "inherit-cycle",
+    "code": "inherit-cycle",
+    "ptr": "/configurePresets/0/inherits",
+    "op": "set",
+    "value": "dev"
+  },
+  {
+    "id": "build-ref",
+    "code": "configure-ref",
+    "ptr": "/buildPresets/0/configurePreset",
+    "op": "set",
+    "value": "dve",
+    "good": "dev",
+    "fix": "\"dev\""
+  },
+  {
+    "id": "test-ref",
+    "code": "configure-ref",
+    "ptr": "/testPresets/0/configurePreset",
+    "op": "set",
+    "value": "dve",
+    "good": "dev",
+    "fix": "\"dev\""
+  },
+  {
+    "id": "package-ref",
+    "code": "configure-ref",
+    "ptr": "/packagePresets/0/configurePreset",
+    "op": "set",
+    "value": "dve",
+    "good": "dev",
+    "fix": "\"dev\""
+  },
+  {
+    "id": "missing-build-ref",
+    "code": "configure-required",
+    "ptr": "/buildPresets/0/configurePreset",
+    "op": "delete"
+  },
+  {
+    "id": "jobs-string",
+    "code": "unsigned",
+    "ptr": "/buildPresets/0/jobs",
+    "op": "set",
+    "value": "3",
+    "good": 3,
+    "fix": "3"
+  },
+  {
+    "id": "jobs-negative",
+    "code": "unsigned",
+    "ptr": "/buildPresets/0/jobs",
+    "op": "set",
+    "value": -1,
+    "good": 1,
+    "fix": "1"
+  },
+  {
+    "id": "targets-type",
+    "code": "targets",
+    "ptr": "/buildPresets/0/targets",
+    "op": "set",
+    "value": {}
+  },
+  {
+    "id": "native-options",
+    "code": "list",
+    "ptr": "/buildPresets/0/nativeToolOptions",
+    "op": "set",
+    "value": "-v",
+    "good": [
+      "-v"
+    ],
+    "fix": "[\"-v\"]"
+  },
+  {
+    "id": "condition-kind",
+    "code": "condition",
+    "ptr": "/configurePresets/0/condition",
+    "op": "set",
+    "value": {
+      "type": "equal",
+      "lhs": "x",
+      "rhs": "x"
+    }
+  },
+  {
+    "id": "condition-op",
+    "code": "condition",
+    "ptr": "/configurePresets/0/condition",
+    "op": "set",
+    "value": {
+      "type": "equals",
+      "lhs": "x"
+    }
+  },
+  {
+    "id": "condition-many",
+    "code": "condition",
+    "ptr": "/configurePresets/0/condition",
+    "op": "set",
+    "value": {
+      "type": "allOf",
+      "conditions": "yes"
+    }
+  },
+  {
+    "id": "warn-error",
+    "code": "warnings",
+    "ptr": "/configurePresets/0",
+    "op": "prop",
+    "value": {
+      "warnings": {
+        "dev": false
+      },
+      "errors": {
+        "dev": true
+      }
+    },
+    "good": {
+      "warnings": {
+        "dev": true
+      },
+      "errors": {
+        "dev": true
+      }
+    },
+    "fix": "true"
+  },
+  {
+    "id": "warn-deprecated",
+    "code": "warnings",
+    "ptr": "/configurePresets/0",
+    "op": "prop",
+    "value": {
+      "warnings": {
+        "deprecated": false
+      },
+      "errors": {
+        "deprecated": true
+      }
+    },
+    "good": {
+      "warnings": {
+        "deprecated": true
+      },
+      "errors": {
+        "deprecated": true
+      }
+    },
+    "fix": "true"
+  },
+  {
+    "id": "arch-strategy",
+    "code": "architecture-strategy",
+    "ptr": "/configurePresets/0/architecture",
+    "op": "set",
+    "value": {
+      "value": "x64",
+      "strategy": "extrnal"
+    },
+    "good": {
+      "value": "x64",
+      "strategy": "external"
+    },
+    "fix": "\"external\""
+  },
+  {
+    "id": "trace-mode",
+    "code": "trace-mode",
+    "ptr": "/configurePresets/0/trace",
+    "op": "set",
+    "value": {
+      "mode": "exapnd"
+    },
+    "good": {
+      "mode": "expand"
+    },
+    "fix": "\"expand\""
+  },
+  {
+    "id": "trace-format",
+    "code": "trace-format",
+    "ptr": "/configurePresets/0/trace",
+    "op": "set",
+    "value": {
+      "format": "jsonv1"
+    }
+  },
+  {
+    "id": "trace-source",
+    "code": "string",
+    "ptr": "/configurePresets/0/trace",
+    "op": "set",
+    "value": {
+      "source": [
+        false
+      ]
+    }
+  },
+  {
+    "id": "include-missing",
+    "code": "include-file",
+    "ptr": "/include",
+    "op": "set",
+    "value": [
+      "presets/not-there.json"
+    ]
+  },
+  {
+    "id": "include-self",
+    "code": "include-cycle",
+    "ptr": "/include",
+    "op": "set",
+    "value": [
+      "CMakePresets.json"
+    ]
+  },
+  {
+    "id": "include-type",
+    "code": "list",
+    "ptr": "/include",
+    "op": "set",
+    "value": "presets/shared.json",
+    "good": [
+      "presets/shared.json"
+    ],
+    "fix": "[\"presets/shared.json\"]"
+  },
+  {
+    "id": "output-verbosity",
+    "code": "verbosity",
+    "ptr": "/testPresets/0/output",
+    "op": "set",
+    "value": {
+      "verbosity": "verbse"
+    },
+    "good": {
+      "verbosity": "verbose"
+    },
+    "fix": "\"verbose\""
+  },
+  {
+    "id": "truncate-mode",
+    "code": "truncation",
+    "ptr": "/testPresets/0/output",
+    "op": "set",
+    "value": {
+      "testOutputTruncation": "midle"
+    },
+    "good": {
+      "testOutputTruncation": "middle"
+    },
+    "fix": "\"middle\""
+  },
+  {
+    "id": "repeat-mode",
+    "code": "repeat",
+    "ptr": "/testPresets/0/execution",
+    "op": "set",
+    "value": {
+      "repeat": {
+        "mode": "until-pas",
+        "count": 2
+      }
+    },
+    "good": {
+      "repeat": {
+        "mode": "until-pass",
+        "count": 2
+      }
+    },
+    "fix": "\"until-pass\""
+  },
+  {
+    "id": "repeat-count",
+    "code": "integer",
+    "ptr": "/testPresets/0/execution",
+    "op": "set",
+    "value": {
+      "repeat": {
+        "mode": "until-pass",
+        "count": "2"
+      }
+    },
+    "good": {
+      "repeat": {
+        "mode": "until-pass",
+        "count": 2
+      }
+    },
+    "fix": "2"
+  },
+  {
+    "id": "no-tests",
+    "code": "no-tests",
+    "ptr": "/testPresets/0/execution",
+    "op": "set",
+    "value": {
+      "noTestsAction": "eror"
+    },
+    "good": {
+      "noTestsAction": "error"
+    },
+    "fix": "\"error\""
+  },
+  {
+    "id": "index-start",
+    "code": "integer",
+    "ptr": "/testPresets/0/filter",
+    "op": "set",
+    "value": {
+      "include": {
+        "index": {
+          "start": "4"
+        }
+      }
+    },
+    "good": {
+      "include": {
+        "index": {
+          "start": 4
+        }
+      }
+    },
+    "fix": "4"
+  },
+  {
+    "id": "package-gen",
+    "code": "list",
+    "ptr": "/packagePresets/0/generators",
+    "op": "set",
+    "value": "ZIP",
+    "good": [
+      "ZIP"
+    ],
+    "fix": "[\"ZIP\"]"
+  },
+  {
+    "id": "package-var",
+    "code": "package-variable",
+    "ptr": "/packagePresets/0/variables",
+    "op": "set",
+    "value": {
+      "CPACK_GENERATOR": false
+    }
+  },
+  {
+    "id": "workflow-empty",
+    "code": "workflow-empty",
+    "ptr": "/workflowPresets/0/steps",
+    "op": "set",
+    "value": []
+  },
+  {
+    "id": "workflow-first",
+    "code": "workflow-order",
+    "ptr": "/workflowPresets/0/steps/0/type",
+    "op": "set",
+    "value": "build"
+  },
+  {
+    "id": "workflow-unlisted-step",
+    "code": "workflow-ref",
+    "ptr": "/workflowPresets/0/steps/1/name",
+    "op": "set",
+    "value": "buid",
+    "good": "build",
+    "fix": "\"build\""
+  },
+  {
+    "id": "workflow-step-type",
+    "code": "workflow-type",
+    "ptr": "/workflowPresets/0/steps/1/type",
+    "op": "set",
+    "value": "buid",
+    "good": "build",
+    "fix": "\"build\""
+  },
+  {
+    "id": "workflow-two-config",
+    "code": "workflow-order",
+    "ptr": "/workflowPresets/0/steps/1",
+    "op": "set",
+    "value": {
+      "name": "dev",
+      "type": "configure"
+    }
+  },
+  {
+    "id": "workflow-wrong-config",
+    "code": "workflow-config",
+    "ptr": "/buildPresets/0/configurePreset",
+    "op": "set",
+    "value": "other"
+  },
+  {
+    "id": "workflow-missing-steps",
+    "code": "workflow-empty",
+    "ptr": "/workflowPresets/0/steps",
+    "op": "delete"
+  },
+  {
+    "id": "version-package",
+    "code": "version-feature",
+    "ptr": "/version",
+    "op": "set",
+    "value": 5,
+    "good": 6,
+    "fix": "6"
+  },
+  {
+    "id": "duplicate-object",
+    "code": "duplicate-key",
+    "ptr": "",
+    "op": "raw",
+    "value": "duplicate"
+  },
+  {
+    "id": "json-comma",
+    "code": "json-syntax",
+    "ptr": "",
+    "op": "raw",
+    "value": "comma"
+  },
+  {
+    "id": "json-comment",
+    "code": "json-syntax",
+    "ptr": "",
+    "op": "raw",
+    "value": "comment"
+  }
+]

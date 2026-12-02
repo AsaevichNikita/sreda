@@ -1,0 +1,67 @@
+{
+  "reportIncompleteStub": {
+    "ru": "В этом .pyi функция __getattr__ разрешает обращение к произвольному имени. Если известен полный интерфейс модуля, перечислите его атрибуты явно. Для намеренно частичного описания предупреждение может быть ожидаемым.",
+    "en": "This stub uses __getattr__ to allow arbitrary names. If the public interface is known, declare its attributes explicitly. An intentionally partial stub may be expected to emit this warning.",
+    "file": "inventory.pyi",
+    "before": "from typing import Any\ndef __getattr__(name: str) -> Any: ...",
+    "after": "size: int"
+  },
+  "reportInvalidStubStatement": {
+    "ru": "В файле описания типов находится исполняемая инструкция. Оставьте в .pyi объявление, а действие перенесите в реализацию .py, если оно требуется при выполнении.",
+    "en": "The type stub contains an executable statement. Keep the declaration in the .pyi and put the operation in the .py implementation if it should run.",
+    "file": "inventory.pyi",
+    "before": "size: int\nprint(size)",
+    "after": "size: int"
+  },
+  "reportUntypedBaseClass": {
+    "ru": "Анализатор не может определить базовый класс и проверить унаследованные члены. В примере известный базовый класс указан непосредственно в объявлении потомка.",
+    "en": "The checker cannot identify the base class and verify its inherited members. The example names the known base class directly.",
+    "file": "models.py",
+    "before": "def derived(base):\n    class Child(base): pass\n    return Child",
+    "after": "class Base: pass\ndef derived():\n    class Child(Base): pass\n    return Child"
+  },
+  "reportUntypedClassDecorator": {
+    "ru": "Тип декоратора неизвестен, и анализатор теряет сведения о классе. Опишите, какой класс принимает декоратор и какой тип он возвращает.",
+    "en": "The decorator’s unknown type obscures the class. Describe the class it accepts and the type it returns.",
+    "file": "models.py",
+    "before": "def configure(decorate):\n    @decorate\n    class Item: pass\n    return Item",
+    "after": "from collections.abc import Callable\ndef configure(decorate: Callable[[type], type]):\n    @decorate\n    class Item: pass\n    return Item"
+  },
+  "reportUntypedFunctionDecorator": {
+    "ru": "Декоратор может изменить параметры или результат функции. Опишите его входную и выходную подписи. В примере он сохраняет функцию без параметров, возвращающую int.",
+    "en": "A decorator may change a function’s parameters or return type. Describe its input and output signatures. This example preserves a no-argument function returning int.",
+    "file": "handlers.py",
+    "before": "def configure(decorate):\n    @decorate\n    def size() -> int: return 3\n    return size",
+    "after": "from collections.abc import Callable\nFn = Callable[[], int]\ndef configure(decorate: Callable[[Fn], Fn]):\n    @decorate\n    def size() -> int: return 3\n    return size"
+  },
+  "reportPrivateImportUsage": {
+    "ru": "Типизированная библиотека использует имя внутри пакета и не объявляет его частью публичного интерфейса этого модуля. Импортируйте имя из модуля, где оно объявлено. Если вы поддерживаете библиотеку, можно явно оформить реэкспорт.",
+    "en": "The typed package imports this name internally without declaring it as a public export of this module. Import from its defining module or explicitly re-export the name if you maintain the package.",
+    "file": "main.py",
+    "before": "from typedhelpers import echo\nvalue = echo(3)",
+    "after": "from typedhelpers.impl import echo\nvalue = echo(3)"
+  },
+  "reportImportCycles": {
+    "ru": "Pyright перечисляет файлы, импорты которых образуют цикл. В примере zz_peer импортирует aa_cycle. Общая константа уже определена в shared.py. Прямой импорт из shared.py разрывает цикл.",
+    "en": "Pyright lists the modules in the cycle. Here zz_peer imports aa_cycle and the shared constant already lives in shared.py. Importing from shared.py directly breaks the cycle.",
+    "file": "aa_cycle.py",
+    "before": "from zz_peer import count\nvalue = count",
+    "after": "from shared import count\nvalue = count"
+  },
+  "reportMissingModuleSource": {
+    "ru": "Найдены описания типов, но у выбранного интерпретатора нет реализации модуля. Установите саму библиотеку в это окружение. Ниже показана простая локальная реализация для описания count: int.",
+    "en": "Type stubs are available but this interpreter has no implementation of the module. Install the runtime library in the selected environment. Here a local implementation supplies the declared count: int.",
+    "file": "main.py",
+    "afterFile": "onlystub/__init__.py",
+    "before": "from onlystub import count\nvalue = count",
+    "after": "count = 3"
+  },
+  "reportMissingTypeStubs": {
+    "ru": "Библиотека установлена, но не предоставляет описаний типов. Можно подключить совместимый пакет stubs или добавить локальный .pyi для нужной части API. Сверьте сигнатуру с установленной версией библиотеки.",
+    "en": "The library is installed but has no type declarations. Install compatible stubs or supply a local .pyi for the API you use. Match the signature to the installed library version.",
+    "file": "main.py",
+    "afterFile": "typings/plainhelpers/__init__.pyi",
+    "before": "from plainhelpers import echo\nvalue = echo(3)",
+    "after": "def echo(value: int) -> int: ..."
+  }
+}

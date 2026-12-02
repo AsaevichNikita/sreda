@@ -1,0 +1,560 @@
+{
+  "lambda_impcap": [
+    {
+      "id": "capture-local",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Тело лямбды читает локальную переменную из внешней функции. Добавьте её имя в квадратные скобки для копирования значения. Для захвата по ссылке исходная переменная должна жить до последнего вызова лямбды.",
+      "en": "The lambda reads a local variable from the enclosing function. Put its name in the capture list to copy the value. A reference capture requires that variable to outlive every use of the closure.",
+      "before": "int calc() {\n  int x = 3;\n  return [] { return x; }();\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [x] { return x; }();\n}"
+    }
+  ],
+  "capture_more_than_once": [
+    {
+      "id": "capture-duplicate",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Переменная указана в списке захвата дважды. Оставьте одно упоминание и выберите, нужна ли копия или ссылка.",
+      "en": "The capture list names the same variable twice. Keep a single entry and choose whether it stores a copy or a reference.",
+      "before": "int calc() {\n  int x = 3;\n  return [x, x] { return x; }();\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [x] { return x; }();\n}"
+    }
+  ],
+  "copy_capture_with_copy_default": [
+    {
+      "id": "capture-default-copy",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Знак = уже включает захват по значению для используемых локальных переменных. Уберите повторное имя. Если нужна ссылка, укажите & перед именем.",
+      "en": "The = default already captures used local variables by value. Remove the redundant name, or prefix it with & if the closure needs a reference.",
+      "before": "int calc() {\n  int x = 3;\n  return [=, x] { return x; }();\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [=] { return x; }();\n}"
+    }
+  ],
+  "reference_capture_with_reference_default": [
+    {
+      "id": "capture-default-ref",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Знак & в начале списка уже включает захват по ссылке. Уберите повторный захват. Если нужна отдельная копия, оставьте имя без &.",
+      "en": "The leading & already captures used locals by reference. Remove the redundant capture, or keep the name without & to request a copy.",
+      "before": "int calc() {\n  int x = 3;\n  return [&, &x] { return x; }();\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [&] { return x; }();\n}"
+    }
+  ],
+  "capture_default_first": [
+    {
+      "id": "capture-default-order",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Режим захвата по умолчанию (= или &) ставят первым внутри квадратных скобок. В примере лямбде хватает явно указанной переменной.",
+      "en": "A capture default (= or &) belongs at the start of the capture list. The example only needs its explicitly named variable.",
+      "before": "int calc() {\n  int x = 3;\n  return [x, = ] { return x; }();\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [x] { return x; }();\n}"
+    }
+  ],
+  "capture_default_non_local": [
+    {
+      "id": "capture-default-nonlocal",
+      "section": "expr.prim.lambda.capture",
+      "ru": "У лямбды на уровне пространства имён нет окружающего блока с локальными переменными для захвата по умолчанию. Оставьте пустые скобки, если захватывать нечего.",
+      "en": "A namespace-scope lambda has no enclosing block of local variables to capture by default. Use an empty capture list when the closure needs no stored state.",
+      "before": "auto f = [=] { return 3; };",
+      "after": "auto f = [] { return 3; };"
+    }
+  ],
+  "capture_non_automatic_variable": [
+    {
+      "id": "capture-static-local",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Локальная переменная со static существует независимо от вызова функции. Лямбда может обратиться к ней по имени. Уберите её из списка простых захватов.",
+      "en": "A static local exists independently of the current function call. Refer to it directly in the lambda body and remove it from the simple capture list.",
+      "before": "int calc() {\n  static int x = 3;\n  return [x] { return x; }();\n}",
+      "after": "int calc() {\n  static int x = 3;\n  return [] { return x; }();\n}"
+    }
+  ],
+  "this_capture": [
+    {
+      "id": "capture-this-free",
+      "section": "expr.prim.lambda.capture",
+      "message": "cannot be captured in this context",
+      "ru": "Здесь у лямбды нет текущего объекта для захвата this. Уберите this, если тело обходится без объекта, либо передайте нужный объект явно.",
+      "en": "There is no current object whose this pointer the lambda can capture here. Remove this if the body needs no object, or supply the intended object explicitly.",
+      "before": "int calc() {\n  return [this] { return 3; }();\n}",
+      "after": "int calc() {\n  return [] { return 3; }();\n}"
+    },
+    {
+      "id": "capture-this-member",
+      "section": "expr.prim.lambda.capture",
+      "message": "cannot be implicitly captured",
+      "ru": "Доступ к нестатическому полю требует текущего объекта. Добавьте this в список захвата и убедитесь, что объект доживёт до вызова лямбды.",
+      "en": "Reading a non-static member needs the current object. Capture this explicitly and ensure the object is still alive when the lambda runs.",
+      "before": "struct C {\n  int x = 3;\n  int calc() {\n    return [] { return x; }();\n  }\n};",
+      "after": "struct C {\n  int x = 3;\n  int calc() {\n    return [this] { return x; }();\n  }\n};"
+    }
+  ],
+  "lambda_decl_ref_not_modifiable_lvalue": [
+    {
+      "id": "modify-by-value",
+      "section": "expr.prim.lambda.closure",
+      "discussion": "https://stackoverflow.com/questions/43128932/why-cant-i-change-the-value-of-a-variable-captured-by-copy-in-a-lambda-function/43129100",
+      "ru": "Лямбда пытается изменить захваченную копию. Добавьте mutable, если новое значение должно храниться внутри лямбды. Для изменения исходной переменной нужен захват по ссылке.",
+      "en": "The lambda tries to modify its captured copy. Add mutable to keep the changed value inside the closure. Capture by reference if calls should modify the original variable.",
+      "before": "int calc() {\n  int x = 3;\n  return [x] { return ++x; }();\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [x]() mutable { return ++x; }();\n}"
+    }
+  ],
+  "typecheck_missing_return_type_incompatible": [
+    {
+      "id": "return-type-lambda",
+      "section": "dcl.spec.auto",
+      "message": "when lambda expression",
+      "ru": "Компилятор вывел разные типы из двух return. Укажите тип результата после стрелки либо приведите обе ветви к одному типу.",
+      "en": "The return statements deduce different types. Set a trailing return type or change the branch expressions to return the same type.",
+      "before": "auto f = [](bool b) {\n  if (b)\n    return 1;\n  return 2.0;\n};",
+      "after": "auto f = [](bool b) -> double {\n  if (b)\n    return 1;\n  return 2.0;\n};"
+    }
+  ],
+  "parameter_shadow_capture": [
+    {
+      "id": "capture-param-same",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Параметр вызова получил то же имя, что и явно захваченная переменная. Переименуйте один из них и проверьте, какое значение должно участвовать в каждом выражении.",
+      "en": "A call parameter has the same name as an explicit capture. Rename one of them and use the intended value at each reference.",
+      "before": "int calc() {\n  int x = 3;\n  return [x](int x) { return x; }(1);\n}",
+      "after": "int calc() {\n  int x = 3;\n  return [x](int y) { return x + y; }(1);\n}"
+    }
+  ],
+  "pack_expansion_without_parameter_packs": [
+    {
+      "id": "pack-capture-without-pack",
+      "section": "temp.variadic",
+      "linePattern": "\\[[^\\]]*\\.\\.\\.[^\\]]*\\]",
+      "ru": "Многоточие разворачивает пакет параметров. В примере x обозначает одну переменную, поэтому её захватывают без многоточия.",
+      "en": "An ellipsis expands a parameter pack. Here x is a single variable, so capture it without an ellipsis.",
+      "before": "auto f = [](int x) { return [x...] { return 0; }(); };",
+      "after": "auto f = [](int x) { return [x] { return x; }(); };"
+    }
+  ],
+  "init_capture_deduction_failure_from_init_list": [
+    {
+      "id": "init-capture-empty",
+      "section": "expr.prim.lambda.capture",
+      "ru": "Из пустых фигурных скобок компилятор не может вывести тип новой переменной захвата. Передайте значение нужного типа, например целое число или явно сконструированный объект.",
+      "en": "An empty initializer list gives the new capture no type to deduce. Supply a typed value, such as an integer or an explicitly constructed object.",
+      "before": "auto f = [x = {}] { return 1; };",
+      "after": "auto f = [x = 1] { return x; };"
+    }
+  ],
+  "lvalue_reference_bind_to_temporary": [
+    {
+      "id": "capture-reference-rvalue",
+      "section": "dcl.init.ref",
+      "linePattern": "\\[\\s*&\\w+\\s*=",
+      "ru": "Неконстантной lvalue-ссылке нужен существующий объект. Здесь захват по значению хранит число внутри лямбды. Для ссылки на изменяемое значение сначала создайте переменную с подходящим сроком жизни.",
+      "en": "A mutable lvalue reference needs an existing object. A value capture stores the number inside the closure. To refer to a mutable value instead, provide a variable with a sufficient lifetime.",
+      "before": "auto f = [&x = 3] { return x; };",
+      "after": "auto f = [x = 3] { return x; };"
+    }
+  ],
+  "typecheck_nonviable_condition": [
+    {
+      "id": "lambda-fn-ptr",
+      "section": "expr.prim.lambda.closure",
+      "message": "(lambda at ",
+      "linePattern": "\\(\\s*\\*",
+      "ru": "Лямбда с захватом хранит состояние, а обычный указатель на функцию его не хранит. Сохраните замыкание в переменной auto. Для интерфейса с указателем на функцию потребуется лямбда без захвата или отдельная передача состояния.",
+      "en": "A capturing lambda carries state. Store its closure in an auto variable. An interface taking a plain function pointer needs a captureless callable or a separate way to pass state.",
+      "before": "int f() {\n  int x = 1;\n  int (*g)() = [x] { return x; };\n  return g();\n}",
+      "after": "int f() {\n  int x = 1;\n  auto g = [x] { return x; };\n  return g();\n}"
+    }
+  ],
+  "auto_variable_cannot_appear_in_own_initializer": [
+    {
+      "id": "recursive-auto-lambda",
+      "section": "dcl.spec.auto",
+      "ru": "Во время инициализации переменной с auto её тип ещё выводится. Для рекурсивной лямбды на C++20 можно передать саму лямбду параметром и явно указать тип результата.",
+      "en": "The auto variable is used while its initializer is still determining its type. In C++20 a recursive lambda can receive itself as a parameter and declare its return type explicitly.",
+      "before": "int f() {\n  auto sum = [](int n) { return n ? sum(n - 1) + n : 0; };\n  return sum(3);\n}",
+      "after": "int f() {\n  auto sum = [](auto self, int n) -> int {\n    return n ? self(self, n - 1) + n : 0;\n  };\n  return sum(sum, 3);\n}"
+    }
+  ],
+  "operator_overload_needs_class_or_enum": [
+    {
+      "id": "operator-needs-class",
+      "section": "over.oper.general",
+      "ru": "Для этой перегрузки хотя бы один операнд должен иметь тип класса или перечисления. Если оба операнда встроенных типов, используйте обычную именованную функцию или введите собственный тип.",
+      "en": "This overload requires at least one operand of class or enumeration type. Use a named function for two built-in operands, or introduce a type that owns the operation.",
+      "before": "int operator+(int a, int b) {\n  return a + b;\n}",
+      "after": "struct C {\n  int x;\n};\nint operator+(C a, int b) {\n  return a.x + b;\n}"
+    }
+  ],
+  "operator_overload_must_be": [
+    {
+      "id": "operator-plus-arity",
+      "section": "over.oper.general",
+      "message": "'operator+'",
+      "ru": "Плюс бывает унарным или бинарным. В методе сам объект уже считается операндом, поэтому у перегруженного плюса допустимо ноль или один явный параметр.",
+      "en": "Plus takes one or two operands. A member overload already counts its object, leaving room for zero or one explicit parameter.",
+      "before": "struct C {\n  int operator+(int, int) const;\n};",
+      "after": "struct C {\n  int operator+(int) const;\n};"
+    },
+    {
+      "id": "operator-unary-arity",
+      "section": "over.unary",
+      "message": "'operator!'",
+      "ru": "Логическое отрицание применяется к одному объекту. В объявлении метода operator! уберите лишний параметр и согласуйте определение с объявлением.",
+      "en": "Logical negation acts on one object. Remove the explicit operand from the member operator! and keep its definition in sync.",
+      "before": "struct C {\n  int operator!(int) const;\n};",
+      "after": "struct C {\n  bool operator!() const;\n};"
+    },
+    {
+      "id": "operator-binary-arity",
+      "section": "over.binary.general",
+      "message": "'operator/'",
+      "ru": "Деление требует двух операндов. Для метода левый операнд уже задан объектом, а правый нужно объявить параметром.",
+      "en": "Division requires two operands. A member operator already has the left operand as its object and needs a parameter for the right one.",
+      "before": "struct C {\n  int operator/() const;\n};",
+      "after": "struct C {\n  int operator/(int) const;\n};"
+    },
+    {
+      "id": "operator-arrow-arity",
+      "section": "over.ref",
+      "message": "'operator->'",
+      "ru": "Оператор доступа через стрелку вызывается на одном объекте. У метода operator-> список явных параметров должен быть пустым.",
+      "en": "Arrow member access operates on one object. The member operator-> must have an empty explicit parameter list.",
+      "before": "struct C {\n  int *operator->(int);\n};",
+      "after": "struct C {\n  int *operator->();\n};"
+    }
+  ],
+  "operator_overload_post_incdec_must_be_int": [
+    {
+      "id": "postfix-param",
+      "section": "over.inc",
+      "ru": "Постфиксную форму ++ или -- отличает фиктивный параметр типа int. Замените тип этого параметра на int. Для префиксной формы у метода убирают параметр целиком.",
+      "en": "Postfix ++ or -- is identified by a dummy int parameter. Use int for that parameter. A prefix member overload has no explicit parameter.",
+      "before": "struct C {\n  C operator++(double);\n};",
+      "after": "struct C {\n  C operator++(int);\n};"
+    }
+  ],
+  "operator_overload_default_arg": [
+    {
+      "id": "operator-default",
+      "section": "over.oper.general",
+      "ru": "Для этой перегрузки оператора запрещён аргумент по умолчанию. Уберите инициализатор параметра и передавайте операнд при вызове.",
+      "en": "This operator overload disallows a default argument. Remove the parameter initializer and supply the operand at the call.",
+      "before": "struct C {\n  C operator+(int n = 1);\n};",
+      "after": "struct C {\n  C operator+(int n);\n};"
+    }
+  ],
+  "operator_overload_variadic": [
+    {
+      "id": "operator-variadic",
+      "section": "over.oper.general",
+      "ru": "У этого оператора фиксированное число операндов. Уберите многоточие и задайте сигнатуру под допустимое число аргументов.",
+      "en": "This operator takes a fixed number of operands. Remove the ellipsis and declare the parameters required by the operator.",
+      "before": "struct C {\n  C operator+(int, ...);\n};",
+      "after": "struct C {\n  C operator+(int);\n};"
+    }
+  ],
+  "operator_overload_must_be_member": [
+    {
+      "id": "operator-call-member",
+      "section": "over.call",
+      "message": "'operator()'",
+      "ru": "В C++20 operator() объявляют нестатическим методом вызываемого класса. Перенесите объявление внутрь класса и уберите параметр, который представлял сам объект.",
+      "en": "In C++20, declare operator() as a non-static member of the callable class. Move the declaration into the class and drop the parameter that represented its object.",
+      "before": "struct C {};\nint operator()(C c, int n);",
+      "after": "struct C {\n  int operator()(int n);\n};"
+    },
+    {
+      "id": "operator-index-member",
+      "section": "over.sub",
+      "message": "'operator[]'",
+      "ru": "В C++20 индексирование реализует нестатический метод operator[]. Перенесите его в класс и оставьте индекс явным параметром.",
+      "en": "In C++20, subscripting is implemented by a non-static member operator[]. Declare it inside the class and keep the index as its explicit argument.",
+      "before": "struct C {};\nint operator[](C c, int n);",
+      "after": "struct C {\n  int operator[](int n);\n};"
+    },
+    {
+      "id": "operator-assignment-member",
+      "section": "over.assign",
+      "message": "'operator='",
+      "ru": "Присваивание изменяет левый объект. Объявите operator= нестатическим методом его класса и оставьте правый операнд параметром.",
+      "en": "Assignment operates on its left-hand object. Declare operator= as a non-static member of that class with the right-hand operand as its argument.",
+      "before": "struct C {};\nC &operator=(C &, int);",
+      "after": "struct C {\n  C &operator=(int);\n};"
+    }
+  ],
+  "operator_overload_static": [
+    {
+      "id": "operator-tilde-static",
+      "section": "over.unary",
+      "message": "'operator~'",
+      "ru": "Побитовое отрицание принимает один операнд. Реализуйте operator~ как метод без static и без явного операнда либо как свободную функцию с одним параметром класса или перечисления.",
+      "en": "Bitwise complement takes one operand. Implement operator~ as a non-static member with no explicit operand, or as a free function taking a class or enum argument.",
+      "before": "struct C {\n  static C operator~(C);\n};",
+      "after": "struct C {\n  C operator~() const;\n};"
+    }
+  ],
+  "operator_new_delete_invalid_result_type": [
+    {
+      "id": "operator-new-return",
+      "section": "basic.stc.dynamic.allocation",
+      "message": "'operator new'",
+      "ru": "Функция выделения памяти operator new возвращает адрес блока типа void*. Исправьте тип результата и проверьте, что реализация действительно возвращает выделенное хранилище.",
+      "en": "An allocation function returns the address of storage as void*. Correct its return type and make sure the definition returns suitable storage.",
+      "before": "struct C {\n  static int operator new(decltype(sizeof(0)));\n};",
+      "after": "struct C {\n  static void *operator new(decltype(sizeof(0)));\n};"
+    },
+    {
+      "id": "operator-delete-return",
+      "section": "basic.stc.dynamic.deallocation",
+      "message": "'operator delete'",
+      "ru": "Функция освобождения памяти operator delete возвращает void. Согласуйте тип в объявлении и определении.",
+      "en": "A deallocation function returns void. Give its declaration and definition matching return types.",
+      "before": "struct C {\n  static int operator delete(void *);\n};",
+      "after": "struct C {\n  static void operator delete(void *);\n};"
+    }
+  ],
+  "operator_new_param_type": [
+    {
+      "id": "operator-new-size",
+      "section": "basic.stc.dynamic.allocation",
+      "ru": "Первый параметр operator new содержит размер в байтах и должен иметь тип std::size_t. Этот тип доступен через <cstddef> или как decltype(sizeof(0)).",
+      "en": "The first parameter of operator new is the byte count and must have type std::size_t. Include <cstddef> for that name or use decltype(sizeof(0)).",
+      "before": "struct C {\n  static void *operator new(int);\n};",
+      "after": "struct C {\n  static void *operator new(decltype(sizeof(0)));\n};"
+    }
+  ],
+  "operator_delete_param_type": [
+    {
+      "id": "operator-delete-pointer",
+      "section": "basic.stc.dynamic.deallocation",
+      "ru": "Первый параметр обычного operator delete принимает адрес хранилища как void*. Согласуйте сигнатуру функции с формой освобождения памяти.",
+      "en": "The first parameter of an ordinary operator delete takes the storage address as void*. Match its signature to the intended deallocation form.",
+      "before": "struct C {\n  static void operator delete(int *);\n};",
+      "after": "struct C {\n  static void operator delete(void *);\n};"
+    }
+  ],
+  "conv_function_return_type": [
+    {
+      "id": "conversion-return",
+      "section": "class.conv.fct",
+      "ru": "В записи operator bool целевой тип уже указан после operator. Уберите отдельный тип результата перед operator.",
+      "en": "The destination type is already part of the conversion function name, as in operator bool. Remove the separate return type before operator.",
+      "before": "struct C {\n  int operator bool() const;\n};",
+      "after": "struct C {\n  operator bool() const;\n};"
+    }
+  ],
+  "conv_function_with_params": [
+    {
+      "id": "conversion-parameter",
+      "section": "class.conv.fct",
+      "ru": "Источник преобразования — сам объект. Уберите явные аргументы из функции преобразования. Если для операции нужны дополнительные значения, используйте именованный метод.",
+      "en": "The source of the conversion is the object itself. Remove explicit arguments from the conversion function. Use a named method if the operation needs other values.",
+      "before": "struct C {\n  operator int(int) const;\n};",
+      "after": "struct C {\n  operator int() const;\n};"
+    }
+  ],
+  "conv_function_not_member": [
+    {
+      "id": "conversion-static",
+      "section": "class.conv.fct",
+      "ru": "Функции преобразования нужен объект своего класса. Объявите её нестатическим методом, а const добавьте, если преобразование допускает вызов на константном объекте.",
+      "en": "A conversion function needs an object of its class. Declare it as a non-static member and add const when conversion should work on a const object.",
+      "before": "struct C {\n  static operator int();\n};",
+      "after": "struct C {\n  operator int() const;\n};"
+    }
+  ],
+  "virtual_non_function": [
+    {
+      "id": "virtual-static",
+      "section": "class.virtual",
+      "linePattern": "\\bstatic\\b",
+      "ru": "Виртуальный вызов выбирает реализацию по типу объекта. У статического метода объекта нет. Оставьте virtual для полиморфного метода либо static для общей функции класса.",
+      "en": "Virtual dispatch chooses an implementation from the object's dynamic type. A static member has no object. Choose virtual for dispatch or static for a class-level operation.",
+      "before": "struct B {\n  virtual static int f();\n};",
+      "after": "struct B {\n  virtual int f();\n};"
+    },
+    {
+      "id": "virtual-nonmember",
+      "section": "class.virtual",
+      "linePattern": "^\\s*virtual\\s+(?![^;{}=]*\\bstatic\\b)[^;{}=]*\\(",
+      "ru": "Ключевое слово virtual относится к нестатическому методу класса. У свободной функции уберите virtual. Для полиморфного вызова объявите метод в базовом классе.",
+      "en": "Virtual dispatch applies to a non-static class member. Remove virtual from a free function, or declare a base-class member if dispatch through an object is intended.",
+      "before": "virtual int f();",
+      "after": "int f();"
+    }
+  ],
+  "different_return_type_for_overriding_virtual_function": [
+    {
+      "id": "override-return",
+      "section": "class.virtual",
+      "ru": "Тип результата переопределения должен совпадать с базовым либо удовлетворять правилам ковариантности для указателей и ссылок на классы. Числовые типы вроде double и int этому условию не удовлетворяют.",
+      "en": "An override needs the same return type or a permitted covariant class pointer or reference. Numeric types such as double and int do not qualify.",
+      "before": "struct B {\n  virtual int f();\n};\nstruct D : B {\n  double f() override;\n};",
+      "after": "struct B {\n  virtual int f();\n};\nstruct D : B {\n  int f() override;\n};"
+    }
+  ],
+  "override_exception_spec": [
+    {
+      "id": "override-noexcept",
+      "section": "except.spec",
+      "ru": "Базовый метод обещает не выпускать исключения. Сохраните это обещание в переопределении и проверьте, что его реализация действительно может выполнить контракт noexcept.",
+      "en": "The base method promises that exceptions cannot escape. Preserve that guarantee in the override and check that its implementation can honor noexcept.",
+      "before": "struct B {\n  virtual int f() noexcept;\n};\nstruct D : B {\n  int f() override;\n};",
+      "after": "struct B {\n  virtual int f() noexcept;\n};\nstruct D : B {\n  int f() noexcept override;\n};"
+    }
+  ],
+  "final_function_overridden": [
+    {
+      "id": "override-final",
+      "section": "class.virtual",
+      "ru": "Базовый метод объявлен final. Уберите переопределение в наследнике или измените контракт базового класса, если дальнейшее переопределение задумано.",
+      "en": "The base method is final. Remove the derived override, or change the base contract if further overrides are intended.",
+      "before": "struct B {\n  virtual int f() final;\n};\nstruct D : B {\n  int f() override;\n};",
+      "after": "struct B {\n  virtual int f();\n};\nstruct D : B {\n  int f() override;\n};"
+    }
+  ],
+  "class_marked_final_used_as_base": [
+    {
+      "id": "derive-final",
+      "section": "class.pre",
+      "ru": "Класс с final нельзя использовать как базовый. Используйте композицию. Если класс принадлежит вам и наследование входит в его контракт, пересмотрите спецификатор final.",
+      "en": "A final class cannot be used as a base. Consider composition, or change the final specifier if the class is yours and is designed for derivation.",
+      "before": "struct B final {};\nstruct D : B {};",
+      "after": "struct B {};\nstruct D : B {};"
+    }
+  ],
+  "ref_qualifier_overload": [
+    {
+      "id": "ref-qualified-overload",
+      "section": "over.load",
+      "ru": "Для этих перегрузок смешаны метод без ref-квалификатора и метод с ним. Задайте согласованные квалификаторы & для вызова на lvalue и && для вызова на временном объекте или другом rvalue.",
+      "en": "These overloads mix an unqualified member and a ref-qualified one. Provide a consistent pair with & for lvalues and && for rvalues.",
+      "before": "struct B {\n  void f() &;\n  void f();\n};",
+      "after": "struct B {\n  void f() &;\n  void f() &&;\n};"
+    }
+  ],
+  "ovl_static_nonstatic_member": [
+    {
+      "id": "static-nonstatic-overload",
+      "section": "over.load",
+      "ru": "Пометка static сама по себе не различает две перегрузки с одинаковым списком параметров. Измените параметры или дайте операциям разные имена.",
+      "en": "The static specifier alone cannot distinguish overloads with the same parameters. Give them distinct parameters or different names.",
+      "before": "struct B {\n  static void f(int);\n  void f(int);\n};",
+      "after": "struct B {\n  static void f(int);\n  void f(double);\n};"
+    }
+  ],
+  "ovl_diff_return_type": [
+    {
+      "id": "return-only-overload",
+      "section": "over.load",
+      "discussion": "https://stackoverflow.com/questions/67130318/function-return-type-overloading-c",
+      "ru": "В обычном вызове функции компилятор выбирает перегрузку по аргументам. Два объявления с одинаковыми параметрами и разными результатами конфликтуют. Измените параметры или имя функции.",
+      "en": "Ordinary function calls select overloads from their arguments. Two declarations with identical parameters and different return types conflict. Change the parameters or the function name.",
+      "before": "int f(int);\ndouble f(int);",
+      "after": "int f(int);\ndouble f(double);"
+    }
+  ],
+  "ovl_ambiguous_call": [
+    {
+      "id": "overload-call-ambiguous",
+      "section": "over.match.best.general",
+      "ru": "Несколько перегрузок подходят, а единственной лучшей нет. Посмотрите список кандидатов и задайте точный тип аргумента. В примере суффикс L выбирает перегрузку для long.",
+      "en": "Several candidates are viable and none is uniquely best. Inspect the candidates and supply the intended argument type. Here the L suffix selects the long overload.",
+      "before": "int f(long);\nint f(double);\nint calc() {\n  return f(1);\n}",
+      "after": "int f(long);\nint f(double);\nint calc() {\n  return f(1L);\n}"
+    }
+  ],
+  "member_function_call_bad_cvr": [
+    {
+      "id": "const-member-object",
+      "section": "class.mfct.non.static",
+      "message": "not marked const",
+      "ru": "Вызов через константный объект требует метода, который допускает const. Если метод только читает состояние, добавьте const к объявлению и определению. Для изменяющей операции нужен изменяемый объект.",
+      "en": "Calling through a const object requires a const-compatible method. Mark both declaration and definition const if the method only observes state. A mutating operation needs a mutable object.",
+      "before": "struct C {\n  int f();\n};\nint g(const C &c) {\n  return c.f();\n}",
+      "after": "struct C {\n  int f() const;\n};\nint g(const C &c) {\n  return c.f();\n}"
+    }
+  ],
+  "upcast_to_inaccessible_base": [
+    {
+      "id": "access-private-base",
+      "section": "class.access.base",
+      "ru": "Преобразование к базовому классу недоступно в месте вызова из-за режима наследования. Открытое наследование подходит, если производный объект должен публично использоваться как базовый.",
+      "en": "The inheritance access specifier makes the base conversion inaccessible here. Public inheritance fits when callers should be able to use the derived object as its base.",
+      "before": "class B {};\nclass D : private B {};\nB *f(D *p) {\n  return p;\n}",
+      "after": "class B {};\nclass D : public B {};\nB *f(D *p) {\n  return p;\n}"
+    }
+  ],
+  "ambiguous_derived_to_base_conv": [
+    {
+      "id": "base-ambiguous",
+      "section": "class.mi",
+      "ru": "В объекте есть два подобъекта одного базового класса. Для преобразования выберите конкретную ветвь иерархии или используйте виртуальное наследование, если нужен один общий базовый объект.",
+      "en": "The object contains two base subobjects of the requested type. Select the intended inheritance path, or use virtual inheritance if both paths should share one base subobject.",
+      "before": "struct B {};\nstruct X : B {};\nstruct Y : B {};\nstruct Z : X, Y {};\nB *f(Z *p) {\n  return p;\n}",
+      "after": "struct B {};\nstruct X : virtual B {};\nstruct Y : virtual B {};\nstruct Z : X, Y {};\nB *f(Z *p) {\n  return p;\n}"
+    }
+  ],
+  "duplicate_base_class": [
+    {
+      "id": "duplicate-base",
+      "section": "class.derived",
+      "ru": "Один тип указан дважды в списке непосредственных базовых классов. Уберите повтор и проверьте псевдонимы типов в этом списке.",
+      "en": "The same type occurs twice in the direct base list. Remove the duplicate and check whether aliases name the same base.",
+      "before": "struct B {};\nstruct D : B, B {};",
+      "after": "struct B {};\nstruct D : B {};"
+    }
+  ],
+  "incomplete_base_class": [
+    {
+      "id": "base-incomplete",
+      "section": "class.derived",
+      "ru": "Для наследования нужно полное определение базового класса. Подключите заголовок с определением или поместите определение перед объявлением наследника.",
+      "en": "Deriving requires a complete base class. Include its defining header or move the definition before the derived class declaration.",
+      "before": "struct B;\nstruct D : B {};",
+      "after": "struct B {};\nstruct D : B {};"
+    }
+  ],
+  "friend_invalid_in_context": [
+    {
+      "id": "friend-outside",
+      "section": "class.friend",
+      "ru": "Объявление friend задаёт доступ к членам конкретного класса. Поместите его внутрь этого класса или уберите friend, если достаточно обычной свободной функции.",
+      "en": "A friend declaration grants access to a particular class. Put it inside that class or remove friend if an ordinary free function suffices.",
+      "before": "friend int f();",
+      "after": "int f();"
+    }
+  ],
+  "invalid_decl_spec_combination": [
+    {
+      "id": "mutable-static",
+      "section": "dcl.stc",
+      "message": "'mutable'",
+      "linePattern": "\\bstatic\\b",
+      "ru": "Спецификатор mutable применяют к нестатическому полю. Для значения, отдельного у каждого объекта, уберите static. Для общей переменной класса уберите mutable.",
+      "en": "The mutable specifier applies to non-static data members. Remove static for per-object state, or remove mutable for a shared class variable.",
+      "before": "struct C {\n  mutable static int n;\n};",
+      "after": "struct C {\n  mutable int n;\n};"
+    }
+  ],
+  "mutable_reference": [
+    {
+      "id": "mutable-reference",
+      "section": "dcl.stc",
+      "ru": "Поле-ссылку нельзя объявить mutable. Уберите спецификатор. Возможность менять объект по ссылке зависит от типа самого объекта и ссылки.",
+      "en": "A reference data member cannot be declared mutable. Remove the specifier. Whether the referent can be modified depends on the referenced type.",
+      "before": "struct C {\n  mutable int &n;\n};",
+      "after": "struct C {\n  int &n;\n};"
+    }
+  ],
+  "mutable_const": [
+    {
+      "id": "mutable-const",
+      "section": "dcl.stc",
+      "ru": "Спецификаторы mutable и const несовместимы для одного поля. Определите, должно ли это поле меняться при работе с константным объектом, и оставьте соответствующий спецификатор.",
+      "en": "A data member cannot be both mutable and const. Decide whether it should be changeable through a const object and keep the corresponding specifier.",
+      "before": "struct C {\n  mutable const int n = 3;\n};",
+      "after": "struct C {\n  mutable int n = 3;\n};"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  "scripts/diagnostics/make-inputs.json",
+  "scripts/diagnostics/make-cases.json",
+  "scripts/diagnostics/make-fixtures.ts",
+  "scripts/diagnostics/check-make.ts",
+  "tests/e2e/make.spec.ts",
+  "src/main/project.ts",
+  "src/main/workspace.ts",
+  "src/main/make-diagnostics.ts",
+  "src/main/compilation.ts",
+  "src/shared/types.ts",
+  "src/shared/make-rules.json",
+  "src/shared/make-diagnostics.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/shared/manifest-edit.ts",
+  "src/main/main.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/Editor.tsx",
+  "src/renderer/DiagnosticExplanation.tsx",
+  "src/renderer/quick-fixes.ts",
+  "src/renderer/monaco.ts"
+]

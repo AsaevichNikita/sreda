@@ -1,0 +1,12 @@
+[
+  "src/shared/cpp-runtime-examples.json",
+  "src/shared/cpp-runtime.ts",
+  "src/main/project.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/shared/diagnostic-example.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/DiagnosticExplanation.tsx",
+  "tests/e2e/cpp-runtime.spec.ts",
+  "scripts/diagnostics/cpp-runtime-evidence.mjs",
+  "scripts/diagnostics/cpp-runtime-inputs.json"
+]

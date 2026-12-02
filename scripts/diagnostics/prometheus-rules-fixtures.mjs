@@ -1,0 +1,58 @@
+export const base=[
+  "groups:","  - name: api","    rules:",
+  "      - record: job:requests:rate5m","        expr: sum(rate(requests_total[5m])) # traffic",
+  "      - alert: ApiDown","        expr: up == 0","        for: 5m",
+  '        annotations: {summary: "Instance offline"}',
+].join("\n")+"\n";
+const expression=(id,bad,good,fix)=>({id,before:base.replace("sum(rate(requests_total[5m]))",()=>bad),
+  after:base.replace("sum(rate(requests_total[5m]))",()=>good),fix});
+const rule=(id,good,bad)=>({id,before:base.replace(good,()=>bad),after:base});
+export const cases=[
+  expression("function","raate(requests_total[5m])","rate(requests_total[5m])","rate"),
+  expression("function-quoted","'raate(requests_total[5m])'","'rate(requests_total[5m])'","rate"),
+  expression("instant-to-range","rate(requests_total)","rate(requests_total[5m])","requests_total[5m]"),
+  expression("range-to-instant","abs(up[5m])","abs(up)"),
+  expression("arity","rate()","rate(requests_total[5m])"),
+  expression("arity-many","time(1)","time()"),
+  expression("scalar-compare","2 > 1","2 > bool 1","> bool"),
+  expression("bool-arithmetic","up + bool 1","up + 1","+"),
+  expression("set-scalar","up and 1","up and (up > 0)"),
+  expression("group-set","up and on(job) group_left other","up and on(job) other"),
+  expression("group-label","up / on(job) group_left(job) other","up / on(job) group_left(zone) other"),
+  expression("range-binary","up[5m] + other","avg_over_time(up[5m]) + other"),
+  expression("string-binary",`'"abc" + up'`,"up + up"),
+  expression("range-expression","max_over_time(sum(up)[5m])","max_over_time(sum(up)[5m:])","[5m:]"),
+  expression("subquery-scalar","max_over_time(1[5m:])","max_over_time(vector(1)[5m:])"),
+  expression("selector-empty",`'{job=~".*"}'`,`'{job=~".+"}'`,".+"),
+  expression("matcher-regex",`'{job=~"["}'`,`'{job=~"[a-z]+"}'`),
+  expression("offset-target","sum(up) offset 5m","sum(up offset 5m)"),
+  expression("offset-repeat","up offset 1m offset 2m","up offset 3m"),
+  expression("at-target","sum(up) @ 100","sum(up @ 100)"),
+  expression("at-repeat","up @ 100 @ 200","up @ 200"),
+  expression("metric-repeat",'up{__name__="up"}',"up","up"),
+  expression("aggregate-string",'sum("abc")',"sum(up)"),
+  expression("aggregate-parameter","topk(up, up)","topk(3, up)"),
+  expression("group-repeat","sum by(job) (up) by(zone)","sum by(job,zone) (up)"),
+  expression("unary-string",'-"abc"',"-up"),
+  expression("range-zero","rate(up[0s])","rate(up[5m])"),
+  expression("unexpected-eof","sum(up","sum(up)"),
+  rule("record-alert","      - record: job:requests:rate5m","      - record: job:requests:rate5m\n        alert: Overload"),
+  rule("record-for","      - record: job:requests:rate5m","      - record: job:requests:rate5m\n        for: 3m"),
+  rule("record-keep","      - record: job:requests:rate5m","      - record: job:requests:rate5m\n        keep_firing_for: 3m"),
+  rule("record-annotations","      - record: job:requests:rate5m","      - record: job:requests:rate5m\n        annotations: {summary: hello}"),
+  rule("expr-missing","        expr: up == 0\n",""),
+  rule("rule-kind","      - alert: ApiDown\n        expr: up == 0","      - expr: up == 0"),
+  rule("group-repeat-name","  - name: api","  - name: api\n    rules: []\n  - name: api"),
+  rule("group-empty","  - name: api","  - name: ''"),
+  rule("reserved-label","        for: 5m","        for: 5m\n        labels: {__name__: reserved}"),
+  {...rule("template-var","Instance offline","{{ $labells.instance }}"),after:base.replace("Instance offline","{{ $labels.instance }}"),fix:"$labels"},
+  expression("multiline-function","|\n          sum(\n            raate(requests_total[5m])\n          )","|\n          sum(\n            rate(requests_total[5m])\n          )","rate"),
+  rule("duplicate","      - alert: ApiDown","      - record: job:requests:rate5m\n        expr: up\n      - alert: ApiDown"),
+  expression("folded-function",">-\n          sum(up) +\n          raate(requests_total[5m])",">-\n          sum(up) +\n          rate(requests_total[5m])","rate"),
+  expression("unicode-function",'up{host="Москва"} + raate(requests_total[5m])','up{host="Москва"} + rate(requests_total[5m])',"rate"),
+];
+export const code=c=>({
+  "function-quoted":"function","multiline-function":"function","folded-function":"function","unicode-function":"function","arity-many":"arity","string-binary":"range-binary",
+  "record-keep":"record-for","record-annotations":"record-for"
+}[c.id]??c.id);
+export const proofFiles=["scripts/diagnostics/prometheus-rules-fixtures.mjs","src/main/prometheus-inspection.ts","src/shared/prometheus-rule-help.ts","tests/e2e/prometheus-rules.spec.ts"];

@@ -1,0 +1,14 @@
+[
+  "src/main/compose-service-diagnostics.ts",
+  "src/shared/compose-service-help.ts",
+  "src/main/yaml-enum-actions.ts",
+  "src/main/language.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/shared/infrastructure.ts",
+  "src/renderer/quick-fixes.ts",
+  "src/renderer/DiagnosticExplanation.tsx",
+  "src/renderer/App.tsx",
+  "tests/e2e/compose-service.spec.ts",
+  "scripts/diagnostics/compose-service-cases.json",
+  "scripts/diagnostics/compose-service-inputs.json"
+]

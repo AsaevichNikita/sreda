@@ -1,0 +1,130 @@
+{
+  "community.docker.docker_container.restart_policy": [
+    "Политика определяет, когда Docker запустит завершившийся контейнер снова.",
+    "This policy controls when Docker starts an exited container again."
+  ],
+  "community.docker.docker_container.restart_retries": [
+    "Это предел числа перезапусков при политике on-failure.",
+    "This limits the number of restarts under the on-failure policy."
+  ],
+  "community.docker.docker_container.restart": [
+    "Запросите перезапуск уже работающего контейнера при выполнении задачи.",
+    "Request a restart of an already running container during this task."
+  ],
+  "community.docker.docker_container.healthy_wait_timeout": [
+    "Это время в секундах, отведённое на переход контейнера в состояние healthy.",
+    "This is the time in seconds allowed for the container to become healthy."
+  ],
+  "community.docker.docker_container.removal_wait_timeout": [
+    "Докер может удалять контейнер асинхронно. Этот тайм-аут ограничивает ожидание удаления.",
+    "Docker may remove a container asynchronously. This timeout limits how long the task waits for removal."
+  ],
+  "community.docker.docker_container.healthcheck.retries": [
+    "После указанного числа последовательных отказов Docker считает контейнер нездоровым.",
+    "Docker marks the container unhealthy after this many consecutive probe failures."
+  ],
+  "community.docker.docker_container.healthcheck.test_cli_compatible": [
+    "С этим флагом при отсутствии healthcheck.test используется проверка из образа.",
+    "With this switch on, omitting healthcheck.test uses the health check from the image."
+  ],
+  "community.docker.docker_container.mounts.target": [
+    "Укажите, где внутри контейнера должно появиться подключённое содержимое.",
+    "Specify where the mounted content should appear inside the container."
+  ],
+  "community.docker.docker_container.mounts.type": [
+    "Тип подключения определяет, какие поля применимы к этому элементу списка mounts.",
+    "The mount type determines which settings apply to this item in mounts."
+  ],
+  "community.docker.docker_container.mounts.read_only": [
+    "Включите этот флаг, чтобы контейнер мог читать подключённые данные.",
+    "Enable this flag to give the container read-only access to the mounted data."
+  ],
+  "community.docker.docker_container.mounts.propagation": [
+    "Это правило передачи изменений вложенных точек монтирования между хостом и контейнером.",
+    "This controls how changes to nested mounts propagate between the host and container."
+  ],
+  "community.docker.docker_container.networks.gw_priority": [
+    "Для маршрута по умолчанию Docker предпочитает подключённую сеть с наивысшим приоритетом.",
+    "Docker prefers the attached network with the highest priority for the default route."
+  ],
+  "community.docker.docker_container.device_requests.count": [
+    "Передайте число требуемых устройств. Значение -1 запрашивает все доступные устройства этого типа.",
+    "Supply the requested device count. A value of -1 requests all available devices of this type."
+  ],
+  "community.docker.docker_image.build.path": [
+    "Модуль передаёт этот каталог Docker как контекст сборки образа.",
+    "The module passes this directory to Docker as the image build context."
+  ],
+  "community.docker.docker_image.build.container_limits.cpushares": [
+    "Это относительный вес процессорного времени для контейнера сборки.",
+    "This is the relative CPU scheduling weight for the build container."
+  ],
+  "community.docker.docker_image_build.secrets.type": [
+    "Тип источника секрета определяет, какое поле задать. Для file нужно src, для env — env, для value — value.",
+    "The secret source determines the companion field. Use src for file, env for env, or value for value."
+  ],
+  "community.docker.docker_image_build.outputs.type": [
+    "Формат экспорта определяет, куда BuildKit помещает результат. Для local, tar и oci укажите dest.",
+    "The export format determines where BuildKit writes the result. For local, tar, and oci, supply dest."
+  ],
+  "community.docker.docker_image_build.outputs.push": [
+    "Включите отправку результата для экспортера образов, когда сборка должна публиковаться в реестре.",
+    "Enable the image exporter's push option when the build should publish to the registry."
+  ],
+  "community.docker.docker_network.ipam_config.aux_addresses": [
+    "В этом словаре имена связываются с адресами, зарезервированными для сетевого драйвера.",
+    "This mapping associates names with addresses reserved by the network driver."
+  ],
+  "community.docker.docker_swarm_service.publish.target_port": [
+    "Это порт, на котором приложение слушает внутри контейнера задачи Swarm.",
+    "This is the port on which the application listens inside the Swarm task's container."
+  ],
+  "community.docker.docker_swarm_service.publish.mode": [
+    "Режим ingress использует маршрутизацию Swarm, а host публикует порт на узле с задачей.",
+    "The ingress mode uses Swarm routing. The host mode publishes the port on a node running the task."
+  ],
+  "community.docker.docker_swarm_service.update_config.parallelism": [
+    "Это количество задач сервиса, которые можно обновлять одновременно.",
+    "This is the number of service tasks that can be updated together."
+  ],
+  "community.docker.docker_swarm_service.update_config.failure_action": [
+    "Выберите действие Swarm при сбое обновления задач сервиса.",
+    "Choose what Swarm should do when a service task update fails."
+  ],
+  "community.docker.docker_swarm_service.rollback_config.max_failure_ratio": [
+    "Этот порог задаёт допустимую долю сбоев задач при откате.",
+    "This threshold is the fraction of task failures tolerated during rollback."
+  ],
+  "kubernetes.core.k8s.wait_condition.status": [
+    "Ожидание завершится, когда условие указанного типа получит этот статус.",
+    "Wait completes when the selected condition type reaches this status."
+  ],
+  "kubernetes.core.k8s.validate.strict": [
+    "Строгая проверка обнаруживает поля, отсутствующие в схеме ресурса.",
+    "Strict validation catches fields that are absent from the resource schema."
+  ],
+  "kubernetes.core.k8s.validate.fail_on_error": [
+    "Этот флаг определяет, считать ли ошибку проверки схемы ошибкой задачи.",
+    "This switch determines whether a schema validation error fails the task."
+  ],
+  "kubernetes.core.k8s.delete_options.propagationPolicy": [
+    "Политика определяет, как Kubernetes обрабатывает зависимые объекты при удалении владельца.",
+    "This policy controls how Kubernetes handles dependent objects when deleting their owner."
+  ],
+  "kubernetes.core.k8s.server_side_apply.field_manager": [
+    "Имя менеджера помогает Kubernetes отслеживать владельца полей при Server-Side Apply.",
+    "Kubernetes uses the manager name to track ownership of fields during Server-Side Apply."
+  ],
+  "kubernetes.core.k8s.server_side_apply.force_conflicts": [
+    "Включение может передать менеджеру контроль над полями, которые принадлежат другому менеджеру.",
+    "Enabling this can transfer ownership of fields from another field manager."
+  ],
+  "kubernetes.core.k8s_drain.delete_options.delete_emptydir_data": [
+    "Включение позволяет освобождать узел, даже когда вытесняемые поды используют данные в emptyDir.",
+    "Enabling this allows drain to proceed when evicted pods use emptyDir data."
+  ],
+  "kubernetes.core.k8s_drain.delete_options.disable_eviction": [
+    "При true поды удаляются напрямую, поэтому бюджеты PodDisruptionBudget не участвуют в вытеснении.",
+    "When true, pods are deleted directly, bypassing PodDisruptionBudget eviction checks."
+  ]
+}

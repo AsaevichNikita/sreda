@@ -1,0 +1,18 @@
+[
+  "src/main/clang-flow.ts",
+  "src/shared/clang-flow-examples.json",
+  "scripts/diagnostics/clang-flow-cases.json",
+  "scripts/diagnostics/clang-flow-fixtures.ts",
+  "scripts/diagnostics/check-clang-flow.ts",
+  "src/main/analysis-database.ts",
+  "src/main/tools.ts",
+  "src/main/workspace.ts",
+  "src/main/diagnostic-catalog.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/quick-fixes.ts",
+  "src/shared/diagnostic-example.ts",
+  "src/main/main.ts",
+  "src/main/preload.ts",
+  "tests/e2e/clang-flow.spec.ts",
+  "scripts/diagnostics/clang-flow-inputs.json"
+]

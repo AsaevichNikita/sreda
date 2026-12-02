@@ -1,0 +1,9 @@
+name: sreda-demo
+services:
+  proxy:
+    image: envoyproxy/envoy:v1.32-latest
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on: [api]
+  api:
+    image: nginx:alpine

@@ -1,0 +1,447 @@
+{
+  "bad_dynamic_cast_not_ref_or_ptr": [
+    {
+      "id": "dynamic-value-target",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item object; Base* base = &object;\n  return dynamic_cast<Item>(base) == &object;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item object; Base* base = &object;\n  return dynamic_cast<Item*>(base) == &object;\n}",
+      "ru": "При проверке через указатель укажите указатель на производный класс в угловых скобках. Если тип объекта не совпал, результатом будет nullptr.",
+      "en": "Use a pointer to the derived class as the destination when checking through a pointer. A failed match produces nullptr."
+    }
+  ],
+  "bad_dynamic_cast_not_ptr": [
+    {
+      "id": "dynamic-needs-address",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item object; Base& view = object;\n  return dynamic_cast<Item*>(view) == &object;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item object; Base& view = object;\n  return dynamic_cast<Item*>(&view) == &object;\n}",
+      "ru": "Здесь проверяется указатель на производный класс. Передайте адрес объекта из ссылки. Успешная проверка вернёт указатель на тот же объект.",
+      "en": "This expression checks for a pointer to the derived class. Pass the address of the referenced object so a successful check points to that object.",
+      "linePattern": "\\bdynamic_cast\\s*<[^<>]*\\*\\s*>"
+    }
+  ],
+  "bad_dynamic_cast_not_polymorphic": [
+    {
+      "id": "dynamic-nonpolymorphic",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base {  };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item object; Base* base = &object;\n  Base ordinary; Base* other = &ordinary;\n  return dynamic_cast<Item*>(base) == &object && dynamic_cast<Item*>(other) == nullptr;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item object; Base* base = &object;\n  Base ordinary; Base* other = &ordinary;\n  return dynamic_cast<Item*>(base) == &object && dynamic_cast<Item*>(other) == nullptr;\n}",
+      "ru": "Для проверки производного типа во время исполнения нужен полиморфный базовый класс. В примере виртуальный деструктор даёт такую возможность. Проверьте также случай, когда объект действительно имеет базовый тип.",
+      "en": "A runtime downcast needs a polymorphic base class. A virtual destructor supplies that property here. Also check the case where the object really is a base instance.",
+      "discussion": "https://stackoverflow.com/questions/15114093/getting-source-type-is-not-polymorphic-when-trying-to-use-dynamic-cast",
+      "linePattern": "\\bdynamic_cast\\s*<"
+    }
+  ],
+  "bad_dynamic_cast_not_class": [
+    {
+      "id": "dynamic-source-integer",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item item; int number = 42;\n  return dynamic_cast<Base*>(&number) == &item && number == 42;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  Item item; int number = 42;\n  return dynamic_cast<Base*>(&item) == &item && number == 42;\n}",
+      "ru": "Исходный указатель должен указывать на объект класса. Проверьте, адрес какой переменной передан. Здесь нужен адрес объекта Item.",
+      "en": "The source pointer must point to a class object. Check which variable supplied the address. This example needs the Item object.",
+      "castOperand": "source"
+    },
+    {
+      "id": "dynamic-destination-scalar",
+      "section": "expr.dynamic.cast",
+      "before": "struct Item { int n = 42; };\nbool ok() {\n  Item item;\n  return *dynamic_cast<int*>(&item) == 42;\n}",
+      "after": "struct Item { int n = 42; };\nbool ok() {\n  Item item;\n  return item.n == 42;\n}",
+      "ru": "dynamic_cast проверяет связи типов классов. Чтобы получить целое поле объекта, обратитесь к этому полю по имени.",
+      "en": "dynamic_cast checks relationships between class types. Read the object's integer member by name to obtain its value.",
+      "castOperand": "target"
+    }
+  ],
+  "bad_cast_incomplete": [
+    {
+      "id": "dynamic-incomplete-destination",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item;\nbool ok() {\n  Base item;\n  return dynamic_cast<Item*>(&item) == nullptr;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base {};\nbool ok() {\n  Base item;\n  return dynamic_cast<Item*>(&item) == nullptr;\n}",
+      "ru": "Компилятору нужно полное определение целевого класса, чтобы проверить иерархию. В проекте подключите его заголовок до преобразования.",
+      "en": "The compiler needs the complete target class to check its hierarchy. Include the defining header before the cast.",
+      "castOperand": "target",
+      "linePattern": "\\bdynamic_cast\\s*<"
+    },
+    {
+      "id": "dynamic-incomplete-source",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base;\nstruct Item { virtual ~Item() = default; };\nbool ok() {\n  Base* view = nullptr;\n  return dynamic_cast<Item*>(view) == nullptr;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item { virtual ~Item() = default; };\nbool ok() {\n  Base* view = nullptr;\n  return dynamic_cast<Item*>(view) == nullptr;\n}",
+      "ru": "Для динамической проверки исходный класс должен быть полностью определён, даже когда значение указателя равно nullptr. Подключите определение исходного класса.",
+      "en": "A runtime type check requires a complete source class even when the pointer holds nullptr. Include the source class definition.",
+      "castOperand": "source",
+      "linePattern": "\\bdynamic_cast\\s*<"
+    },
+    {
+      "id": "cast-incomplete-value",
+      "section": "expr.static.cast",
+      "before": "struct Item;\nbool ok() {\n  return static_cast<Item>(42).n == 42;\n}",
+      "after": "struct Item { int n; };\nbool ok() {\n  return static_cast<Item>(42).n == 42;\n}",
+      "ru": "Создание значения целевого класса требует полного определения. Поместите преобразование после определения класса и проверьте возможность инициализации из исходного значения.",
+      "en": "Constructing the target class value needs its complete definition. Place the conversion after the class definition and check that the source can initialize it.",
+      "linePattern": "\\bstatic_cast\\s*<"
+    }
+  ],
+  "bad_cxx_cast_qualifiers_away": [
+    {
+      "id": "dynamic-keep-const",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  const Item object; const Base* base = &object;\n  return dynamic_cast<Item*>(base) == &object;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  const Item object; const Base* base = &object;\n  return dynamic_cast<const Item*>(base) == &object;\n}",
+      "ru": "Исходный указатель даёт доступ к объекту только для чтения. Сохраните const у целевого типа. Проверка производного типа продолжит работать.",
+      "en": "The source pointer only exposes a const object. Preserve const on the destination pointee to keep the runtime type check.",
+      "messagePattern": "^dynamic_cast from '(?=[^']*\\bconst\\b)[^']*' to '[^']*\\*'"
+    },
+    {
+      "id": "dynamic-keep-volatile",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  volatile Item object; volatile Base* base = &object;\n  return dynamic_cast<Item*>(base) == &object;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  volatile Item object; volatile Base* base = &object;\n  return dynamic_cast<volatile Item*>(base) == &object;\n}",
+      "ru": "Сохраните volatile у производного объекта при преобразовании указателя. Квалификатор определяет, как будут выполняться обращения через результат.",
+      "en": "Preserve volatile on the derived object when converting the pointer. The qualifier governs accesses through the result.",
+      "messagePattern": "^dynamic_cast from '(?=[^']*\\bvolatile\\b)[^']*' to '[^']*\\*'"
+    },
+    {
+      "id": "dynamic-keep-reference",
+      "section": "expr.dynamic.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  const Item object; const Base& base = object;\n  return &dynamic_cast<Item&>(base) == &object;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : Base { int n = 42; };\nbool ok() {\n  const Item object; const Base& base = object;\n  return &dynamic_cast<const Item&>(base) == &object;\n}",
+      "ru": "При приведении ссылки к производному классу сохраните const у результата. Адрес в примере подтверждает, что ссылка по-прежнему обозначает исходный объект.",
+      "en": "Preserve const on the result of a reference downcast. The address check shows that the reference still denotes the source object.",
+      "messagePattern": "^dynamic_cast from '(?=[^']*\\bconst\\b)[^']*' to '[^']*&'"
+    },
+    {
+      "id": "reinterpret-const-bytes",
+      "section": "expr.reinterpret.cast",
+      "before": "bool ok() {\n  const unsigned char value = 42; const unsigned char* p = &value;\n  return *reinterpret_cast<unsigned char*>(p) == 42;\n}",
+      "after": "bool ok() {\n  const unsigned char value = 42; const unsigned char* p = &value;\n  return *reinterpret_cast<const unsigned char*>(p) == 42;\n}",
+      "ru": "При просмотре представления константного объекта указатель на байты также должен сохранять const. Исходная память остаётся доступной для чтения.",
+      "en": "When inspecting a const object's representation, keep const on the byte pointer. The underlying storage remains readable.",
+      "messagePattern": "^reinterpret_cast from '(?=[^']*\\bconst\\b)[^']*' to '(?:unsigned char|char|std::byte)\\s*\\*'"
+    }
+  ],
+  "static_downcast_via_virtual": [
+    {
+      "id": "static-virtual-base",
+      "section": "expr.static.cast",
+      "before": "struct Base { virtual ~Base() = default; };\nstruct Item : virtual Base { int n = 42; };\nbool ok() {\n  Item item; Base* base = &item;\n  Base other;\n  return static_cast<Item*>(base) == &item && dynamic_cast<Item*>(&other) == nullptr;\n}",
+      "after": "struct Base { virtual ~Base() = default; };\nstruct Item : virtual Base { int n = 42; };\nbool ok() {\n  Item item; Base* base = &item;\n  Base other;\n  return dynamic_cast<Item*>(base) == &item && dynamic_cast<Item*>(&other) == nullptr;\n}",
+      "ru": "При виртуальном наследовании положение базовой части зависит от полного объекта. Для полиморфной базы проверьте производный тип через dynamic_cast и обработайте nullptr.",
+      "en": "With virtual inheritance the base subobject's position depends on the complete object. For a polymorphic base, use dynamic_cast and handle nullptr."
+    }
+  ],
+  "ambiguous_derived_to_base_conv": [
+    {
+      "id": "static-ambiguous-base",
+      "section": "expr.static.cast",
+      "linePattern": "\\bstatic_cast\\s*<",
+      "before": "struct Root { int n = 42; };\nstruct Left : Root {}; struct Right : Root {};\nstruct Both : Left, Right {};\nbool ok() {\n  Both object;\n  return static_cast<Root*>(&object)->n == 42;\n}",
+      "after": "struct Root { int n = 42; };\nstruct Left : Root {}; struct Right : Root {};\nstruct Both : Left, Right {};\nbool ok() {\n  Both object;\n  return static_cast<Left*>(&object)->n == 42;\n}",
+      "ru": "В объекте есть две базовые части одного типа. Укажите ветвь иерархии, к которой относится нужное поле. В примере выбрана ветвь Left.",
+      "en": "There are two base subobjects of the same type. Select the inheritance branch containing the intended field. This example chooses Left."
+    }
+  ],
+  "ambiguous_base_to_derived_cast": [
+    {
+      "id": "static-down-ambiguous",
+      "section": "expr.static.cast",
+      "before": "struct Root { int n = 42; };\nstruct Left : Root {}; struct Right : Root {};\nstruct Both : Left, Right {};\nbool ok() {\n  Both object; Left* left = &object; Root* root = left;\n  return static_cast<Both*>(root) == &object;\n}",
+      "after": "struct Root { int n = 42; };\nstruct Left : Root {}; struct Right : Root {};\nstruct Both : Left, Right {};\nbool ok() {\n  Both object; Left* left = &object; Root* root = left;\n  return static_cast<Both*>(static_cast<Left*>(root)) == &object;\n}",
+      "ru": "Тип Root встречается в объекте дважды. Для обратного преобразования требуется известный путь к тому базовому подобъекту, из которого получен указатель. Здесь он пришёл через Left.",
+      "en": "Root occurs twice in the object. A reverse conversion needs the known path to the original subobject. Here the pointer came through Left."
+    }
+  ],
+  "bad_cxx_cast_unrelated_class": [
+    {
+      "id": "static-unrelated-class",
+      "section": "expr.static.cast",
+      "before": "struct Clock { int ticks = 42; };\nstruct Count { int value; };\nbool ok() {\n  Clock clock;\n  return static_cast<Count*>(&clock)->value == 42;\n}",
+      "after": "struct Clock { int ticks = 42; };\nstruct Count { int value; };\nbool ok() {\n  Clock clock;\n  return Count{clock.ticks}.value == 42;\n}",
+      "ru": "У этих классов нет подходящей связи наследования. Если нужно преобразовать данные, создайте объект целевого типа из нужных полей.",
+      "en": "These classes have no suitable inheritance relationship. To convert their data, construct a target object from the relevant fields."
+    }
+  ],
+  "bad_static_cast_pointer_nonpointer": [
+    {
+      "id": "static-int-pointer",
+      "section": "expr.static.cast",
+      "before": "bool ok() {\n  int value = 42;\n  return *static_cast<int*>(value) == 42;\n}",
+      "after": "bool ok() {\n  int value = 42;\n  return *(&value) == 42;\n}",
+      "ru": "Целое значение переменной нельзя превратить в указатель на эту переменную через static_cast. Если нужен её адрес, примените оператор &.",
+      "en": "The integer stored in a variable does not give its address in a static_cast. Use the address-of operator to obtain a pointer to that variable.",
+      "messagePattern": "^cannot cast from type '(?:(?:un)?signed |long |short )*(?:int|long|short|char)' to pointer type"
+    },
+    {
+      "id": "static-member-to-pointer",
+      "section": "expr.static.cast",
+      "before": "struct Item { int n = 42; };\nbool ok() {\n  Item item;\n  return *static_cast<int*>(&Item::n) == 42;\n}",
+      "after": "struct Item { int n = 42; };\nbool ok() {\n  Item item;\n  return item.*(&Item::n) == 42;\n}",
+      "ru": "Указатель на нестатическое поле требует конкретного объекта. Примените указатель на член к объекту через .* или к указателю на объект через ->*.",
+      "en": "A non-static data member pointer needs an object. Apply it to an object with .* or to an object pointer with ->*.",
+      "messagePattern": "^cannot cast from type '[^']*::\\*' to pointer type"
+    }
+  ],
+  "bad_cxx_cast_generic": [
+    {
+      "id": "static-pointer-int",
+      "section": "expr.static.cast",
+      "before": "bool ok() {\n  int value = 42; int* p = &value;\n  return static_cast<int>(p) == 42;\n}",
+      "after": "bool ok() {\n  int value = 42; int* p = &value;\n  return (*p) == 42;\n}",
+      "ru": "Чтобы прочитать значение по действительному указателю, разыменуйте его. В этом примере указатель указывает на локальную переменную со значением 42.",
+      "en": "To read a value from a valid pointer, dereference it. Here the pointer denotes a local integer containing 42.",
+      "messagePattern": "^static_cast from '[^']*\\*' to '(?:(?:un)?signed |long |short )*(?:int|long|short|char)'"
+    },
+    {
+      "id": "static-remove-const",
+      "section": "expr.static.cast",
+      "before": "bool ok() {\n  const int value = 42; const int* p = &value;\n  return *static_cast<int*>(p) == 42;\n}",
+      "after": "bool ok() {\n  const int value = 42; const int* p = &value;\n  return *static_cast<const int*>(p) == 42;\n}",
+      "ru": "static_cast сохраняет квалификацию объекта. Для чтения значения оставьте const у типа, на который указывает результат.",
+      "en": "static_cast preserves the object's qualification. Keep const on the result's pointee when reading the value.",
+      "messagePattern": "^static_cast from '(?=[^']*\\bconst\\b)[^'*]+\\s*\\*' to '[^'*]+\\s*\\*'"
+    },
+    {
+      "id": "const-unrelated-pointer",
+      "section": "expr.const.cast",
+      "before": "bool ok() {\n  int value = 42; int* p = &value;\n  return *const_cast<long*>(p) == 42;\n}",
+      "after": "bool ok() {\n  int value = 42; int* p = &value;\n  return static_cast<long>(*p) == 42;\n}",
+      "ru": "const_cast может менять квалификаторы похожих типов. Чтобы получить long из int, прочитайте исходное число и преобразуйте его значение.",
+      "en": "const_cast changes qualifiers on similar types. To obtain a long from an int, read and convert the numeric value.",
+      "messagePattern": "^const_cast from '[^'*]+\\s*\\*' to '[^'*]+\\s*\\*'"
+    },
+    {
+      "id": "reinterpret-numeric",
+      "section": "expr.reinterpret.cast",
+      "before": "bool ok() {\n  double value = 42.75;\n  return reinterpret_cast<int>(value) == 42;\n}",
+      "after": "bool ok() {\n  double value = 42.75;\n  return static_cast<int>(value) == 42;\n}",
+      "ru": "reinterpret_cast не выполняет числовой пересчёт между double и int. Для получения целого значения используйте static_cast с учётом диапазона результата.",
+      "en": "reinterpret_cast does not perform numeric conversion between double and int. Use static_cast and keep the destination range in mind.",
+      "messagePattern": "^reinterpret_cast from '(?:(?:un)?signed |long |short )*(?:int|long|short|char|float|double|bool)' to '(?:(?:un)?signed |long |short )*(?:int|long|short|char|float|double|bool)'"
+    },
+    {
+      "id": "const-drop-level",
+      "section": "expr.const.cast",
+      "before": "bool ok() {\n  int value = 42; int* p = &value;\n  return **const_cast<int**>(p) == 42;\n}",
+      "after": "bool ok() {\n  int value = 42; int* p = &value;\n  return *p == 42;\n}",
+      "ru": "const_cast сохраняет число уровней указателей. Здесь достаточно одного разыменования, поскольку p уже указывает на целое.",
+      "en": "const_cast preserves pointer depth. One dereference reads the integer because p already points to it.",
+      "messagePattern": "^const_cast from '[^'*]+\\s*\\*' to '[^'*]+\\s*\\*\\s*\\*'"
+    }
+  ],
+  "bad_const_cast_dest": [
+    {
+      "id": "const-numeric",
+      "section": "expr.const.cast",
+      "before": "bool ok() {\n  double value = 42.75;\n  return const_cast<int>(value) == 42;\n}",
+      "after": "bool ok() {\n  double value = 42.75;\n  return static_cast<int>(value) == 42;\n}",
+      "ru": "Для числового преобразования используйте static_cast. При преобразовании конечного значения в пределах диапазона целого типа дробная часть отбрасывается.",
+      "en": "Use static_cast for numeric conversion. A finite value in range of the integer target is truncated towards zero.",
+      "messagePattern": "^const_cast to '(?:(?:un)?signed |long |short )*(?:int|long|short|char|float|double|bool)',"
+    },
+    {
+      "id": "const-function",
+      "section": "expr.const.cast",
+      "before": "int answer() { return 42; }\nbool ok() {\n  auto fn = const_cast<int(*)()>(answer);\n  return fn() == 42;\n}",
+      "after": "int answer() { return 42; }\nbool ok() {\n  auto fn = &answer;\n  return fn() == 42;\n}",
+      "ru": "const_cast применяется к квалификации объектных типов. Для получения указателя на эту функцию возьмите её адрес.",
+      "en": "const_cast adjusts object-type qualification. Take the address of this function to obtain its function pointer.",
+      "messagePattern": "^const_cast to '[^']*\\(\\*\\)\\([^']*\\)'"
+    }
+  ],
+  "bad_reinterpret_cast_small_int": [
+    {
+      "id": "reinterpret-small-integer",
+      "section": "expr.reinterpret.cast",
+      "before": "#include <cstdint>\nbool ok() {\n  int n = 42;\n  auto address = reinterpret_cast<unsigned short>(&n);\n  return reinterpret_cast<int*>(address) == &n;\n}",
+      "after": "#include <cstdint>\nbool ok() {\n  int n = 42;\n  auto address = reinterpret_cast<std::uintptr_t>(&n);\n  return reinterpret_cast<int*>(address) == &n;\n}",
+      "ru": "Тип unsigned short слишком мал для адреса на этой платформе. Для обратимого преобразования указателя используйте std::uintptr_t, если он предоставлен реализацией.",
+      "en": "unsigned short is too narrow for an address on this platform. For a pointer round trip, use std::uintptr_t when the implementation provides it."
+    }
+  ],
+  "bad_cxx_cast_rvalue": [
+    {
+      "id": "reinterpret-prvalue-reference",
+      "section": "expr.reinterpret.cast",
+      "before": "struct Item { int n = 42; };\nbool ok() {\n  return reinterpret_cast<Item&>(Item{}).n == 42;\n}",
+      "after": "struct Item { int n = 42; };\nbool ok() {\n  return Item{}.n == 42;\n}",
+      "ru": "Ссылка в reinterpret_cast требует подходящего исходного объекта, обозначенного glvalue. Здесь временный объект уже имеет нужный тип, его поле можно прочитать напрямую.",
+      "en": "A reference reinterpret_cast needs an appropriate source glvalue. This temporary already has the intended type, so read its field directly."
+    }
+  ],
+  "bad_cxx_cast_bitfield": [
+    {
+      "id": "bitfield-reference",
+      "section": "expr.reinterpret.cast",
+      "before": "struct Bits { unsigned n : 6; };\nbool ok() {\n  Bits bits{42};\n  return reinterpret_cast<unsigned&>(bits.n) == 42;\n}",
+      "after": "struct Bits { unsigned n : 6; };\nbool ok() {\n  Bits bits{42};\n  return static_cast<unsigned>(bits.n) == 42;\n}",
+      "ru": "Битовое поле не имеет собственного адреса для такой ссылки. Скопируйте значение поля в обычное целое.",
+      "en": "A bit-field has no separately addressable object for this reference. Copy the field's value into an ordinary integer instead."
+    }
+  ],
+  "bad_static_cast_overload": [
+    {
+      "id": "static-overload",
+      "section": "expr.static.cast",
+      "before": "int answer() { return 42; }\nint answer(int n) { return n; }\nbool ok() {\n  return static_cast<int>(answer) == 42;\n}",
+      "after": "int answer() { return 42; }\nint answer(int n) { return n; }\nbool ok() {\n  return answer() == 42;\n}",
+      "ru": "Имя перегруженной функции обозначает набор кандидатов. Для вычисления значения вызовите нужную перегрузку. Для сохранения указателя укажите соответствующую сигнатуру.",
+      "en": "An overloaded name denotes a set of candidates. Call the intended overload for its result, or provide its function-pointer signature to store a pointer."
+    }
+  ],
+  "bad_reinterpret_cast_overload": [
+    {
+      "id": "reinterpret-overload",
+      "section": "expr.reinterpret.cast",
+      "before": "int answer() { return 42; }\nint answer(int n) { return n; }\nbool ok() {\n  return reinterpret_cast<int(*)()>(answer)() == 42;\n}",
+      "after": "int answer() { return 42; }\nint answer(int n) { return n; }\nbool ok() {\n  return static_cast<int(*)()>(answer)() == 42;\n}",
+      "ru": "Для выбора функции из набора перегрузок укажите подходящий тип указателя через static_cast. Компилятор сопоставит его с сигнатурой перегрузки.",
+      "en": "Select an overloaded function by giving static_cast the intended function-pointer type. The compiler can then match the signature."
+    }
+  ],
+  "incomplete_typeid": [
+    {
+      "id": "typeid-incomplete",
+      "section": "expr.typeid",
+      "before": "#include <typeinfo> // IWYU pragma: keep\nstruct Item;\nbool ok() {\n  return typeid(Item) != typeid(int);\n}",
+      "after": "#include <typeinfo> // IWYU pragma: keep\nstruct Item {};\nbool ok() {\n  return typeid(Item) != typeid(int);\n}",
+      "ru": "Идентификация класса через typeid требует его полного определения. Подключите заголовок, в котором определён класс.",
+      "en": "Applying typeid to a class requires its complete definition. Include the header defining the class."
+    }
+  ],
+  "lvalue_reference_bind_to_temporary": [
+    {
+      "id": "rvalue-reference-to-lvalue",
+      "section": "expr.static.cast",
+      "before": "bool ok() {\n  return static_cast<int&>(42) == 42;\n}",
+      "after": "bool ok() {\n  return 42 == 42;\n}",
+      "ru": "Из временного целого нельзя получить изменяемую lvalue-ссылку таким преобразованием. Используйте значение или сохраните его в переменной, если понадобится изменение.",
+      "en": "This cast cannot create a mutable lvalue reference to a temporary integer. Use the value directly or store it in a variable when mutation is needed.",
+      "linePattern": "\\bstatic_cast\\s*<"
+    }
+  ],
+  "memptr_conv_via_virtual": [
+    {
+      "id": "member-pointer-virtual",
+      "section": "expr.static.cast",
+      "before": "struct Base { int n = 42; };\nstruct Item : virtual Base {};\nbool ok() {\n  Item item;\n  return item.*static_cast<int Item::*>(&Base::n) == 42;\n}",
+      "after": "struct Base { int n = 42; };\nstruct Item : virtual Base {};\nbool ok() {\n  Item item;\n  return item.*(&Base::n) == 42;\n}",
+      "ru": "Преобразование указателя на поле через виртуальную базу запрещено. Примените исходный указатель на член базового класса к производному объекту.",
+      "en": "A data member pointer cannot be converted across a virtual base. Apply the original base member pointer directly to the derived object."
+    }
+  ],
+  "ambiguous_memptr_conv": [
+    {
+      "id": "member-pointer-ambiguous",
+      "section": "conv.mem",
+      "before": "struct Base { int n = 42; };\nstruct Left : Base {}; struct Right : Base {};\nstruct Both : Left, Right {};\nbool ok() {\n  Both object;\n  int Both::*member = &Base::n;\n  return object.*member == 42;\n}",
+      "after": "struct Base { int n = 42; };\nstruct Left : Base {}; struct Right : Base {};\nstruct Both : Left, Right {};\nbool ok() {\n  Both object;\n  int Both::*member = static_cast<int Left::*>(&Base::n);\n  return object.*member == 42;\n}",
+      "ru": "Обе ветви содержат одноимённый базовый подобъект. Сначала выберите ветвь наследования для указателя на член. Тогда обращение к полю будет однозначным.",
+      "en": "Both branches contain a base subobject. Choose the inheritance branch for the member pointer first to disambiguate the field access."
+    }
+  ],
+  "bad_memptr_lhs": [
+    {
+      "id": "member-arrow-on-object",
+      "section": "expr.mptr.oper",
+      "before": "struct Item { int n = 42; };\nbool ok() {\n  Item value; int Item::*field = &Item::n;\n  return value->*field == 42;\n}",
+      "after": "struct Item { int n = 42; };\nbool ok() {\n  Item value; int Item::*field = &Item::n;\n  return value.*field == 42;\n}",
+      "ru": "Слева находится объект. Оператор .* применяет к нему указатель на член. Оператор ->* принимает указатель на объект.",
+      "en": "The left operand is an object. Use .* to apply its member pointer. The ->* operator expects an object pointer.",
+      "messagePattern": "^left hand operand to ->\\*.*but is '[^'*]+'"
+    },
+    {
+      "id": "member-dot-on-pointer",
+      "section": "expr.mptr.oper",
+      "before": "struct Item { int n = 42; };\nbool ok() {\n  Item value; Item* p = &value; int Item::*field = &Item::n;\n  return p.*field == 42;\n}",
+      "after": "struct Item { int n = 42; };\nbool ok() {\n  Item value; Item* p = &value; int Item::*field = &Item::n;\n  return p->*field == 42;\n}",
+      "ru": "Слева находится указатель на объект. Примените указатель на член через ->*, предварительно убедившись, что указатель на объект действителен.",
+      "en": "The left operand points to an object. Use ->* to apply its member pointer after establishing that the object pointer is valid.",
+      "messagePattern": "^left hand operand to \\.\\*.*but is '[^']*\\*'"
+    },
+    {
+      "id": "member-wrong-owner",
+      "section": "expr.mptr.oper",
+      "before": "struct Counter { int value = 42; };\nstruct Other { int value = 3; };\nbool ok() {\n  Counter item; Other other; int Counter::*field = &Counter::value;\n  return other.*field == 42 && other.value == 3;\n}",
+      "after": "struct Counter { int value = 42; };\nstruct Other { int value = 3; };\nbool ok() {\n  Counter item; Other other; int Counter::*field = &Counter::value;\n  return item.*field == 42 && other.value == 3;\n}",
+      "ru": "Указатель на член принадлежит определённому классу. Проверьте тип объекта слева от .* и выберите экземпляр из нужной иерархии.",
+      "en": "A data member pointer belongs to a class. Check the object on the left of .* and select an instance from the appropriate hierarchy.",
+      "messagePattern": "^left hand operand to \\.\\*.*but is '[^'*]+'"
+    }
+  ],
+  "bad_memptr_rhs": [
+    {
+      "id": "member-ordinary-offset",
+      "section": "expr.mptr.oper",
+      "before": "struct Item { int value = 42; };\nbool ok() {\n  Item item; int field = 0;\n  return item.*field == 42;\n}",
+      "after": "struct Item { int value = 42; };\nbool ok() {\n  Item item; int Item::*field = &Item::value;\n  return item.*field == 42;\n}",
+      "ru": "Справа от .* нужен указатель на член. Запишите тип поля вместе с классом-владельцем и инициализируйте указатель выражением &Класс::поле.",
+      "en": "The right operand of .* must be a member pointer. Declare the field type and its owning class, then initialize it with &Class::field."
+    }
+  ],
+  "pointer_to_member_call_drops_quals": [
+    {
+      "id": "member-const-method",
+      "section": "expr.mptr.oper",
+      "before": "struct Item { int get() { return 42; } };\nbool ok() {\n  const Item item;\n  auto method = &Item::get;\n  return (item.*method)() == 42;\n}",
+      "after": "struct Item { int get() const { return 42; } };\nbool ok() {\n  const Item item;\n  auto method = &Item::get;\n  return (item.*method)() == 42;\n}",
+      "ru": "Указатель на неконстантный метод нельзя вызвать для const-объекта. Если метод только читает состояние, добавьте const к его объявлению и определению.",
+      "en": "A pointer to a non-const method cannot be called on a const object. If the method only reads state, const-qualify its declaration and definition."
+    }
+  ],
+  "bound_member_function": [
+    {
+      "id": "member-uncalled-function",
+      "section": "expr.mptr.oper",
+      "before": "struct Item { int get() { return 42; } };\nbool ok() {\n  Item item; auto method = &Item::get;\n  return (item.*method) == 42;\n}",
+      "after": "struct Item { int get() { return 42; } };\nbool ok() {\n  Item item; auto method = &Item::get;\n  return (item.*method)() == 42;\n}",
+      "ru": "Применение указателя на метод связывает его с объектом. Добавьте список аргументов после скобок, чтобы вызвать метод и получить значение.",
+      "en": "Applying the member function pointer binds it to the object. Follow the parenthesized expression with an argument list to call it and obtain its value.",
+      "linePattern": "(?:->|\\.)\\*"
+    }
+  ],
+  "invalid_qualified_function_type": [
+    {
+      "id": "typeid-qualified-function",
+      "section": "expr.typeid",
+      "before": "#include <typeinfo> // IWYU pragma: keep\nusing Callback = int() const;\nbool ok() {\n  return typeid(Callback) == typeid(int());\n}",
+      "after": "#include <typeinfo> // IWYU pragma: keep\nusing Callback = int();\nbool ok() {\n  return typeid(Callback) == typeid(int());\n}",
+      "ru": "typeid не принимает тип функции с квалификатором const или квалификатором ссылки. Для описания обычной функции используйте её сигнатуру без этих квалификаторов.",
+      "en": "typeid cannot inspect a cv- or ref-qualified function type. Use the unqualified signature when describing an ordinary function type.",
+      "linePattern": "\\btypeid\\s*\\("
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "bitcast-size",
+      "section": "bit.cast",
+      "before": "#include <bit>\n#include <cstdint>\nbool ok() {\n  std::uint32_t n = 42;\n  return std::bit_cast<std::uint16_t>(n) == 42;\n}",
+      "after": "#include <cstdint>\nbool ok() {\n  std::uint32_t n = 42;\n  return static_cast<std::uint16_t>(n) == 42;\n}",
+      "ru": "std::bit_cast копирует представление между типами одинакового размера. Для перевода числового значения в более узкий тип проверьте диапазон и используйте числовое преобразование.",
+      "en": "std::bit_cast transfers representations between equal-sized types. To convert a number to a narrower type, check its range and use numeric conversion.",
+      "notePattern": "sizeof\\(.+\\)\\s*==\\s*sizeof\\(",
+      "linePattern": "\\bbit_cast\\s*<"
+    },
+    {
+      "id": "bitcast-nontrivial",
+      "section": "bit.cast",
+      "before": "#include <bit>\nstruct Item { int n; ~Item() {} };\nbool ok() {\n  Item item{42};\n  return std::bit_cast<int>(item) == 42;\n}",
+      "after": "struct Item { int n; ~Item() {} };\nbool ok() {\n  Item item{42};\n  return item.n == 42;\n}",
+      "ru": "У std::bit_cast оба типа должны быть тривиально копируемыми. Если нужен результат из поля класса с пользовательским деструктором, прочитайте это поле.",
+      "en": "Both types passed to std::bit_cast must be trivially copyable. If the intended result is a field of a class with a user-provided destructor, read that field.",
+      "notePattern": "(?:is_trivially_copyable|not trivially copyable)",
+      "linePattern": "\\bbit_cast\\s*<"
+    }
+  ],
+  "upcast_to_inaccessible_base": [
+    {
+      "id": "static-inaccessible-base",
+      "section": "expr.static.cast",
+      "linePattern": "\\bstatic_cast\\s*<",
+      "before": "struct Base { int n = 42; };\nclass Item : private Base {\npublic:\n  int read() const { return n; }\n};\nbool ok() {\n  Item value;\n  return static_cast<Base&>(value).n == 42;\n}",
+      "after": "struct Base { int n = 42; };\nclass Item : private Base {\npublic:\n  int read() const { return n; }\n};\nbool ok() {\n  Item value;\n  return value.read() == 42;\n}",
+      "ru": "Закрытое наследование ограничивает доступ к преобразованию в базовый класс. Используйте открытый интерфейс производного класса или выполняйте преобразование в контексте с нужными правами.",
+      "en": "Private inheritance restricts access to the base conversion. Use the derived class's public interface or perform the conversion in an authorized class context."
+    }
+  ]
+}

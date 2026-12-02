@@ -1,0 +1,98 @@
+{
+  "generic-array-decay": {
+    "check": "check()",
+    "action": "Match the decayed array pointer"
+  },
+  "generic-top-level-const": {
+    "check": "check()",
+    "action": "Match the unqualified controlling value"
+  },
+  "generic-missing-type": {
+    "check": "check()"
+  },
+  "generic-second-default": {
+    "check": "check()",
+    "action": "Remove the duplicate default association"
+  },
+  "generic-alias-duplicate": {
+    "check": "check()",
+    "action": "Remove the duplicate type association"
+  },
+  "generic-void": {
+    "check": "check()",
+    "action": "Match a pointer to void"
+  },
+  "generic-incomplete": {
+    "check": "check()"
+  },
+  "generic-function": {
+    "check": "check()"
+  },
+  "generic-vla": {
+    "check": "check()"
+  },
+  "align-non-power": {
+    "check": "check()",
+    "action": "Use the declared type's alignment"
+  },
+  "align-weaker": {
+    "check": "check()",
+    "action": "Use the declared type's alignment"
+  },
+  "align-runtime": {
+    "check": "check()",
+    "action": "Use the declared type's alignment"
+  },
+  "align-typedef": {
+    "check": "check()",
+    "action": "Remove alignment from this declaration"
+  },
+  "align-parameter": {
+    "check": "check()",
+    "action": "Remove alignment from this declaration"
+  },
+  "align-function": {
+    "check": "check()",
+    "action": "Remove alignment from this declaration"
+  },
+  "align-bitfield": {
+    "check": "check()",
+    "action": "Remove alignment from this declaration"
+  },
+  "align-register": {
+    "check": "check()",
+    "action": "Keep alignment and remove register"
+  },
+  "align-definition": {
+    "check": "check()",
+    "action": "Use alignment from the earlier declaration"
+  },
+  "align-inconsistent": {
+    "check": "check()",
+    "action": "Use alignment from the earlier declaration"
+  },
+  "atomic-array": {
+    "check": "check()"
+  },
+  "atomic-function": {
+    "check": "check()"
+  },
+  "atomic-already-atomic": {
+    "check": "check()",
+    "action": "Keep the already atomic type"
+  },
+  "atomic-inner-const": {
+    "check": "check()",
+    "action": "Move the qualifier outside _Atomic"
+  },
+  "atomic-inner-volatile": {
+    "check": "check()",
+    "action": "Move the qualifier outside _Atomic"
+  },
+  "atomic-incomplete": {
+    "check": "check()"
+  },
+  "atomic-address-member": {
+    "check": "check()"
+  }
+}

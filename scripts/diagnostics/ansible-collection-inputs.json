@@ -1,0 +1,10 @@
+[
+  "src/main/ansible-arguments.ts",
+  "src/shared/ansible.ts",
+  "src/shared/ansible-collection-modules.json",
+  "src/shared/ansible-collection-meanings.json",
+  "scripts/diagnostics/check-ansible-specs.py",
+  "scripts/diagnostics/check-ansible-collections.py",
+  "scripts/diagnostics/ansible-collection-inputs.json",
+  "tests/e2e/ansible-collections.spec.ts"
+]

@@ -1,0 +1,598 @@
+{
+  "template_arg_must_be_type": [
+    {
+      "id": "wrong-type-argument",
+      "section": "temp.arg.type",
+      "ru": "На этой позиции шаблон ожидает тип. Передайте имя типа, например int. Если параметр должен задавать конкретное число, объявите его как параметр-значение.",
+      "en": "This position takes a type. Supply a type name such as int. If the interface should accept a number, declare a constant template parameter instead.",
+      "before": "template<class T> struct Box { T value; };\nBox<42> box{42};",
+      "after": "template<class T> struct Box { T value; };\nBox<int> box{42};"
+    }
+  ],
+  "template_arg_must_be_expr": [
+    {
+      "id": "template-template-kind",
+      "section": "temp.arg.template",
+      "note": "different template parameters",
+      "ru": "Сопоставьте объявления параметров. Шаблон, принимающий целое значение, и шаблон, принимающий тип, имеют разные требования к аргументу.",
+      "en": "Match the nested parameter declarations. A template expecting an integer and a template expecting a type require different arguments.",
+      "before": "template<int N> struct Index { static constexpr int value=N; };\ntemplate<template<class> class C> struct Wrap {};\nWrap<Index> w;",
+      "after": "template<int N> struct Index { static constexpr int value=N; };\ntemplate<template<int> class C> struct Wrap { static constexpr int n=C<42>::value; };\nWrap<Index> w;"
+    },
+    {
+      "id": "wrong-value-argument",
+      "section": "temp.arg.nontype",
+      "ru": "Для этого параметра шаблона требуется значение. Передайте константное выражение подходящего типа, например 42 для параметра int.",
+      "en": "This template parameter represents a value. Supply a constant expression of the required type, such as 42 for an int parameter.",
+      "before": "template<int N> struct Count { static constexpr int n = N; };\nCount<int> x;",
+      "after": "template<int N> struct Count { static constexpr int n = N; };\nCount<42> x;"
+    }
+  ],
+  "template_arg_list_different_arity": [
+    {
+      "id": "too-many-template-arguments",
+      "section": "temp.arg",
+      "message": "Too many",
+      "ru": "Сверьте число аргументов в угловых скобках с объявлением шаблона. Дополнительные аргументы принимает только соответствующий пакет параметров.",
+      "en": "Compare the argument list with the declaration. Extra arguments require a corresponding template parameter pack.",
+      "before": "template<class T> struct Box { T x; };\nBox<int,int> value{42};",
+      "after": "template<class T> struct Box { T x; };\nBox<int> value{42};"
+    },
+    {
+      "id": "missing-template-argument",
+      "section": "temp.arg",
+      "message": "Too few",
+      "ru": "Заполните каждый обязательный параметр. Аргумент можно опустить, если для него предусмотрено значение по умолчанию или его вывод разрешён здесь.",
+      "en": "Supply each required parameter. An argument can be omitted when there is a default or deduction is supported in this context.",
+      "before": "template<class T, class U> struct Pair { T a; U b; };\nPair<int> p{40,2};",
+      "after": "template<class T, class U> struct Pair { T a; U b; };\nPair<int,int> p{40,2};"
+    }
+  ],
+  "template_arg_must_be_template": [
+    {
+      "id": "template-template-arg",
+      "section": "temp.arg.template",
+      "ru": "Этот параметр принимает имя шаблона. Передайте сам шаблон подходящего вида, например Box. Запись Box<int> уже обозначает конкретный тип.",
+      "en": "This parameter accepts the name of a compatible template. Pass the template itself, such as Box. Box<int> already names a type.",
+      "before": "template<template<class> class C> struct Holder { C<int> item; };\nHolder<int> h;",
+      "after": "template<class T> struct Box { T value; };\ntemplate<template<class> class C> struct Holder { C<int> item; };\nHolder<Box> h{{42}};"
+    }
+  ],
+  "expr_not_cce": [
+    {
+      "id": "nonconstant-value-arg",
+      "section": "temp.arg.nontype",
+      "message": "template argument is not a constant expression",
+      "ru": "Значение аргумента должно быть известно при компиляции. Для неизменяемой величины используйте constexpr. Если значение приходит во время выполнения, передайте его обычным аргументом функции или конструктора.",
+      "en": "The argument must be a compile-time constant. Declare a compile-time input constexpr, or pass a runtime input through a regular function or constructor parameter.",
+      "before": "int n = 42;\ntemplate<int N> struct Tag { static constexpr int value=N; };\nTag<n> t;",
+      "after": "constexpr int n = 42;\ntemplate<int N> struct Tag { static constexpr int value=N; };\nTag<n> t;"
+    }
+  ],
+  "constexpr_invalid_template_arg": [
+    {
+      "id": "literal-pointer-arg",
+      "section": "temp.arg.nontype",
+      "message": "string literal",
+      "ru": "Для такого указателя в параметре шаблона нельзя использовать адрес строкового литерала. Дайте массиву символов имя и статическую продолжительность хранения либо передавайте текст во время выполнения.",
+      "en": "A pointer template argument may not refer to a string literal. Use a named character array with static storage duration, or pass the text at runtime.",
+      "before": "template<const char *S> struct Text { static constexpr char c=*S; };\nText<\"x\"> t;",
+      "after": "inline constexpr char label[]=\"x\";\ntemplate<const char *S> struct Text { static constexpr char c=*S; };\nText<label> t;"
+    }
+  ],
+  "template_nontype_parm_rvalue_ref": [
+    {
+      "id": "nttp-rvalue-ref",
+      "section": "temp.param",
+      "ru": "Параметр-значение шаблона не может быть rvalue-ссылкой. Для числа используйте параметр по значению. Для ссылки на существующий объект проверьте требования к его типу и времени хранения.",
+      "en": "A constant template parameter cannot have rvalue reference type. Use a value parameter for a number. For a reference to an existing object, check its type and storage duration.",
+      "before": "template<int&& N> struct Tag { static constexpr int value=N; };\nTag<42> t;",
+      "after": "template<int N> struct Tag { static constexpr int value=N; };\nTag<42> t;"
+    }
+  ],
+  "template_nontype_parm_not_structural": [
+    {
+      "id": "nttp-nonstructural",
+      "section": "temp.param",
+      "ru": "Для передачи объекта класса в шаблон по значению его тип должен быть структурным. Проверьте причины в примечаниях компилятора, в том числе доступность членов и наличие mutable. Можно передавать отдельно нужное константное значение.",
+      "en": "A class type used as a constant template parameter must be structural. Read the compiler notes about members, access and mutable state. Another option is to pass the required constant value separately.",
+      "before": "class Key { int value; public: constexpr Key(int n):value(n) {} };\ntemplate<Key K> struct Tag {};",
+      "after": "struct Key { int value; constexpr Key(int n):value(n) {} };\ntemplate<Key K> struct Tag { static constexpr int n=K.value; };"
+    }
+  ],
+  "template_nontype_parm_incomplete": [
+    {
+      "id": "nttp-incomplete",
+      "section": "temp.param",
+      "ru": "Компилятору нужно полное определение класса в объявлении параметра-значения. Перенесите определение класса выше или подключите заголовок с ним.",
+      "en": "A class used as a constant template parameter must be complete here. Place the class definition before the template or include the defining header.",
+      "before": "struct Key;\ntemplate<Key K> struct Tag {};",
+      "after": "struct Key { int value; };\ntemplate<Key K> struct Tag { static constexpr int value=K.value; };"
+    }
+  ],
+  "template_param_default_arg_missing": [
+    {
+      "id": "default-param-gap",
+      "section": "temp.param",
+      "ru": "В списке параметров основного шаблона класса после параметра со значением по умолчанию следующие параметры тоже должны иметь значение по умолчанию. Последним может стоять пакет. Проверьте порядок или задайте недостающее значение.",
+      "en": "In a primary class template, parameters after the first default need defaults too, except for a final parameter pack. Reorder the parameters or give the remaining parameter a default.",
+      "before": "template<class T=int,class U> struct Pair { T x; U y; };",
+      "after": "template<class T=int,class U=int> struct Pair { T x; U y; };"
+    }
+  ],
+  "template_param_default_arg_redefinition": [
+    {
+      "id": "duplicate-default",
+      "section": "temp.param",
+      "ru": "Значение по умолчанию уже указано для этого параметра в предыдущем объявлении. Оставьте его в одном объявлении, видимом в месте использования шаблона.",
+      "en": "A previous declaration already supplied the default for this parameter. Keep the default in one declaration visible to callers.",
+      "before": "template<class T=int> struct A;\ntemplate<class T=int> struct A { T x; };",
+      "after": "template<class T=int> struct A;\ntemplate<class T> struct A { T x; };"
+    }
+  ],
+  "unknown_typename": [
+    {
+      "id": "default-references-later",
+      "section": "temp.param",
+      "linePattern": "\\btemplate\\s*<[^<>;]*=\\s*([A-Za-z_]\\w*)\\s*,\\s*(?:class|typename)\\s+\\1\\b",
+      "ru": "Значение по умолчанию может ссылаться на уже объявленный параметр. Поместите параметр, от которого зависит тип, раньше и проверьте места с явно указанными аргументами.",
+      "en": "A default can refer to a parameter already declared. Move the prerequisite parameter earlier and review call sites with explicit arguments.",
+      "before": "template<class T=U, class U=int> struct Value { T n; };",
+      "after": "template<class U=int, class T=U> struct Value { T n; };"
+    }
+  ],
+  "template_param_pack_default_arg": [
+    {
+      "id": "default-on-pack",
+      "section": "temp.param",
+      "ru": "Пакет параметров уже допускает отсутствие аргументов. Уберите присвоенное пакету значение по умолчанию. Если нужен особый вариант для пустого набора, обработайте его отдельно.",
+      "en": "A parameter pack already accepts zero arguments. Remove its default argument. Handle the empty case explicitly if it needs special behavior.",
+      "before": "template<class... Ts=int> struct Types { static constexpr int count=sizeof...(Ts); };",
+      "after": "template<class... Ts> struct Types { static constexpr int count=sizeof...(Ts); };"
+    }
+  ],
+  "template_param_pack_must_be_last_template_parameter": [
+    {
+      "id": "pack-not-last",
+      "section": "temp.param",
+      "ru": "В основном шаблоне класса пакет должен завершать список параметров. Поместите обычные параметры перед пакетом и обновите порядок аргументов в местах использования.",
+      "en": "A primary class template's parameter pack must come last. Move ordinary parameters ahead of the pack and update argument order at uses.",
+      "before": "template<class... Ts, class T> struct Group { static constexpr int rest=sizeof...(Ts); };",
+      "after": "template<class T, class... Ts> struct Group { static constexpr int rest=sizeof...(Ts); };"
+    }
+  ],
+  "template_param_shadow": [
+    {
+      "id": "param-name-duplicate",
+      "section": "temp.local",
+      "linePattern": "\\b(?:class|typename)\\s+([A-Za-z_]\\w*)\\s*,\\s*(?:class|typename)\\s+\\1\\b",
+      "ru": "Два параметра в одном списке получили одно имя. Дайте второму параметру отдельное имя и проверьте, какой из типов используется в каждом члене шаблона.",
+      "en": "Two parameters in the same list use the same name. Rename one and check which type each member uses.",
+      "before": "template<class T, class T> struct Pair {};",
+      "after": "template<class T, class U> struct Pair { T x; U y; };"
+    },
+    {
+      "id": "param-shadowed",
+      "section": "temp.local",
+      "linePattern": "\\busing\\s+\\w+\\s*=",
+      "ru": "Внутри области шаблона повторно объявлено имя его параметра. Переименуйте внутреннее объявление и обновите ссылки на него.",
+      "en": "A declaration inside the template reuses a template parameter's name. Rename the inner declaration and update its references.",
+      "before": "template<class T> struct Box { using T = int; T value; };",
+      "after": "template<class T> struct Box { using Element = T; Element value; };"
+    }
+  ],
+  "template_param_different_kind": [
+    {
+      "id": "template-redeclaration-kind",
+      "section": "temp.param",
+      "ru": "В предварительном объявлении и определении один параметр указан как тип, а другой как значение. Согласуйте вид параметра в обоих местах.",
+      "en": "The declaration and definition disagree about whether a parameter is a type or a value. Use the same kind in both places.",
+      "before": "template<class T> struct Slot;\ntemplate<int N> struct Slot {};",
+      "after": "template<class T> struct Slot;\ntemplate<class T> struct Slot { T value; };"
+    }
+  ],
+  "template_param_list_different_arity": [
+    {
+      "id": "template-redeclaration-count",
+      "section": "temp.param",
+      "ru": "Число параметров при повторном объявлении шаблона изменилось. Сверьтесь с первым объявлением и согласуйте списки.",
+      "en": "The redeclaration has a different number of template parameters. Match its list to the original declaration.",
+      "before": "template<class A> struct Slot;\ntemplate<class A,class B> struct Slot {};",
+      "after": "template<class A> struct Slot;\ntemplate<class A> struct Slot { A value; };"
+    }
+  ],
+  "template_nontype_parm_different_type": [
+    {
+      "id": "template-redeclaration-nttp-type",
+      "section": "temp.param",
+      "ru": "Один параметр-значение при повторном объявлении получил другой тип. Согласуйте тип, например int или long, с исходным объявлением.",
+      "en": "A constant template parameter has a different type in the redeclaration. Match its type, such as int or long, to the original declaration.",
+      "before": "template<int N> struct Count;\ntemplate<long N> struct Count {};",
+      "after": "template<int N> struct Count;\ntemplate<int N> struct Count { static constexpr int size=N; };"
+    }
+  ],
+  "partial_spec_args_match_primary_template": [
+    {
+      "id": "partial-without-specializing",
+      "section": "temp.spec.partial",
+      "ru": "Частичная специализация повторяет все аргументы основного шаблона без уточнения. Определите сам основной шаблон или сузьте аргументы, например до указателей T*.",
+      "en": "The partial specialization repeats the primary template's arguments unchanged. Define the primary template or narrow the specialization, for example to pointer types T*.",
+      "before": "template<class T> struct Item;\ntemplate<class U> struct Item<U> { U value; };",
+      "after": "template<class T> struct Item;\ntemplate<class U> struct Item { U value; };"
+    }
+  ],
+  "partial_spec_fully_specialized": [
+    {
+      "id": "partial-undeduced",
+      "section": "temp.spec.partial",
+      "ru": "Один из параметров невозможно вывести из аргументов частичной специализации. Включите его в выводимую позицию или объявите полную специализацию для конкретного типа через template<>.",
+      "en": "A parameter cannot be deduced from the partial specialization's arguments. Put it in a deducible position, or use template<> for a full specialization of a concrete type.",
+      "before": "template<class T> struct Item;\ntemplate<class U> struct Item<int> {};",
+      "after": "template<class T> struct Item;\ntemplate<> struct Item<int> { static constexpr int rank=42; };"
+    }
+  ],
+  "default_arg_in_partial_spec": [
+    {
+      "id": "partial-uses-default-param",
+      "section": "temp.spec.partial",
+      "ru": "В частичной специализации нельзя задавать значения параметров по умолчанию. Уберите их из её объявления. Общие значения задаются в основном шаблоне.",
+      "en": "Default template arguments are not allowed on a partial specialization. Remove them there and put common defaults on the primary template.",
+      "before": "template<class T> struct Item;\ntemplate<class U=int> struct Item<U*> { static constexpr int rank=42; };",
+      "after": "template<class T> struct Item;\ntemplate<class U> struct Item<U*> { static constexpr int rank=42; };"
+    }
+  ],
+  "function_template_partial_spec": [
+    {
+      "id": "partial-function",
+      "section": "temp.spec.partial",
+      "ru": "Для шаблонов функций нет частичных специализаций. Вынесите нужный вариант в перегрузку, например функцию с параметром T*, и проверьте, какую перегрузку выбирает вызов.",
+      "en": "Function templates cannot be partially specialized. Express the case as an overload, such as a function taking T*, and verify which overload the call selects.",
+      "before": "template<class T> int score(T) { return 0; } template<class T> int score<T*>(T*) { return 42; }",
+      "after": "template<class T> int score(T) { return 0; } template<class T> int score(T*) { return 42; }"
+    }
+  ],
+  "alias_declaration_specialization": [
+    {
+      "id": "alias-specialization",
+      "section": "temp.alias",
+      "ru": "Шаблон псевдонима using нельзя специализировать. Специализируйте вспомогательный класс, а через using возвращайте его вложенный тип.",
+      "en": "An alias template cannot be specialized. Specialize a helper class and have the alias refer to its nested type.",
+      "before": "template<class T> using Value=T;\ntemplate<> using Value<int> = long;",
+      "after": "template<class T> struct Selection { using type=T; };\ntemplate<> struct Selection<int> { using type=long; };\ntemplate<class T> using Value=typename Selection<T>::type;"
+    }
+  ],
+  "specialization_after_instantiation": [
+    {
+      "id": "late-specialization",
+      "section": "temp.expl.spec",
+      "ru": "Это использование уже привело к неявному созданию специализации. Поместите объявление явной специализации перед первым таким использованием во всех использующих её единицах трансляции.",
+      "en": "An earlier use already caused implicit instantiation. Declare the explicit specialization before the first such use in every translation unit that needs it.",
+      "before": "template<class T> struct Box {};\nBox<int> b;\ntemplate<> struct Box<int> { int n; };",
+      "after": "template<class T> struct Box {};\ntemplate<> struct Box<int> { int n; };\nBox<int> b{42};"
+    }
+  ],
+  "explicit_spec_non_template": [
+    {
+      "id": "specialize-nontemplate",
+      "section": "temp.expl.spec",
+      "ru": "Имя после template<> должно относиться к объявленному шаблону. Проверьте имя и наличие исходного объявления шаблона перед специализацией.",
+      "en": "The name after template<> must refer to an existing template. Check its spelling and make sure the primary template is declared first.",
+      "before": "struct A { int n; };\ntemplate<> struct A<int> { int n; };",
+      "after": "template<class T> struct A { T n; };\ntemplate<> struct A<int> { int n; };"
+    }
+  ],
+  "template_spec_redecl_out_of_scope": [
+    {
+      "id": "specialization-wrong-namespace",
+      "section": "temp.expl.spec",
+      "ru": "Явная специализация размещена в неподходящей области. Перенесите её в пространство имён исходного шаблона или в разрешённую охватывающую область с квалифицированным именем.",
+      "en": "The explicit specialization is in the wrong scope. Place it in the original namespace, or use a qualified name in a permitted enclosing scope.",
+      "before": "namespace A { template<class> struct Tag {}; } namespace B { template<> struct A::Tag<int> {}; }",
+      "after": "namespace A { template<class> struct Tag {}; template<> struct Tag<int> { static constexpr int n=42; }; }"
+    }
+  ],
+  "explicit_instantiation_duplicate": [
+    {
+      "id": "duplicate-instantiation",
+      "section": "temp.explicit",
+      "ru": "Для одного набора аргументов создано два определения явного инстанцирования. Оставьте одно определение. В заголовке при необходимости используйте объявление extern template.",
+      "en": "The same arguments have two explicit instantiation definitions. Keep one definition. A header may use an extern template declaration when appropriate.",
+      "before": "template<class T> struct Slot { T n; };\ntemplate struct Slot<int>;\ntemplate struct Slot<int>;",
+      "after": "template<class T> struct Slot { T n; };\ntemplate struct Slot<int>;"
+    }
+  ],
+  "template_instantiate_undefined": [
+    {
+      "id": "instantiate-absent-definition",
+      "section": "temp.explicit",
+      "ru": "В точке явного инстанцирования класса видно только предварительное объявление. Подключите или поместите сюда полное определение шаблона.",
+      "en": "Only a forward declaration is visible at the explicit class instantiation. Include or place the full template definition before it.",
+      "before": "template<class T> struct Box;\ntemplate struct Box<int>;",
+      "after": "template<class T> struct Box { T n; };\ntemplate struct Box<int>;"
+    }
+  ],
+  "explicit_instantiation_out_of_scope": [
+    {
+      "id": "instantiate-wrong-namespace",
+      "section": "temp.explicit",
+      "ru": "Явное инстанцирование расположено в постороннем пространстве имён. Перенесите его в допустимую область и проверьте квалификацию имени.",
+      "en": "The explicit instantiation appears in an unrelated namespace. Move it to an allowed scope and check the qualified name.",
+      "before": "namespace A { template<class T> struct Box {T n;}; } namespace B { template struct A::Box<int>; }",
+      "after": "namespace A { template<class T> struct Box {T n;}; template struct Box<int>; }"
+    }
+  ],
+  "unexpanded_parameter_pack": [
+    {
+      "id": "unexpanded-pack",
+      "section": "temp.variadic",
+      "ru": "В этом месте нужен один тип или значение, а имя обозначает пакет. Выберите операцию для всего пакета, например sizeof... для количества элементов, либо раскройте его в допустимом списке.",
+      "en": "A single type or value is required here, but the name denotes a pack. Use a pack operation such as sizeof... to count elements, or expand it in a suitable list.",
+      "before": "template<class... T> struct Types { using one=T; };",
+      "after": "template<class... T> struct Types { static constexpr auto count=sizeof...(T); };"
+    }
+  ],
+  "pack_expansion_without_parameter_packs": [
+    {
+      "id": "expansion-without-pack",
+      "section": "temp.variadic",
+      "linePattern": "<\\s*\\w+\\s*\\.\\.\\.\\s*>",
+      "ru": "Перед ... нет выражения или типа, содержащего пакет параметров. Уберите раскрытие для одиночного параметра или объявите настоящий пакет.",
+      "en": "The pattern before ... contains no parameter pack. Remove the expansion for a single parameter or declare a pack.",
+      "before": "template<class... Types> struct List { static constexpr int count=sizeof...(Types); };\ntemplate<class T> using Values=List<T...>;",
+      "after": "template<class... Types> struct List { static constexpr int count=sizeof...(Types); };\ntemplate<class... T> using Values=List<T...>;"
+    },
+    {
+      "id": "fold-no-pack",
+      "section": "expr.prim.fold",
+      "linePattern": "\\([^()]*[-+*/%&|^]\\s*\\.\\.\\.\\s*\\)",
+      "ru": "Для свёртки нужен нераскрытый пакет параметров. Для одного обычного значения используйте обычное выражение.",
+      "en": "A fold requires an unexpanded parameter pack. Use an ordinary expression for a single ordinary value.",
+      "before": "int sum(int n) { return (n + ...); }",
+      "after": "int sum(int n) { return n; }"
+    }
+  ],
+  "expected_name_of_pack": [
+    {
+      "id": "sizeof-nonpack",
+      "section": "expr.sizeof",
+      "ru": "sizeof... принимает имя пакета параметров. Для размера одиночного типа служит sizeof(T), а для количества типов нужен пакет.",
+      "en": "sizeof... takes the name of a parameter pack. Use sizeof(T) for the size of one type, or declare a pack to count types.",
+      "before": "template<class T> constexpr auto n = sizeof...(T);",
+      "after": "template<class... T> constexpr auto n = sizeof...(T);"
+    }
+  ],
+  "fold_operator_mismatch": [
+    {
+      "id": "fold-different-operators",
+      "section": "expr.prim.fold",
+      "ru": "Операторы по обе стороны ... в бинарной свёртке должны совпадать. Выберите одну операцию и проверьте результат на пустом и непустом наборе аргументов.",
+      "en": "A binary fold must use the same operator on both sides of the ellipsis. Choose one operation and check the result for empty and nonempty packs.",
+      "before": "template<class... T> int sum(T... t) { return (0 + ... * t); }",
+      "after": "template<class... T> int sum(T... t) { return (0 + ... + t); }"
+    }
+  ],
+  "fold_expression_packs_both_sides": [
+    {
+      "id": "fold-both-packs",
+      "section": "expr.prim.fold",
+      "ru": "В бинарной свёртке пакет должен находиться только с одной стороны от .... С другой стороны используйте начальное значение.",
+      "en": "Only one side of a binary fold may contain an unexpanded pack. Use an initial value on the other side.",
+      "before": "template<class... T> int sum(T... t) { return (t + ... + t); }",
+      "after": "template<class... T> int sum(T... t) { return (0 + ... + t); }"
+    }
+  ],
+  "fold_expression_empty": [
+    {
+      "id": "fold-empty",
+      "section": "temp.variadic",
+      "ru": "Для пустого пакета у этой унарной свёртки нет результата. Задайте начальное значение, например 0 для суммы, или ограничьте функцию непустыми наборами.",
+      "en": "This unary fold has no result for an empty pack. Provide an initial value, such as zero for a sum, or require at least one argument.",
+      "before": "template<class... T> constexpr auto sum(T... t) { return (t + ...); } constexpr int empty=sum();",
+      "after": "template<class... T> constexpr auto sum(T... t) { return (0 + ... + t); } constexpr int empty=sum();"
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "deduction-conflict",
+      "section": "temp.deduct.call",
+      "note": "deduced conflicting types",
+      "ru": "Из разных аргументов выводятся разные типы одного параметра шаблона. Согласуйте типы в месте вызова либо объявите отдельные параметры для типов, которые функция действительно поддерживает.",
+      "en": "Different arguments deduce different types for the same template parameter. Align their types at the call or declare separate parameters for the types the function supports.",
+      "before": "template<class T> T add(T a,T b){return a+b;} auto value=add(40,2L);",
+      "after": "template<class T> T add(T a,T b){return a+b;} auto value=add(40L,2L);"
+    },
+    {
+      "id": "undeduced-return-type",
+      "section": "temp.deduct.call",
+      "note": "couldn't infer template argument",
+      "ru": "По аргументам вызова нельзя вывести этот параметр шаблона. Укажите его в угловых скобках или добавьте аргумент, из которого тип можно вывести.",
+      "en": "The call arguments do not determine this template parameter. Supply it explicitly or accept an argument from which it can be deduced.",
+      "before": "template<class T> T make(){ return T{42}; } auto value=make();",
+      "after": "template<class T> T make(){ return T{42}; } auto value=make<int>();"
+    }
+  ],
+  "deduced_class_template_ctor_no_viable": [
+    {
+      "id": "no-ctad-guide",
+      "section": "over.match.class.deduct",
+      "ru": "По аргументам конструктора невозможно определить параметры класса. Укажите их явно или добавьте подходящее правило вывода типа.",
+      "en": "The constructor arguments do not determine the class template parameters. Supply them explicitly or add an appropriate deduction guide.",
+      "before": "template<class T> struct Box { explicit Box(int n):value(n){} T value; };\nBox b(42);",
+      "after": "template<class T> struct Box { explicit Box(int n):value(n){} T value; };\nBox(int)->Box<int>;\nBox b(42);"
+    }
+  ],
+  "deduction_guide_bad_trailing_return_type": [
+    {
+      "id": "guide-auto-return",
+      "section": "temp.deduct.guide",
+      "message": "Deduced type 'auto'",
+      "ru": "После стрелки правила вывода укажите конкретную специализацию исходного шаблона класса, например Box<int>.",
+      "en": "Give the actual specialization of the class template after the guide's arrow, for example Box<int>.",
+      "before": "template<class T> struct Box { T v; };\nBox(int)->auto;",
+      "after": "template<class T> struct Box { T v; };\nBox(int)->Box<int>;"
+    },
+    {
+      "id": "guide-return-wrong-template",
+      "section": "temp.deduct.guide",
+      "ru": "В правиле вывода после стрелки должна стоять специализация того же шаблона класса. Проверьте имя класса и выводимые аргументы.",
+      "en": "A deduction guide must name a specialization of the same class template after the arrow. Check both the class name and the resulting arguments.",
+      "before": "template<class T> struct Box { T v; };\ntemplate<class T> struct Other {};\nBox(int)->Other<int>;",
+      "after": "template<class T> struct Box { T v; };\nBox(int)->Box<int>;"
+    }
+  ],
+  "deduction_guide_defines_function": [
+    {
+      "id": "guide-has-body",
+      "section": "temp.deduct.guide",
+      "ru": "Правило вывода задаёт соответствие типов и завершается точкой с запятой. Уберите тело. Код инициализации принадлежит конструктору класса.",
+      "en": "A deduction guide describes a type mapping and ends with a semicolon. Remove its body. Initialization code belongs in a constructor.",
+      "before": "template<class T> struct Box { T v; };\nBox(int)->Box<int> {}",
+      "after": "template<class T> struct Box { T v; };\nBox(int)->Box<int>;"
+    }
+  ],
+  "non_bool_atomic_constraint": [
+    {
+      "id": "requires-nonbool",
+      "section": "temp.constr.atomic",
+      "linePattern": "\\brequires\\s*\\(",
+      "ru": "Атомарное ограничение должно иметь тип bool. Сформулируйте проверку явно, например N != 0 для целого параметра.",
+      "en": "An atomic constraint must have type bool. Express the predicate explicitly, for example N != 0 for an integer parameter.",
+      "before": "template<int N> requires (N) int get(){return N;} auto value=get<42>();",
+      "after": "template<int N> requires (N!=0) int get(){return N;} auto value=get<42>();"
+    },
+    {
+      "id": "concept-no-constraint-expression",
+      "section": "temp.concept",
+      "message": "Atomic constraint",
+      "linePattern": "\\bconcept\\s+\\w+\\s*=\\s*sizeof\\b",
+      "ru": "Ограничение должно вычисляться в bool. Если проверяется размер, запишите само условие, например sizeof(T) > 0.",
+      "en": "The constraint must evaluate to a bool. When testing size, write the actual condition, such as sizeof(T) > 0.",
+      "before": "template<class T> concept Fits = sizeof(T);\nstatic_assert(Fits<int>);",
+      "after": "template<class T> concept Fits = (sizeof(T) <= sizeof(long long));\nstatic_assert(Fits<int>);"
+    }
+  ],
+  "constrained_non_templated_function": [
+    {
+      "id": "constrained-nontemplate",
+      "section": "temp.constr.decl",
+      "ru": "Этой обычной функции нельзя назначить requires. Если выбор действительно зависит от типа или значения шаблона, оформите соответствующую шаблонную сущность.",
+      "en": "This ordinary function cannot have a requires-clause. Use a templated entity when selection actually depends on a template type or value.",
+      "before": "int value() requires true { return 42; }",
+      "after": "int value() { return 42; }"
+    }
+  ],
+  "expected_unqualified_id": [
+    {
+      "id": "concept-no-template",
+      "section": "temp.concept",
+      "linePattern": "^\\s*concept\\s+\\w+\\s*=",
+      "ru": "Концепт объявляется с параметрами шаблона и ограничением. Для постоянного признака без параметров подойдёт constexpr bool.",
+      "en": "A concept definition needs template parameters and a constraint. Use constexpr bool for a fixed predicate with no parameters.",
+      "before": "concept Enabled = true;",
+      "after": "template<class T> concept Enabled = true;"
+    }
+  ],
+  "concept_decls_may_only_appear_in_global_namespace_scope": [
+    {
+      "id": "concept-class-scope",
+      "section": "temp.concept",
+      "ru": "Объявите концепт на уровне пространства имён. Внутри класса можно использовать уже объявленный концепт для ограничения членов.",
+      "en": "Define the concept at namespace scope. A class can use an existing concept to constrain its members.",
+      "before": "struct Policy { template<class T> concept Enabled = true; };",
+      "after": "template<class T> concept Enabled = true;\nstruct Policy {};"
+    }
+  ],
+  "requires_expr_local_parameter_default_argument": [
+    {
+      "id": "requires-parameter-default",
+      "section": "expr.prim.req",
+      "ru": "Локальные параметры requires-выражения описывают форму проверяемой операции. Уберите из списка параметров значения по умолчанию.",
+      "en": "Local parameters of a requires-expression describe the operation being checked. Remove their default arguments.",
+      "before": "template<class T> concept Has = requires(T n = T{}) { n+n; };",
+      "after": "template<class T> concept Has = requires(T n) { n+n; };"
+    }
+  ],
+  "requires_expr_parameter_list_ellipsis": [
+    {
+      "id": "requires-parameter-ellipsis",
+      "section": "expr.prim.req",
+      "ru": "Список локальных параметров requires-выражения не может заканчиваться обычным многоточием. Перечислите нужные параметры или используйте типы из пакета шаблона.",
+      "en": "The local parameter list of a requires-expression cannot end in a C-style ellipsis. List the parameters, or use types from a template parameter pack.",
+      "before": "template<class T> concept Has = requires(T n, ...) { n+n; };",
+      "after": "template<class T> concept Has = requires(T n) { n+n; };"
+    }
+  ],
+  "static_assert_failed": [
+    {
+      "id": "requires-type-used-as-expression",
+      "section": "expr.prim.req.type",
+      "note": "missing 'typename' prior to dependent type name",
+      "ru": "Чтобы проверить существование вложенного типа внутри requires, используйте требование типа с typename. Простое требование проверяет допустимость выражения.",
+      "en": "Use a type requirement with typename to test for a nested type inside requires. A simple requirement instead checks an expression.",
+      "before": "struct A { using value_type=int; };\ntemplate<class T> concept Has = requires { T::value_type; };\nstatic_assert(Has<A>);",
+      "after": "struct A { using value_type=int; };\ntemplate<class T> concept Has = requires { typename T::value_type; };\nstatic_assert(Has<A>);"
+    }
+  ],
+  "typename_missing": [
+    {
+      "id": "typename-needed-local",
+      "section": "temp.res",
+      "ru": "В этой позиции квалифицированное имя зависит от параметра шаблона. Добавьте typename перед именем, если оно обозначает тип.",
+      "en": "This qualified name depends on a template parameter. In this position, prefix it with typename if it denotes a type.",
+      "before": "struct A { using value_type=int; };\ntemplate<class T> int get(){ T::value_type n=42; return n; }",
+      "after": "struct A { using value_type=int; };\ntemplate<class T> int get(){ typename T::value_type n=42; return n; }",
+      "discussion": "https://stackoverflow.com/questions/610245/where-and-why-do-i-have-to-put-the-template-and-typename-keywords"
+    }
+  ],
+  "missing_dependent_template_keyword": [
+    {
+      "id": "template-needed-member",
+      "section": "temp.names",
+      "ru": "Перед именем зависимого шаблонного члена добавьте template, чтобы компилятор разобрал угловые скобки как аргументы шаблона.",
+      "en": "Use the template disambiguator before the dependent member template name so that the angle brackets are parsed as template arguments.",
+      "before": "struct A { template<class T> T get(){return T{42};} };\ntemplate<class U> int read(U u){return u.get<int>();}",
+      "after": "struct A { template<class T> T get(){return T{42};} };\ntemplate<class U> int read(U u){return u.template get<int>();}",
+      "discussion": "https://stackoverflow.com/questions/610245/where-and-why-do-i-have-to-put-the-template-and-typename-keywords"
+    }
+  ],
+  "template_outside_namespace_or_class_scope": [
+    {
+      "id": "templates-in-block",
+      "section": "temp.pre",
+      "ru": "Объявление шаблона нельзя поместить в тело функции. Перенесите его в допустимую область и используйте специализацию внутри функции.",
+      "en": "A template declaration cannot appear at block scope. Move it to an allowed scope and use a specialization inside the function.",
+      "before": "int get(){template<class T> struct Box {T v;}; return Box<int>{42}.v;}",
+      "after": "template<class T> struct Box {T v;};\nint get(){return Box<int>{42}.v;}"
+    }
+  ],
+  "virtual_member_function_template": [
+    {
+      "id": "virtual-function-template",
+      "section": "temp.mem",
+      "ru": "Шаблонная функция-член не может быть виртуальной. Если нужен динамический полиморфизм, задайте виртуальную функцию с конкретной сигнатурой.",
+      "en": "A member function template cannot be virtual. For dynamic dispatch, define a virtual function with a concrete signature.",
+      "before": "struct A { template<class T> virtual T get(T n){return n;} };",
+      "after": "struct A { template<class T> T get(T n){return n;} };"
+    }
+  ],
+  "destructor_template": [
+    {
+      "id": "template-destructor",
+      "section": "class.dtor",
+      "ru": "У деструктора не может быть собственных параметров шаблона. Объявите обычный деструктор класса.",
+      "en": "A destructor cannot have its own template parameter list. Declare an ordinary destructor for the class.",
+      "before": "struct A { template<class T> ~A(){} int v=42; };",
+      "after": "struct A { ~A(){} int v=42; };"
+    }
+  ],
+  "placeholder_expected_auto_or_decltype_auto": [
+    {
+      "id": "concept-as-type",
+      "section": "temp.concept",
+      "ru": "Имя концепта накладывает ограничение на тип. Для переменной с выводом типа используйте запись Concept auto или укажите конкретный тип.",
+      "en": "A concept constrains a type. Use Concept auto for a variable with a deduced type, or supply a concrete type.",
+      "before": "template<class T> concept Number = true;\nNumber n = 42;",
+      "after": "template<class T> concept Number = true;\nNumber auto n = 42;"
+    }
+  ]
+}

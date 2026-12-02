@@ -1,0 +1,97 @@
+{
+  "bugprone-integer-division": {
+    "check": "mean(5, 2) == 2.5",
+    "action": "Divide in floating point"
+  },
+  "bugprone-fold-init-type": {
+    "check": "sum() == 4.0",
+    "action": "Accumulate in double"
+  },
+  "bugprone-incorrect-roundings": {
+    "check": "nearest(-1.6) == -2"
+  },
+  "bugprone-chained-comparison": {
+    "check": "inside(2) && !inside(5)",
+    "action": "Test both bounds with &&"
+  },
+  "bugprone-implicit-widening-of-multiplication-result": {
+    "check": "area(50000, 50000) == 2500000000LL",
+    "action": "Widen an operand before multiplication"
+  },
+  "bugprone-misplaced-widening-cast": {
+    "check": "area(50000, 50000) == 2500000000LL",
+    "action": "Widen an operand before multiplication"
+  },
+  "bugprone-float-loop-counter": {
+    "check": "twice() == 2"
+  },
+  "bugprone-branch-clone": {
+    "check": "sign(-3) == -1 && sign(3) == 1"
+  },
+  "bugprone-assert-side-effect": {
+    "check": "step(41) == 42",
+    "action": "Increment before checking the assertion"
+  },
+  "bugprone-assignment-in-if-condition": {
+    "check": "same(42,42) && !same(1,2)",
+    "action": "Compare for equality"
+  },
+  "bugprone-sizeof-container": {
+    "check": "count({1,2}) == 2",
+    "action": "Use the element count"
+  },
+  "bugprone-sizeof-expression": {
+    "check": "bytes() == sizeof(long)",
+    "action": "Remove the outer sizeof"
+  },
+  "bugprone-non-zero-enum-to-bool-conversion": {
+    "check": "success(ok) && !success(fail)"
+  },
+  "bugprone-invalid-enum-default-initialization": {
+    "check": "choose() == Level::low"
+  },
+  "bugprone-switch-missing-default-case": {
+    "check": "state(1) == 42 && state(3) == 0"
+  },
+  "readability-avoid-nested-conditional-operator": {
+    "check": "classify(-3) == -1 && classify(0) == 0 && classify(5) == 1"
+  },
+  "readability-misleading-indentation": {
+    "check": "score(true) == 42 && score(false) == 0",
+    "cCheck": "score(1) == 42 && score(0) == 0"
+  },
+  "readability-redundant-nested-if": {
+    "check": "step(true) == 42"
+  },
+  "readability-static-accessed-through-instance": {
+    "check": "total({}) == 42",
+    "action": "change 's.' to 'Scale::'"
+  },
+  "readability-inconsistent-declaration-parameter-name": {
+    "check": "sub(2,44) == 42",
+    "action": "differing parameters are named here: ('start', 'end'), in definition: ('left', 'right')"
+  },
+  "cppcoreguidelines-avoid-non-const-global-variables": {
+    "check": "value() == 42"
+  },
+  "cppcoreguidelines-avoid-goto": {
+    "check": "run(true) == 42"
+  },
+  "cppcoreguidelines-avoid-do-while": {
+    "check": "total() == 42"
+  },
+  "bugprone-standalone-empty": {
+    "check": "[] { std::vector<int> v{42}; reset(v); return v.empty(); }()"
+  },
+  "bugprone-string-integer-assignment": {
+    "check": "label(42) == \"42\"",
+    "action": "an integer is interpreted as a character code when assigning it to a string; if this is intended, cast the integer to the appropriate character type; if you want a string representation, use the appropriate conversion facility"
+  },
+  "bugprone-string-constructor": {
+    "check": "repeat() == \"xxx\"",
+    "action": "string constructor parameters are probably swapped; expecting string(count, character)"
+  },
+  "bugprone-macro-parentheses": {
+    "check": "total() == 42"
+  }
+}

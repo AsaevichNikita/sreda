@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: api}
+spec:
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+        - name: web
+          image: nginx:alpine
+          envFrom:
+            - configMapRef: {name: web-settings}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: web-settings}
+data: {LOG_LEVEL: info}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: web}
+spec:
+  selector: {app: api}
+  ports: [{port: 80, targetPort: 80}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: archive}
+spec:
+  schedule: "0 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: export
+              image: busybox:stable
+              env:
+                - {name: SOURCE_URL, value: "http://web:80/"}
+              command: [sh, -c, 'wget -O /tmp/export "$SOURCE_URL"']

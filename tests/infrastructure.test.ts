@@ -1,0 +1,258 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+import { pathToFileURL } from "node:url";
+import { ToolRegistry } from "../src/main/tools";
+import { LanguageManager } from "../src/main/language";
+import { inspectWorkspace } from "../src/main/workspace";
+import { createLanguageTemplate } from "../src/main/templates";
+import { projectTemplates } from "../src/shared/languages";
+import { parseAllDocuments } from "yaml";
+import { formatDocument } from "../src/main/format";
+import { documentLanguage } from "../src/shared/languages";
+import type { IDEEvent } from "../src/shared/types";
+
+const tools = new ToolRegistry(() => ({
+  theme: "system",
+  locale: "en",
+  fontSize: 14,
+  tools: {},
+  recent: [],
+}));
+test("Java workspace keeps Compose and Kubernetes validation independent, including numeric probe ports", { timeout: 90000 }, async context => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-mixed-"));
+  await fs.mkdir(path.join(root, "src"));
+  await fs.writeFile(path.join(root, "src/Main.java"), "public class Main {}");
+  const workspace = await inspectWorkspace(root);
+  assert.equal(workspace.buildSystem, "java");
+  assert.equal(documentLanguage("README.md", "apiVersion: v1\nkind: Service"), undefined);
+  assert.equal(documentLanguage("tool", "#!/usr/bin/env python3\nprint(1)"), "python");
+  const events: IDEEvent[] = [];
+  const manager = new LanguageManager(workspace, tools, event => events.push(event));
+  context.after(() => manager.close());
+  const manifest = "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n        - name: web\n          image: nginx\n          ports:\n            - containerPort: 80\n          readinessProbe:\n            httpGet:\n              path: /\n              port: 80\n";
+  const uri = pathToFileURL(path.join(root, "deployment.yaml")).href;
+  const latest = (version: number) => events.filter(event => event.type === "lsp" && event.method === "textDocument/publishDiagnostics" && event.params.uri === uri && (event.params.version === version || event.params.version === undefined)).at(-1) as any;
+  await manager.notify("textDocument/didOpen", { textDocument: { uri, languageId: "yaml", version: 1, text: manifest } });
+  for (let attempt = 0; attempt < 100 && !latest(1); attempt++) await new Promise(resolve => setTimeout(resolve, 50));
+  assert.deepEqual(latest(1)?.params.diagnostics, [], JSON.stringify(latest(1)));
+  events.length = 0;
+  await manager.notify("textDocument/didChange", { textDocument: { uri, version: 2 }, contentChanges: [{ text: manifest.replace("port: 80", "port: http") }] });
+  for (let attempt = 0; attempt < 100 && !latest(2); attempt++) await new Promise(resolve => setTimeout(resolve, 50));
+  assert.deepEqual(latest(2)?.params.diagnostics, [], JSON.stringify(latest(2)));
+  events.length = 0;
+  await manager.notify("textDocument/didChange", { textDocument: { uri, version: 3 }, contentChanges: [{ text: manifest.replace("port: 80", "port: true") }] });
+  for (let attempt = 0; attempt < 100 && !latest(3); attempt++) await new Promise(resolve => setTimeout(resolve, 50));
+  assert.ok(latest(3)?.params.diagnostics.some((item: any) => item.severity === 1), JSON.stringify(latest(3)));
+  const port = latest(3).params.diagnostics.find((item: any) => item.reference?.fieldType);
+  assert.deepEqual(port?.reference.fieldType.types, ["integer","string"], JSON.stringify(latest(3)));
+  assert.match(port.reference.code, /HTTPGetAction\/properties\/port\/type$/);
+  for (const [file, languageId, text, wanted] of [
+    ["infra", "yaml", "services: # local\n  web:\n    ", "image"],
+    ["src/Main.java", "java", "public class Main {\n public static void main(String[] args) {\n  ArrayLis\n }\n}", "ArrayList"],
+  ]) {
+    const documentUri = pathToFileURL(path.join(root, file)).href;
+    await manager.notify("textDocument/didOpen", { textDocument: { uri: documentUri, languageId, version: 1, text } });
+    const line = 2, character = languageId === "java" ? 10 : 4;
+    let labels: string[] = [];
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const result = await manager.request("textDocument/completion", { textDocument: { uri: documentUri }, position: { line, character } });
+      labels = (Array.isArray(result) ? result : result?.items ?? []).map((item: any) => item.label);
+      if (labels.some(label => label.includes(wanted))) break;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    assert.ok(labels.some(label => label.includes(wanted)), JSON.stringify({ file, labels }));
+    if (file === "infra") {
+      const input = "services:\n    web:\n        image: nginx\n";
+      await manager.notify("textDocument/didChange", { textDocument: { uri: documentUri, version: 2 }, contentChanges: [{ text: input }] });
+      assert.match(await formatDocument(path.join(root,file), input, root, tools, manager), /services:\r?\n  web:\r?\n    image: nginx/);
+      await manager.notify("textDocument/didChange", { textDocument: { uri: documentUri, version: 3 }, contentChanges: [{ text: "apiVersion: v1\nkind: Service\nmetadata:\n  " }] });
+      const result = await manager.request("textDocument/completion", { textDocument: { uri: documentUri }, position: { line: 3, character: 2 } });
+      assert.ok((Array.isArray(result) ? result : result?.items ?? []).some((item: any) => item.label === "annotations"));
+    }
+  }
+  assert.equal(workspace.buildSystem, "java");
+});
+test("all infrastructure drafts have valid YAML and their expected entry files", async () => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-infra-"));
+  for (const item of projectTemplates.filter(
+    (item) => item.language === "devops",
+  )) {
+    const root = await createLanguageTemplate(base, item.id, item.id);
+    const files = await fs.readdir(root, { recursive: true });
+    assert.ok(files.includes("README.md"));
+    for (const file of files.filter(
+      (file) =>
+        /\.ya?ml$/.test(file) &&
+        !file.replaceAll("\\", "/").startsWith("templates/"),
+    )) {
+      const docs = parseAllDocuments(
+        await fs.readFile(path.join(root, file), "utf8"),
+      );
+      assert.deepEqual(
+        docs.flatMap((document) => document.errors),
+        [],
+        `${item.id}: ${file}`,
+      );
+    }
+  }
+});
+
+test(
+  "YAML completion uses the file purpose across infrastructure stacks",
+  { timeout: 180000 },
+  async (context) => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-schemas-"));
+    const events: IDEEvent[] = [];
+    const manager = new LanguageManager(
+      await inspectWorkspace(root),
+      tools,
+      (event) => events.push(event),
+    );
+    context.after(() => manager.close());
+    for (const [file, content, wanted] of [
+      [
+        "deployment.yaml",
+        "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  ",
+        "replicas",
+      ],
+      [
+        "random-name.yaml",
+        "apiVersion: v1\nkind: Service\nmetadata:\n  name: web\nspec:\n  ",
+        "ports",
+      ],
+      ["compose.yaml", "services:\n  web:\n    ", "image"],
+      [".clang-format", "BasedOnStyle: LLVM\n", "IndentWidth"],
+      ["_clang-format", "IndentWidth: 2\n", "UseTab"],
+      [".github/workflows/ci.yaml", "name: CI\n", "jobs"],
+      [".gitlab-ci.yml", "", "stages"],
+      ["playbooks/site.yaml", "- hosts: localhost\n  ", "tasks"],
+      ["prometheus.yaml", "global:\n  ", "scrape_interval"],
+      [
+        "grafana/provisioning/datasources/source.yaml",
+        "apiVersion: 1\ndatasources:\n  - ",
+        "name",
+      ],
+      ["elasticsearch.yaml", "", "cluster.name"],
+      ["kibana.yaml", "", "elasticsearch.hosts"],
+      [
+        "application.yaml",
+        "apiVersion: argoproj.io/v1alpha1\nkind: Application\nmetadata:\n  name: demo\nspec:\n  ",
+        "source",
+      ],
+      ["Chart.yaml", "apiVersion: v2\n", "version"],
+    ]) {
+      const absolute = path.join(root, file),
+        uri = pathToFileURL(absolute).href;
+      await fs.mkdir(path.dirname(absolute), { recursive: true });
+      await fs.writeFile(absolute, content);
+      await manager.notify("textDocument/didOpen", {
+        textDocument: { uri, languageId: "yaml", version: 1, text: content },
+      });
+      const lines = content.split("\n");
+      let labels: string[] = [];
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const result = await manager.request("textDocument/completion", {
+          textDocument: { uri },
+          position: { line: lines.length - 1, character: lines.at(-1)!.length },
+        });
+        labels = (Array.isArray(result) ? result : (result?.items ?? [])).map(
+          (item: any) => item.label,
+        );
+        if (labels.includes(wanted)) break;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      assert.ok(
+        labels.includes(wanted),
+        `${file}: ${wanted} missing from ${labels.slice(0, 50)}; ${JSON.stringify(events).slice(-2000)}`,
+      );
+    }
+  },
+);
+
+for (const [language, file, content, match] of [
+  ["dockerfile", "Dockerfile", "FROM alpine:3.22\nRU", "RUN"],
+  [
+    "shell",
+    "main.sh",
+    "#!/usr/bin/env bash\nhello_world() { echo hello; }\nhello_",
+    "hello_world",
+  ],
+] as const)
+  test(
+    `${language}: real language server completion`,
+    { timeout: 60000 },
+    async (context) => {
+      const root = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-infra-lsp-"));
+      const absolute = path.join(root, file),
+        uri = pathToFileURL(absolute).href;
+      await fs.writeFile(absolute, content);
+      const manager = new LanguageManager(
+        await inspectWorkspace(root),
+        tools,
+        () => {},
+      );
+      context.after(() => manager.close());
+      await manager.notify("textDocument/didOpen", {
+        textDocument: { uri, languageId: language, version: 1, text: content },
+      });
+      const lines = content.split("\n");
+      let labels: string[] = [];
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const result = await manager.request("textDocument/completion", {
+          textDocument: { uri },
+          position: { line: lines.length - 1, character: lines.at(-1)!.length },
+        });
+        labels = (Array.isArray(result) ? result : (result?.items ?? [])).map(
+          (item: any) => item.label,
+        );
+        if (labels.some((label) => label.includes(match))) break;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      assert.ok(
+        labels.some((label) => label.includes(match)),
+        JSON.stringify(labels),
+      );
+    },
+  );
+
+test(
+  "Helm server completes values inside templates",
+  { timeout: 90000 },
+  async (context) => {
+    const base = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-helm-"));
+    const root = await createLanguageTemplate(base, "chart", "devops-helm");
+    const file = path.join(root, "templates/deployment.yaml"),
+      uri = pathToFileURL(file).href;
+    const content =
+      "apiVersion: apps/v1\nkind: Deployment\nspec:\n  replicas: {{ .Values.replica }}\n";
+    const events: IDEEvent[] = [];
+    const manager = new LanguageManager(
+      await inspectWorkspace(root),
+      tools,
+      (event) => events.push(event),
+    );
+    context.after(() => manager.close());
+    await manager.notify("textDocument/didOpen", {
+      textDocument: { uri, languageId: "helm", version: 1, text: content },
+    });
+    let labels: string[] = [];
+    for (let attempt = 0; attempt < 50; attempt++) {
+      const result = await manager.request("textDocument/completion", {
+        textDocument: { uri },
+        position: { line: 3, character: 28 },
+      });
+      labels = (Array.isArray(result) ? result : (result?.items ?? [])).map(
+        (item: any) => item.label,
+      );
+      if (labels.some((label) => label.includes("replicaCount"))) break;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    assert.ok(
+      labels.some((label) => label.includes("replicaCount")),
+      JSON.stringify({ labels, events }).slice(-5000),
+    );
+  },
+);

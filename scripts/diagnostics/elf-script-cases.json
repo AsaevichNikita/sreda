@@ -1,0 +1,287 @@
+[
+  {
+    "id": "command",
+    "code": "elf-directive",
+    "from": "SECTIONS {",
+    "bad": "SECTONS {",
+    "fix": "SECTIONS"
+  },
+  {
+    "id": "format",
+    "code": "elf-format",
+    "from": "ENTRY(_start)",
+    "bad": "OUTPUT_FORMAT(elf64-missing)\nENTRY(_start)"
+  },
+  {
+    "id": "include",
+    "code": "elf-include",
+    "from": "ENTRY(_start)",
+    "bad": "INCLUDE config/absent.ld\nENTRY(_start)"
+  },
+  {
+    "id": "segment-type",
+    "code": "elf-phdr-type",
+    "from": "code PT_LOAD",
+    "bad": "code PT_LOD",
+    "fix": "PT_LOAD"
+  },
+  {
+    "id": "segment-attribute",
+    "code": "elf-phdr-attribute",
+    "from": "FLAGS(5)",
+    "bad": "FLAGSS(5)",
+    "fix": "FLAGS"
+  },
+  {
+    "id": "segment-reference",
+    "code": "elf-phdr-reference",
+    "from": "> ROM :code",
+    "bad": "> ROM :cod",
+    "fix": "code"
+  },
+  {
+    "id": "region-name",
+    "code": "elf-memory-reference",
+    "fix": "ROM",
+    "siteLine": 11,
+    "from": "> ROM :code",
+    "bad": "> ROm :code"
+  },
+  {
+    "id": "region-redefine",
+    "code": "elf-memory-duplicate",
+    "from": "RAM (rw)",
+    "bad": "ROM (rw)"
+  },
+  {
+    "id": "region-attribute",
+    "code": "elf-memory-attribute",
+    "from": "ROM (rx)",
+    "bad": "ROM (qx)"
+  },
+  {
+    "id": "region-origin",
+    "code": "elf-memory-origin",
+    "from": "ORIGIN = 0x401000",
+    "bad": "ORIGN = 0x401000",
+    "fix": "ORIGIN"
+  },
+  {
+    "id": "region-length",
+    "code": "elf-memory-length",
+    "from": "LENGTH = 64K\n  RAM",
+    "bad": "LENGHT = 64K\n  RAM",
+    "fix": "LENGTH"
+  },
+  {
+    "id": "rom-overflow",
+    "code": "elf-memory-overflow",
+    "siteLine": 7,
+    "from": "0x401000, LENGTH = 64K",
+    "bad": "0x401000, LENGTH = 1"
+  },
+  {
+    "id": "unknown-symbol",
+    "code": "elf-symbol",
+    "from": "ORIGIN = 0x401000",
+    "bad": "ORIGIN = missing_base"
+  },
+  {
+    "id": "unknown-section",
+    "code": "elf-section-reference",
+    "from": ".text :",
+    "bad": ".text ADDR(.missing) :"
+  },
+  {
+    "id": "unknown-load-section",
+    "code": "elf-section-reference",
+    "from": ".text :",
+    "bad": ".text LOADADDR(.missing) :"
+  },
+  {
+    "id": "unknown-alias",
+    "code": "elf-memory-reference",
+    "from": "SECTIONS {",
+    "bad": "REGION_ALIAS(\"EXTRA\", RMA)\nSECTIONS {",
+    "good": "REGION_ALIAS(\"EXTRA\", RAM)\nSECTIONS {",
+    "fix": "RAM"
+  },
+  {
+    "id": "redefined-alias",
+    "code": "elf-memory-duplicate",
+    "from": "SECTIONS {",
+    "bad": "REGION_ALIAS(\"ROM\", RAM)\nSECTIONS {"
+  },
+  {
+    "id": "division",
+    "code": "elf-zero-divisor",
+    "from": "ORIGIN = 0x401000",
+    "bad": "ORIGIN = 0x401000 / 0"
+  },
+  {
+    "id": "modulo",
+    "code": "elf-zero-divisor",
+    "from": "ORIGIN = 0x401000",
+    "bad": "ORIGIN = 0x401000 % 0"
+  },
+  {
+    "id": "bad-literal",
+    "code": "elf-number",
+    "from": "ORIGIN = 0x401000",
+    "bad": "ORIGIN = 0x4Z1000"
+  },
+  {
+    "id": "reverse",
+    "code": "elf-backward",
+    "from": ".text : { *(.text*) *(.rodata*) }",
+    "bad": ".text : { *(.text*) *(.rodata*) . = ADDR(.text); }"
+  },
+  {
+    "id": "back-address",
+    "code": "elf-vma-overlap",
+    "from": ".data :",
+    "bad": ".data 0x401000 :"
+  },
+  {
+    "id": "lma-overlap",
+    "code": "elf-lma-overlap",
+    "from": ".data : {",
+    "bad": ".data : AT(0x401000) {"
+  },
+  {
+    "id": "export-node",
+    "code": "elf-version-export",
+    "from": "ENTRY(_start)",
+    "bad": "VERSION { API { global: missing_export; local: *; }; }\nENTRY(_start)"
+  },
+  {
+    "id": "version-lang",
+    "code": "elf-version-language",
+    "from": "ENTRY(_start)",
+    "bad": "VERSION { API { extern \"python\" { answer; }; }; }\nENTRY(_start)"
+  },
+  {
+    "id": "entry",
+    "code": "elf-entry",
+    "siteLine": 1,
+    "from": "ENTRY(_start)",
+    "bad": "ENTRY(_typo)"
+  },
+  {
+    "id": "type",
+    "code": "elf-section-type",
+    "from": ".text :",
+    "bad": ".text (TYPE = SHT_PROGBIT) :",
+    "good": ".text (TYPE = SHT_PROGBITS) :",
+    "fix": "SHT_PROGBITS"
+  },
+  {
+    "id": "incompatible-section-types",
+    "code": "elf-section-type-mismatch",
+    "from": ".data :",
+    "bad": ".data (TYPE = SHT_PROGBITS) :"
+  },
+  {
+    "id": "no-closing",
+    "code": "elf-token",
+    "from": "FLAGS(5);",
+    "bad": "FLAGS(5;",
+    "fix": ")",
+    "insert": true
+  },
+  {
+    "id": "unknown-input-class",
+    "code": "elf-class-reference",
+    "from": "*(.data*)",
+    "bad": "CLASS(NONEXISTENT)"
+  },
+  {
+    "id": "duplicate-class",
+    "code": "elf-class-duplicate",
+    "from": "SECTIONS {",
+    "bad": "SECTIONS {\n  CLASS(payload) { *(.init_array) }\n  CLASS(payload) { *(.ctors) }"
+  },
+  {
+    "id": "unterminated-comment",
+    "code": "elf-comment",
+    "from": "ENTRY(_start)",
+    "bad": "/* ENTRY(_start)"
+  },
+  {
+    "id": "unterminated-quote",
+    "code": "elf-quote",
+    "from": "ENTRY(_start)",
+    "bad": "INCLUDE \"no-close\nENTRY(_start)"
+  },
+  {
+    "id": "bad-output-placement",
+    "code": "elf-overwrite",
+    "from": "SECTIONS {",
+    "bad": "OVERWRITE_SECTIONS { .whatever : { BYTE(42) } }\nOVERWRITE_SECTIONS { .whatever : { BYTE(1) } }\nSECTIONS {"
+  },
+  {
+    "id": "illegal-header-drop",
+    "code": "elf-shstrtab",
+    "from": "*(.comment)",
+    "bad": "*(.shstrtab) *(.comment)"
+  },
+  {
+    "id": "size-nonabsolute",
+    "code": "elf-absolute",
+    "from": "*(.bss*)",
+    "bad": "*(.bss*) . = base + _start;"
+  },
+  {
+    "id": "tls-section",
+    "code": "elf-nonalloc",
+    "from": ".data :",
+    "bad": ".data (INFO) :"
+  },
+  {
+    "id": "align",
+    "code": "elf-alignment",
+    "from": "ORIGIN = 0x401000",
+    "bad": "ORIGIN = ALIGN(0x401000, 3)"
+  },
+  {
+    "id": "sort",
+    "code": "elf-pattern",
+    "from": "*(.bss*)",
+    "bad": "*(SORT_BY_TIME(.bss*))"
+  },
+  {
+    "id": "special-symbol",
+    "code": "elf-reserved",
+    "from": "ENTRY(_start)",
+    "bad": "_GLOBAL_OFFSET_TABLE_ = 1;\nENTRY(_start)"
+  },
+  {
+    "id": "maxpagesize",
+    "code": "elf-constant",
+    "from": "*(.bss*)",
+    "bad": "*(.bss*) LONG(CONSTANT(MAXPAGESZE))",
+    "good": "*(.bss*) LONG(CONSTANT(MAXPAGESIZE))",
+    "fix": "MAXPAGESIZE"
+  },
+  {
+    "id": "input-file",
+    "code": "elf-input",
+    "from": "ENTRY(_start)",
+    "bad": "INPUT(config/missing.o)\nENTRY(_start)"
+  },
+  {
+    "id": "load-region",
+    "code": "elf-memory-reference",
+    "good": "> RAM AT> RAM :vars",
+    "fix": "RAM",
+    "siteLine": 12,
+    "from": "> RAM :vars",
+    "bad": "> RAM AT> RMA :vars"
+  },
+  {
+    "id": "insertion",
+    "code": "elf-insert",
+    "from": "SECTIONS {",
+    "bad": "SECTIONS { .extra : { BYTE(1) } } INSERT AFTER .unavailable;\nSECTIONS {"
+  }
+]

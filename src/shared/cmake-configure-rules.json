@@ -1,0 +1,366 @@
+{
+  "alias-unknown-target": {
+    "command": "add_(?:executable|library)",
+    "match": "cannot create ALIAS target .* because target .* does not already exist",
+    "title": [
+      "Не найдена цель для псевдонима",
+      "Alias target was not found"
+    ],
+    "ru": "ALIAS ссылается на неизвестную цель. Найдите её объявление и проверьте, что соответствующий каталог уже обработан к моменту создания псевдонима.",
+    "en": "The alias refers to an unknown target. Check the spelling and make sure the directory declaring the target has already been processed.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_executable.html"
+  },
+  "alias-of-alias": {
+    "command": "add_(?:executable|library)",
+    "match": "cannot create ALIAS target .* is itself an ALIAS",
+    "title": [
+      "Псевдоним ссылается на псевдоним",
+      "An alias refers to another alias"
+    ],
+    "ru": "Второй псевдоним указывает на первый. В обоих объявлениях ALIAS укажите имя исходной цели.",
+    "en": "The new alias points to another alias. Use the original target name in both ALIAS declarations.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_executable.html"
+  },
+  "alias-target-kind": {
+    "command": "add_(?:executable|library)",
+    "match": "cannot create ALIAS target .* is not (?:a library|an executable)",
+    "title": [
+      "Вид псевдонима не совпадает с видом цели",
+      "Alias and target kinds differ"
+    ],
+    "ru": "Вид цели в объявлении псевдонима должен совпадать с исходной целью. Для исполняемой программы используйте add_executable(... ALIAS ...), для библиотеки — add_library(... ALIAS ...).",
+    "en": "Match the alias declaration to the original target kind. Use add_executable for an executable alias and add_library for a library alias.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_library.html"
+  },
+  "duplicate-target-name": {
+    "command": "add_(?:executable|library|custom_target)",
+    "match": "cannot create target .* another target with the same name already exists",
+    "title": [
+      "Имя цели уже занято",
+      "Target name is already in use"
+    ],
+    "ru": "Цель с таким именем уже объявлена. Если это одна программа, добавьте новые файлы к существующей цели через target_sources. Для отдельной программы выберите другое логическое имя.",
+    "en": "The logical target name already exists. Add files to the existing target with target_sources, or choose a different target name for a separate program.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_executable.html"
+  },
+  "reserved-target-name": {
+    "command": "add_(?:executable|library|custom_target)",
+    "match": "The target name \"[^\":]+\" is reserved or not valid",
+    "title": [
+      "CMake зарезервировал это имя",
+      "Target name is reserved"
+    ],
+    "ru": "CMake использует часть имён, например clean, для служебных целей сборки. Выберите свободное логическое имя. Чтобы отдельно задать имя файла программы, используйте свойство OUTPUT_NAME.",
+    "en": "Some names such as clean are reserved for generated build rules. Choose an available logical name. Set OUTPUT_NAME separately if the executable needs a particular filename.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_executable.html"
+  },
+  "reserved-target-namespace": {
+    "command": "add_(?:executable|library|custom_target)",
+    "match": "The target name \"[^\"]*::[^\"]+\" is reserved or not valid",
+    "title": [
+      "Пространство имён в имени собираемой цели",
+      "Namespaced name on a local build target"
+    ],
+    "ru": "Имена вида vendor::name используются для псевдонимов и импортированных целей. Дайте собираемой библиотеке обычное имя, затем при необходимости объявите ALIAS с пространством имён.",
+    "en": "Names containing :: are intended for imported targets and aliases. Give the local library an ordinary target name, then add a namespaced ALIAS if needed.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_library.html"
+  },
+  "link-missing-namespaced-target": {
+    "command": "target_link_libraries",
+    "match": "links to: .+ but the target was not found",
+    "title": [
+      "Не найдена цель библиотеки",
+      "Link dependency target was not found"
+    ],
+    "ru": "Цель для компоновки с таким именем недоступна. Проверьте точное имя из документации пакета или строки ALIAS и порядок find_package и add_subdirectory.",
+    "en": "The link dependency is unavailable under this target name. Check the package's exported name or ALIAS declaration and the order of find_package and add_subdirectory.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "external-target-location": {
+    "command": "",
+    "match": "IMPORTED_(?:LOCATION|IMPLIB) not set for imported target",
+    "title": [
+      "Не задан путь к импортированной библиотеке",
+      "Imported library has no artifact location"
+    ],
+    "ru": "Импортированная библиотека должна указывать на существующий артефакт для конфигурации сборки. Проверьте IMPORTED_LOCATION, его вариант для Debug или Release и сопоставление конфигураций потребителя.",
+    "en": "An imported library needs a usable artifact for the selected configuration. Check IMPORTED_LOCATION, its Debug or Release variant and the consumer's imported configuration mapping.",
+    "url": "https://cmake.org/cmake/help/latest/prop_tgt/IMPORTED_LOCATION.html"
+  },
+  "self-link": {
+    "command": "add_(?:executable|library)|target_link_libraries",
+    "match": "^Target \"[^\"]+\" links to itself",
+    "title": [
+      "Цель ссылается на себя",
+      "Target links to itself"
+    ],
+    "ru": "В списке библиотек цель ссылается на себя. Уберите эту зависимость и укажите библиотеки, символы которых она использует.",
+    "en": "The target lists itself as a link dependency. Remove the self-reference and list the libraries that provide its external symbols.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "non-exporting-executable-dependency": {
+    "command": "target_link_libraries",
+    "match": "of type EXECUTABLE may not be linked into another target",
+    "title": [
+      "В библиотеки добавлена исполняемая программа",
+      "An executable was used as a link library"
+    ],
+    "ru": "В список библиотек попала исполняемая программа. Для порядка сборки используйте add_dependencies. Для общего кода вынесите нужные определения в отдельную библиотеку.",
+    "en": "An executable appears in the list of link libraries. Use add_dependencies for build ordering, or put shared definitions in a library that both executables link.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "utility-target-link-dependency": {
+    "command": "target_link_libraries",
+    "match": "of type UTILITY may not be linked into another target",
+    "title": [
+      "В библиотеки добавлена служебная цель",
+      "A utility target was used as a link library"
+    ],
+    "ru": "Цель add_custom_target не создаёт библиотеку для компоновщика. Если команды генерации должны завершиться до сборки программы, задайте зависимость через add_dependencies.",
+    "en": "A custom target has no library artifact for the linker. If a generator must run before building the program, express that ordering with add_dependencies.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "utility-target-link-inputs": {
+    "command": "target_link_libraries",
+    "match": "Utility target .* must not be used as the target of a target_link_libraries call",
+    "title": [
+      "Служебной цели назначены библиотеки",
+      "Link libraries were assigned to a utility target"
+    ],
+    "ru": "Первый аргумент target_link_libraries называет служебную цель. Перенесите библиотеки к цели программы или библиотеки, которая их использует. Для порядка выполнения укажите add_dependencies.",
+    "en": "The subject of target_link_libraries is a utility target. Attach libraries to the executable or library that consumes them. Use add_dependencies for build ordering.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "mixed-link-signature": {
+    "command": "target_link_libraries",
+    "match": "The (?:plain|keyword) signature for target_link_libraries has already been used",
+    "title": [
+      "Смешаны две формы target_link_libraries",
+      "Mixed target_link_libraries signatures"
+    ],
+    "ru": "Для одной цели часть вызовов target_link_libraries использует PRIVATE, PUBLIC или INTERFACE, а часть перечисляет только библиотеки. Приведите все вызовы для этой цели к одному виду с нужной видимостью каждой зависимости.",
+    "en": "Calls for the same target mix plain library lists with the PRIVATE, PUBLIC or INTERFACE form. Make the calls consistent and choose the intended visibility for each dependency.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "interface-private-dependency": {
+    "command": "target_link_libraries",
+    "match": "INTERFACE library can only be used with the INTERFACE keyword",
+    "title": [
+      "Неверная область зависимости INTERFACE-библиотеки",
+      "Invalid dependency scope for an interface library"
+    ],
+    "ru": "INTERFACE-библиотека передаёт требования своим потребителям. Укажите INTERFACE перед её зависимостями. Если требуется компилировать собственные объекты, объявите соответствующий тип библиотеки.",
+    "en": "An interface library propagates usage requirements to its consumers. Mark its dependencies INTERFACE. Use a compiled library type if it needs its own linked objects.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_link_libraries.html"
+  },
+  "unknown-target-dependency": {
+    "command": "add_dependencies",
+    "match": "The dependency target \"[^\"]+\" of target \"[^\"]+\" does not exist",
+    "title": [
+      "Не найдена цель, от которой зависит сборка",
+      "Build dependency target was not found"
+    ],
+    "ru": "В add_dependencies указано неизвестное имя. Проверьте объявление и видимость этой цели. Для зависимости от файла используйте DEPENDS в команде генерации.",
+    "en": "An add_dependencies entry names an unknown target. Check the declaration and target visibility. Use DEPENDS on the generator command for a file dependency.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_dependencies.html"
+  },
+  "target-does-not-exist": {
+    "command": "target_sources",
+    "match": "Cannot specify sources for target .* which is not built by this project",
+    "title": [
+      "Исходники добавляются к неизвестной цели",
+      "Source files were assigned to an unknown target"
+    ],
+    "ru": "Перед добавлением исходников объявите цель через add_executable или add_library и используйте её логическое имя в target_sources.",
+    "en": "Declare the target with add_executable or add_library before adding sources, and pass its logical name to target_sources.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_sources.html"
+  },
+  "target-source-missing": {
+    "command": "target_sources|add_(?:library|executable)",
+    "match": "Cannot find source file:",
+    "title": [
+      "Не найден исходный файл",
+      "Source file was not found"
+    ],
+    "ru": "Один из путей цели не ведёт к исходному файлу. Проверьте регистр и каталог, относительно которого вычисляется путь. Для генерируемого исходника сверьте путь с OUTPUT команды генерации.",
+    "en": "A target source path does not resolve to a file. Check case and the directory used to resolve it. For a generated file, match the path to the generator's OUTPUT.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_sources.html"
+  },
+  "missing-target-sources": {
+    "command": "add_(?:executable|library)",
+    "match": "No SOURCES given to target:",
+    "title": [
+      "У цели нет исходников",
+      "Target has no sources"
+    ],
+    "ru": "К моменту генерации у собираемой цели нет исходников. Передайте их в add_library или add_executable либо добавьте через target_sources. Для библиотеки из одних заголовков рассмотрите тип INTERFACE.",
+    "en": "The build target has no sources at generation time. Supply them in its declaration or a later target_sources call. A header-only library may be modeled as an INTERFACE target.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_library.html"
+  },
+  "unknown-source-language": {
+    "command": "",
+    "match": "CMake can not determine linker language for target:|Cannot determine link language for target",
+    "title": [
+      "CMake не смог выбрать язык компоновки",
+      "CMake could not infer the linker language"
+    ],
+    "ru": "По файлам цели CMake не смог выбрать язык компоновки. Проверьте расширения и включённые в project языки. Для обычной библиотеки добавьте единицу трансляции, для заголовочной используйте INTERFACE.",
+    "en": "CMake cannot infer the linker language from the target's sources. Check file extensions and enabled project languages. Add a translation unit for a compiled library, or use INTERFACE for a header-only library.",
+    "url": "https://cmake.org/cmake/help/latest/prop_tgt/LINKER_LANGUAGE.html",
+    "discussion": "https://stackoverflow.com/questions/11801186"
+  },
+  "unknown-compile-feature": {
+    "command": "target_compile_features",
+    "match": "specified unknown feature",
+    "title": [
+      "Неизвестная возможность компилятора",
+      "Unknown compile feature"
+    ],
+    "ru": "Имя возможности в target_compile_features отсутствует в перечне CMake. Проверьте его написание и язык, например c_std_11 или cxx_std_20, а затем поддержку выбранным компилятором.",
+    "en": "The requested compile feature is not recognized. Check its spelling and language, such as c_std_11 or cxx_std_20, then check compiler support.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_compile_features.html"
+  },
+  "target-scope-required": {
+    "command": "target_include_directories",
+    "match": "target_include_directories called with invalid arguments",
+    "title": [
+      "Неверные аргументы target_include_directories",
+      "Invalid target_include_directories arguments"
+    ],
+    "ru": "Проверьте порядок аргументов target_include_directories. После имени цели и необязательных ключей укажите область PRIVATE, PUBLIC или INTERFACE и соответствующие каталоги.",
+    "en": "Check the arguments to target_include_directories. After the target and optional modifiers, specify PRIVATE, PUBLIC or INTERFACE followed by its directories.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_include_directories.html"
+  },
+  "subdirectory-missing": {
+    "command": "add_subdirectory",
+    "match": "add_subdirectory given source .* which is not an existing directory",
+    "title": [
+      "Не найден каталог подпроекта",
+      "Subproject directory was not found"
+    ],
+    "ru": "Исходный каталог add_subdirectory отсутствует. Проверьте путь относительно текущего CMakeLists.txt и наличие исходников подпроекта в рабочей копии.",
+    "en": "The source directory passed to add_subdirectory does not exist. Resolve the path from the current CMakeLists.txt and check that the subproject is present in the checkout.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_subdirectory.html"
+  },
+  "subdirectory-missing-manifest": {
+    "command": "add_subdirectory",
+    "match": "does not contain a CMakeLists\\.txt file",
+    "title": [
+      "В подпроекте отсутствует CMakeLists.txt",
+      "Subproject has no CMakeLists.txt"
+    ],
+    "ru": "Каталог существует, но в нём нет CMakeLists.txt. Укажите корень подпроекта. Каталог заголовков можно передать в target_include_directories.",
+    "en": "The directory has no CMakeLists.txt. Point to the subproject root. Pass a header search directory to target_include_directories.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_subdirectory.html"
+  },
+  "subdirectory-reused-build-tree": {
+    "command": "add_subdirectory",
+    "match": "binary directory .* is already used to build a source directory",
+    "title": [
+      "Подпроекты используют общий каталог сборки",
+      "Subprojects share one binary directory"
+    ],
+    "ru": "Два подпроекта получили один каталог результатов сборки. Укажите каждому свой binary_dir в add_subdirectory и проверьте повторные подключения каталогов.",
+    "en": "Two source directories share one binary directory. Give each add_subdirectory call its own binary directory and check for duplicate inclusions.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_subdirectory.html"
+  },
+  "repeated-binary-output": {
+    "command": "add_custom_command",
+    "match": "Attempt to add a custom rule to output .* which already has a custom rule",
+    "title": [
+      "У файла несколько правил генерации",
+      "An output has multiple generating rules"
+    ],
+    "ru": "Несколько правил заявляют один OUTPUT. Оставьте одного производителя файла и укажите этот файл в DEPENDS у его потребителей.",
+    "en": "Multiple rules claim the same output file. Keep one producer and have consumers depend on that output.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_custom_command.html"
+  },
+  "append-without-output-rule": {
+    "command": "add_custom_command",
+    "match": "Attempt to APPEND to custom command with output .* which is not already a custom command output",
+    "title": [
+      "Нечего дополнять через APPEND",
+      "APPEND has no existing output rule"
+    ],
+    "ru": "APPEND дополняет уже объявленное правило в том же каталоге CMake. Сначала объявите OUTPUT и исходную команду. При дополнении проверьте совпадение пути.",
+    "en": "APPEND extends an existing rule in the same CMake directory. Declare the output and initial command first and use the same output path when appending.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_custom_command.html"
+  },
+  "properties-need-pairs": {
+    "command": "set_target_properties",
+    "match": "set_target_properties called with incorrect number of arguments",
+    "title": [
+      "Неверные аргументы set_target_properties",
+      "Invalid set_target_properties arguments"
+    ],
+    "ru": "После PROPERTIES должны идти пары имени и значения. Проверьте раскрытие пустых переменных и заключите значение в кавычки, если нужно передать пустую строку.",
+    "en": "After PROPERTIES, supply property names and values in pairs. Check for empty variable expansion and quote a value if an empty string is intentional.",
+    "url": "https://cmake.org/cmake/help/latest/command/set_target_properties.html"
+  },
+  "unknown-property-scope": {
+    "command": "set_property",
+    "match": "set_property given invalid scope",
+    "title": [
+      "Неизвестная область свойства",
+      "Unknown property scope"
+    ],
+    "ru": "Первый аргумент set_property выбирает тип объекта. Для цели используйте TARGET и её логическое имя. Допустимые типы перечислены в сообщении CMake.",
+    "en": "The first argument to set_property selects the object scope. For a build target, use TARGET followed by its logical name. CMake lists the valid scopes in the diagnostic.",
+    "url": "https://cmake.org/cmake/help/latest/command/set_property.html"
+  },
+  "unknown-generator-expression": {
+    "command": "target_\\w+|add_(?:executable|library)",
+    "match": "Expression did not evaluate to a known generator expression",
+    "title": [
+      "Неизвестное выражение генератора",
+      "Unknown generator expression"
+    ],
+    "ru": "Имя выражения внутри $<...> не распознано. Проверьте оператор по справочнику выражений генератора и минимальную версию CMake в проекте.",
+    "en": "An operator inside $<...> is unknown. Check the generator expression reference for its spelling and the CMake version required.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html"
+  },
+  "generator-expression-needs-three-arguments": {
+    "command": "target_\\w+|add_(?:executable|library)",
+    "match": "\\$<IF> expression requires 3 comma separated parameters",
+    "title": [
+      "У выражения IF неверное число аргументов",
+      "Wrong argument count in an IF generator expression"
+    ],
+    "ru": "Для $<IF:...> укажите три аргумента через запятую: условие, результат при истине и результат при лжи. Для краткой записи с одним результатом используется $<условие:значение>.",
+    "en": "The IF generator expression takes three comma-separated arguments: condition, true result and false result. Use the conditional shorthand when only a true result is needed.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html"
+  },
+  "bad-file-set-name": {
+    "command": "target_sources",
+    "match": "FILE_SET name starting with a capital letter must match the TYPE name",
+    "title": [
+      "Недопустимое имя набора файлов",
+      "Invalid file set name"
+    ],
+    "ru": "Для собственного набора выберите имя вроде math_headers со строчной буквой в начале. Если нужен встроенный набор, укажите имя соответствующего типа, например HEADERS.",
+    "en": "Choose a custom name starting with a lowercase letter, such as math_headers. For a predefined set, use the matching type name, such as HEADERS.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_sources.html"
+  },
+  "file-set-path-outside-base": {
+    "command": "target_sources",
+    "match": "must be in one of the file set's base directories",
+    "title": [
+      "Файл вне каталогов набора",
+      "File is outside its file set base directories"
+    ],
+    "ru": "Каждый файл из FILES должен относиться к одному из каталогов BASE_DIRS этого же набора. Исправьте путь файла или добавьте подходящую базу.",
+    "en": "Each FILES entry must lie under a base directory of the same file set. Correct the file path or add the appropriate base directory.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_sources.html"
+  },
+  "overlapping-file-set-bases": {
+    "command": "target_sources",
+    "match": "Base directories in file set cannot be subdirectories of each other",
+    "title": [
+      "Базовые каталоги вложены друг в друга",
+      "File set base directories overlap"
+    ],
+    "ru": "В списке BASE_DIRS одного набора есть вложенные каталоги. Укажите общий родитель один раз или разделите файлы на независимые наборы.",
+    "en": "Base directories of the same file set may not be nested. List the common parent once or move files to separate file sets.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_sources.html"
+  }
+}

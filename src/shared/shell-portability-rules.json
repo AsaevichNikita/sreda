@@ -1,0 +1,297 @@
+{
+  "SC3001": {
+    "cause": "process-substitution",
+    "ru": "В sh конструкция <(…) для передачи вывода как файла зависит от оболочки. Если команда читает stdin, передайте ей конвейер. Если нужен путь, подготовьте временный файл.",
+    "en": "Process substitution passes a command’s output as a filename. Use a pipe for a consumer that reads stdin, or prepare a temporary file when it needs a path."
+  },
+  "SC3002": {
+    "cause": "extended-globs",
+    "ru": "Шаблоны @(…) и !(…) требуют расширенных масок. Для выбора файлов в sh используйте обычную маску и разберите каждое имя через case.",
+    "en": "Patterns such as @(…) and !(…) need extended globbing. Iterate over a simple glob and select the desired filenames with case."
+  },
+  "SC3003": {
+    "cause": "dollar-single-quote",
+    "ru": "Запись $'…' стандартизована в POSIX.1-2024. Старые реализации sh могут прочитать её иначе. Для табуляции в переносимом скрипте используйте printf.",
+    "en": "POSIX.1-2024 standardized dollar-single-quotes. Older sh implementations may parse them differently. Use printf for a tab when targeting those shells."
+  },
+  "SC3004": {
+    "cause": "localized-string",
+    "ru": "Строка $\"…\" включает поиск перевода в Bash. Для обычных сообщений достаточно двойных кавычек. Если нужен перевод, вызовите gettext явно.",
+    "en": "Bash uses $\"…\" to look up a translation. Use ordinary quotes for a literal message, or call gettext explicitly for localization."
+  },
+  "SC3005": {
+    "cause": "arithmetic-loop",
+    "ru": "Цикл for с тремя арифметическими выражениями требует расширений оболочки. В sh задайте начальное значение перед while, условие в test и шаг в теле цикла.",
+    "en": "A three-expression arithmetic for loop needs shell extensions. Initialize before a while loop, test in its condition, and update inside the loop."
+  },
+  "SC3006": {
+    "cause": "arithmetic-command",
+    "ru": "Самостоятельная команда ((…)) вычисляет выражение и выставляет статус. Для изменения значения примените присваивание с $((…)), а для проверки числа используйте test.",
+    "en": "The standalone ((…)) command evaluates an expression and sets an exit status. Use an assignment with $((…)) for an update, or test for a numeric condition."
+  },
+  "SC3007": {
+    "cause": "old-arithmetic",
+    "ru": "Старая форма $[…] требует расширения оболочки. Запишите целочисленное выражение внутри $((…)).",
+    "en": "The legacy $[…] form needs a shell extension. Put the integer expression inside $((…))."
+  },
+  "SC3008": {
+    "cause": "select-loop",
+    "ru": "Встроенное меню select доступно лишь в некоторых оболочках. В скрипте sh выведите варианты, прочитайте ответ через read и проверьте его через case.",
+    "en": "Only some shells implement select menus. Print the choices, read the response, and handle the selected value with case."
+  },
+  "SC3009": {
+    "cause": "brace-expansion",
+    "ru": "Не все реализации sh разворачивают {1..5} и {a,b}. Для короткого списка перечислите слова, для диапазона используйте цикл со счётчиком.",
+    "en": "Some sh implementations leave brace ranges and lists literal. List a few words explicitly or use a counter for a range."
+  },
+  "SC3010": {
+    "cause": "compound-test",
+    "ru": "Двойные скобки [[…]] требуют расширений оболочки. Для проверки файла примените [ -f \"$path\" ]. При переносе шаблонов из [[…]] используйте case.",
+    "en": "Double brackets require shell extensions. Use [ -f \"$path\" ] for a file test. Use case when porting pattern matches from [[…]]."
+  },
+  "SC3011": {
+    "cause": "here-string",
+    "ru": "Оператор <<< подаёт строку со следующим за ней переводом строки. В sh передайте тот же ввод через printf и конвейер или используйте here-document.",
+    "en": "A here-string supplies the value followed by a newline. Use printf piped to the consumer or a here-document in sh."
+  },
+  "SC3012": {
+    "cause": "string-order",
+    "ru": "Поддержка сравнения строк через < и > в test зависит от версии sh. Для сортировки используйте sort и задайте нужную локаль.",
+    "en": "Support for < and > string ordering in test depends on the target shell. Use sort for ordering and choose the intended locale."
+  },
+  "SC3014": {
+    "cause": "test-equality",
+    "ru": "Для сравнения двух строк внутри [ … ] используйте оператор =. Кавычки вокруг операндов сохранят пустые значения и пробелы.",
+    "en": "Use = to compare strings inside [ … ]. Keep the operands quoted so empty values and spaces remain intact."
+  },
+  "SC3015": {
+    "cause": "regex-test",
+    "ru": "Оператор =~ требует оболочки с поддержкой регулярных выражений в условии. Для простого шаблона используйте case, для расширенного регулярного выражения — grep -E.",
+    "en": "The =~ operator requires shell support for regular-expression tests. Use case for shell patterns, or grep -E for extended regular expressions."
+  },
+  "SC3016": {
+    "cause": "variable-is-set",
+    "ru": "Проверка test -v поддерживается не везде. Подстановка ${name+x} даёт x для установленной переменной, даже если значение пустое.",
+    "en": "The -v test is not universally available. ${name+x} expands to x for a set variable, including one with an empty value."
+  },
+  "SC3017": {
+    "cause": "test-file-exists",
+    "ru": "Унарный -a в проверке существования файла зависит от реализации test. Для этой проверки используйте -e.",
+    "en": "Support for unary -a as a file existence test varies. Use -e for this test."
+  },
+  "SC3018": {
+    "cause": "arithmetic-increment",
+    "ru": "Инкремент и декремент ++ и -- доступны не во всех sh. Для счётчика запишите явное присваивание и учтите, использовалось старое или новое значение.",
+    "en": "Increment and decrement operators are shell extensions. Assign the updated counter explicitly and preserve whether the old or new value is consumed."
+  },
+  "SC3019": {
+    "cause": "arithmetic-power",
+    "ru": "Оператор ** для возведения в степень зависит от оболочки. Для небольшой целой константы используйте умножение, для вычисляемой степени выберите подходящий калькулятор.",
+    "en": "Exponentiation with ** depends on the shell. Use multiplication for a small fixed exponent or an appropriate calculator for a variable power."
+  },
+  "SC3020": {
+    "cause": "combined-redirection",
+    "ru": "Для записи stdout и stderr в один файл сначала откройте файл для stdout, затем продублируйте дескриптор через 2>&1. Порядок перенаправлений влияет на результат.",
+    "en": "To send stdout and stderr to one file, redirect stdout first and then duplicate it with 2>&1. Redirection order matters."
+  },
+  "SC3021": {
+    "cause": "combined-redirection",
+    "ru": "Форма >& с именем файла зависит от оболочки. Откройте файл через > и добавьте 2>&1, если туда же должен попасть stderr.",
+    "en": "The >& filename form is shell-dependent. Open the file with > and add 2>&1 when stderr should go there too."
+  },
+  "SC3022": {
+    "cause": "allocated-descriptor",
+    "ru": "Автоматическое выделение дескриптора через {name}> требует расширения. В sh выберите свободный дескриптор 3–9 и закройте его после использования.",
+    "en": "Automatic descriptor allocation with {name}> is an extension. Use an available descriptor from 3 to 9 and close it after use."
+  },
+  "SC3023": {
+    "cause": "large-descriptor",
+    "ru": "Номера пользовательских дескрипторов больше 9 поддерживаются не всеми sh. Используйте свободный номер от 3 до 9 во всех связанных перенаправлениях.",
+    "en": "User file descriptors above 9 are not supported by every sh. Use an available number from 3 through 9 in the corresponding redirections."
+  },
+  "SC3024": {
+    "cause": "append-assignment",
+    "ru": "Для конкатенации в sh присвойте переменной старое значение вместе с суффиксом, например tag=\"${tag}-dev\".",
+    "en": "For string concatenation in sh, assign the old value and suffix together, as in tag=\"${tag}-dev\"."
+  },
+  "SC3025": {
+    "cause": "network-pseudofile",
+    "ru": "Пути /dev/tcp и /dev/udp в перенаправлениях обрабатывает сама оболочка. Для сетевой проверки используйте установленный клиент нужного протокола.",
+    "en": "The shell implements /dev/tcp and /dev/udp redirections. Use an installed client for the intended protocol to check a service."
+  },
+  "SC3026": {
+    "cause": "negated-glob",
+    "ru": "Для отрицания в группе символов файловой маски поставьте ! сразу после [. Знак ^ зависит от реализации оболочки.",
+    "en": "To negate a glob bracket expression, put ! immediately after [. The meaning of ^ there varies by shell."
+  },
+  "SC3028": {
+    "cause": "shell-special-variable",
+    "ru": "Переменные вроде HOSTNAME и UID предоставляет конкретная оболочка. Для имени узла вызовите uname -n, для числового пользователя — id -u.",
+    "en": "Variables such as HOSTNAME and UID come from individual shells. Use uname -n for the node name or id -u for the numeric user ID."
+  },
+  "SC3029": {
+    "cause": "combined-pipeline",
+    "ru": "В sh можно передать stderr вместе со stdout через 2>&1 перед обычной вертикальной чертой конвейера.",
+    "en": "In sh, send stderr along with stdout by placing 2>&1 before the ordinary pipe operator."
+  },
+  "SC3030": {
+    "cause": "arrays",
+    "ru": "Именованные массивы требуют расширения оболочки. Для списка аргументов sh используйте set -- и перебирайте \"$@\", сохраняя границы значений.",
+    "en": "Named arrays require a shell extension. For an argument list in sh, use set -- and iterate over \"$@\" to preserve value boundaries."
+  },
+  "SC3031": {
+    "cause": "redirect-glob",
+    "ru": "Маска в имени файла для перенаправления раскрывается по-разному. Сначала разрешите маску в список и выберите ровно один нужный путь.",
+    "en": "Shells differ on expanding globs in redirection operands. Expand the pattern into arguments first and select a single intended path."
+  },
+  "SC3032": {
+    "cause": "coprocess",
+    "ru": "Встроенная команда coproc создаёт фоновый процесс с каналами. Для односторонней передачи используйте конвейер. Для двусторонней связи явно организуйте каналы или выберите Bash.",
+    "en": "coproc starts a process with communication channels. Use a pipeline for one-way data, or provide explicit channels or Bash for two-way communication."
+  },
+  "SC3033": {
+    "cause": "function-identifier",
+    "ru": "Для переносимого имени функции используйте буквы ASCII, цифры и подчёркивание, начиная с буквы или подчёркивания. Переименуйте также вызовы.",
+    "en": "Use ASCII letters, digits and underscores for portable function names, starting with a letter or underscore. Update call sites too."
+  },
+  "SC3034": {
+    "cause": "read-file-substitution",
+    "ru": "Сокращение $(<file) зависит от оболочки. Чтобы получить содержимое, вызовите cat с перенаправлением из нужного файла внутри $(…).",
+    "en": "The $(<file) shortcut is shell-specific. To capture contents, run cat with input redirected from the file inside $(…)."
+  },
+  "SC3036": {
+    "cause": "echo-options",
+    "ru": "В dash набор ключей echo ограничен. Для управляющих символов и точного управления переводом строки задайте формат printf.",
+    "en": "dash supports a limited set of echo options. Use a printf format to control escapes and the trailing newline."
+  },
+  "SC3037": {
+    "cause": "echo-options",
+    "ru": "Обработка опций echo меняется между оболочками. Используйте printf и передавайте данные через %s.",
+    "en": "The interpretation of echo options varies across shells. Use printf and pass data through %s."
+  },
+  "SC3038": {
+    "cause": "exec-flags",
+    "ru": "Расширенные опции exec зависят от оболочки. Для простой замены процесса используйте exec с именем программы и её аргументами.",
+    "en": "Extended exec options are shell-specific. For ordinary process replacement, pass the program and arguments directly to exec."
+  },
+  "SC3039": {
+    "cause": "let-command",
+    "ru": "Для целочисленного расчёта в sh используйте присваивание с $((…)). Если код проверяет статус let, явно проверьте числовой результат.",
+    "en": "Use an assignment with $((…)) for integer arithmetic in sh. If the script used the status of let, test the numeric result explicitly."
+  },
+  "SC3040": {
+    "cause": "pipefail",
+    "ru": "POSIX.1-2024 включает pipefail. В старых sh эта опция может прервать скрипт уже на команде set. Проверьте версию оболочки в образе или обработайте статусы этапов раздельно.",
+    "en": "POSIX.1-2024 includes pipefail. Older shells may terminate at the set command. Check the image’s shell version or handle each stage’s status separately."
+  },
+  "SC3041": {
+    "cause": "set-flags",
+    "ru": "Не все ключи set поддерживаются целевой оболочкой. Проверьте назначение флага, например -B включает раскрытие фигурных скобок в Bash. Перенесите зависящий от него код вместе с настройкой.",
+    "en": "Shells support different set flags. For example, Bash uses -B for brace expansion. Port the dependent code together with the setting."
+  },
+  "SC3043": {
+    "cause": "local-variables",
+    "ru": "Ключевое слово local есть в ряде sh, но переносимость зависит от реализации. Изолируйте присваивания в подоболочке, если результат не должен изменять состояние вызывающей оболочки.",
+    "en": "Several sh implementations provide local, but support varies. Isolate assignments in a subshell if changes should not escape the function."
+  },
+  "SC3044": {
+    "cause": "declare-attributes",
+    "ru": "Команда declare задаёт атрибуты Bash. Для объявления обычной строковой переменной в sh достаточно присваивания. Проверьте отдельно, нужны ли атрибуты.",
+    "en": "declare sets Bash variable attributes. A plain string in sh only needs an assignment. Check separately whether any attributes are required."
+  },
+  "SC3046": {
+    "cause": "source-command",
+    "ru": "Для чтения скрипта в текущей оболочке используйте точку и путь. Префикс ./ явно указывает на текущий каталог и исключает поиск по PATH.",
+    "en": "Use the dot utility to read a script in the current shell. An explicit ./ path selects the current directory without a PATH lookup."
+  },
+  "SC3047": {
+    "cause": "err-trap",
+    "ru": "Событие ERR для trap зависит от оболочки. В sh обработайте статус интересующей команды непосредственно после её выполнения.",
+    "en": "The ERR trap is shell-specific. Check the status immediately after the relevant command in sh."
+  },
+  "SC3048": {
+    "cause": "trap-signal-name",
+    "ru": "Для переносимого trap укажите имя сигнала прописными буквами без префикса SIG, например TERM.",
+    "en": "For a portable trap, use the uppercase signal name without SIG, such as TERM."
+  },
+  "SC3049": {
+    "cause": "trap-signal-name",
+    "ru": "Обработку строчных имён сигналов определяет реализация trap. Используйте стандартное имя в верхнем регистре.",
+    "en": "Handling lowercase signal names depends on the trap implementation. Use the standard uppercase name."
+  },
+  "SC3050": {
+    "cause": "printf-quote-format",
+    "ru": "Спецификатор printf %q для представления аргумента как кода оболочки зависит от реализации. Для обычного вывода используйте %s, для передачи аргументов сохраняйте их границы.",
+    "en": "The printf %q conversion for shell-quoted representations is implementation-specific. Use %s for display and preserve argument boundaries when passing data."
+  },
+  "SC3052": {
+    "cause": "arithmetic-base",
+    "ru": "Нотация base#digits зависит от оболочки. Для известного шестнадцатеричного числа используйте 0x, а ввод проверяйте перед преобразованием.",
+    "en": "The base#digits syntax depends on the shell. Use 0x for a known hexadecimal literal and validate input before conversion."
+  },
+  "SC3053": {
+    "cause": "indirect-expansion",
+    "ru": "Косвенная подстановка ${!name} зависит от оболочки. Если допустимые имена известны, сопоставьте их со значениями через case.",
+    "en": "Indirect expansion with ${!name} is shell-specific. When the allowed names are known, select the values explicitly with case."
+  },
+  "SC3054": {
+    "cause": "arrays",
+    "ru": "Обращение к именованному массиву через индекс требует расширения. Для небольшого списка можно передать значения позиционными параметрами.",
+    "en": "Indexing a named array requires an extension. Pass a short list as positional parameters when practical."
+  },
+  "SC3055": {
+    "cause": "arrays",
+    "ru": "Перебор ключей массива через ${!array[@]} требует поддержки массивов. В sh храните ключи явным списком, например в позиционных параметрах.",
+    "en": "Expanding array keys with ${!array[@]} requires array support. Keep keys in an explicit list, such as positional parameters, for sh."
+  },
+  "SC3056": {
+    "cause": "name-prefix-expansion",
+    "ru": "Подстановка ${!prefix*} для поиска имён переменных по префиксу зависит от оболочки. Предпочтите явный список настроек или обработайте нужные переменные окружения отдельно.",
+    "en": "Listing variable names by prefix with ${!prefix*} is shell-specific. Keep an explicit configuration list or process the relevant environment variables separately."
+  },
+  "SC3057": {
+    "cause": "substring-index",
+    "ru": "Срез ${value:offset:length} зависит от оболочки. Для символьных позиций можно использовать cut -c, учитывая локаль и переводы строк.",
+    "en": "Substring expansion with offsets is shell-specific. Use cut -c for character positions while accounting for locale and line boundaries."
+  },
+  "SC3059": {
+    "cause": "case-conversion",
+    "ru": "Подстановка регистра через ^^ и ,, зависит от оболочки. Для текста используйте tr с классами [:lower:] и [:upper:] и учитывайте локаль.",
+    "en": "Case conversion with ^^ or ,, depends on the shell. Use tr with [:lower:] and [:upper:] for text, taking the locale into account."
+  },
+  "SC3060": {
+    "cause": "substring-replacement",
+    "ru": "Форма ${var//old/new} зависит от оболочки. Для известной текстовой замены используйте sed, отдельно учитывая смысл специальных символов шаблона и замены.",
+    "en": "The ${var//old/new} expansion is shell-specific. Use sed for a known textual substitution and account for special characters in the pattern and replacement."
+  },
+  "SC3061": {
+    "cause": "read-variable",
+    "ru": "Некоторые оболочки кладут результат read без имени в REPLY. Укажите имя явно, чтобы следующий шаг прочитал ожидаемую переменную.",
+    "en": "Some shells store a read with no variable in REPLY. Supply an explicit name so the following step reads the intended variable."
+  },
+  "SC3062": {
+    "cause": "test-shell-option",
+    "ru": "Проверка опции оболочки через test -o зависит от реализации. Для однобуквенного флага проверьте его наличие в $- через case.",
+    "en": "Testing a shell option with test -o depends on the implementation. For a single-letter flag, check $- using case."
+  },
+  "SC3064": {
+    "cause": "file-new-since-read",
+    "ru": "Предикат test -N сравнивает момент изменения файла с последним чтением. Для совместимого скрипта храните явную отметку о последней обработке и сравнивайте время с ней.",
+    "en": "The -N file test compares modification and access times. For a portable processing job, track the last processed time explicitly and compare against it."
+  },
+  "SC3065": {
+    "cause": "file-special-mode",
+    "ru": "Проверка sticky bit через test -k доступна не везде. Проверьте бит режима у нужного файла через find -perm.",
+    "en": "The -k test for the sticky bit is not universally supported. Check the intended file’s mode bit with find -perm."
+  },
+  "SC3066": {
+    "cause": "file-ownership-test",
+    "ru": "Предикат -G для проверки группы файла зависит от реализации test. Для поиска по эффективной группе используйте find -group и id -g.",
+    "en": "The -G group ownership test is implementation-specific. To select files for the effective group use find -group with id -g."
+  },
+  "SC3067": {
+    "cause": "file-ownership-test",
+    "ru": "Предикат -O для проверки владельца файла зависит от реализации test. Для поиска по эффективному пользователю используйте find -user и id -u.",
+    "en": "The -O file ownership test is implementation-specific. To select files for the effective user use find -user with id -u."
+  }
+}

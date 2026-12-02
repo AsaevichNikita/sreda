@@ -1,0 +1,18 @@
+[
+  {
+    "id": "shared-scalar-index",
+    "section": "util.smartptr.shared.obs",
+    "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  return owner[0] == 42;\n}",
+    "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  return (*owner) == 42;\n}",
+    "ru": "shared_ptr<T> для одиночного объекта предоставляет разыменование. Если по контракту нужен массив, согласуйте тип владельца и способ выделения памяти.",
+    "en": "Dereference a shared_ptr<T> to a single object. If the contract requires an array, use matching ownership and allocation types."
+  },
+  {
+    "id": "shared-array-arrow",
+    "section": "util.smartptr.shared.obs",
+    "before": "#include <memory>\nstruct Item { int n = 42; };\nbool ok() {\n  auto values = std::make_shared<Item[]>(2);\n  return values->n == 42;\n}",
+    "after": "#include <memory>\nstruct Item { int n = 42; };\nbool ok() {\n  auto values = std::make_shared<Item[]>(2);\n  return values[0].n == 42;\n}",
+    "ru": "Для массива под управлением shared_ptr переносимый способ доступа к полю — выбрать элемент по индексу. Проверьте, что этот индекс входит в границы массива.",
+    "en": "For a shared_ptr to an array, select an element by index before accessing its member. Check that the intended index is within the allocated bounds."
+  }
+]

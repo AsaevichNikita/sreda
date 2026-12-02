@@ -1,0 +1,149 @@
+[
+  {
+    "id": "pod-label",
+    "code": "selector-label",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: blue}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить app = web"
+  },
+  {
+    "id": "missing-label",
+    "code": "selector-label",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {tier: frontend}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {\"app\": \"web\", tier: frontend}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Добавить метку app = web"
+  },
+  {
+    "id": "restart",
+    "code": "restart",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      restartPolicy: OnFailure\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      restartPolicy: Always\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить restartPolicy = Always"
+  },
+  {
+    "id": "deadline",
+    "code": "deadline",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  minReadySeconds: 60\r\n  progressDeadlineSeconds: 60 # прогрев\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  minReadySeconds: 60\r\n  progressDeadlineSeconds: 61 # прогрев\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить progressDeadlineSeconds = 61"
+  },
+  {
+    "id": "strategy",
+    "code": "strategy",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    type: Recreate\r\n    rollingUpdate: {maxSurge: 2}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    type: RollingUpdate\r\n    rollingUpdate: {maxSurge: 2}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить type = RollingUpdate"
+  },
+  {
+    "id": "extra-pod",
+    "code": "zero-budget",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    rollingUpdate: {maxSurge: \"0%\", maxUnavailable: 0}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить maxSurge = 1"
+  },
+  {
+    "id": "unavailable-pod",
+    "code": "zero-budget",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    rollingUpdate: {maxSurge: \"0%\", maxUnavailable: 0}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    rollingUpdate: {maxSurge: \"0%\", maxUnavailable: 1}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить maxUnavailable = 1"
+  },
+  {
+    "id": "percent",
+    "code": "unavailable-percent",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    rollingUpdate: {maxSurge: 125%, maxUnavailable: '125%'}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  strategy:\r\n    rollingUpdate: {maxSurge: 125%, maxUnavailable: '100%'}\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n",
+    "choice": "Установить maxUnavailable = 100%"
+  },
+  {
+    "id": "livenessProbe",
+    "code": "probe-success",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          livenessProbe:\r\n            httpGet: {port: 80}\r\n            successThreshold: 3\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          livenessProbe:\r\n            httpGet: {port: 80}\r\n            successThreshold: 1\r\n",
+    "choice": "Установить successThreshold = 1"
+  },
+  {
+    "id": "startupProbe",
+    "code": "probe-success",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          startupProbe:\r\n            httpGet: {port: 80}\r\n            successThreshold: 3\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          startupProbe:\r\n            httpGet: {port: 80}\r\n            successThreshold: 1\r\n",
+    "choice": "Установить successThreshold = 1"
+  },
+  {
+    "id": "readiness",
+    "code": "readiness-grace",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          readinessProbe:\r\n            httpGet: {port: 80}\r\n            successThreshold: 3\r\n            terminationGracePeriodSeconds: 6 # заметка\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          readinessProbe:\r\n            httpGet: {port: 80}\r\n            successThreshold: 3\r\n            # заметка\r\n",
+    "choice": "Удалить поле terminationGracePeriodSeconds"
+  },
+  {
+    "id": "mount",
+    "code": "mount-propagation",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      volumes:\r\n        - name: data\r\n          emptyDir: {}\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          volumeMounts:\r\n            - name: data\r\n              mountPath: /data\r\n              mountPropagation: Bidirectional\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: apps/v1\r\nkind: Deployment\r\nmetadata: {name: web}\r\nspec:\r\n  selector:\r\n    matchLabels: {app: web}\r\n  template:\r\n    metadata:\r\n      labels: {app: web}\r\n    spec:\r\n      volumes:\r\n        - name: data\r\n          emptyDir: {}\r\n      containers:\r\n        - name: app\r\n          image: nginx\r\n          volumeMounts:\r\n            - name: data\r\n              mountPath: /data\r\n              mountPropagation: HostToContainer\r\n",
+    "choice": "Установить mountPropagation = HostToContainer"
+  },
+  {
+    "id": "internal-service",
+    "code": "cluster-nodeport",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - port: 80\r\n      nodePort: 31234\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - port: 80\r\n",
+    "choice": "Удалить поле nodePort"
+  },
+  {
+    "id": "allocation",
+    "code": "allocate-nodeports",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  type: NodePort\r\n  allocateLoadBalancerNodePorts: false\r\n  ports:\r\n    - port: 80\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  type: NodePort\r\n  ports:\r\n    - port: 80\r\n",
+    "choice": "Удалить поле allocateLoadBalancerNodePorts"
+  },
+  {
+    "id": "affinity",
+    "code": "affinity-mode",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: None\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 30}\r\n  ports:\r\n    - port: 80\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: ClientIP\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 30}\r\n  ports:\r\n    - port: 80\r\n",
+    "choice": "Установить sessionAffinity = ClientIP"
+  },
+  {
+    "id": "implicit-affinity",
+    "code": "affinity-mode",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 30}\r\n  ports:\r\n    - port: 80\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: ClientIP\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 30}\r\n  ports:\r\n    - port: 80\r\n",
+    "choice": "Установить sessionAffinity = ClientIP"
+  },
+  {
+    "id": "timeout-0",
+    "code": "affinity-timeout",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: ClientIP\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 0}\r\n  ports:\r\n    - port: 80\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: ClientIP\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 1}\r\n  ports:\r\n    - port: 80\r\n",
+    "choice": "Установить timeoutSeconds = 1"
+  },
+  {
+    "id": "timeout-86401",
+    "code": "affinity-timeout",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: ClientIP\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 86401}\r\n  ports:\r\n    - port: 80\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  sessionAffinity: ClientIP\r\n  sessionAffinityConfig:\r\n    clientIP: {timeoutSeconds: 86400}\r\n  ports:\r\n    - port: 80\r\n",
+    "choice": "Установить timeoutSeconds = 86400"
+  },
+  {
+    "id": "flow-nodeport-first",
+    "code": "cluster-nodeport",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - {nodePort: 31234, port: 80}\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - {port: 80}\r\n",
+    "choice": "Удалить поле nodePort"
+  },
+  {
+    "id": "flow-nodeport-last",
+    "code": "cluster-nodeport",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - {port: 80, nodePort: 31234}\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - {port: 80}\r\n",
+    "choice": "Удалить поле nodePort"
+  },
+  {
+    "id": "inline-sequence-key",
+    "code": "cluster-nodeport",
+    "before": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    - 'nodePort': 31234 # port on nodes\r\n      port: 80\r\n",
+    "after": "apiVersion: v1\r\nkind: ConfigMap\r\nmetadata: {name: settings}\r\ndata: {note: \"🚀 проверка\"}\r\n---\r\napiVersion: v1\r\nkind: Service\r\nmetadata: {name: web}\r\nspec:\r\n  ports:\r\n    -  # port on nodes\r\n      port: 80\r\n",
+    "choice": "Удалить поле nodePort"
+  }
+]

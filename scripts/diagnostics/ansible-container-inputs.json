@@ -1,0 +1,13 @@
+[
+  "src/main/ansible-arguments.ts",
+  "src/main/ansible-container.ts",
+  "src/shared/ansible.ts",
+  "src/shared/ansible-container.ts",
+  "src/shared/ansible-container-cases.json",
+  "scripts/diagnostics/ansible-container-spec.py",
+  "scripts/diagnostics/ansible-platform-specs.py",
+  "scripts/diagnostics/ansible-platform-sources.py",
+  "scripts/diagnostics/check-ansible-container.py",
+  "scripts/diagnostics/ansible-container-inputs.json",
+  "tests/e2e/ansible-container.spec.ts"
+]

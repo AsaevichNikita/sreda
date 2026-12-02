@@ -1,0 +1,143 @@
+import {isMap,parseAllDocuments} from "yaml";
+
+function monitoringProfile(content:string) {
+  if(!content.includes("monitoring.coreos.com/v1") || !/PrometheusRule|ServiceMonitor|PodMonitor/.test(content))return;
+  const types=parseAllDocuments(content,{logLevel:"silent"}).filter(doc=>isMap(doc.contents) &&
+    doc.get("apiVersion")==="monitoring.coreos.com/v1").map(doc=>doc.get("kind"));
+  if(types.includes("ServiceMonitor") || types.includes("PodMonitor"))return "prometheus-monitors";
+  if(types.includes("PrometheusRule"))return "prometheus-operator";
+}
+
+export function infrastructureProfile(
+  file: string,
+  content = "",
+): string | undefined {
+  const normalized = file.replaceAll("\\", "/").toLowerCase(),
+    name = normalized.split("/").at(-1)!;
+  if (/^[._]clang-format$/.test(name)) return "clang-format";
+  if (
+    /^(dockerfile|containerfile)(\.|$)/.test(name) ||
+    /\.(dockerfile|containerfile)$/.test(name)
+  )
+    return "dockerfile";
+  if (/\.(sh|bash)$/.test(name) || /^\.?bash(rc|_profile)$/.test(name))
+    return "bash";
+  if (
+    /^jenkinsfile(?:\.|$)/.test(name) ||
+    (name.endsWith(".groovy") && /\bpipeline\s*\{/.test(content))
+  )
+    return "jenkins";
+  if (
+    name.endsWith(".conf") &&
+    (/logstash|pipeline/.test(normalized) ||
+      /\b(input|filter|output)\s*\{/.test(content))
+  )
+    return "logstash";
+  if (!/\.ya?ml$/.test(name) && name.includes(".")) return undefined;
+  const monitoring=monitoringProfile(content);
+  if (monitoring) return monitoring;
+  if (/\/\.github\/workflows\//.test("/"+normalized) || (/^jobs:\s*/m.test(content) && /^['"]?on['"]?:/m.test(content))) return "github-workflow";
+  if (/^\.gitlab-ci/.test(name) || /^stages:\s*(?:\n|\[)/m.test(content))
+    return "gitlab-ci";
+  if (name === "chart.yaml") return "chart";
+  const apiGroup=/^apiVersion:\s*['"]?([^'"\s#]+)/m.exec(content)?.[1];
+  if (apiGroup?.startsWith("kustomize.config.k8s.io/") ||
+      /^kustomization(?:\.ya?ml)?$/.test(name) && !apiGroup?.includes("toolkit.fluxcd.io/")) return "kustomize";
+  if (/^helmfile/.test(name)) return "helmfile";
+  if (
+    /^(?:docker-)?compose(?:[.-].*)?\.ya?ml$/.test(name) ||
+    (!/^(?:spring|apiVersion|kind):/m.test(content) && /^services:[ \t]*(?:#.*)?\r?\n[ \t]+[\w.-]+:[ \t]*(?:#.*)?(?:\r?\n|\{)/m.test(content))
+  )
+    return "compose";
+  if (/^apiVersion:\s*['"]?argoproj\.io\//m.test(content)) {
+    if (/^kind:\s*['"]?ApplicationSet\b/m.test(content))
+      return "argocd-applicationset";
+    if (/^kind:\s*['"]?AppProject\b/m.test(content)) return "argocd-project";
+    return "argocd-application";
+  }
+  if (/^apiVersion:\s*['"]?[a-z]/m.test(content) && /^kind:\s*/m.test(content))
+    return "kubernetes";
+  if (/alertmanager/.test(name) || /^route:\s*$/m.test(content))
+    return "alertmanager";
+  if (/^loki(?:[.-](?:local(?:-config)?|config))?\.ya?ml$/.test(name) ||
+      /^['"]?schema_config['"]?:/m.test(content) &&
+        /^['"]?(?:auth_enabled|limits_config|storage_config|ingester|common)['"]?:/m.test(content))
+    return "loki";
+  if (/^tests:\s*/m.test(content) && (/^(?:rule_files|evaluation_interval|group_eval_order|fuzzy_compare):/m.test(content) ||
+      /^\s+(?:-\s*)?(?:input_series|promql_expr_test|alert_rule_test):/m.test(content))) return "prometheus-tests";
+  if (/^groups:\s*/m.test(content) && !/^apiVersion:/m.test(content) &&
+      (/\b(?:alert|record):/.test(content) || /^\s*-\s+expr:/m.test(content) || /\.rules\.ya?ml$/.test(name)))
+    return "prometheus-rules";
+  if (/^(?:scrape_configs|scrape_config_files|remote_write|remote_read):/m.test(content) || /^prometheus\.ya?ml$/.test(name))
+    return "prometheus";
+  if (
+    /^datasources:/m.test(content) ||
+    /grafana.*\/datasources\//.test(normalized)
+  )
+    return "grafana-datasources";
+  if (
+    /^providers:/m.test(content) ||
+    /grafana.*\/dashboards\//.test(normalized)
+  )
+    return "grafana-dashboards";
+  if (
+    /^elasticsearch\.ya?ml$/.test(name) ||
+    /^(cluster.name|discovery.type):/m.test(content)
+  )
+    return "elasticsearch";
+  if (/^kibana\.ya?ml$/.test(name) || /^elasticsearch.hosts:/m.test(content))
+    return "kibana";
+  if (/^logstash\.ya?ml$/.test(name)) return "logstash-settings";
+  if (/^pipelines\.ya?ml$/.test(name)) return "logstash-pipelines";
+  if (/\/(tasks|handlers)\//.test(normalized)) return "ansible-tasks";
+  if (/^\s*-\s/m.test(content) &&
+      /^\s*(?:-\s+)?(?:ansible\.(?:builtin|posix|windows)|community\.(?:general|docker)|kubernetes\.core)\.[a-z_][a-z0-9_]*\s*:/mi.test(content) &&
+      !/^\s*(?:-\s+)?hosts\s*:/m.test(content)) return "ansible-tasks";
+  if (
+    /\/(playbooks|ansible)\//.test(normalized) ||
+    /^\s*-?\s*hosts:/m.test(content) ||
+    /^(playbook|site)\.ya?ml$/.test(name)
+  )
+    return "ansible-playbook";
+  if (
+    /\/(k8s|kubernetes|manifests)\//.test(normalized) ||
+    /^(deployment|service|ingress|configmap|secret|namespace|statefulset|daemonset|job|cronjob)\.ya?ml$/.test(
+      name,
+    )
+  )
+    return "kubernetes";
+  return undefined;
+}
+export const infrastructureNames: Record<string, string> = {
+  "clang-format": "clang-format",
+  kubernetes: "Kubernetes",
+  kustomize: "Kustomize",
+  compose: "Docker Compose",
+  dockerfile: "Dockerfile",
+  helm: "Helm",
+  chart: "Helm Chart",
+  helmfile: "Helmfile",
+  "ansible-playbook": "Ansible",
+  "ansible-tasks": "Ansible Tasks",
+  "github-workflow": "GitHub Actions",
+  "gitlab-ci": "GitLab CI",
+  jenkins: "Jenkins Pipeline",
+  prometheus: "Prometheus",
+  "prometheus-operator": "PrometheusRule",
+  "prometheus-monitors": "Prometheus Operator",
+  "prometheus-rules": "Prometheus Rules",
+  "prometheus-tests": "Prometheus Rule Tests",
+  alertmanager: "Alertmanager",
+  "grafana-datasources": "Grafana Data Sources",
+  "grafana-dashboards": "Grafana Dashboards",
+  loki: "Grafana Loki",
+  elasticsearch: "Elasticsearch",
+  kibana: "Kibana",
+  logstash: "Logstash",
+  "logstash-settings": "Logstash",
+  "logstash-pipelines": "Logstash Pipelines",
+  "argocd-application": "Argo CD",
+  "argocd-project": "Argo CD Project",
+  "argocd-applicationset": "Argo CD ApplicationSet",
+  bash: "Bash",
+};

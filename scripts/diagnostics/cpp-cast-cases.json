@@ -1,0 +1,150 @@
+{
+  "dynamic-value-target": {
+    "check": "ok()",
+    "action": "Check the dynamic type with a pointer"
+  },
+  "dynamic-needs-address": {
+    "check": "ok()",
+    "action": "Pass the object's address"
+  },
+  "dynamic-nonpolymorphic": {
+    "check": "ok()"
+  },
+  "dynamic-source-integer": {
+    "check": "ok()"
+  },
+  "dynamic-destination-scalar": {
+    "check": "ok()"
+  },
+  "dynamic-incomplete-destination": {
+    "check": "ok()"
+  },
+  "dynamic-incomplete-source": {
+    "check": "ok()"
+  },
+  "dynamic-keep-const": {
+    "check": "ok()",
+    "action": "Preserve const in the cast"
+  },
+  "dynamic-keep-volatile": {
+    "check": "ok()",
+    "action": "Preserve volatile in the cast"
+  },
+  "dynamic-keep-reference": {
+    "check": "ok()",
+    "action": "Preserve const in the cast"
+  },
+  "static-virtual-base": {
+    "check": "ok()"
+  },
+  "static-ambiguous-base": {
+    "check": "ok()"
+  },
+  "static-down-ambiguous": {
+    "check": "ok()"
+  },
+  "static-unrelated-class": {
+    "check": "ok()"
+  },
+  "static-int-pointer": {
+    "check": "ok()",
+    "action": "Take the variable's address"
+  },
+  "static-pointer-int": {
+    "check": "ok()",
+    "action": "Read the pointed-to value"
+  },
+  "static-remove-const": {
+    "check": "ok()",
+    "action": "Preserve const in the cast"
+  },
+  "const-numeric": {
+    "check": "ok()",
+    "action": "Convert the numeric value with static_cast"
+  },
+  "const-unrelated-pointer": {
+    "check": "ok()"
+  },
+  "const-function": {
+    "check": "ok()"
+  },
+  "reinterpret-numeric": {
+    "check": "ok()",
+    "action": "Convert the numeric value with static_cast"
+  },
+  "reinterpret-const-bytes": {
+    "check": "ok()",
+    "action": "Preserve const in the cast"
+  },
+  "reinterpret-small-integer": {
+    "check": "ok()",
+    "action": "Use an integer type that can hold a pointer"
+  },
+  "reinterpret-prvalue-reference": {
+    "check": "ok()"
+  },
+  "bitfield-reference": {
+    "check": "ok()"
+  },
+  "static-overload": {
+    "check": "ok()"
+  },
+  "reinterpret-overload": {
+    "check": "ok()",
+    "action": "Select the overload with static_cast"
+  },
+  "typeid-incomplete": {
+    "check": "ok()"
+  },
+  "const-drop-level": {
+    "check": "ok()"
+  },
+  "cast-incomplete-value": {
+    "check": "ok()"
+  },
+  "rvalue-reference-to-lvalue": {
+    "check": "ok()"
+  },
+  "static-member-to-pointer": {
+    "check": "ok()"
+  },
+  "member-pointer-virtual": {
+    "check": "ok()"
+  },
+  "member-pointer-ambiguous": {
+    "check": "ok()"
+  },
+  "member-arrow-on-object": {
+    "check": "ok()",
+    "action": "change '->*' to '.*'"
+  },
+  "member-dot-on-pointer": {
+    "check": "ok()",
+    "action": "Apply the member pointer through the object pointer"
+  },
+  "member-wrong-owner": {
+    "check": "ok()"
+  },
+  "member-ordinary-offset": {
+    "check": "ok()"
+  },
+  "member-const-method": {
+    "check": "ok()"
+  },
+  "member-uncalled-function": {
+    "check": "ok()",
+    "action": "insert '()'"
+  },
+  "typeid-qualified-function": {
+    "check": "ok()"
+  },
+  "bitcast-size": {
+    "check": "ok()"
+  },
+  "bitcast-nontrivial": {
+    "check": "ok()"
+  },
+  "static-inaccessible-base": {
+    "check": "ok()"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "negative-array": {
+    "check": "sizeof(a)/sizeof(a[0])==2",
+    "action": "Use the positive array bound"
+  },
+  "float-array": {
+    "check": "sizeof(a)/sizeof(a[0])==2",
+    "action": "Use the integer part as the array bound"
+  },
+  "array-functions": {
+    "check": "a[0]==0"
+  },
+  "array-of-void": {
+    "check": "sizeof(a)==2"
+  },
+  "missing-inner-bound": {
+    "check": "sizeof(a[0])/sizeof(a[0][0])==3"
+  },
+  "incomplete-element": {
+    "check": "a[2].x==0"
+  },
+  "return-array": {
+    "check": "sizeof(*make())==3*sizeof(int)"
+  },
+  "assign-array": {
+    "check": "(f(),1)"
+  },
+  "incomplete-sizeof": {
+    "check": "len==3*sizeof(int)"
+  },
+  "initializer-overflow": {
+    "check": "a[0]==1 && a[1]==2",
+    "action": "Infer the array bound from the initializer"
+  },
+  "unspecified-array": {
+    "check": "f()==1"
+  },
+  "noninteger-index": {
+    "check": "f()==3",
+    "action": "Use the integer part as the array index"
+  },
+  "index-on-scalar": {
+    "check": "f()==2"
+  },
+  "bitfield-negative": {
+    "check": "V{1}.flag==1",
+    "action": "Use the positive bit-field width"
+  },
+  "bitfield-zero": {
+    "check": "V{1}.flag==1",
+    "action": "Give the named bit-field one bit"
+  },
+  "bitfield-float": {
+    "check": "V{1}.flag==1",
+    "action": "Store the bit-field as unsigned int"
+  },
+  "bitfield-address": {
+    "check": "(f((struct V){1}),1)",
+    "cppCheck": "(f(V{1}),1)"
+  },
+  "bitfield-sizeof": {
+    "check": "(f((struct V){1}),1)",
+    "cppCheck": "(f(V{1}),1)"
+  },
+  "array-negative-designator": {
+    "check": "a[0]==3",
+    "action": "Initialize element zero"
+  },
+  "array-outside-designator": {
+    "check": "sizeof(a)/sizeof(a[0])==4 && a[3]==7",
+    "action": "Extend the array to include this index"
+  },
+  "struct-unknown-designator": {
+    "check": "v.size==2",
+    "action": "change 'siz' to 'size'"
+  },
+  "struct-array-designator": {
+    "check": "v.size==2"
+  },
+  "array-field-designator": {
+    "check": "a[1]==2"
+  },
+  "array-of-reference": {
+    "check": "a[0]==nullptr"
+  },
+  "array-of-abstract": {
+    "check": "a[0]==nullptr"
+  },
+  "bitfield-reference": {
+    "check": "f(V{2})==2"
+  },
+  "array-copy-init": {
+    "check": "b[2]==a[2]"
+  },
+  "array-delete-stack": {
+    "check": "(f(),1)"
+  }
+}

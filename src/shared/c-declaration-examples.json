@@ -1,0 +1,261 @@
+{
+  "-Wunreachable-code-generic-assoc": [
+    {
+      "id": "generic-array-decay",
+      "before": "int check(void) {\n  int values[2] = {20,22};\n  return _Generic(values, int[2]: values[0] + values[1], default: 0) == 42;\n}",
+      "ru": "В управляющем выражении Clang преобразует массив в указатель на первый элемент. Для выбора обработчика массива по типу элемента укажите ветвь int *. Если важна длина массива, сравнивайте тип его адреса.",
+      "en": "Clang converts the controlling array to a pointer to its first element. Use an int * association to dispatch on its element type. To distinguish array lengths, match a pointer to the array instead.",
+      "after": "int check(void) {\n  int values[2] = {20,22};\n  return _Generic(values, int *: values[0] + values[1], default: 0) == 42;\n}",
+      "messagePattern": "is of array type",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/issues/c11c17/issue0481.html"
+    },
+    {
+      "id": "generic-top-level-const",
+      "before": "int check(void) {\n  const int count = 42;\n  return _Generic(count, const int: count, default: 0) == 42;\n}",
+      "ru": "При выборе ветви _Generic верхнеуровневый const у управляющего значения снимается. Для проверки квалификации самого объекта можно передать его адрес и сопоставить const int *.",
+      "en": "The controlling value loses its top-level const qualification during generic selection. To distinguish a const object, pass its address and match const int *.",
+      "after": "int check(void) {\n  const int count = 42;\n  return _Generic(count, int: count, default: 0) == 42;\n}",
+      "messagePattern": "because it is qualified",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/issues/c11c17/issue0481.html"
+    }
+  ],
+  "generic_sel_no_match": [
+    {
+      "id": "generic-missing-type",
+      "before": "int check(void) {\n  double value = 2.5;\n  return _Generic(value, int: 0) == 42;\n}",
+      "after": "int check(void) {\n  double value = 2.5;\n  return _Generic(value, int: 0, double: 42) == 42;\n}",
+      "ru": "Тип управляющего выражения отсутствует среди ветвей _Generic. Добавьте ветвь для этого типа или задайте подходящий результат по умолчанию.",
+      "en": "The controlling expression matches none of the _Generic associations. Add its type or provide a suitable default result.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    }
+  ],
+  "duplicate_default_assoc": [
+    {
+      "id": "generic-second-default",
+      "before": "int check(void) {\n  return _Generic(3L, int: 0, default: 42, default: 1) == 42;\n}",
+      "after": "int check(void) {\n  return _Generic(3L, int: 0, default: 42) == 42;\n}",
+      "ru": "В одной конструкции _Generic может быть только одна ветвь default. Сравните результаты двух ветвей и оставьте нужную.",
+      "en": "A _Generic selection permits one default association. Compare the two results and keep the intended fallback.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    }
+  ],
+  "assoc_compatible_types": [
+    {
+      "id": "generic-alias-duplicate",
+      "before": "typedef int Count;\nint check(void) {\n  Count n = 2;\n  return _Generic(n, int: 42, Count: 1) == 42;\n}",
+      "after": "typedef int Count;\nint check(void) {\n  Count n = 2;\n  return _Generic(n, int: 42) == 42;\n}",
+      "ru": "typedef задаёт другое имя того же типа. В _Generic оставьте одну ветвь для совместимых типов.",
+      "en": "A typedef introduces another name for the same type. Keep one _Generic association for compatible types.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    }
+  ],
+  "-Wc2y-extensions": [
+    {
+      "id": "generic-void",
+      "before": "int check(void) {\n  void *p = 0;\n  return _Generic(p, void: 42, default: 0) == 42;\n}",
+      "after": "int check(void) {\n  void *p = 0;\n  return _Generic(p, void *: 42, default: 0) == 42;\n}",
+      "ru": "Для ветви _Generic требуется полный объектный тип. Чтобы распознать указатель общего назначения, укажите void *.",
+      "en": "A _Generic association needs a complete object type. Use void * to match a generic object pointer.",
+      "messagePattern": "^incomplete type 'void' in a '_Generic' association",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    },
+    {
+      "id": "generic-incomplete",
+      "before": "struct Packet;\nint check(void) {\n  struct Packet *p = 0;\n  return _Generic(p, struct Packet: 42, default: 0) == 42;\n}",
+      "after": "struct Packet;\nint check(void) {\n  struct Packet *p = 0;\n  return _Generic(p, struct Packet *: 42, default: 0) == 42;\n}",
+      "ru": "Предварительное объявление структуры даёт неполный тип. Для управляющего указателя используйте в ветви указатель на эту структуру.",
+      "en": "A forward-declared structure is incomplete. When the controlling expression is a pointer, match a pointer to that structure.",
+      "messagePattern": "^incomplete type '(?:struct|union|enum) ",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    }
+  ],
+  "assoc_type_nonobject": [
+    {
+      "id": "generic-function",
+      "before": "int answer(void) { return 42; }\nint check(void) {\n  return _Generic(answer, int(void): answer(), default: 0) == 42;\n}",
+      "after": "int answer(void) { return 42; }\nint check(void) {\n  return _Generic(answer, int (*)(void): answer(), default: 0) == 42;\n}",
+      "ru": "Функция в управляющем выражении преобразуется в указатель. В типе ветви укажите сигнатуру указателя на функцию.",
+      "en": "A function designator in the controlling expression converts to a pointer. Use a function pointer signature for the association.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    }
+  ],
+  "assoc_type_variably_modified": [
+    {
+      "id": "generic-vla",
+      "before": "int check(void) {\n  int n = 2; int a[n];\n  return _Generic(a, int[n]: 42, default: 0) == 42;\n}",
+      "after": "int check(void) {\n  int n = 2; int a[n];\n  return _Generic(a, int *: 42, default: 0) == 42;\n}",
+      "ru": "Ветвь _Generic не может обозначать тип переменного размера. Здесь массив в управляющем выражении преобразуется в указатель на элемент.",
+      "en": "A generic association cannot have variably modified type. Here the controlling array converts to a pointer to its element.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=97"
+    }
+  ],
+  "alignment_not_power_of_two": [
+    {
+      "id": "align-non-power",
+      "before": "#include <stdint.h>\nint check(void) {\n  _Alignas(3) int n = 42;\n  return (uintptr_t)&n % _Alignof(int) == 0 && n == 42;\n}",
+      "after": "#include <stdint.h>\nint check(void) {\n  _Alignas(int) int n = 42;\n  return (uintptr_t)&n % _Alignof(int) == 0 && n == 42;\n}",
+      "ru": "Число в _Alignas должно задавать поддерживаемое выравнивание. Если достаточно выравнивания объявляемого типа, передайте этот тип в _Alignas.",
+      "en": "The numeric alignment must be supported by the implementation. If the declared type's own alignment suffices, supply that type to _Alignas.",
+      "linePattern": "\\b(?:_Alignas|alignas)\\s*\\(",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    }
+  ],
+  "alignas_underaligned": [
+    {
+      "id": "align-weaker",
+      "before": "#include <stdint.h>\nint check(void) {\n  _Alignas(1) int n = 42;\n  return (uintptr_t)&n % _Alignof(int) == 0 && n == 42;\n}",
+      "after": "#include <stdint.h>\nint check(void) {\n  _Alignas(int) int n = 42;\n  return (uintptr_t)&n % _Alignof(int) == 0 && n == 42;\n}",
+      "ru": "Запрошенное выравнивание слабее естественного выравнивания объекта. Используйте его тип или выберите поддерживаемое более строгое выравнивание.",
+      "en": "The requested alignment is weaker than the object's natural alignment. Use the declared type or choose a supported stricter alignment.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    }
+  ],
+  "aligned_attribute_argument_not_int": [
+    {
+      "id": "align-runtime",
+      "before": "#include <stdint.h>\nint check(void) {\n  int alignment = 4;\n  _Alignas(alignment) int n = 42;\n  return (uintptr_t)&n % _Alignof(int) == 0 && n == 42 && alignment == 4;\n}",
+      "after": "#include <stdint.h>\nint check(void) {\n  int alignment = 4;\n  _Alignas(int) int n = 42;\n  return (uintptr_t)&n % _Alignof(int) == 0 && n == 42 && alignment == 4;\n}",
+      "ru": "_Alignas требует тип или целочисленное константное выражение. Обычная локальная переменная вычисляется во время исполнения.",
+      "en": "_Alignas requires a type or an integer constant expression. An ordinary local variable is a runtime value.",
+      "linePattern": "\\b(?:_Alignas|alignas)\\s*\\(",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    }
+  ],
+  "attribute_wrong_decl_type": [
+    {
+      "id": "align-typedef",
+      "before": "_Alignas(16) typedef int Count;\nint check(void) {\n  Count n = 42;\n  return n == 42;\n}",
+      "after": "typedef int Count;\nint check(void) {\n  Count n = 42;\n  return n == 42;\n}",
+      "ru": "Выравнивание в C задаётся у объекта или подходящего поля. Если оно важно, перенесите _Alignas с typedef на объявления нужных объектов.",
+      "en": "C alignment is specified on an object or eligible member. If the requested alignment matters, place _Alignas on the relevant object declarations.",
+      "linePattern": "\\btypedef\\b",
+      "messagePattern": "^'(?:_Alignas|alignas)' attribute only applies to variables and fields",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    },
+    {
+      "id": "align-function",
+      "before": "_Alignas(16) int answer(void) { return 42; }\nint check(void) {\n  return answer() == 42;\n}",
+      "after": "int answer(void) { return 42; }\nint check(void) {\n  return answer() == 42;\n}",
+      "ru": "_Alignas в C применяется к данным. Уберите спецификатор из объявления функции.",
+      "en": "C's _Alignas specifier is for data. Remove it from the function declaration.",
+      "linePattern": "\\)\\s*[\\w\\s*]+\\([^;]*\\)",
+      "messagePattern": "^'(?:_Alignas|alignas)' attribute only applies to variables and fields",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    }
+  ],
+  "alignas_attribute_wrong_decl_type": [
+    {
+      "id": "align-parameter",
+      "before": "int read(_Alignas(16) int n) { return n; }\nint check(void) {\n  return read(42) == 42;\n}",
+      "after": "int read(int n) { return n; }\nint check(void) {\n  return read(42) == 42;\n}",
+      "ru": "Параметр функции не может иметь спецификатор _Alignas. Задайте выравнивание локальному объекту, если алгоритму нужно отдельное хранилище.",
+      "en": "A function parameter cannot carry _Alignas. Use an aligned local object if the algorithm requires suitably aligned storage.",
+      "messagePattern": "cannot be applied to a function parameter",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    },
+    {
+      "id": "align-bitfield",
+      "before": "struct Bits { _Alignas(4) unsigned n : 6; };\nint check(void) {\n  struct Bits bits = {42};\n  return bits.n == 42;\n}",
+      "after": "struct Bits { unsigned n : 6; };\nint check(void) {\n  struct Bits bits = {42};\n  return bits.n == 42;\n}",
+      "ru": "Отдельное битовое поле нельзя выровнять через _Alignas. При необходимости задайте выравнивание всему объекту структуры.",
+      "en": "An individual bit-field cannot be aligned with _Alignas. Align the enclosing structure object if needed.",
+      "messagePattern": "cannot be applied to a bit-field",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    },
+    {
+      "id": "align-register",
+      "before": "int check(void) {\n  _Alignas(16) register int n = 42;\n  return n == 42;\n}",
+      "after": "int check(void) {\n  _Alignas(16) int n = 42;\n  return n == 42;\n}",
+      "ru": "Спецификаторы register и _Alignas несовместимы в одном объявлении. Если важно выравнивание, уберите register и сохраните _Alignas.",
+      "en": "register and _Alignas cannot appear on the same declaration. Remove register to keep the explicit alignment.",
+      "messagePattern": "cannot be applied to a variable with 'register' storage class",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=145"
+    }
+  ],
+  "alignas_missing_on_definition": [
+    {
+      "id": "align-definition",
+      "before": "#include <stdint.h>\n_Alignas(16) extern int value;\nint value = 42;\nint check(void) {\n  return (uintptr_t)&value % 16 == 0 && value == 42;\n}",
+      "after": "#include <stdint.h>\n_Alignas(16) extern int value;\n_Alignas(16) int value = 42;\nint check(void) {\n  return (uintptr_t)&value % 16 == 0 && value == 42;\n}",
+      "ru": "Предыдущее объявление объекта задало явное выравнивание. Определение должно повторить эквивалентное требование.",
+      "en": "An earlier declaration set an explicit alignment for this object. Repeat an equivalent requirement on its definition.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=146"
+    }
+  ],
+  "alignas_mismatch": [
+    {
+      "id": "align-inconsistent",
+      "before": "#include <stdint.h>\n_Alignas(16) extern int value;\n_Alignas(8) int value = 42;\nint check(void) {\n  return (uintptr_t)&value % 16 == 0 && value == 42;\n}",
+      "after": "#include <stdint.h>\n_Alignas(16) extern int value;\n_Alignas(16) int value = 42;\nint check(void) {\n  return (uintptr_t)&value % 16 == 0 && value == 42;\n}",
+      "ru": "Два объявления одного объекта задают разное выравнивание. Сверьте их с определением и используйте согласованное значение.",
+      "en": "Two declarations of the same object specify different alignments. Reconcile both declarations with the definition.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=146"
+    }
+  ],
+  "atomic_specifier_bad_type": [
+    {
+      "id": "atomic-array",
+      "before": "int check(void) {\n  _Atomic(int[2]) values;\n  values[0] = 42;\n  return values[0] == 42;\n}",
+      "after": "int check(void) {\n  _Atomic(int) values[2];\n  values[0] = 42;\n  return values[0] == 42;\n}",
+      "ru": "Для независимого атомарного доступа к элементам объявите массив атомарных элементов. Если нужна единая операция над группой, продумайте отдельное представление.",
+      "en": "To access each element atomically, declare an array of atomic elements. A single atomic update of a group requires a different representation.",
+      "messagePattern": "applied to array type",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=139"
+    },
+    {
+      "id": "atomic-function",
+      "before": "int answer(void) { return 42; }\nint check(void) {\n  _Atomic(int(void)) callback = answer;\n  return callback() == 42;\n}",
+      "after": "int answer(void) { return 42; }\nint check(void) {\n  _Atomic(int (*)(void)) callback = answer;\n  return callback() == 42;\n}",
+      "ru": "Атомарная переменная может хранить указатель на функцию. Поместите внутрь _Atomic тип указателя с нужной сигнатурой.",
+      "en": "An atomic object can store a function pointer. Put the pointer type with its function signature inside _Atomic.",
+      "messagePattern": "applied to function type",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=139"
+    },
+    {
+      "id": "atomic-already-atomic",
+      "before": "typedef _Atomic(int) Counter;\nint check(void) {\n  _Atomic(Counter) n = 42;\n  return n == 42;\n}",
+      "after": "typedef _Atomic(int) Counter;\nint check(void) {\n  Counter n = 42;\n  return n == 42;\n}",
+      "ru": "Псевдоним уже обозначает атомарный тип. Используйте его напрямую, сохранив атомарность доступа.",
+      "en": "The typedef already denotes an atomic type. Use that type directly to retain atomic access.",
+      "messagePattern": "applied to atomic type",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=139"
+    },
+    {
+      "id": "atomic-inner-const",
+      "before": "int check(void) {\n  _Atomic(const int) n = 42;\n  return n == 42;\n}",
+      "after": "int check(void) {\n  const _Atomic(int) n = 42;\n  return n == 42;\n}",
+      "ru": "Аргумент _Atomic(тип) должен быть неквалифицированным. Примените const к получившемуся атомарному объекту.",
+      "en": "The operand of the _Atomic type specifier must be unqualified. Put const on the resulting atomic object.",
+      "messagePattern": "applied to qualified type 'const\\b",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=139"
+    },
+    {
+      "id": "atomic-inner-volatile",
+      "before": "int check(void) {\n  _Atomic(volatile int) n = 42;\n  return n == 42;\n}",
+      "after": "int check(void) {\n  volatile _Atomic(int) n = 42;\n  return n == 42;\n}",
+      "ru": "Чтобы объявить volatile-атомарный объект, перенесите volatile перед _Atomic и оставьте внутри базовый тип.",
+      "en": "Move volatile before _Atomic to declare a volatile atomic object with an unqualified underlying type.",
+      "messagePattern": "applied to qualified type 'volatile\\b",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=139"
+    },
+    {
+      "id": "atomic-incomplete",
+      "before": "struct Packet;\nint check(void) {\n  _Atomic(struct Packet) item;\n  return sizeof(item) >= sizeof(int);\n}",
+      "after": "struct Packet { int n; };\nint check(void) {\n  _Atomic(struct Packet) item;\n  return sizeof(item) >= sizeof(int);\n}",
+      "ru": "Для создания атомарного объекта нужен определённый тип с известным представлением. Поместите полное определение структуры до объявления объекта.",
+      "en": "Creating this atomic object requires a complete type with a known representation. Define the structure before declaring the object.",
+      "messagePattern": "applied to incomplete type",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=139"
+    }
+  ],
+  "-Watomic-access": [
+    {
+      "id": "atomic-address-member",
+      "before": "struct Pair { int left; int right; };\nint check(void) {\n  _Atomic(struct Pair) pair = (struct Pair){20,22};\n  return pair.left + pair.right == 42;\n}",
+      "after": "struct Pair { int left; int right; };\nint check(void) {\n  _Atomic(struct Pair) pair = (struct Pair){20,22};\n  struct Pair snapshot = pair;\n  return snapshot.left + snapshot.right == 42;\n}",
+      "ru": "Сначала получите единый снимок атомарной структуры, затем читайте его обычные поля. Так обе части результата происходят из одной загрузки.",
+      "en": "Load the atomic structure into one ordinary snapshot before reading its members. Both parts of the result then come from the same load.",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=101"
+    }
+  ]
+}

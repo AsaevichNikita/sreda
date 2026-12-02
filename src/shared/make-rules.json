@@ -1,0 +1,182 @@
+{
+  "orphan-recipe": {
+    "match": "^recipe commences before first target",
+    "section": "Rule-Syntax",
+    "ru": "Команда с префиксом рецепта встретилась раньше первой цели. Поместите её под правилом той цели, которую она должна собирать.",
+    "en": "A recipe line appears before the first target. Move it below the rule it should build."
+  },
+  "orphan-semicolon": {
+    "match": "^missing rule before recipe",
+    "section": "Rule-Syntax",
+    "ru": "Перед точкой с запятой отсутствует правило. Запишите цель и двоеточие перед командой или перенесите команду в рецепт существующей цели.",
+    "en": "The semicolon starts an inline recipe without a rule. Supply the target and colon, or move the command into an existing recipe."
+  },
+  "static-pattern-required": {
+    "match": "^missing target pattern",
+    "section": "Static-Usage",
+    "ru": "Между двоеточиями отсутствует шаблон цели. Если перечислены обычные зависимости, удалите лишнее двоеточие. Для статического шаблона укажите образец с %.",
+    "en": "The target pattern between the two colons is empty. Remove the extra colon for an ordinary dependency rule, or supply a target pattern containing %."
+  },
+  "static-pattern-no-percent": {
+    "match": "^target pattern contains no",
+    "section": "Static-Usage",
+    "ru": "В среднем поле статического правила нужен шаблон с %. Для обычного списка зависимостей оставьте только первое двоеточие и перечислите зависимости.",
+    "en": "The middle field of a static pattern rule needs a % pattern. For an ordinary rule, put the prerequisites after a single colon."
+  },
+  "static-multiple-patterns": {
+    "match": "^multiple target patterns",
+    "section": "Static-Usage",
+    "ru": "Между двоеточиями допускается один шаблон цели. Разделите сборку разных типов файлов на отдельные правила.",
+    "en": "A static pattern rule accepts one target pattern between its colons. Put different target patterns in separate rules."
+  },
+  "mixed-colon": {
+    "match": "^target file .+ has both : and :: entries",
+    "section": "Double_002dColon",
+    "ru": "Цель объявлена и с одним, и с двумя двоеточиями. Согласуйте объявления. Одиночное двоеточие объединяет зависимости, двойное задаёт независимые правила.",
+    "en": "The target has both single-colon and double-colon rules. Use one form consistently. Single-colon rules merge prerequisites, while double-colon rules run independently."
+  },
+  "multiple-default-goals": {
+    "match": "^\\.DEFAULT_GOAL contains more than one target",
+    "section": "Special-Variables",
+    "ru": "Переменная .DEFAULT_GOAL должна называть одну цель. Для сборки нескольких целей создайте общую цель с нужными зависимостями и укажите её имя.",
+    "en": "The .DEFAULT_GOAL variable must name a single target. To build several targets by default, name an aggregate target that depends on them."
+  },
+  "empty-variable-name": {
+    "match": "^empty variable name",
+    "section": "Setting",
+    "ru": "Слева от оператора присваивания отсутствует имя переменной. Укажите имя или проверьте выражение, из которого оно вычисляется.",
+    "en": "The assignment has an empty variable name. Supply a name or check the expression that generates it."
+  },
+  "unclosed-substitution": {
+    "match": "^unterminated variable reference",
+    "section": "Reference",
+    "ru": "В ссылке на переменную пропущена закрывающая скобка. Для $(NAME) нужна круглая, для ${NAME} нужна фигурная.",
+    "en": "A variable reference is missing its closing delimiter. Match $(NAME) with a parenthesis and ${NAME} with a brace."
+  },
+  "unclosed-function": {
+    "match": "^unterminated call to function",
+    "section": "Syntax-of-Functions",
+    "ru": "Вызов функции Make остался открытым. Закройте его после последнего аргумента, учитывая скобки вложенных обращений.",
+    "en": "The make function call is unclosed. Add its matching delimiter after the final argument, accounting for any nested references."
+  },
+  "function-arity": {
+    "match": "^insufficient (?:number of )?arguments",
+    "section": "Functions",
+    "ru": "Функции передано слишком мало аргументов. Проверьте её сигнатуру и запятые. Например, subst принимает искомый текст, замену и исходную строку.",
+    "en": "The function received too few arguments. Check its signature and comma separators. For example, subst takes the search text, replacement and input text."
+  },
+  "recursive-expansion": {
+    "match": "^Recursive variable .* references itself",
+    "section": "Recursive-Assignment",
+    "ru": "При раскрытии переменная снова ссылается на себя. Для добавления значения используйте +=. Когда требуется снимок прежнего значения при чтении файла, подходит :=.",
+    "en": "Expanding the variable refers back to itself. Use += to append, or := when the right-hand side should capture the previous value as the makefile is read."
+  },
+  "unterminated-define": {
+    "match": "^missing 'endef', unterminated 'define'",
+    "section": "Multi_002dLine",
+    "ru": "Многострочное определение define осталось открытым. Поставьте endef на отдельной строке в конце значения, перед следующим правилом.",
+    "en": "The multiline define is unclosed. Put endef on its own line at the end of the value, before the next rule."
+  },
+  "endif-without-if": {
+    "match": "^extraneous 'endif'",
+    "section": "Conditional-Syntax",
+    "ru": "Для endif нет открытого условия. Удалите лишнее завершение либо восстановите соответствующую условную директиву в этом файле.",
+    "en": "This endif has no matching conditional. Remove the extra terminator or restore the opening directive in this file."
+  },
+  "else-without-if": {
+    "match": "^extraneous 'else'",
+    "section": "Conditional-Syntax",
+    "ru": "Для else нет открытого условия. Проверьте положение предыдущего endif и начало условного блока.",
+    "en": "This else has no open conditional. Check the preceding endif and the start of the intended conditional."
+  },
+  "second-else": {
+    "match": "^only one 'else' per conditional",
+    "section": "Conditional-Syntax",
+    "ru": "После безусловной ветви else встретилась ещё одна ветвь. Для нескольких проверок используйте else ifeq до последнего else или вложенное условие.",
+    "en": "Another branch follows the unconditional else. Use else ifeq before the final else, or nest a separate conditional."
+  },
+  "unterminated-if": {
+    "match": "^missing 'endif'",
+    "section": "Conditional-Syntax",
+    "ru": "К концу файла остался открытым условный блок. Закройте его строкой endif в том же файле после последней строки ветви.",
+    "en": "A conditional remains open at end of file. Add endif in the same file after the last line that belongs to the branch."
+  },
+  "invalid-ifeq": {
+    "match": "^invalid syntax in conditional",
+    "section": "Conditional-Syntax",
+    "ru": "Проверьте запись условной директивы. ifeq и ifneq принимают пару в скобках через запятую либо два аргумента в кавычках. ifdef принимает имя переменной.",
+    "en": "Check the conditional's syntax. ifeq and ifneq accept a parenthesized comma-separated pair or two quoted arguments. ifdef takes a variable name."
+  },
+  "include-missing": {
+    "match": "^No such file or directory$",
+    "section": "Include",
+    "ru": "Make не нашёл подключаемый файл и правило для его создания. Проверьте путь от рабочего каталога сборки и регистр имени. Для необязательного подключения используйте -include.",
+    "en": "Make could neither find nor build the included file. Check the path relative to the build directory and its spelling. Use -include only for an optional file."
+  },
+  "missing-prerequisite": {
+    "match": "^No rule to make target .+, needed by",
+    "section": "Rules",
+    "ru": "Цели нужна зависимость, для которой Make не нашёл ни файла, ни правила сборки. Проверьте имя, каталог и правило, создающее этот файл.",
+    "en": "A prerequisite exists neither as a file nor as a buildable target. Check its spelling, directory and the rule that should produce it."
+  },
+  "no-targets": {
+    "match": "^No targets\\.",
+    "section": "Goals",
+    "ru": "После чтения Makefile не нашлось цели для сборки. Добавьте правило с именем цели и проверьте, какие файлы и условные ветви подключены.",
+    "en": "No target was available after reading the makefile. Add a named rule and check which files and conditional branches were included."
+  },
+  "group-without-recipe": {
+    "match": "^grouped targets must provide a recipe",
+    "section": "Multiple-Targets",
+    "ru": "У сгруппированных целей с &: должен быть общий рецепт, который создаёт все выходные файлы. Если цели независимы, объявите соответствующие правила отдельно.",
+    "en": "Grouped targets written with &: need a common recipe that produces every output. Give independent outputs their own rules."
+  },
+  "file-function-op": {
+    "match": "^file: invalid file operation",
+    "section": "File-Function",
+    "ru": "Первый аргумент функции file начинается с операции. Используйте < для чтения, > для записи и >> для добавления. Сверьте направление до исправления.",
+    "en": "The first argument to file must start with an operation. Use < to read, > to write or >> to append. Check the intended direction before changing it."
+  },
+  "non-numeric-word": {
+    "match": "^invalid first argument to 'word' function",
+    "section": "Text-Functions",
+    "ru": "Первый аргумент word задаёт номер слова положительным целым числом. Проверьте значение после подстановки переменных.",
+    "en": "The first argument to word is a positive integer word number. Check the value after variable expansion."
+  },
+  "zero-word": {
+    "match": "^first argument to 'word' function must be greater than 0",
+    "section": "Text-Functions",
+    "ru": "Нумерация слов в word начинается с 1. Чтобы получить первое слово списка, укажите 1.",
+    "en": "The word function numbers words starting at 1. Use 1 to select the first word."
+  },
+  "wordlist-start": {
+    "match": "^invalid first argument to 'wordlist'",
+    "section": "Text-Functions",
+    "ru": "Начальная позиция в wordlist должна быть положительным целым числом. Для диапазона от начала списка укажите 1.",
+    "en": "The start position in wordlist must be a positive integer. Use 1 for a range starting at the first word."
+  },
+  "wordlist-end": {
+    "match": "^invalid second argument to 'wordlist'",
+    "section": "Text-Functions",
+    "ru": "Конец диапазона wordlist должен быть неотрицательным целым числом. Чтобы выбрать до последнего слова, можно получить длину списка функцией words.",
+    "en": "The end position in wordlist must be a nonnegative integer. To select through the last word, use words to get the list length."
+  },
+  "override-command": {
+    "match": "^(?:overriding (?:recipe|commands) for|ignoring old (?:recipe|commands) for) target",
+    "section": "Multiple-Rules",
+    "ru": "Для одной цели записаны два рецепта. Make выбрал последний и отбросил предыдущий. Объедините нужные команды в одном рецепте или разделите цели.",
+    "en": "Two recipes were provided for the same target. Make selected the last one and ignored the earlier recipe. Combine the intended commands or use separate targets."
+  },
+  "cyclic-prerequisites": {
+    "match": "^Circular .+ <- .+ dependency dropped",
+    "section": "Error-Messages",
+    "ru": "В графе зависимостей есть цикл. Make отбросил указанную связь и продолжил работу. Определите, какой файл должен создаваться раньше, и устраните обратную зависимость.",
+    "en": "A dependency cycle was found. Make dropped the reported edge and continued. Decide which file must be built first and remove the reverse dependency."
+  },
+  "missing-separator": {
+    "match": "^missing separator",
+    "section": "Error-Messages",
+    "ru": "Make не смог разобрать строку. Команда рецепта обычно начинается с табуляции, правило содержит двоеточие, а присваивание — имя и оператор. Учитывайте .RECIPEPREFIX, если он задан.",
+    "en": "Make could not parse the line. A recipe normally starts with a tab, a rule has a colon, and an assignment needs a name and operator. Check .RECIPEPREFIX if set."
+  }
+}

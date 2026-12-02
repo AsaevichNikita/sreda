@@ -1,0 +1,492 @@
+{
+  "pp_expects_filename": [
+    {
+      "id": "include-needs-delimiters",
+      "linePattern": "^#\\s*include\\b",
+      "ru": "После #include укажите имя существующего заголовка в кавычках или в угловых скобках. Если здесь используется макрос, проверьте, что его раскрытие даёт допустимое имя заголовка.",
+      "en": "Use a quoted or angle-bracket header name after #include. If a macro supplies the name, check what it expands to.",
+      "before": "#include support.h",
+      "after": "#include \"support.h\"",
+      "manual": "Include-Syntax"
+    },
+    {
+      "id": "has-include-no-delimiter",
+      "linePattern": "\\b__has_include\\s*\\(",
+      "ru": "Передайте в __has_include корректное имя заголовка в кавычках или угловых скобках либо макрос, который раскрывается в такое имя.",
+      "en": "Pass __has_include a quoted or angle-bracket header name, or a macro expanding to one.",
+      "before": "#if __has_include(support.h)\n#endif",
+      "after": "#if __has_include(\"support.h\")\n#endif",
+      "manual": "Computed-Includes"
+    }
+  ],
+  "expected": [
+    {
+      "id": "include-missing-angle",
+      "linePattern": "^#\\s*include\\s*<[^>]+$",
+      "message": "Expected '>'",
+      "ru": "Закройте имя заголовка символом > перед комментарием или концом строки.",
+      "en": "Close the header name with > before any comment or the end of the line.",
+      "before": "#include <support.h",
+      "after": "#include <support.h>",
+      "manual": "Include-Syntax"
+    }
+  ],
+  "-Winvalid-pp-token": [
+    {
+      "id": "include-missing-quote",
+      "linePattern": "^#\\s*include\\s*\"[^\"]+$",
+      "message": "Missing terminating '\"' character",
+      "ru": "Закройте кавычки после пути к заголовку. Комментарий к директиве можно поставить после закрывающей кавычки.",
+      "en": "Add the closing quote after the header path. Place any directive comment after that quote.",
+      "before": "#include \"support.h",
+      "after": "#include \"support.h\"",
+      "manual": "Include-Syntax"
+    }
+  ],
+  "pp_empty_filename": [
+    {
+      "id": "include-empty",
+      "ru": "Между разделителями отсутствует имя файла. Укажите заголовок, в котором объявлен нужный тип или функция.",
+      "en": "The delimiters enclose an empty file name. Supply the header that declares the type or function you use.",
+      "before": "#include \"\"",
+      "after": "#include \"support.h\"",
+      "manual": "Include-Syntax"
+    }
+  ],
+  "-Wextra-tokens": [
+    {
+      "id": "include-extra-tokens",
+      "linePattern": "^#\\s*include\\b",
+      "message": "#include directive",
+      "ru": "После имени заголовка остался текст. Если это пояснение, оформите его как комментарий. Для второго заголовка нужна отдельная директива #include.",
+      "en": "Text remains after the header name. Turn an annotation into a comment, or place another header in a separate #include.",
+      "before": "#include \"support.h\" trailing",
+      "after": "#include \"support.h\"",
+      "manual": "Include-Syntax"
+    },
+    {
+      "id": "line-trailing",
+      "linePattern": "^#\\s*line\\b",
+      "message": "#line directive",
+      "ru": "После номера строки и необязательного имени файла в #line остался посторонний текст. Оформите пояснение как комментарий или удалите лишние токены.",
+      "en": "There is trailing text after the line number and optional file name. Turn an annotation into a comment or remove the extra tokens.",
+      "before": "#line 42 \"main\" extra",
+      "after": "#line 42 \"main\"",
+      "manual": "Line-Control"
+    }
+  ],
+  "pp_file_not_found": [
+    {
+      "id": "include-missing-file",
+      "ru": "Проверьте регистр и написание имени заголовка, а также каталоги поиска в реальной команде сборки этой цели. Для локального файла путь в кавычках сначала ищется рядом с включающим файлом.",
+      "en": "Check the header spelling, case and search directories in this target's actual compile command. A quoted include searches beside the including file first.",
+      "before": "#include \"suport.h\"",
+      "after": "#include \"support.h\"",
+      "manual": "Search-Path",
+      "discussion": "https://stackoverflow.com/questions/21593"
+    }
+  ],
+  "pp_invalid_directive": [
+    {
+      "id": "unknown-directive",
+      "ru": "Проверьте слово после #. Например, #incldue не распознаётся, а #include подключает заголовок.",
+      "en": "Check the keyword after #. For example, #incldue is a misspelling of the header inclusion directive #include.",
+      "before": "#incldue \"support.h\"",
+      "after": "#include \"support.h\"",
+      "manual": "The-preprocessing-language"
+    }
+  ],
+  "pp_missing_macro_name": [
+    {
+      "id": "define-name-absent",
+      "linePattern": "^#\\s*define\\s*(?://.*)?$",
+      "ru": "После #define укажите имя макроса. Текст замены идёт вслед за именем и может быть пустым.",
+      "en": "Give the macro a name after #define. The replacement text follows the name and may be empty.",
+      "before": "#define",
+      "after": "#define VALUE 42",
+      "manual": "Object-like-Macros"
+    },
+    {
+      "id": "ifdef-without-name",
+      "linePattern": "^#\\s*(?:ifn?def|elifn?def)\\s*(?://.*)?$",
+      "ru": "После #ifdef или #ifndef требуется имя проверяемого макроса. Для выражения с операторами используйте #if.",
+      "en": "Put the tested macro's name after #ifdef or #ifndef. Use #if for an expression containing operators.",
+      "before": "#ifdef\n#define VALUE 42\n#endif",
+      "after": "#ifdef FEATURE\n#define VALUE 42\n#endif",
+      "manual": "Ifdef"
+    },
+    {
+      "id": "undef-missing-name",
+      "linePattern": "^#\\s*undef\\s*(?://.*)?$",
+      "ru": "Укажите имя макроса, определение которого нужно снять. Директива #undef действует с этой точки обработки файла.",
+      "en": "Specify the macro whose definition should be removed. #undef takes effect from that point in preprocessing.",
+      "before": "#undef",
+      "after": "#undef LIMIT",
+      "manual": "Undefining-and-Redefining-Macros"
+    }
+  ],
+  "pp_macro_not_identifier": [
+    {
+      "id": "define-name-number",
+      "linePattern": "^#\\s*(?:define|undef|ifn?def|elifn?def)\\b",
+      "ru": "Имя макроса должно быть идентификатором. Начните его с буквы или подчёркивания, а значение запишите после имени.",
+      "en": "Use an identifier for the macro name. Start it with a letter or underscore and put the replacement value after it.",
+      "before": "#define 7 42",
+      "after": "#define VALUE 42",
+      "manual": "Object-like-Macros"
+    },
+    {
+      "id": "defined-without-identifier",
+      "linePattern": "\\bdefined\\b",
+      "ru": "Оператор defined принимает имя макроса. Для проверки значения напишите само целочисленное условие; для проверки наличия используйте defined(NAME).",
+      "en": "The operand of defined is a macro identifier. Test a value with an integer condition and test existence with defined(NAME).",
+      "before": "#if defined(7)\n#endif",
+      "after": "#if defined(FEATURE)\n#endif",
+      "manual": "Defined"
+    }
+  ],
+  "defined_macro_name": [
+    {
+      "id": "defined-as-identifier",
+      "ru": "В условных директивах defined проверяет существование макроса. Выберите другое имя для собственного макроса.",
+      "en": "Conditional directives use defined to test for the existence of a macro. Choose a different name for your macro.",
+      "before": "#define defined 42",
+      "after": "#define VALUE 42",
+      "manual": "Defined"
+    }
+  ],
+  "pp_duplicate_name_in_arg_list": [
+    {
+      "id": "duplicate-parameter",
+      "ru": "Каждому параметру макроса нужно своё имя. Переименуйте повтор и проверьте, какой параметр должен подставляться в каждом месте тела.",
+      "en": "Give each macro parameter a distinct name. Rename the duplicate and check which parameter each reference in the replacement text should use.",
+      "before": "#define PICK(a,a) (a)",
+      "after": "#define PICK(a,b) (a)",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "pp_invalid_tok_in_arg_list": [
+    {
+      "id": "number-as-parameter",
+      "ru": "В определении функционального макроса между скобками перечисляются имена параметров. Числовое значение можно передать при вызове.",
+      "en": "List parameter names inside the parentheses of a function-like macro definition. Pass numeric values at the invocation.",
+      "before": "#define PICK(42) 42",
+      "after": "#define PICK(value) (value)",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "pp_expected_comma_in_arg_list": [
+    {
+      "id": "unclosed-parameter-list",
+      "linePattern": "^#\\s*define\\s+\\w+\\([^)]*$",
+      "ru": "Проверьте запятые между именами и закрывающую скобку в строке определения макроса. После скобки начинается подстановка.",
+      "en": "Check the commas between parameter names and the closing parenthesis in the macro definition. The replacement text starts after it.",
+      "before": "#define PICK(x, y",
+      "after": "#define PICK(x, y) ((x) + (y))",
+      "manual": "Macro-Arguments"
+    },
+    {
+      "id": "missing-comma-parameter",
+      "linePattern": "^#\\s*define\\s+\\w+\\([^)]*\\)",
+      "ru": "Разделите имена параметров макроса запятой. После последнего имени закройте список скобкой.",
+      "en": "Separate macro parameter names with commas and close the list after its final name.",
+      "before": "#define PICK(x y) 42",
+      "after": "#define PICK(x, y) 42",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "pp_missing_rparen_in_macro_def": [
+    {
+      "id": "variadic-parameter-not-last",
+      "ru": "Поместите именованные параметры перед многоточием и закройте список сразу после него. Аргументы, оставшиеся при вызове, подставляются через __VA_ARGS__.",
+      "en": "Put named parameters before the ellipsis and close the list after it. The remaining invocation arguments are available as __VA_ARGS__.",
+      "before": "#define PICK(...,x) 42",
+      "after": "#define PICK(x, ...) 42",
+      "manual": "Variadic-Macros"
+    }
+  ],
+  "pp_expected_ident_in_arg_list": [
+    {
+      "id": "trailing-parameter-comma",
+      "ru": "После запятой в списке определения ожидается следующий параметр. Добавьте пропущенное имя или удалите последнюю запятую.",
+      "en": "A comma in a macro parameter list introduces another parameter. Add its name or remove the trailing comma.",
+      "before": "#define PICK(x,) 42",
+      "after": "#define PICK(x) 42",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "too_few_args_in_macro_invoc": [
+    {
+      "id": "too-few-arguments",
+      "ru": "Сверьте число аргументов в вызове со списком параметров в #define. Если аргумент должен быть пустым, всё равно сохраните необходимые разделяющие запятые.",
+      "en": "Compare the invocation's arguments with the parameter list in #define. If an argument is intentionally empty, keep the separating commas it requires.",
+      "before": "#define ADD(x,y) ((x)+(y))\n#define VALUE ADD(32)\nenum { result = VALUE };",
+      "after": "#define ADD(x,y) ((x)+(y))\n#define VALUE ADD(32, 10)\nenum { result = VALUE };",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "too_many_args_in_macro_invoc": [
+    {
+      "id": "too-many-arguments",
+      "ru": "При раскрытии макроса запятые вне вложенных круглых скобок разделяют аргументы. Проверьте число аргументов и границы выражения, которое должно передаваться целиком.",
+      "en": "During macro invocation, commas outside nested parentheses split arguments. Check the argument count and the extent of any expression intended to be passed as one argument.",
+      "before": "#define KEEP(x) (x)\n#define VALUE KEEP(40,2)\nenum { result = VALUE };",
+      "after": "#define KEEP(x) (x)\n#define VALUE KEEP(40 + 2)\nenum { result = VALUE };",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "unterm_macro_invoc": [
+    {
+      "id": "macro-invocation-unclosed",
+      "ru": "Найдите открывающую скобку вызова макроса и закройте её после последнего аргумента. Ошибка может быть отмечена после строки вызова.",
+      "en": "Locate the opening parenthesis of the invocation and close it after the last argument. The diagnostic may point past the original line.",
+      "before": "#define KEEP(x) (x)\nenum { result = KEEP(42 };",
+      "after": "#define KEEP(x) (x)\nenum { result = KEEP(42) };",
+      "manual": "Macro-Arguments"
+    }
+  ],
+  "pp_stringize_not_parameter": [
+    {
+      "id": "stringify-not-parameter",
+      "ru": "Оператор # в теле функционального макроса превращает аргумент в строковый литерал. Поместите после него имя параметра из списка этого макроса.",
+      "en": "Inside a function-like macro, # stringizes an argument. Follow it with a parameter declared by that macro.",
+      "before": "#define TEXT(x) #missing",
+      "after": "#define TEXT(x) #x",
+      "manual": "Stringizing"
+    }
+  ],
+  "paste_at_start": [
+    {
+      "id": "paste-leading",
+      "ru": "Оператор ## объединяет токены слева и справа. Поместите его между двумя операндами или удалите, если объединение здесь не требуется.",
+      "en": "Token pasting joins the tokens on both sides of ##. Place the operator between its operands or remove it when concatenation is unnecessary.",
+      "before": "#define JOIN(x) ## x",
+      "after": "#define JOIN(x) value ## x",
+      "manual": "Concatenation"
+    }
+  ],
+  "paste_at_end": [
+    {
+      "id": "paste-trailing",
+      "ru": "Справа от ## требуется токен, с которым будет объединён левый операнд. Проверьте конец текста замены в #define.",
+      "en": "Supply the right-hand token of ##. Check where the replacement text in #define ends.",
+      "before": "#define JOIN(x) x ##",
+      "after": "#define JOIN(x) x ## value",
+      "manual": "Concatenation"
+    }
+  ],
+  "pp_bad_paste": [
+    {
+      "id": "paste-invalid-token",
+      "ru": "Склейка аргументов должна дать один допустимый токен препроцессора. Для арифметической операции запишите оператор и операнды отдельно.",
+      "en": "Pasting must form a single valid preprocessing token. For arithmetic, keep the operator and its operands as separate tokens.",
+      "before": "#define JOIN(x,y) x ## y\nenum { answer = JOIN(40,+) 2 };",
+      "after": "#define PLUS(x,y) ((x) + (y))\nenum { answer = PLUS(40,2) };",
+      "manual": "Concatenation"
+    }
+  ],
+  "-Wmacro-redefined": [
+    {
+      "id": "redefined-macro",
+      "ru": "Макрос уже определён с отличающейся подстановкой. Найдите первое определение, включая флаги -D сборки. Оставьте единый источник значения или явно завершите старое определение перед сменой значения.",
+      "en": "The macro already has a different replacement. Find the first definition, including any -D build flag. Use one source of the value or explicitly undefine the previous definition before changing it.",
+      "before": "#define LIMIT 40\n#define LIMIT 42",
+      "after": "#define LIMIT 42",
+      "manual": "Undefining-and-Redefining-Macros"
+    }
+  ],
+  "pp_expected_value_in_expr": [
+    {
+      "id": "empty-if",
+      "linePattern": "^#\\s*(?:if|elif)\\s*(?://.*)?$",
+      "ru": "После #if или #elif требуется целочисленное условие. Укажите проверяемое значение или используйте defined(NAME), если проверяется наличие макроса.",
+      "en": "Supply an integer condition after #if or #elif. Use defined(NAME) if the intended test is whether a macro exists.",
+      "before": "#if\n#define VALUE 42\n#endif",
+      "after": "#if 1\n#define VALUE 42\n#endif",
+      "manual": "If"
+    },
+    {
+      "id": "preprocessor-missing-operand",
+      "linePattern": "^#\\s*(?:if|elif)\\s+\\S",
+      "ru": "Проверьте оба операнда оператора в #if или #elif. При раскрытии пустого макроса часть исходного выражения может исчезнуть.",
+      "en": "Check both operands in #if or #elif. Expanding an empty macro can remove part of the written expression.",
+      "before": "#if 42 &&\n#endif",
+      "after": "#if 42 && 1\n#endif",
+      "manual": "If"
+    }
+  ],
+  "pp_err_else_after_else": [
+    {
+      "id": "extra-else",
+      "ru": "У одного блока условной компиляции может быть одна завершающая ветвь #else. Для дополнительного условия используйте #elif перед ней.",
+      "en": "A conditional group can have one final #else branch. Use #elif before it for another condition.",
+      "before": "#if 0\n#else\n#else\n#endif",
+      "after": "#if 0\n#elif 0\n#else\n#endif",
+      "manual": "Else"
+    }
+  ],
+  "pp_err_elif_after_else": [
+    {
+      "id": "elif-after-else",
+      "ru": "Перенесите условную ветвь #elif перед завершающей #else и проверьте порядок условий, чтобы выбиралась нужная ветвь.",
+      "en": "Place the #elif branch before the final #else and check the condition order so that the intended branch is selected.",
+      "before": "#if 0\n#else\n#elif 1\n#endif",
+      "after": "#if 0\n#elif 1\n#else\n#endif",
+      "manual": "Elif"
+    }
+  ],
+  "pp_err_else_without_if": [
+    {
+      "id": "else-without-if",
+      "ru": "Сопоставьте #else с открывающей условной директивой в том же файле. Проверьте, не закрыт ли этот блок более ранним #endif.",
+      "en": "Pair #else with an opening conditional in the same file. Check for an earlier #endif that closed the intended group.",
+      "before": "#else\n#define VALUE 42",
+      "after": "#if 0\n#else\n#define VALUE 42\n#endif",
+      "manual": "Else"
+    }
+  ],
+  "pp_err_elif_without_if": [
+    {
+      "id": "elif-without-if",
+      "ru": "Ветвь #elif продолжает существующую группу условной компиляции. Если здесь начинается отдельное условие, откройте его через #if и завершите #endif.",
+      "en": "An #elif continues an existing conditional group. To start an independent condition, use #if and finish it with #endif.",
+      "before": "#elif 1\n#define VALUE 42",
+      "after": "#if 1\n#define VALUE 42\n#endif",
+      "manual": "Elif"
+    }
+  ],
+  "pp_endif_without_if": [
+    {
+      "id": "endif-without-if",
+      "ru": "Этой закрывающей директиве не соответствует открывающая в том же файле. Проверьте вложенные условия и границы защиты заголовка.",
+      "en": "This closing directive has no matching opening conditional in the same file. Check nested conditionals and the header guard boundaries.",
+      "before": "#define VALUE 42\n#endif",
+      "after": "#ifndef VALUE\n#define VALUE 42\n#endif",
+      "manual": "Ifdef"
+    }
+  ],
+  "pp_unterminated_conditional": [
+    {
+      "id": "unterminated-if",
+      "ru": "Найдите начало незакрытого #if, #ifdef или #ifndef. Поставьте #endif после последней строки, которая должна зависеть от условия.",
+      "en": "Locate the unclosed #if, #ifdef or #ifndef. Place #endif after the last line intended to depend on that condition.",
+      "before": "#if 1\n#define VALUE 42",
+      "after": "#if 1\n#define VALUE 42\n#endif",
+      "manual": "Ifdef"
+    }
+  ],
+  "pp_expected_after": [
+    {
+      "id": "defined-missing-parenthesis",
+      "linePattern": "\\bdefined\\s*\\([^)]*$",
+      "message": "'defined'",
+      "ru": "Закройте скобку после имени в defined(NAME). Форму defined NAME также можно использовать без скобок.",
+      "en": "Close the parenthesis after the name in defined(NAME). The alternative spelling defined NAME uses no parentheses.",
+      "before": "#if defined(FEATURE\n#endif",
+      "after": "#if defined(FEATURE)\n#endif",
+      "manual": "Defined"
+    }
+  ],
+  "pp_illegal_floating_literal": [
+    {
+      "id": "preprocessor-floating",
+      "ru": "Условия препроцессора вычисляются с целыми значениями. Например, сравните целые номера версии или выполните сравнение с дробной частью в обычном коде.",
+      "en": "Preprocessor conditions use integer values. Compare integer version components, or perform a floating-point comparison in ordinary code.",
+      "before": "#if 4.2 > 4\n#endif",
+      "after": "#if 42 > 40\n#endif",
+      "manual": "If"
+    }
+  ],
+  "pp_division_by_zero": [
+    {
+      "id": "preprocessor-zero-divisor",
+      "ru": "После раскрытия макросов делитель оказался равен нулю. Проверьте определения из командной строки и заголовков, затем задайте порядок условий, при котором деление выполняется только для ненулевого делителя.",
+      "en": "After macro expansion the divisor is zero. Check command-line and header definitions, then guard the division so it is evaluated only for a nonzero divisor.",
+      "before": "#if 42 / 0\n#endif",
+      "after": "#if 42 / 2\n#endif",
+      "manual": "If"
+    }
+  ],
+  "pp_expected_rparen": [
+    {
+      "id": "preprocessor-unmatched-paren",
+      "ru": "Закройте группу в условном выражении и проверьте расстановку скобок после раскрытия макросов.",
+      "en": "Close the parenthesized group in the condition and check its balance after macro expansion.",
+      "before": "#if (40 + 2\n#endif",
+      "after": "#if (40 + 2)\n#endif",
+      "manual": "If"
+    }
+  ],
+  "pp_expected_eol": [
+    {
+      "id": "preprocessor-extra-rparen",
+      "linePattern": "^#\\s*(?:if|elif)\\b.*\\)\\s*$",
+      "ru": "После законченного условия остались токены. Проверьте парность скобок и положение комментария в строке директивы.",
+      "en": "Tokens remain after the complete condition. Check balanced parentheses and the placement of any comment on the directive.",
+      "before": "#if 42)\n#endif",
+      "after": "#if (42)\n#endif",
+      "manual": "If"
+    }
+  ],
+  "pp_expr_bad_token_binop": [
+    {
+      "id": "preprocessor-invalid-binary",
+      "linePattern": "^#\\s*(?:if|elif)\\b.*(?<![<>=!])=(?!=)",
+      "ru": "В условии нужен допустимый двоичный оператор. Для сравнения целых значений используйте ==. Проверьте также, не появился ли неверный оператор при раскрытии макроса.",
+      "en": "Use a valid binary operator in the condition. Use == for integer equality and check whether an invalid operator came from macro expansion.",
+      "before": "#if 42 = 42\n#endif",
+      "after": "#if 42 == 42\n#endif",
+      "manual": "If"
+    }
+  ],
+  "pp_line_requires_integer": [
+    {
+      "id": "line-value-missing",
+      "linePattern": "^#\\s*line\\s*(?://.*)?$",
+      "ru": "Для #line требуется положительный номер, который будет назначен следующей строке. Необязательное имя файла указывается после номера.",
+      "en": "Supply the positive line number that #line assigns to the next line. The optional file name follows the number.",
+      "before": "#line",
+      "after": "#line 42",
+      "manual": "Line-Control"
+    },
+    {
+      "id": "line-value-invalid",
+      "linePattern": "^#\\s*line\\s+\\S",
+      "ru": "Первый аргумент #line должен после раскрытия макросов задавать положительный десятичный номер строки.",
+      "en": "After macro expansion the first argument of #line must specify a positive decimal line number.",
+      "before": "#line x",
+      "after": "#line 42",
+      "manual": "Line-Control"
+    }
+  ],
+  "pp_line_invalid_filename": [
+    {
+      "id": "line-filename-invalid",
+      "ru": "Запишите имя файла в директиве #line как строковый литерал после номера. Это имя будет отображаться в последующих диагностических сообщениях.",
+      "en": "Write the optional file name following the #line number as a string literal. Later diagnostics use that name.",
+      "before": "#line 42 main",
+      "after": "#line 42 \"main\"",
+      "manual": "Line-Control"
+    }
+  ],
+  "pp_missing_lparen_in_vaopt_use": [
+    {
+      "id": "macro-va-opt-parens",
+      "ru": "Запишите текст условной подстановки в круглых скобках после __VA_OPT__. Он включается при непустом вариативном аргументе.",
+      "en": "Put the conditional replacement inside parentheses after __VA_OPT__. It is included when the variadic argument contains tokens.",
+      "before": "#define OPT(...) __VA_OPT__ 42",
+      "after": "#define OPT(...) __VA_OPT__(42)",
+      "manual": "Variadic-Macros"
+    }
+  ],
+  "pp_vaopt_nested_use": [
+    {
+      "id": "macro-va-opt-nested",
+      "ru": "Одна подстановка __VA_OPT__ не может содержать другую. Выразите условную часть одним вызовом или разнесите независимые части текста замены.",
+      "en": "A __VA_OPT__ replacement cannot contain another __VA_OPT__. Express the conditional part once or separate independent parts of the replacement text.",
+      "before": "#define OPT(...) __VA_OPT__(__VA_OPT__(42))",
+      "after": "#define OPT(...) __VA_OPT__(42)",
+      "manual": "Variadic-Macros"
+    }
+  ]
+}

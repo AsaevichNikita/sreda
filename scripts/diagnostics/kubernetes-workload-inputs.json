@@ -1,0 +1,11 @@
+[
+  "src/main/kubernetes-workload.ts",
+  "src/shared/kubernetes-workload-help.ts",
+  "src/shared/kubernetes-workload-help.json",
+  "src/main/language.ts",
+  "src/shared/diagnostic-help.ts",
+  "resources/schemas/kubernetes.json",
+  "tests/e2e/kubernetes-workload.spec.ts",
+  "scripts/diagnostics/kubernetes-workload-cases.json",
+  "scripts/diagnostics/kubernetes-workload-inputs.json"
+]

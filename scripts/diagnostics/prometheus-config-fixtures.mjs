@@ -1,0 +1,45 @@
+export const base=[
+  "global:","  scrape_interval: 30s","  scrape_timeout: 10s","scrape_configs:",
+  "  - job_name: api","    scrape_interval: 20s","    scrape_timeout: 5s # request budget",
+  "    static_configs:","      - targets: ['localhost:9090']",
+].join("\n")+"\n";
+const field=(id,code,from,bad,fix)=>({id,code,before:base.replace(from,bad),after:base,fix});
+const job=(id,code,bad,good,fix)=>({id,code,before:base+bad+"\n",after:base+good+"\n",fix});
+const rel=(id,code,bad,good,fix)=>job(id,code,"    relabel_configs:\n      - "+bad,"    relabel_configs:\n      - "+good,fix);
+export const cases=[
+  {...field("global-timeout","timeout","scrape_timeout: 10s","scrape_timeout: 31s"),after:base.replace("scrape_timeout: 10s","scrape_timeout: 30s"),fix:"30s"},
+  {...field("job-timeout","timeout","scrape_timeout: 5s","scrape_timeout: 25s"),after:base.replace("scrape_timeout: 5s","scrape_timeout: 20s"),fix:"20s"},
+  field("duplicate-job","dup-job","  - job_name: api","  - job_name: api\n  - job_name: api"),
+  field("empty-job","job-name","job_name: api","job_name: ''"),
+  field("target-url","target","localhost:9090","http://localhost:9090","localhost:9090"),
+  field("time-unit","duration","scrape_timeout: 5s","scrape_timeout: 5sec","5s"),
+  job("repeated-protocol","dup-protocol","    scrape_protocols: [PrometheusProto, PrometheusProto]","    scrape_protocols: [PrometheusProto]"),
+  job("invalid-protocol","protocol","    scrape_protocols: [PromethusProto]","    scrape_protocols: [PrometheusProto]","PrometheusProto"),
+  job("fallback","protocol","    fallback_scrape_protocol: PromethusProto","    fallback_scrape_protocol: PrometheusProto","PrometheusProto"),
+  rel("action","action","{action: hashmood, target_label: shard, modulus: 8}","{action: hashmod, target_label: shard, modulus: 8}","hashmod"),
+  rel("modulus","modulus","{action: hashmod, target_label: shard, modulus: 0}","{action: hashmod, target_label: shard, modulus: 8}"),
+  rel("target-missing","relabel-target","{action: replace, source_labels: [job]}","{action: replace, source_labels: [job], target_label: service}"),
+  rel("keepequal-regex","equal-fields","{action: keepequal, source_labels: [zone], target_label: region, regex: east}","{action: keepequal, source_labels: [zone], target_label: region}"),
+  rel("drop-target","label-fields","{action: labeldrop, target_label: job, regex: debug}","{action: labeldrop, regex: debug}"),
+  rel("lower-replacement","case-fields","{action: lowercase, source_labels: [job], target_label: service, replacement: x}","{action: lowercase, source_labels: [job], target_label: service}"),
+  rel("bad-regex","regex","{action: drop, regex: '['}","{action: drop, regex: '[a-z]'}"),
+  job("auth-conflict","auth-conflict","    bearer_token: demo\n    basic_auth: {username: reader}","    basic_auth: {username: reader}"),
+  job("token-file","token-source","    bearer_token: demo\n    bearer_token_file: ./token","    bearer_token_file: ./token"),
+  job("password-file","password-source","    basic_auth: {username: reader, password: demo, password_file: ./pw}","    basic_auth: {username: reader, password_file: ./pw}"),
+  job("user-file","username-source","    basic_auth: {username: reader, username_file: ./user}","    basic_auth: {username_file: ./user}"),
+  job("auth-type","auth-basic","    authorization: {type: Basic, credentials: demo}","    basic_auth: {username: reader}"),
+  job("auth-file","credential-source","    authorization: {credentials: demo, credentials_file: ./pw}","    authorization: {credentials_file: ./pw}"),
+  job("tls-cert","tls-keypair","    tls_config: {cert_file: ./cert.pem}","    tls_config: {cert_file: ./cert.pem, key_file: ./key.pem}"),
+  job("tls-ca-source","tls-ca-source","    tls_config: {ca: demo, ca_file: ./ca}","    tls_config: {ca_file: ./ca}"),
+  job("oauth-client","oauth-id","    oauth2: {token_url: 'https://example.invalid/token', client_secret: demo}","    oauth2: {token_url: 'https://example.invalid/token', client_id: reader, client_secret: demo}"),
+  job("oauth-url","oauth-url","    oauth2: {client_id: reader, client_secret: demo}","    oauth2: {token_url: 'https://example.invalid/token', client_id: reader, client_secret: demo}"),
+  job("dns-port","dns-port","    dns_sd_configs: [{names: [example.invalid], type: A}]","    dns_sd_configs: [{names: [example.invalid], type: A, port: 9090}]"),
+  job("dns-type","dns-type","    dns_sd_configs: [{names: [example.invalid], type: TXT, port: 9090}]","    dns_sd_configs: [{names: [example.invalid], type: A, port: 9090}]"),
+  job("dns-names","dns-names","    dns_sd_configs: [{names: []}]","    dns_sd_configs: [{names: [example.invalid]}]"),
+  job("file-sd","file-sd","    file_sd_configs: [{files: ['./sd/list.txt']}]","    file_sd_configs: [{files: ['./sd/list.json']}]"),
+  job("empty-files","file-list","    file_sd_configs: [{files: []}]","    file_sd_configs: [{files: ['./sd/list.json']}]"),
+  job("http-url","http-url","    http_sd_configs: [{url: 'ftp://example.invalid'}]","    http_sd_configs: [{url: 'https://example.invalid'}]"),
+  job("k8s-role","role","    kubernetes_sd_configs: [{role: endpionts}]","    kubernetes_sd_configs: [{role: endpoints}]","endpoints"),
+  job("k8s-selector","selector-role","    kubernetes_sd_configs: [{role: node, selectors: [{role: pod, label: app=demo}]}]","    kubernetes_sd_configs: [{role: node, selectors: [{role: node, label: app=demo}]}]"),
+];
+export const proofFiles=["src/main/prometheus-config.ts","src/shared/prometheus-config-help.ts","scripts/diagnostics/prometheus-config-fixtures.mjs","tests/e2e/prometheus-config.spec.ts"];

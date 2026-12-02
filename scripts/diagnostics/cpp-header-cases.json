@@ -1,0 +1,173 @@
+{
+  "conflicting-language-linkage": {
+    "definitions": "int convert(int n){return n+2;}",
+    "check": "convert(40)==42"
+  },
+  "unknown-linkage-language": {
+    "definitions": "int read_value(){return 42;}",
+    "check": "read_value()==42",
+    "action": "Use C++ language linkage"
+  },
+  "c-linkage-overloaded": {
+    "definitions": "int read_int(int n){return n;} int read_double(double n){return int(n);}",
+    "check": "read_int(20)+read_double(22.0)==42"
+  },
+  "template-c-linkage": {
+    "check": "id(42)==42"
+  },
+  "template-specialization-c-linkage": {
+    "check": "id(41)==42"
+  },
+  "block-language-linkage": {
+    "definitions": "int get(){return 42;}",
+    "check": "call()==42"
+  },
+  "internal-after-external": {
+    "check": "value()==42"
+  },
+  "extern-initializer-block": {
+    "check": "read()==42",
+    "action": "Create a local variable"
+  },
+  "function-definition-block": {
+    "check": "f()==42"
+  },
+  "namespace-definition-block": {
+    "check": "f()==42"
+  },
+  "namespace-alias-nontarget": {
+    "check": "D::value==42"
+  },
+  "namespace-qualified-unknown": {
+    "check": "get()==42"
+  },
+  "inline-namespace-reopen": {
+    "check": "api::n==42"
+  },
+  "nested-inline-first": {
+    "check": "api::n==42"
+  },
+  "using-namespace-in-class": {
+    "check": "A::value==42"
+  },
+  "using-namespace-names-type": {
+    "check": "Current::n==42"
+  },
+  "using-decl-namespace": {
+    "check": "v1::n==42"
+  },
+  "using-needs-qualifier": {
+    "check": "api::value==42"
+  },
+  "using-member-in-namespace": {
+    "check": "value==42"
+  },
+  "using-nonbase-member": {
+    "check": "D{}.f()==42"
+  },
+  "using-decl-enumerator": {
+    "check": "int(ready)==42"
+  },
+  "using-conflicting-type-alias": {
+    "check": "Size{40}+int(Ratio{2})==42"
+  },
+  "typedef-same-name-different": {
+    "check": "Count{40}+Offset{2}==42"
+  },
+  "unnamed-type-alias": {
+    "check": "Count{42}==42"
+  },
+  "typename-outside-dependent": {
+    "check": "T{42}==42"
+  },
+  "qualified-member-wrong-namespace": {
+    "check": "a::C{}.f()==42"
+  },
+  "qualified-member-no-declaration": {
+    "check": "C{}.f()==42"
+  },
+  "out-of-line-storage-static": {
+    "check": "C::get()==42",
+    "action": "remove 'static'"
+  },
+  "default-argument-repeated": {
+    "check": "f()==42",
+    "action": "Remove the repeated default argument"
+  },
+  "default-argument-trailing": {
+    "check": "f()==42"
+  },
+  "default-argument-local": {
+    "check": "f()==42"
+  },
+  "default-argument-parameter": {
+    "check": "f(42)==42"
+  },
+  "default-argument-this": {
+    "check": "C{}.f()==42"
+  },
+  "default-argument-nonstatic": {
+    "check": "C{}.f()==42"
+  },
+  "default-on-function-pointer": {
+    "definitions": "int id(int n){return n;}",
+    "check": "F{id}(42)==42",
+    "action": "Remove the default from the pointer type"
+  },
+  "function-returns-function": {
+    "definitions": "int f(int n){return n;} Callback* make(){return f;}",
+    "check": "make()(42)==42"
+  },
+  "inline-block-variable": {
+    "check": "f()==42",
+    "action": "remove 'inline'"
+  },
+  "inline-nonstatic-field": {
+    "check": "C{}.n==42",
+    "action": "Remove inline from the instance field"
+  },
+  "thread-local-nonstatic-field": {
+    "check": "C::n==42"
+  },
+  "threadlocal-redeclaration": {
+    "check": "n==42"
+  },
+  "static-array-init-in-class": {
+    "check": "C::data[0]+C::data[1]==42",
+    "action": "Define the array as inline static (C++17)"
+  },
+  "nonintegral-static-const": {
+    "check": "C::value==42.0"
+  },
+  "constexpr-nonstatic-data": {
+    "check": "C::value==42",
+    "action": "insert 'static '"
+  },
+  "constinit-local": {
+    "check": "f()==42",
+    "action": "Keep one static local variable"
+  },
+  "constinit-runtime": {
+    "check": "n==42"
+  },
+  "constinit-function": {
+    "check": "f()==42",
+    "action": "Declare a constexpr function"
+  },
+  "conflicting-constexpr-redeclaration": {
+    "check": "calc()==42"
+  },
+  "consteval-variable": {
+    "check": "value==42",
+    "action": "Declare a constexpr variable"
+  },
+  "consteval-runtime-argument": {
+    "check": "apply(21)==42"
+  },
+  "consteval-function-pointer": {
+    "check": "fn()==42"
+  },
+  "constexpr-void-object": {
+    "check": "v==42"
+  }
+}

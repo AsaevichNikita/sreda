@@ -1,0 +1,847 @@
+{
+  "mountOptions": {
+    "create_mountpoint": [
+      "bind"
+    ],
+    "labels": [
+      "volume"
+    ],
+    "no_copy": [
+      "volume"
+    ],
+    "non_recursive": [
+      "bind"
+    ],
+    "propagation": [
+      "bind"
+    ],
+    "read_only_force_recursive": [
+      "bind"
+    ],
+    "read_only_non_recursive": [
+      "bind"
+    ],
+    "subpath": [
+      "volume",
+      "image"
+    ],
+    "tmpfs_size": [
+      "tmpfs"
+    ],
+    "tmpfs_mode": [
+      "tmpfs"
+    ],
+    "tmpfs_options": [
+      "tmpfs"
+    ],
+    "volume_driver": [
+      "volume"
+    ],
+    "volume_options": [
+      "volume"
+    ]
+  },
+  "cases": {
+    "mount-option-create_mountpoint": {
+      "parameter": "mounts/create_mountpoint",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "create_mountpoint": true,
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-labels": {
+      "parameter": "mounts/labels",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "labels": {
+              "purpose": "demo"
+            },
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "labels": {
+              "purpose": "demo"
+            },
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-option-no_copy": {
+      "parameter": "mounts/no_copy",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "no_copy": true,
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-non_recursive": {
+      "parameter": "mounts/non_recursive",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "non_recursive": true,
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-propagation": {
+      "parameter": "mounts/propagation",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "propagation": "rshared",
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-read_only_force_recursive": {
+      "parameter": "mounts/read_only_force_recursive",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "read_only_force_recursive": true,
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-read_only_non_recursive": {
+      "parameter": "mounts/read_only_non_recursive",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "read_only_non_recursive": true,
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-subpath": {
+      "parameter": "mounts/subpath",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "subpath": "config",
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-tmpfs_size": {
+      "parameter": "mounts/tmpfs_size",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "tmpfs_size": "10m",
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-tmpfs_mode": {
+      "parameter": "mounts/tmpfs_mode",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "tmpfs_mode": "0700",
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-tmpfs_options": {
+      "parameter": "mounts/tmpfs_options",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "tmpfs_options": [
+              {
+                "mode": "0700"
+              }
+            ],
+            "type": "volume"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "tmpfs_options": [
+              {
+                "mode": "0700"
+              }
+            ],
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-option-volume_driver": {
+      "parameter": "mounts/volume_driver",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "volume_driver": "local",
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-option-volume_options": {
+      "parameter": "mounts/volume_options",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "volume_options": {
+              "device": "tmpfs"
+            },
+            "type": "tmpfs"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "volume_options": {
+              "device": "tmpfs"
+            },
+            "type": "volume"
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-source": {
+      "parameter": "mounts/source",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "type": "bind"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "source": "/srv/demo",
+            "type": "bind"
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-target-duplicate": {
+      "parameter": "mounts/target",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "source": "/srv/demo",
+            "type": "bind"
+          },
+          {
+            "target": "/opt/demo",
+            "source": "/srv/backup",
+            "type": "bind"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "source": "/srv/demo",
+            "type": "bind"
+          },
+          {
+            "target": "/opt/backup",
+            "source": "/srv/backup",
+            "type": "bind"
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-target-legacy-duplicate": {
+      "parameter": "mounts/target",
+      "before": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "source": "/srv/demo",
+            "type": "bind"
+          }
+        ],
+        "volumes": [
+          "/srv/backup:/opt/demo:ro"
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/opt/demo",
+            "source": "/srv/demo",
+            "type": "bind"
+          }
+        ],
+        "volumes": [
+          "/srv/backup:/opt/backup:ro"
+        ]
+      },
+      "keyboard": false
+    },
+    "volume-target-duplicate": {
+      "parameter": "volumes",
+      "before": {
+        "volumes": [
+          "/srv/demo:/opt/demo:ro",
+          "/srv/backup:/opt/demo:ro"
+        ]
+      },
+      "after": {
+        "volumes": [
+          "/srv/demo:/opt/demo:ro",
+          "/srv/backup:/opt/backup:ro"
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-tmpfs-size": {
+      "parameter": "mounts/tmpfs_size",
+      "before": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_size": "several"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_size": "10m"
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-tmpfs-mode": {
+      "parameter": "mounts/tmpfs_mode",
+      "before": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_mode": "rwx------"
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_mode": "0700"
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "mount-tmpfs-count": {
+      "parameter": "mounts/tmpfs_options",
+      "before": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_options": [
+              {
+                "mode": "0700",
+                "uid": "103"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_options": [
+              {
+                "mode": "0700"
+              },
+              {
+                "uid": "103"
+              }
+            ]
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-tmpfs-key": {
+      "parameter": "mounts/tmpfs_options",
+      "before": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_options": [
+              {
+                "0": "0700"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_options": [
+              {
+                "mode": "0700"
+              }
+            ]
+          }
+        ]
+      },
+      "keyboard": false
+    },
+    "mount-tmpfs-value": {
+      "parameter": "mounts/tmpfs_options",
+      "before": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_options": [
+              {
+                "nr_inodes": 128
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "mounts": [
+          {
+            "target": "/tmp/data",
+            "type": "tmpfs",
+            "tmpfs_options": [
+              {
+                "nr_inodes": "128"
+              }
+            ]
+          }
+        ]
+      },
+      "keyboard": true
+    },
+    "volume-mode": {
+      "parameter": "volumes",
+      "before": {
+        "volumes": [
+          "/var/log:/data:ro,rprivat",
+          "/var/cache:/cache:rw"
+        ]
+      },
+      "after": {
+        "volumes": [
+          "/var/log:/data:ro,rprivate",
+          "/var/cache:/cache:rw"
+        ]
+      },
+      "keyboard": true
+    },
+    "publish-all": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "all"
+        ]
+      },
+      "after": {
+        "publish_all_ports": true
+      },
+      "keyboard": false
+    },
+    "publish-addr": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "localhost:8080:80"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "127.0.0.1:8080:80"
+        ]
+      },
+      "keyboard": true
+    },
+    "publish-bracket": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "[::1:8080:80"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "[::1]:8080:80"
+        ]
+      },
+      "keyboard": false
+    },
+    "publish-parts": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "::1:8080:80"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "[::1]:8080:80"
+        ]
+      },
+      "keyboard": true
+    },
+    "publish-target": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "8080:http"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "8080:80"
+        ]
+      },
+      "keyboard": false
+    },
+    "publish-target-range": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "8000-8001:81-80"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "8000-8001:80-81"
+        ]
+      },
+      "keyboard": true
+    },
+    "publish-source-range": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "bad:80-81"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "8000-8001:80-81"
+        ]
+      },
+      "keyboard": false
+    },
+    "expose-scalar": {
+      "parameter": "exposed_ports",
+      "before": {
+        "exposed_ports": [
+          "http"
+        ]
+      },
+      "after": {
+        "exposed_ports": [
+          "80"
+        ]
+      },
+      "keyboard": false
+    },
+    "expose-range": {
+      "parameter": "exposed_ports",
+      "before": {
+        "exposed_ports": [
+          "81-80"
+        ]
+      },
+      "after": {
+        "exposed_ports": [
+          "80-81"
+        ]
+      },
+      "keyboard": true
+    },
+    "publish-protocol": {
+      "parameter": "published_ports",
+      "before": {
+        "published_ports": [
+          "8080:80/tcp/tcp"
+        ]
+      },
+      "after": {
+        "published_ports": [
+          "8080:80/tcp"
+        ]
+      },
+      "keyboard": true
+    },
+    "env-string": {
+      "parameter": "env",
+      "before": {
+        "env": {
+          "DEBUG": false,
+          "MODE": "qa"
+        }
+      },
+      "after": {
+        "env": {
+          "DEBUG": "false",
+          "MODE": "qa"
+        }
+      },
+      "keyboard": true
+    },
+    "log-option-string": {
+      "parameter": "log_options",
+      "before": {
+        "log_driver": "json-file",
+        "log_options": {
+          "max-file": 3
+        }
+      },
+      "after": {
+        "log_driver": "json-file",
+        "log_options": {
+          "max-file": "3"
+        }
+      },
+      "keyboard": true
+    },
+    "health-duration-interval": {
+      "parameter": "healthcheck/interval",
+      "before": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "interval": "10 seconds"
+        }
+      },
+      "after": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "interval": "10s"
+        }
+      },
+      "keyboard": true
+    },
+    "health-duration-timeout": {
+      "parameter": "healthcheck/timeout",
+      "before": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "timeout": "10 seconds"
+        }
+      },
+      "after": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "timeout": "10s"
+        }
+      },
+      "keyboard": true
+    },
+    "health-duration-start_period": {
+      "parameter": "healthcheck/start_period",
+      "before": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "start_period": "10 seconds"
+        }
+      },
+      "after": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "start_period": "10s"
+        }
+      },
+      "keyboard": true
+    },
+    "health-duration-start_interval": {
+      "parameter": "healthcheck/start_interval",
+      "before": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "start_interval": "10 seconds"
+        }
+      },
+      "after": {
+        "healthcheck": {
+          "test": [
+            "CMD",
+            "true"
+          ],
+          "start_interval": "10s"
+        }
+      },
+      "keyboard": true
+    }
+  }
+}

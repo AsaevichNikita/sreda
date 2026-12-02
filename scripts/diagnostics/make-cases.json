@@ -1,0 +1,170 @@
+{
+  "orphan-recipe": {
+    "before": "\t@$(info ready)\nall:\n",
+    "after": "all:\n\t@$(info ready)\n",
+    "line": 1
+  },
+  "orphan-semicolon": {
+    "before": ";@$(info ready)\nall:\n",
+    "after": "all: ;@$(info ready)\n",
+    "line": 1
+  },
+  "static-pattern-required": {
+    "before": "all: : leaf\nleaf: ;@$(info ready)\n",
+    "after": "all: leaf\nleaf: ;@$(info ready)\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "static-pattern-no-percent": {
+    "before": "all: leaf: flag\nflag: ;@$(info ready)\n",
+    "after": "all: flag\nflag: ;@$(info ready)\n",
+    "line": 1
+  },
+  "static-multiple-patterns": {
+    "before": "one.o: %.o %.a: %.c\n\t@$(info ready)\none.c:\n",
+    "after": "one.o: %.o: %.c\n\t@$(info ready)\none.c:\n",
+    "line": 1
+  },
+  "mixed-colon": {
+    "before": "all: one\nall:: two\none two: ;@$(info ready)\n",
+    "after": "all: one\nall: two\none two: ;@$(info ready)\n",
+    "line": 2,
+    "keyboard": true
+  },
+  "multiple-default-goals": {
+    "before": ".DEFAULT_GOAL := all other\nall other: ;@$(info ready)\n",
+    "after": ".DEFAULT_GOAL := all\nall other: ;@$(info ready)\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "empty-variable-name": {
+    "before": ":= value\nall: ;@$(info ready)\n",
+    "after": "NAME := value\nall: ;@$(info ready)\n",
+    "line": 1
+  },
+  "unclosed-substitution": {
+    "before": "ITEM=ready\nNAME := $(ITEM\nall: ;@$(info $(NAME))\n",
+    "after": "ITEM=ready\nNAME := $(ITEM)\nall: ;@$(info $(NAME))\n",
+    "line": 2,
+    "keyboard": true
+  },
+  "unclosed-function": {
+    "before": "NAME := $(subst _,a,re_dy\nall: ;@$(info $(NAME))\n",
+    "after": "NAME := $(subst _,a,re_dy)\nall: ;@$(info $(NAME))\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "function-arity": {
+    "before": "NAME := $(subst _,a)\nall: ;@$(info $(NAME))\n",
+    "after": "NAME := $(subst _,a,re_dy)\nall: ;@$(info $(NAME))\n",
+    "line": 1
+  },
+  "recursive-expansion": {
+    "before": "NAME = $(NAME) ready\nall: ;@$(info $(strip $(NAME)))\n",
+    "after": "NAME := $(NAME) ready\nall: ;@$(info $(strip $(NAME)))\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "unterminated-define": {
+    "before": "define NAME\nready\nall: ;@$(info $(NAME))\n",
+    "after": "define NAME\nready\nendef\nall: ;@$(info $(NAME))\n",
+    "line": 1
+  },
+  "endif-without-if": {
+    "before": "endif\nall: ;@$(info ready)\n",
+    "after": "\nall: ;@$(info ready)\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "else-without-if": {
+    "before": "else\nall: ;@$(info ready)\n",
+    "after": "\nall: ;@$(info ready)\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "second-else": {
+    "before": "ifeq (a,b)\nelse\nelse\nendif\nall: ;@$(info ready)\n",
+    "after": "ifeq (a,b)\nelse\n\nendif\nall: ;@$(info ready)\n",
+    "line": 3,
+    "keyboard": true
+  },
+  "unterminated-if": {
+    "before": "ifeq (x,x)\nall: ;@$(info ready)\n",
+    "after": "ifeq (x,x)\nall: ;@$(info ready)\nendif\n",
+    "line": 3,
+    "keyboard": true
+  },
+  "invalid-ifeq": {
+    "before": "ifeq x y\nendif\nall: ;@$(info ready)\n",
+    "after": "ifeq (x,y)\nendif\nall: ;@$(info ready)\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "include-missing": {
+    "before": "include local-flags.mk\nall: ;@$(info ready)\n",
+    "after": "-include local-flags.mk\nall: ;@$(info ready)\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "missing-prerequisite": {
+    "before": "all: produced\n",
+    "after": "all: produced\nproduced: ;@$(info ready)\n",
+    "line": 1
+  },
+  "no-targets": {
+    "before": "VALUE := ready\n",
+    "after": "VALUE := ready\nall: ;@$(info $(VALUE))\n",
+    "line": 1,
+    "file": "GNUmakefile"
+  },
+  "group-without-recipe": {
+    "before": "one two &: dep\ndep:\n",
+    "after": "one two &: dep\n\t@$(info ready)\ndep:\n",
+    "line": 1
+  },
+  "file-function-op": {
+    "before": "VALUE := $(file ?local.txt)\nall: ;@$(info ready)\n",
+    "after": "VALUE := $(file <local.txt)\nall: ;@$(info ready)\n",
+    "line": 1
+  },
+  "non-numeric-word": {
+    "before": "VALUE := $(word first,ready end)\nall: ;@$(info $(VALUE))\n",
+    "after": "VALUE := $(word 1,ready end)\nall: ;@$(info $(VALUE))\n",
+    "line": 1
+  },
+  "zero-word": {
+    "before": "VALUE := $(word 0,ready end)\nall: ;@$(info $(VALUE))\n",
+    "after": "VALUE := $(word 1,ready end)\nall: ;@$(info $(VALUE))\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "wordlist-start": {
+    "before": "VALUE := $(wordlist 0,1,ready end)\nall: ;@$(info $(VALUE))\n",
+    "after": "VALUE := $(wordlist 1,1,ready end)\nall: ;@$(info $(VALUE))\n",
+    "line": 1,
+    "keyboard": true
+  },
+  "wordlist-end": {
+    "before": "VALUE := $(wordlist 1,-1,ready end)\nall: ;@$(info $(VALUE))\n",
+    "after": "VALUE := $(wordlist 1,1,ready end)\nall: ;@$(info $(VALUE))\n",
+    "line": 1
+  },
+  "override-command": {
+    "before": "all: ;@$(info first)\nall: ;@$(info ready)\n",
+    "after": "all: ;@$(info ready)\n",
+    "line": 2,
+    "warning": true
+  },
+  "cyclic-prerequisites": {
+    "before": "all: base\nbase: all ;@$(info ready)\n",
+    "after": "all: base\nbase: ;@$(info ready)\n",
+    "line": 2,
+    "warning": true
+  },
+  "missing-separator": {
+    "before": "all:\n        @$(info ready)\n",
+    "after": "all:\n\t@$(info ready)\n",
+    "line": 2,
+    "keyboard": true
+  }
+}

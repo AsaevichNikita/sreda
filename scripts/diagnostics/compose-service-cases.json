@@ -1,0 +1,98 @@
+[
+  {
+    "id": "replica-count",
+    "code": "scale",
+    "before": "    scale: 2 # nightly workers\n    deploy:\n      replicas: 3",
+    "after": "    scale: 2 # nightly workers\n    deploy:\n      replicas: 2",
+    "choice": "Установить deploy.replicas = 2",
+    "error": "'scale' and 'deploy.replicas'"
+  },
+  {
+    "id": "replica-count-use-deploy",
+    "code": "scale",
+    "before": "    scale: 0 # allow zero\n    deploy:\n      replicas: 3",
+    "after": "    scale: 3 # allow zero\n    deploy:\n      replicas: 3",
+    "choice": "Установить scale = 3",
+    "error": "'scale' and 'deploy.replicas'"
+  },
+  {
+    "id": "cpu-limit",
+    "code": "cpus",
+    "before": "    cpus: 0.5\n    deploy:\n      resources:\n        limits:\n          cpus: '0.75' # worker budget",
+    "after": "    cpus: 0.5\n    deploy:\n      resources:\n        limits:\n          cpus: '0.5' # worker budget",
+    "choice": "Установить deploy.resources.limits.cpus = 0.5",
+    "error": "'cpus' and 'deploy.resources.limits.cpus'"
+  },
+  {
+    "id": "memory-limit",
+    "code": "mem_limit",
+    "before": "    mem_limit: 64m\n    deploy:\n      resources:\n        limits:\n          memory: 32m",
+    "after": "    mem_limit: 32m\n    deploy:\n      resources:\n        limits:\n          memory: 32m",
+    "choice": "Установить mem_limit = 32m",
+    "error": "'mem_limit' and 'deploy.resources.limits.memory'"
+  },
+  {
+    "id": "memory-limit-bytes",
+    "code": "mem_limit",
+    "before": "    mem_limit: 1048576\n    deploy:\n      resources:\n        limits:\n          memory: 32m",
+    "after": "    mem_limit: 1048576\n    deploy:\n      resources:\n        limits:\n          memory: \"1048576\"",
+    "choice": "Установить deploy.resources.limits.memory = 1048576",
+    "error": "'mem_limit' and 'deploy.resources.limits.memory'"
+  },
+  {
+    "id": "memory-reservation",
+    "code": "mem_reservation",
+    "before": "    mem_reservation: 16MiB\n    deploy:\n      resources:\n        reservations:\n          memory: 8m",
+    "after": "    mem_reservation: 16MiB\n    deploy:\n      resources:\n        reservations:\n          memory: 16MiB",
+    "choice": "Установить deploy.resources.reservations.memory = 16MiB",
+    "error": "'mem_reservation' and 'deploy.resources.reservations.memory'"
+  },
+  {
+    "id": "process-limit",
+    "code": "pids_limit",
+    "before": "    pids_limit: -1\n    deploy:\n      resources:\n        limits:\n          pids: 100",
+    "after": "    pids_limit: 100\n    deploy:\n      resources:\n        limits:\n          pids: 100",
+    "choice": "Установить pids_limit = 100",
+    "error": "'pids_limit' and 'deploy.resources.limits.pids'"
+  },
+  {
+    "id": "fixed-name-scale",
+    "code": "named-replicas",
+    "before": "    container_name: worker\n    scale: 2",
+    "after": "    container_name: worker\n    scale: 1",
+    "choice": "Оставить одну реплику",
+    "error": "container name must be unique"
+  },
+  {
+    "id": "fixed-name-deploy",
+    "code": "named-replicas",
+    "before": "    container_name: worker\n    deploy:\n      replicas: 2",
+    "after": "    container_name: worker\n    deploy:\n      replicas: 1",
+    "choice": "Оставить одну реплику",
+    "error": "container name must be unique"
+  },
+  {
+    "id": "fixed-name-both",
+    "code": "named-replicas",
+    "before": "    container_name: worker\n    scale: 3\n    deploy:\n      replicas: 3",
+    "after": "    container_name: worker\n    scale: 1\n    deploy:\n      replicas: 1",
+    "choice": "Оставить одну реплику",
+    "error": "container name must be unique"
+  },
+  {
+    "id": "health-exec",
+    "code": "health-command",
+    "before": "    healthcheck:\n      test: ['CMDD', 'echo', 'ok'] # аргументы",
+    "after": "    healthcheck:\n      test: ['CMD', 'echo', 'ok'] # аргументы",
+    "choice": "Заменить на CMD",
+    "error": "healthcheck.test must start"
+  },
+  {
+    "id": "health-shell",
+    "code": "health-command",
+    "before": "    healthcheck:\n      test:\n        - CMD_SHELL\n        - test -r /etc/hosts",
+    "after": "    healthcheck:\n      test:\n        - CMD-SHELL\n        - test -r /etc/hosts",
+    "choice": "Заменить на CMD-SHELL",
+    "error": "healthcheck.test must start"
+  }
+]

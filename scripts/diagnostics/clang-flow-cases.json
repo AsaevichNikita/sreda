@@ -1,0 +1,92 @@
+{
+  "bugprone-use-after-move": {
+    "language": "cpp",
+    "check": "width(\"abc\") == 3",
+    "fix": true
+  },
+  "bugprone-unchecked-optional-access": {
+    "language": "cpp",
+    "check": "quantity({}) == 0 && quantity(7) == 7",
+    "fix": true
+  },
+  "clang-analyzer-core.DivideZero": {
+    "language": "cpp",
+    "check": "sample() == 0 && quotient(9,3)==3",
+    "fix": false
+  },
+  "clang-analyzer-core.uninitialized.Branch": {
+    "language": "c",
+    "check": "selected(0)==0 && selected(1)==7",
+    "fix": true
+  },
+  "clang-analyzer-core.uninitialized.Assign": {
+    "language": "c",
+    "check": "score(0)==0 && score(1)==7",
+    "fix": true
+  },
+  "clang-analyzer-core.uninitialized.UndefReturn": {
+    "language": "c",
+    "check": "score(0)==0 && score(1)==7",
+    "fix": true
+  },
+  "clang-analyzer-core.UndefinedBinaryOperatorResult": {
+    "language": "c",
+    "check": "plus(0)==5 && plus(1)==7",
+    "fix": true
+  },
+  "clang-analyzer-deadcode.DeadStores": {
+    "language": "c",
+    "check": "score(6)==7",
+    "fix": false
+  },
+  "clang-analyzer-optin.core.EnumCastOutOfRange": {
+    "language": "cpp",
+    "check": "trial()==idle && parse(2)==busy",
+    "fix": false
+  },
+  "clang-analyzer-optin.cplusplus.UninitializedObject": {
+    "language": "cpp",
+    "check": "read()==1 && Counters{}.pending==0",
+    "fix": false
+  },
+  "clang-analyzer-optin.cplusplus.VirtualCall": {
+    "language": "cpp",
+    "check": "Child{}.n==7 && Base{}.n==1",
+    "fix": false
+  },
+  "misc-no-recursion": {
+    "language": "cpp",
+    "check": "total(3)==6 && total(0)==0",
+    "fix": false
+  },
+  "bugprone-exception-escape": {
+    "language": "cpp",
+    "check": "load(0)==-1 && load(7)==7",
+    "fix": false
+  },
+  "bugprone-infinite-loop": {
+    "language": "cpp",
+    "check": "reach(4)==4 && reach(0)==0",
+    "fix": false
+  },
+  "bugprone-redundant-branch-condition": {
+    "language": "cpp",
+    "check": "choose(true)==7 && choose(false)==0",
+    "fix": true
+  },
+  "misc-redundant-expression": {
+    "language": "cpp",
+    "check": "middle(7)==1 && middle(5)==0",
+    "fix": false
+  },
+  "bugprone-suspicious-semicolon": {
+    "language": "cpp",
+    "check": "choose(1)==7 && choose(0)==0",
+    "fix": true
+  },
+  "bugprone-terminating-continue": {
+    "language": "cpp",
+    "check": "last()==1",
+    "fix": true
+  }
+}

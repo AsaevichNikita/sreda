@@ -1,0 +1,254 @@
+{
+  "wrong-type-argument": {
+    "code": "template_arg_must_be_type",
+    "check": "box.value==42"
+  },
+  "wrong-value-argument": {
+    "code": "template_arg_must_be_expr",
+    "check": "x.n == 42"
+  },
+  "too-many-template-arguments": {
+    "code": "template_arg_list_different_arity",
+    "check": "value.x == 42"
+  },
+  "missing-template-argument": {
+    "code": "template_arg_list_different_arity",
+    "check": "p.a+p.b == 42"
+  },
+  "template-template-arg": {
+    "code": "template_arg_must_be_template",
+    "check": "h.item.value==42"
+  },
+  "template-template-kind": {
+    "code": "template_arg_must_be_expr",
+    "check": "w.n==42"
+  },
+  "nonconstant-value-arg": {
+    "code": "expr_not_cce",
+    "check": "t.value==42"
+  },
+  "literal-pointer-arg": {
+    "code": "constexpr_invalid_template_arg",
+    "check": "t.c=='x'"
+  },
+  "nttp-rvalue-ref": {
+    "code": "template_nontype_parm_rvalue_ref",
+    "check": "t.value==42",
+    "action": "Use a value parameter"
+  },
+  "nttp-nonstructural": {
+    "code": "template_nontype_parm_not_structural",
+    "check": "Tag<Key{42}>::n==42"
+  },
+  "nttp-incomplete": {
+    "code": "template_nontype_parm_incomplete",
+    "check": "Tag<Key{42}>::value==42"
+  },
+  "default-param-gap": {
+    "code": "template_param_default_arg_missing",
+    "check": "Pair<>{40,2}.x+Pair<>{40,2}.y==42"
+  },
+  "duplicate-default": {
+    "code": "template_param_default_arg_redefinition",
+    "check": "A<>{42}.x==42",
+    "action": "Remove repeated default argument"
+  },
+  "default-references-later": {
+    "code": "unknown_typename",
+    "check": "Value<>{42}.n==42"
+  },
+  "default-on-pack": {
+    "code": "template_param_pack_default_arg",
+    "check": "Types<int,double>::count==2",
+    "action": "Remove default argument from parameter pack"
+  },
+  "pack-not-last": {
+    "code": "template_param_pack_must_be_last_template_parameter",
+    "check": "Group<int,double,char>::rest==2"
+  },
+  "param-name-duplicate": {
+    "code": "template_param_shadow",
+    "check": "Pair<int,int>{40,2}.x==40"
+  },
+  "param-shadowed": {
+    "code": "template_param_shadow",
+    "check": "Box<int>{42}.value==42"
+  },
+  "template-redeclaration-kind": {
+    "code": "template_param_different_kind",
+    "check": "Slot<int>{42}.value==42"
+  },
+  "template-redeclaration-count": {
+    "code": "template_param_list_different_arity",
+    "check": "Slot<int>{42}.value==42"
+  },
+  "template-redeclaration-nttp-type": {
+    "code": "template_nontype_parm_different_type",
+    "check": "Count<42>::size==42"
+  },
+  "partial-without-specializing": {
+    "code": "partial_spec_args_match_primary_template",
+    "check": "Item<int>{42}.value==42",
+    "action": "remove '<U>'"
+  },
+  "partial-undeduced": {
+    "code": "partial_spec_fully_specialized",
+    "check": "Item<int>::rank==42"
+  },
+  "partial-uses-default-param": {
+    "code": "default_arg_in_partial_spec",
+    "check": "Item<int*>::rank==42",
+    "action": "Remove default argument from partial specialization"
+  },
+  "partial-function": {
+    "code": "function_template_partial_spec",
+    "check": "score(static_cast<int*>(nullptr))==42",
+    "action": "Define a function overload"
+  },
+  "alias-specialization": {
+    "code": "alias_declaration_specialization",
+    "check": "sizeof(Value<int>)==sizeof(long)"
+  },
+  "late-specialization": {
+    "code": "specialization_after_instantiation",
+    "check": "b.n==42"
+  },
+  "specialize-nontemplate": {
+    "code": "explicit_spec_non_template",
+    "check": "A<int>{42}.n==42"
+  },
+  "specialization-wrong-namespace": {
+    "code": "template_spec_redecl_out_of_scope",
+    "check": "A::Tag<int>::n==42"
+  },
+  "duplicate-instantiation": {
+    "code": "explicit_instantiation_duplicate",
+    "check": "Slot<int>{42}.n==42"
+  },
+  "instantiate-absent-definition": {
+    "code": "template_instantiate_undefined",
+    "check": "Box<int>{42}.n==42"
+  },
+  "instantiate-wrong-namespace": {
+    "code": "explicit_instantiation_out_of_scope",
+    "check": "A::Box<int>{42}.n==42"
+  },
+  "unexpanded-pack": {
+    "code": "unexpanded_parameter_pack",
+    "check": "Types<int,char>::count==2"
+  },
+  "expansion-without-pack": {
+    "code": "pack_expansion_without_parameter_packs",
+    "check": "Values<int,int>::count==2"
+  },
+  "sizeof-nonpack": {
+    "code": "expected_name_of_pack",
+    "check": "n<int,char> == 2"
+  },
+  "fold-different-operators": {
+    "code": "fold_operator_mismatch",
+    "check": "sum(40,2)==42",
+    "action": "Use the first operator in both positions"
+  },
+  "fold-both-packs": {
+    "code": "fold_expression_packs_both_sides",
+    "check": "sum(40,2)==42"
+  },
+  "fold-no-pack": {
+    "code": "pack_expansion_without_parameter_packs",
+    "check": "sum(42)==42"
+  },
+  "fold-empty": {
+    "code": "fold_expression_empty",
+    "check": "empty==0 && sum(40,2)==42"
+  },
+  "deduction-conflict": {
+    "code": "ovl_no_viable_function_in_call",
+    "check": "value==42"
+  },
+  "undeduced-return-type": {
+    "code": "ovl_no_viable_function_in_call",
+    "check": "value==42"
+  },
+  "no-ctad-guide": {
+    "code": "deduced_class_template_ctor_no_viable",
+    "check": "b.value==42"
+  },
+  "guide-return-wrong-template": {
+    "code": "deduction_guide_bad_trailing_return_type",
+    "check": "Box{42}.v==42"
+  },
+  "guide-has-body": {
+    "code": "deduction_guide_defines_function",
+    "check": "Box{42}.v==42",
+    "action": "Replace empty guide body with a semicolon"
+  },
+  "guide-auto-return": {
+    "code": "deduction_guide_bad_trailing_return_type",
+    "check": "Box{42}.v==42"
+  },
+  "requires-nonbool": {
+    "code": "non_bool_atomic_constraint",
+    "check": "value==42"
+  },
+  "constrained-nontemplate": {
+    "code": "constrained_non_templated_function",
+    "check": "value()==42",
+    "action": "Remove redundant requires true"
+  },
+  "concept-no-template": {
+    "code": "expected_unqualified_id",
+    "check": "Enabled<int>"
+  },
+  "concept-class-scope": {
+    "code": "concept_decls_may_only_appear_in_global_namespace_scope",
+    "check": "Enabled<Policy>"
+  },
+  "concept-no-constraint-expression": {
+    "code": "non_bool_atomic_constraint",
+    "check": "Fits<char>"
+  },
+  "requires-parameter-default": {
+    "code": "requires_expr_local_parameter_default_argument",
+    "check": "Has<int>",
+    "action": "Remove requires parameter initializer"
+  },
+  "requires-parameter-ellipsis": {
+    "code": "requires_expr_parameter_list_ellipsis",
+    "check": "Has<int>",
+    "action": "Remove varargs from requirement"
+  },
+  "requires-type-used-as-expression": {
+    "code": "static_assert_failed",
+    "check": "Has<A>"
+  },
+  "typename-needed-local": {
+    "code": "typename_missing",
+    "check": "get<A>()==42",
+    "action": "insert 'typename '"
+  },
+  "template-needed-member": {
+    "code": "missing_dependent_template_keyword",
+    "check": "read(A{})==42",
+    "action": "insert 'template '"
+  },
+  "templates-in-block": {
+    "code": "template_outside_namespace_or_class_scope",
+    "check": "get()==42"
+  },
+  "virtual-function-template": {
+    "code": "virtual_member_function_template",
+    "check": "A{}.get(42)==42",
+    "action": "remove 'virtual'"
+  },
+  "template-destructor": {
+    "code": "destructor_template",
+    "check": "A{}.v==42",
+    "action": "Remove destructor template parameter"
+  },
+  "concept-as-type": {
+    "code": "placeholder_expected_auto_or_decltype_auto",
+    "check": "n==42",
+    "action": "insert 'auto'"
+  }
+}

@@ -1,0 +1,19 @@
+[
+  "src/main/cmake-presets.ts",
+  "src/main/cmake-preset-document.ts",
+  "src/shared/cmake-preset-help.ts",
+  "src/shared/cmake-preset-rules.json",
+  "resources/schemas/cmake-presets.json",
+  "src/main/project.ts",
+  "src/main/workspace.ts",
+  "src/main/main.ts",
+  "src/renderer/monaco.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/Editor.tsx",
+  "src/renderer/quick-fixes.ts",
+  "scripts/diagnostics/cmake-preset-cases.json",
+  "scripts/diagnostics/cmake-preset-fixtures.ts",
+  "scripts/diagnostics/check-cmake-presets.ts",
+  "scripts/diagnostics/cmake-preset-inputs.json",
+  "tests/e2e/cmake-preset.spec.ts"
+]

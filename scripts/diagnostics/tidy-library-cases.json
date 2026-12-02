@@ -1,0 +1,92 @@
+{
+  "modernize-use-default-member-init": {
+    "check": "Counter{}.value == 7",
+    "action": "use default member initializer for 'value'"
+  },
+  "modernize-unary-static-assert": {
+    "check": "bytes() == 1",
+    "action": "remove '\"\"'"
+  },
+  "modernize-min-max-use-initializer-list": {
+    "check": "largest(8, 3, 5) == 8",
+    "action": "do not use nested 'std::max' calls, use an initializer list instead"
+  },
+  "modernize-type-traits": {
+    "check": "integral<int>() && !integral<double>()",
+    "action": "use c++17 style variable templates"
+  },
+  "modernize-use-transparent-functors": {
+    "check": "contains(8) && !contains(3)",
+    "action": "remove 'int'"
+  },
+  "modernize-use-ranges": {
+    "check": "first({6, 3, 5}) == 3",
+    "action": "use a ranges version of this algorithm"
+  },
+  "modernize-use-scoped-lock": {
+    "check": "read(8) == 8",
+    "action": "change 'std::lock_guard<std::mutex>' to 'std::scoped_lock'"
+  },
+  "performance-inefficient-vector-operation": {
+    "check": "last() == 15",
+    "action": "insert 'values.reserve(16);…'"
+  },
+  "performance-implicit-conversion-in-loop": {
+    "check": "length({{1, \"abc\"}, {2, \"de\"}}) == 5",
+    "action": "Bind to the actual element type"
+  },
+  "performance-inefficient-string-concatenation": {
+    "check": "repeat(3) == \"ababab\"",
+    "action": "Append to the same string"
+  },
+  "readability-string-compare": {
+    "check": "same(\"cat\", \"cat\") && !same(\"cat\", \"dog\")",
+    "action": "do not use 'compare' to test equality of strings; use the string equality operator instead"
+  },
+  "bugprone-suspicious-string-compare": {
+    "check": "different(\"cat\", \"dog\") && !different(\"cat\", \"cat\")",
+    "action": "insert ' != 0'"
+  },
+  "bugprone-string-literal-with-embedded-nul": {
+    "check": "tag().size() == 3 && tag()[2] == 'B'"
+  },
+  "bugprone-suspicious-missing-comma": {
+    "check": "sizeof(labels) / sizeof(labels[0]) == 10",
+    "action": "Separate the two array elements"
+  },
+  "bugprone-throw-keyword-missing": {
+    "check": "positive(-2) == 0 && positive(2) == 2",
+    "action": "Throw this exception"
+  },
+  "bugprone-undelegated-constructor": {
+    "check": "Level{}.value == 9",
+    "action": "Delegate to this constructor"
+  },
+  "bugprone-inc-dec-in-conditions": {
+    "check": "inside(0) == 1 && inside(6) == 0"
+  },
+  "readability-redundant-preprocessor": {
+    "check": "level() == 7"
+  },
+  "readability-use-concise-preprocessor-directives": {
+    "check": "level() == 7",
+    "action": "preprocessor condition can be written more concisely using '#ifdef'"
+  },
+  "readability-reference-to-constructed-temporary": {
+    "check": "length() == 7",
+    "action": "Own the constructed value"
+  },
+  "bugprone-misleading-setter-of-reference": {
+    "check": "works()"
+  },
+  "bugprone-unused-raii": {
+    "check": "active()",
+    "action": "Keep the guard alive until scope exit"
+  },
+  "performance-no-automatic-move": {
+    "check": "send().text.size() == 64"
+  },
+  "modernize-use-equals-delete": {
+    "check": "!std::is_copy_constructible_v<Handle>"
+  }
+}

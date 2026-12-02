@@ -1,0 +1,336 @@
+{
+  "ovl_deleted_special_init": [
+    {
+      "id": "borrow-unique-copy",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  auto copy = owner;\n  return copy.get() == owner.get() && *copy == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  const auto& copy = owner;\n  return copy.get() == owner.get() && *copy == 42;\n}",
+      "ru": "Копирование unique_ptr создало бы второго исключительного владельца. Для чтения через другое имя привяжите ссылку к существующему владельцу. Время жизни ссылки ограничено временем жизни владельца.",
+      "en": "Copying a unique_ptr would create a second exclusive owner. To read through another name, bind a reference to the existing owner and keep it within that owner's lifetime.",
+      "messagePattern": "copy constructor of '(?:std::(?:__\\w+::)?)?unique_ptr<",
+      "linePattern": "\\bauto\\s+\\w+\\s*=\\s*[A-Za-z_]\\w*\\s*;"
+    },
+    {
+      "id": "consume-unique",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\n#include <utility>\nint take(std::unique_ptr<int> n) { return *n; }\nbool ok() {\n  auto source = std::make_unique<int>(42);\n  int value = take(source);\n  return !source && value == 42;\n}",
+      "after": "#include <memory>\n#include <utility>\nint take(std::unique_ptr<int> n) { return *n; }\nbool ok() {\n  auto source = std::make_unique<int>(42);\n  int value = take(std::move(source));\n  return !source && value == 42;\n}",
+      "ru": "Параметр типа unique_ptr по значению принимает владение. Передайте изменяемого владельца через std::move, если вызывающий код готов его отдать.",
+      "en": "A by-value unique_ptr parameter takes ownership. Move a mutable owner into the call when the caller is ready to give it up.",
+      "messagePattern": "copy constructor of '(?:std::(?:__\\w+::)?)?unique_ptr<",
+      "notePattern": "passing argument to parameter"
+    }
+  ],
+  "ovl_deleted_special_oper": [
+    {
+      "id": "unique-assign",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\n#include <utility>\nbool ok() {\n  auto source = std::make_unique<int>(42);\n  std::unique_ptr<int> destination;\n  destination = source;\n  return !source && destination && *destination == 42;\n}",
+      "after": "#include <memory>\n#include <utility>\nbool ok() {\n  auto source = std::make_unique<int>(42);\n  std::unique_ptr<int> destination;\n  destination = std::move(source);\n  return !source && destination && *destination == 42;\n}",
+      "ru": "Присваивание между двумя unique_ptr требует передачи владения. После std::move исходный указатель пуст, а прежний объект назначения, если он был, освобождается.",
+      "en": "Assigning between unique_ptr owners requires a transfer. After std::move the source is empty and any previously owned destination object has been released.",
+      "messagePattern": "^object of type '(?:std::(?:__\\w+::)?)?unique_ptr<.*copy assignment operator"
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "borrow-raw-unique",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nint read(const int* p) { return p ? *p : 0; }\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  return read(owner) == 42 && *owner == 42;\n}",
+      "after": "#include <memory>\nint read(const int* p) { return p ? *p : 0; }\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  return read(owner.get()) == 42 && *owner == 42;\n}",
+      "ru": "Функции нужен обычный указатель. get() даёт доступ к объекту, сохраняя владение у unique_ptr. Объект должен жить всё время использования указателя.",
+      "en": "The function expects a raw pointer. get() exposes the object while its unique_ptr retains ownership. Keep the owner alive throughout the borrow.",
+      "messagePattern": "^no matching function for call",
+      "linePattern": "\\w+\\s*\\(",
+      "notePattern": "conversion from '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>' to '[^']+\\s*\\*' for"
+    },
+    {
+      "id": "unique-array-missing-size",
+      "section": "unique.ptr.create",
+      "before": "#include <memory>\nbool ok() {\n  auto values = std::make_unique<int[]>();\n  values[0] = 42;\n  return values[0] == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto values = std::make_unique<int[]>(1);\n  values[0] = 42;\n  return values[0] == 42;\n}",
+      "ru": "Для динамического массива make_unique требует число элементов. Выберите размер по ожидаемым обращениям к массиву.",
+      "en": "make_unique needs an element count for an unbounded array. Choose the count from the array's required accesses.",
+      "messagePattern": "no matching function for call to 'make_unique'",
+      "linePattern": "\\bstd::make_unique\\s*<[^<>]+\\[\\s*\\]\\s*>\\s*\\(\\s*\\)",
+      "notePattern": "requires (?:single|1) argument"
+    },
+    {
+      "id": "shared-array-fill",
+      "section": "util.smartptr.shared.create",
+      "before": "#include <memory>\nbool ok() {\n  auto values = std::make_shared<int[]>(2, 42, 3);\n  return values[0] == 42 && values[1] == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto values = std::make_shared<int[]>(2, 42);\n  return values[0] == 42 && values[1] == 42;\n}",
+      "ru": "Для заполнения динамического массива make_shared принимает длину и одно общее значение. Разные значения присвойте элементам по индексам.",
+      "en": "To fill an unbounded array, make_shared accepts a count and one common initial value. Assign differing element values individually.",
+      "messagePattern": "no matching function for call to 'make_shared'",
+      "linePattern": "\\bstd::make_shared\\s*<[^<>]+\\[\\s*\\]\\s*>",
+      "notePattern": "requires 2 arguments, but [3-9]\\d* (?:were|was) provided"
+    },
+    {
+      "id": "unique-free-get-deleter",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nstruct Delete { int tag = 42; void operator()(int* p) const { delete p; } };\nbool ok() {\n  std::unique_ptr<int, Delete> owner(new int(42));\n  return std::get_deleter<Delete>(owner) != nullptr && *owner == 42;\n}",
+      "after": "#include <memory>\nstruct Delete { int tag = 42; void operator()(int* p) const { delete p; } };\nbool ok() {\n  std::unique_ptr<int, Delete> owner(new int(42));\n  return owner.get_deleter().tag == 42 && *owner == 42;\n}",
+      "ru": "У unique_ptr удалитель доступен через метод get_deleter(), возвращающий ссылку. Свободная функция std::get_deleter предназначена для shared_ptr.",
+      "en": "unique_ptr exposes its deleter by reference through get_deleter(). The free std::get_deleter lookup is for shared_ptr.",
+      "messagePattern": "no matching function for call to 'get_deleter'",
+      "linePattern": "\\bstd::get_deleter\\s*<",
+      "notePattern": "match.*shared_ptr.*against.*unique_ptr"
+    }
+  ],
+  "typecheck_nonviable_condition": [
+    {
+      "id": "borrow-raw-shared",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  const int* raw = owner;\n  return raw == owner.get() && *raw == 42 && owner.use_count() == 1;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  const int* raw = owner.get();\n  return raw == owner.get() && *raw == 42 && owner.use_count() == 1;\n}",
+      "ru": "Для заимствованного обычного указателя вызовите get(). Счётчик shared_ptr сохранится. Не создавайте из этого указателя независимого владельца.",
+      "en": "Use get() for a borrowed raw pointer. Its shared ownership count stays the same. Keep the original control block for any owning handles.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?shared_ptr<[^']+>' to '[^']+\\s*\\*'"
+    },
+    {
+      "id": "unique-raw-local",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  int* raw = owner;\n  return raw == owner.get() && *raw == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  int* raw = owner.get();\n  return raw == owner.get() && *raw == 42;\n}",
+      "ru": "В локальную переменную обычного указательного типа можно записать результат get(). unique_ptr продолжит отвечать за удаление объекта.",
+      "en": "Initialize the raw pointer from get(). The unique_ptr remains responsible for deleting the object.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>' to '[^']+\\s*\\*'"
+    },
+    {
+      "id": "unique-from-raw",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  int* raw = new int(42);\n  std::unique_ptr<int> owner = raw;\n  return owner.get() == raw && *owner == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  int* raw = new int(42);\n  std::unique_ptr<int> owner(raw);\n  return owner.get() == raw && *owner == 42;\n}",
+      "ru": "Принятие сырого указателя во владение требует явной инициализации unique_ptr. В примере raw получен отдельным new и ещё не передан другому владельцу.",
+      "en": "Adopting a raw pointer requires explicit unique_ptr initialization. Here raw came from a separate new and has no existing owner.",
+      "messagePattern": "conversion from '[^']+\\*' to '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>'"
+    },
+    {
+      "id": "shared-from-raw",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  int* raw = new int(42);\n  std::shared_ptr<int> owner = raw;\n  return owner.get() == raw && owner.use_count() == 1;\n}",
+      "after": "#include <memory>\nbool ok() {\n  int* raw = new int(42);\n  std::shared_ptr<int> owner(raw);\n  return owner.get() == raw && owner.use_count() == 1;\n}",
+      "ru": "Явное создание shared_ptr из переданного сырого указателя создаёт блок управления. Для уже управляемого объекта скопируйте имеющийся shared_ptr.",
+      "en": "Explicit construction from a raw pointer creates a shared control block. Copy an existing shared_ptr if the object is already managed.",
+      "messagePattern": "conversion from '[^']+\\*' to '(?:std::(?:__\\w+::)?)?shared_ptr<[^']+>'"
+    },
+    {
+      "id": "weak-from-unique",
+      "section": "util.smartptr.weak",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  std::weak_ptr<int> view = owner;\n  auto live = view.lock();\n  return live && *live == 42 && !view.expired();\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  auto live = view.lock();\n  return live && *live == 42 && !view.expired();\n}",
+      "ru": "weak_ptr связан с блоком управления совместного владения. Если требуется наблюдение с проверкой времени жизни, создайте разделяемого владельца и сохраните его.",
+      "en": "A weak_ptr observes a shared control block. If the design needs lifetime-aware observation, create a shared owner and retain it.",
+      "discussion": "https://stackoverflow.com/questions/29059343/why-cant-a-weak-ptr-be-constructed-from-a-unique-ptr",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>' to '(?:std::(?:__\\w+::)?)?weak_ptr<[^']+>'"
+    },
+    {
+      "id": "weak-required-explicit",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  std::shared_ptr<int> live = view;\n  return live && *live == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  std::shared_ptr<int> live = view.lock();\n  return live && *live == 42;\n}",
+      "ru": "Из weak_ptr можно получить shared_ptr через lock(). Проверьте пустой результат. Явный конструктор shared_ptr для истёкшего наблюдателя выбрасывает bad_weak_ptr.",
+      "en": "Use lock() to obtain a shared_ptr from a weak_ptr and check for an empty result. The explicit shared_ptr constructor instead throws bad_weak_ptr on expiry.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?weak_ptr<[^']+>' to '(?:std::(?:__\\w+::)?)?shared_ptr<[^']+>'"
+    },
+    {
+      "id": "unique-to-shared",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\n#include <utility>\nbool ok() {\n  auto source = std::make_unique<int>(42);\n  std::shared_ptr<int> owner = source;\n  return !source && owner && *owner == 42;\n}",
+      "after": "#include <memory>\n#include <utility>\nbool ok() {\n  auto source = std::make_unique<int>(42);\n  std::shared_ptr<int> owner = std::move(source);\n  return !source && owner && *owner == 42;\n}",
+      "ru": "Для передачи уникального владения в shared_ptr переместите unique_ptr. Все будущие копии shared_ptr будут использовать один блок управления.",
+      "en": "Move the unique_ptr to transfer unique ownership into a shared_ptr. Later shared_ptr copies share one control block.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>' to '(?:std::(?:__\\w+::)?)?shared_ptr<[^']+>'"
+    },
+    {
+      "id": "shared-to-unique",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  auto source = std::make_shared<int>(42);\n  std::unique_ptr<int> copy = source;\n  return copy && *copy == *source && copy.get() != source.get();\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto source = std::make_shared<int>(42);\n  std::unique_ptr<int> copy = std::make_unique<int>(*source);\n  return copy && *copy == *source && copy.get() != source.get();\n}",
+      "ru": "У shared_ptr нет преобразования в исключительного владельца того же объекта. Если нужна независимая копия копируемого значения, создайте её отдельно.",
+      "en": "A shared_ptr cannot become the unique owner of that same object. Allocate an independent copy when the value is copyable and independence is intended.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?shared_ptr<[^']+>' to '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>'"
+    },
+    {
+      "id": "unique-reset-owner",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\n#include <utility>\nbool ok() {\n  auto old = std::make_unique<int>(1);\n  auto next = std::make_unique<int>(42);\n  old.reset(next);\n  return !next && old && *old == 42;\n}",
+      "after": "#include <memory>\n#include <utility>\nbool ok() {\n  auto old = std::make_unique<int>(1);\n  auto next = std::make_unique<int>(42);\n  old = std::move(next);\n  return !next && old && *old == 42;\n}",
+      "ru": "reset принимает обычный указатель. Если новый объект уже принадлежит unique_ptr, передайте владение перемещающим присваиванием.",
+      "en": "reset takes a raw pointer. When the replacement already belongs to another unique_ptr, transfer ownership by move assignment.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+>' to 'pointer'",
+      "linePattern": "\\.reset\\s*\\("
+    },
+    {
+      "id": "shared-cross-const",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  auto immutable = std::make_shared<const int>(42);\n  std::shared_ptr<int> view = immutable;\n  return *view == 42 && view.get() == immutable.get();\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto immutable = std::make_shared<const int>(42);\n  std::shared_ptr<const int> view = immutable;\n  return *view == 42 && view.get() == immutable.get();\n}",
+      "ru": "Сохраните const у типа значения в принимающем shared_ptr. Копирование владельца может разделить время жизни объекта, но не даёт права изменять константное значение.",
+      "en": "Keep const on the receiving shared_ptr's element type. Copying ownership shares lifetime without granting write access to a const object.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?shared_ptr<const ([\\w: ]+)>' to '(?:std::(?:__\\w+::)?)?shared_ptr<\\1>'"
+    },
+    {
+      "id": "bounded-to-scalar",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  std::unique_ptr<int> owner = std::make_unique<int[]>(2);\n  owner[0] = 42; return owner[0] == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  std::unique_ptr<int[]> owner = std::make_unique<int[]>(2);\n  owner[0] = 42; return owner[0] == 42;\n}",
+      "ru": "Владелец массива должен иметь тип unique_ptr<T[]>. Сохраните форму массива, чтобы специализация использовала корректное удаление и индексирование.",
+      "en": "An array owner needs the unique_ptr<T[]> specialization. Preserve the array type for matching deletion and indexed element access.",
+      "messagePattern": "conversion from '(?:std::(?:__\\w+::)?)?unique_ptr<([\\w: ]+)\\[\\]>' to '(?:std::(?:__\\w+::)?)?unique_ptr<\\1>'"
+    }
+  ],
+  "typecheck_indirection_requires_pointer": [
+    {
+      "id": "unique-array-deref",
+      "section": "unique.ptr.runtime",
+      "before": "#include <memory>\nbool ok() {\n  auto values = std::make_unique<int[]>(2);\n  values[0] = 42; values[1] = 3;\n  return *values == 42 && values[1] == 3;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto values = std::make_unique<int[]>(2);\n  values[0] = 42; values[1] = 3;\n  return values[0] == 42 && values[1] == 3;\n}",
+      "ru": "Специализация unique_ptr для массива предоставляет operator[]. Если требуется первый элемент непустого массива, используйте индекс 0.",
+      "en": "The array specialization of unique_ptr provides operator[]. Use index 0 when the intended element is the first element of a nonempty array.",
+      "messagePattern": "indirection requires pointer operand \\('(?:std::(?:__\\w+::)?)?unique_ptr<[^']+\\[\\]"
+    },
+    {
+      "id": "weak-dereference",
+      "section": "util.smartptr.weak",
+      "before": "#include <memory>\nint read(std::weak_ptr<int> view) {\n  return *view;\n}\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner; int result = read(view); owner.reset();\n  return result == 42 && read(view) == 0;\n}",
+      "after": "#include <memory>\nint read(std::weak_ptr<int> view) {\n  if (auto live = view.lock()) return *live;\n  return 0;\n}\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner; int result = read(view); owner.reset();\n  return result == 42 && read(view) == 0;\n}",
+      "ru": "У weak_ptr нет операции разыменования. Получите shared_ptr с помощью lock(), проверьте его и задайте результат для истёкшего времени жизни.",
+      "en": "A weak_ptr cannot be dereferenced. Lock it, check the shared_ptr, and define how this function handles an expired observation.",
+      "messagePattern": "indirection requires pointer operand \\('(?:std::(?:__\\w+::)?)?weak_ptr<"
+    }
+  ],
+  "ovl_no_oper": [
+    {
+      "id": "unique-scalar-index",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  return owner[0] == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  return (*owner) == 42;\n}",
+      "ru": "unique_ptr<T> управляет одиночным объектом. Для чтения используйте разыменование. Индексирование поддерживает специализация для массива.",
+      "en": "A unique_ptr<T> owns a single object. Dereference it to read that object. Subscripting is provided by the array specialization.",
+      "messagePattern": "type '(?:std::(?:__\\w+::)?)?unique_ptr<[^'\\[\\]]+>' does not provide a subscript operator"
+    }
+  ],
+  "typecheck_member_reference_suggestion": [
+    {
+      "id": "unique-array-arrow",
+      "section": "unique.ptr.runtime",
+      "before": "#include <memory>\nstruct Item { int n = 42; };\nbool ok() {\n  auto values = std::make_unique<Item[]>(2);\n  return values->n == 42;\n}",
+      "after": "#include <memory>\nstruct Item { int n = 42; };\nbool ok() {\n  auto values = std::make_unique<Item[]>(2);\n  return values[0].n == 42;\n}",
+      "ru": "Массив объектов требует выбора элемента перед обращением к его полю. Проверьте границы и выберите индекс.",
+      "en": "Select an array element before accessing its member. Check the bounds and choose the intended index.",
+      "messagePattern": "member reference type '(?:std::(?:__\\w+::)?)?unique_ptr<[^']+\\[\\]"
+    }
+  ],
+  "ovl_deleted_call": [
+    {
+      "id": "unique-array-fixed-factory",
+      "section": "unique.ptr.create",
+      "before": "#include <memory>\nbool ok() {\n  auto values = std::make_unique<int[2]>();\n  values[0] = 20; values[1] = 22;\n  return values[0]+values[1] == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto values = std::make_unique<int[]>(2);\n  values[0] = 20; values[1] = 22;\n  return values[0]+values[1] == 42;\n}",
+      "ru": "Для make_unique массив задаётся как T[], а число элементов передаётся отдельным аргументом. Перегрузка для T[N] удалена.",
+      "en": "Pass T[] to make_unique and provide the element count as an argument. The overload taking T[N] is deleted.",
+      "messagePattern": "deleted function 'make_unique'",
+      "linePattern": "\\bstd::make_unique\\s*<[^<>]+\\[\\s*[^\\]\\s]+\\s*\\]\\s*>"
+    }
+  ],
+  "ovl_no_viable_function_in_init": [
+    {
+      "id": "weak-from-raw",
+      "section": "util.smartptr.weak",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view(owner.get());\n  auto live = view.lock();\n  return live && live.get() == owner.get();\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view(owner);\n  auto live = view.lock();\n  return live && live.get() == owner.get();\n}",
+      "ru": "Обычный указатель не содержит блок управления. Чтобы связать weak_ptr с временем жизни объекта, передайте существующий shared_ptr.",
+      "en": "A raw pointer carries no control block. Pass the existing shared_ptr to associate the weak_ptr with that object's lifetime.",
+      "messagePattern": "initialization of '(?:std::(?:__\\w+::)?)?weak_ptr<",
+      "linePattern": "\\.\\s*get\\s*\\(\\s*\\)",
+      "notePattern": "no known conversion from '[^']+\\*'"
+    }
+  ],
+  "typecheck_bool_condition": [
+    {
+      "id": "weak-condition",
+      "section": "util.smartptr.weak",
+      "before": "#include <memory>\nint read(std::weak_ptr<int> view) {\n  if (auto live = view) return *live;\n  return 0;\n}\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  int first = read(view); owner.reset();\n  return first == 42 && read(view) == 0;\n}",
+      "after": "#include <memory>\nint read(std::weak_ptr<int> view) {\n  if (auto live = view.lock()) return *live;\n  return 0;\n}\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  int first = read(view); owner.reset();\n  return first == 42 && read(view) == 0;\n}",
+      "ru": "Вызовите lock() и сохраните полученный shared_ptr в условии. Успешное получение удерживает объект до конца ветви, после исчезновения последнего владельца результат пуст.",
+      "en": "Call lock() and keep the returned shared_ptr in the condition. A successful lock keeps the object alive throughout the branch. After the last owner disappears the result is empty.",
+      "messagePattern": "value of type '(?:std::(?:__\\w+::)?)?weak_ptr<[^']+>' is not contextually convertible"
+    }
+  ],
+  "no_member": [
+    {
+      "id": "weak-get",
+      "section": "util.smartptr.weak",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  return view.get() == owner.get();\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  auto live = view.lock();\n  return live && live.get() == owner.get();\n}",
+      "ru": "У weak_ptr нет get(). Сохраните результат lock() в переменной-владельце до завершения работы с обычным указателем.",
+      "en": "weak_ptr does not expose get(). Retain the result of lock() in an owning variable until all uses of the borrowed raw pointer are finished.",
+      "messagePattern": "no member named 'get' in '(?:std::(?:__\\w+::)?)?weak_ptr<"
+    },
+    {
+      "id": "shared-release",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  owner.release();\n  return !owner && view.expired();\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  std::weak_ptr<int> view = owner;\n  owner.reset();\n  return !owner && view.expired();\n}",
+      "ru": "shared_ptr не умеет отделять сырой указатель от блока управления. Чтобы отказаться от своей доли, вызовите reset(). Объект уничтожится при исчезновении последнего владельца.",
+      "en": "A shared_ptr cannot detach a raw pointer from its control block. Call reset() to drop this owner's share. The last owner destroys the object.",
+      "messagePattern": "no member named 'release' in '(?:std::(?:__\\w+::)?)?shared_ptr<"
+    },
+    {
+      "id": "unique-count",
+      "section": "unique.ptr.single",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  return owner.use_count() == 1 && *owner == 42;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_unique<int>(42);\n  return static_cast<bool>(owner) && *owner == 42;\n}",
+      "ru": "У unique_ptr нет счётчика совместных владельцев. Если требуется проверить наличие объекта, используйте его логическое преобразование.",
+      "en": "unique_ptr has no shared ownership count. If the intention is to check for an object, use its boolean conversion.",
+      "messagePattern": "no member named 'use_count' in '(?:std::(?:__\\w+::)?)?unique_ptr<"
+    },
+    {
+      "id": "shared-expired",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  bool initially = !owner.expired(); owner.reset();\n  return initially && !owner;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto owner = std::make_shared<int>(42);\n  bool initially = static_cast<bool>(owner); owner.reset();\n  return initially && !owner;\n}",
+      "ru": "expired() относится к weak_ptr. У shared_ptr проверьте сохранённый указатель через логическое преобразование. При aliasing-владении наличие указателя может отличаться от наличия блока управления.",
+      "en": "expired() belongs to weak_ptr. Test the stored shared_ptr pointer with its boolean conversion. An aliasing owner can have a control block even with a null stored pointer.",
+      "messagePattern": "no member named 'expired' in '(?:std::(?:__\\w+::)?)?shared_ptr<"
+    }
+  ],
+  "no_member_template_suggest": [
+    {
+      "id": "shared-get-deleter",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nstruct Delete { void operator()(int* p) const { delete p; } };\nbool ok() {\n  std::shared_ptr<int> owner(new int(42), Delete{});\n  return owner.get_deleter<Delete>() != nullptr && *owner == 42;\n}",
+      "after": "#include <memory>\nstruct Delete { void operator()(int* p) const { delete p; } };\nbool ok() {\n  std::shared_ptr<int> owner(new int(42), Delete{});\n  return std::get_deleter<Delete>(owner) != nullptr && *owner == 42;\n}",
+      "ru": "Для shared_ptr доступ к сохранённому удалителю предоставляет свободная функция std::get_deleter<D>. Для другого типа удалителя она вернёт nullptr.",
+      "en": "Use the free std::get_deleter<D> function to inspect a shared_ptr deleter. It returns nullptr for a different deleter type.",
+      "messagePattern": "no template named 'get_deleter' in '(?:std::(?:__\\w+::)?)?shared_ptr<"
+    }
+  ],
+  "ovl_no_viable_member_function_in_call": [
+    {
+      "id": "shared-reset-owner",
+      "section": "util.smartptr.shared",
+      "before": "#include <memory>\nbool ok() {\n  auto old = std::make_shared<int>(1);\n  std::weak_ptr<int> previous = old;\n  auto next = std::make_shared<int>(42);\n  old.reset(next);\n  return previous.expired() && old == next && next.use_count() == 2;\n}",
+      "after": "#include <memory>\nbool ok() {\n  auto old = std::make_shared<int>(1);\n  std::weak_ptr<int> previous = old;\n  auto next = std::make_shared<int>(42);\n  old = next;\n  return previous.expired() && old == next && next.use_count() == 2;\n}",
+      "ru": "Чтобы разделить владение с существующим shared_ptr, присвойте его целиком. Так прежняя доля освобождается, а оба владельца используют один блок управления.",
+      "en": "Assign the existing shared_ptr to share ownership. This drops the former share and makes both handles use the same control block.",
+      "messagePattern": "no matching member function for call to 'reset'",
+      "linePattern": "\\.reset\\s*\\(",
+      "notePattern": "could not match '[^']+\\*' against '(?:std::(?:__\\w+::)?)?shared_ptr<"
+    }
+  ],
+  "undeclared_var_use": [
+    {
+      "id": "enable-shared-missing",
+      "section": "util.smartptr.enab",
+      "before": "#include <memory>\nstruct Node {\n  std::shared_ptr<Node> self() { return shared_from_this(); }\n};\nbool ok() {\n  auto node = std::make_shared<Node>();\n  auto again = node->self(); return again == node && node.use_count() == 2;\n}",
+      "after": "#include <memory>\nstruct Node : public std::enable_shared_from_this<Node> {\n  std::shared_ptr<Node> self() { return shared_from_this(); }\n};\nbool ok() {\n  auto node = std::make_shared<Node>();\n  auto again = node->self(); return again == node && node.use_count() == 2;\n}",
+      "ru": "shared_from_this() предоставляется публичной однозначной базой enable_shared_from_this<T>. Вызывайте метод после создания первого владельца shared_ptr.",
+      "en": "Use an accessible unambiguous enable_shared_from_this<T> base for shared_from_this(). Call the method after establishing shared ownership.",
+      "messagePattern": "undeclared identifier 'shared_from_this'",
+      "linePattern": "\\bshared_from_this\\s*\\(\\s*\\)"
+    }
+  ]
+}

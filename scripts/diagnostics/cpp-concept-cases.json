@@ -1,0 +1,78 @@
+{
+  "requires-empty": {
+    "check": "Addable<int>"
+  },
+  "requires-semicolon": {
+    "check": "Addable<int>",
+    "action": "insert ';'"
+  },
+  "compound-return-type": {
+    "check": "Number<int>",
+    "action": "Require the exact result type"
+  },
+  "noexcept-spelling": {
+    "check": "N<int>",
+    "action": "Use the noexcept requirement"
+  },
+  "requires-bare-call": {
+    "check": "f(1)==42",
+    "action": "parentheses are required around this expression in a requires clause",
+    "editCount": 2
+  },
+  "atomic-convertible": {
+    "check": "Accept<int>"
+  },
+  "atomic-runtime": {
+    "check": "Enabled<int>"
+  },
+  "concept-constrained": {
+    "check": "HasSize<int>"
+  },
+  "concept-constrained-parameter": {
+    "check": "Whole<int>"
+  },
+  "concept-specialization": {
+    "check": "Allow<int> && !Allow<void>"
+  },
+  "concept-partial": {
+    "check": "Pointer<int*>"
+  },
+  "virtual-clause": {
+    "check": "Base<int>{}.f()==42"
+  },
+  "requires-before-trailing": {
+    "check": "f(42)==42",
+    "action": "Move the return type before requires"
+  },
+  "negative-size": {
+    "check": "f()==42"
+  },
+  "missing-method": {
+    "check": "f()==42"
+  },
+  "missing-typename-member": {
+    "check": "sizeof(x)==sizeof(Reader<Box>)"
+  },
+  "throwing-operation": {
+    "check": "Item{}.get()==42"
+  },
+  "compound-reference": {
+    "check": "Ref<A>"
+  },
+  "missing-operator": {
+    "check": "(Amount{21}+Amount{21})==42"
+  },
+  "nonsubsuming-expressions": {
+    "check": "f()==42"
+  },
+  "value-concept-as-type": {
+    "check": "f<42>()==42"
+  },
+  "misplaced-noexcept": {
+    "check": "f(42)==42",
+    "action": "Move noexcept before requires"
+  },
+  "nested-parameter-value": {
+    "check": "Positive<int>"
+  }
+}

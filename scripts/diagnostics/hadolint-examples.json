@@ -1,0 +1,159 @@
+{
+  "DL4000": {
+    "before": "FROM alpine:3.20 AS base\nMAINTAINER Dev\n",
+    "after": "FROM alpine:3.20 AS base\nLABEL maintainer=\"Dev\"\n"
+  },
+  "DL3002": {
+    "before": "FROM alpine:3.20 AS base\nUSER root\n",
+    "after": "FROM alpine:3.20 AS base\nUSER 10001\n"
+  },
+  "DL3003": {
+    "before": "FROM alpine:3.20 AS base\nRUN cd /app && make\n",
+    "after": "FROM alpine:3.20 AS base\nWORKDIR /app\nRUN make\n"
+  },
+  "DL3004": {
+    "before": "FROM alpine:3.20 AS base\nRUN sudo make install\n",
+    "after": "FROM alpine:3.20 AS base\nRUN make install\n"
+  },
+  "DL3009": {
+    "before": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install -y --no-install-recommends curl=1\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install -y --no-install-recommends curl=1 && rm -rf /var/lib/apt/lists/*\n"
+  },
+  "DL3020": {
+    "before": "FROM alpine:3.20 AS base\nADD app.txt /app/\n",
+    "after": "FROM alpine:3.20 AS base\nCOPY app.txt /app/\n"
+  },
+  "DL3011": {
+    "before": "FROM alpine:3.20 AS base\nEXPOSE 65536\n",
+    "after": "FROM alpine:3.20 AS base\nEXPOSE 8080\n"
+  },
+  "DL3012": {
+    "before": "FROM alpine:3.20 AS base\nHEALTHCHECK CMD [\"true\"]\nHEALTHCHECK NONE\n",
+    "after": "FROM alpine:3.20 AS base\nHEALTHCHECK CMD [\"true\"]\n"
+  },
+  "DL3013": {
+    "before": "FROM alpine:3.20 AS base\nRUN pip install --no-cache-dir requests\n",
+    "after": "FROM alpine:3.20 AS base\nRUN pip install --no-cache-dir requests==2.32.5\n"
+  },
+  "DL3014": {
+    "before": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install --no-install-recommends curl=1 && rm -rf /var/lib/apt/lists/*\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install -y --no-install-recommends curl=1 && rm -rf /var/lib/apt/lists/*\n",
+    "fix": true
+  },
+  "DL3015": {
+    "before": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install -y curl=1 && rm -rf /var/lib/apt/lists/*\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install --no-install-recommends -y curl=1 && rm -rf /var/lib/apt/lists/*\n",
+    "fix": true
+  },
+  "DL3016": {
+    "before": "FROM alpine:3.20 AS base\nRUN npm install lodash\n",
+    "after": "FROM alpine:3.20 AS base\nRUN npm install lodash@4.17.21\n"
+  },
+  "DL3018": {
+    "before": "FROM alpine:3.20 AS base\nRUN apk add --no-cache jq\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apk add --no-cache jq=1.7.1-r0\n"
+  },
+  "DL3019": {
+    "before": "FROM alpine:3.20 AS base\nRUN apk add jq=1.7.1-r0\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apk add --no-cache jq=1.7.1-r0\n",
+    "fix": true
+  },
+  "DL3021": {
+    "before": "FROM alpine:3.20 AS base\nCOPY a.txt b.txt /app\n",
+    "after": "FROM alpine:3.20 AS base\nCOPY a.txt b.txt /app/\n",
+    "fix": true
+  },
+  "DL3022": {
+    "before": "FROM alpine:3.20 AS builder\nCOPY app.txt /app/file\nFROM alpine:3.20 AS runtime\nCOPY --from=missing /app/file /file\n",
+    "after": "FROM alpine:3.20 AS builder\nCOPY app.txt /app/file\nFROM alpine:3.20 AS runtime\nCOPY --from=builder /app/file /file\n"
+  },
+  "DL3023": {
+    "before": "FROM alpine:3.20 AS builder\nCOPY app.txt /app/file\nFROM alpine:3.20 AS runtime\nCOPY --from=runtime /app/file /file\n",
+    "after": "FROM alpine:3.20 AS builder\nCOPY app.txt /app/file\nFROM alpine:3.20 AS runtime\nCOPY --from=builder /app/file /file\n"
+  },
+  "DL3024": {
+    "before": "FROM alpine:3.20 AS base\nFROM alpine:3.20 AS base\n",
+    "after": "FROM alpine:3.20 AS middle\nFROM alpine:3.20 AS final\n"
+  },
+  "DL3025": {
+    "before": "FROM alpine:3.20 AS base\nCMD echo ready\n",
+    "after": "FROM alpine:3.20 AS base\nCMD [\"echo\", \"ready\"]\n",
+    "fix": true
+  },
+  "DL3027": {
+    "before": "FROM alpine:3.20 AS base\nRUN apt install -y curl=1\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apt-get install -y curl=1\n",
+    "fix": true
+  },
+  "DL3029": {
+    "before": "FROM --platform=linux/amd64 alpine:3.20\n",
+    "after": "FROM alpine:3.20\n"
+  },
+  "DL3030": {
+    "before": "FROM alpine:3.20 AS base\nRUN yum install httpd-2.4.0 && yum clean all\n",
+    "after": "FROM alpine:3.20 AS base\nRUN yum install -y httpd-2.4.0 && yum clean all\n",
+    "fix": true
+  },
+  "DL3032": {
+    "before": "FROM alpine:3.20 AS base\nRUN yum install -y httpd-2.4.0\n",
+    "after": "FROM alpine:3.20 AS base\nRUN yum install -y httpd-2.4.0 && yum clean all\n"
+  },
+  "DL3042": {
+    "before": "FROM alpine:3.20 AS base\nRUN pip install requests==2.32.5\n",
+    "after": "FROM alpine:3.20 AS base\nRUN pip install --no-cache-dir requests==2.32.5\n",
+    "fix": true
+  },
+  "DL3043": {
+    "before": "FROM alpine:3.20 AS base\nONBUILD ONBUILD RUN echo ready\n",
+    "after": "FROM alpine:3.20 AS base\nONBUILD RUN echo ready\n",
+    "fix": true
+  },
+  "DL3044": {
+    "before": "FROM alpine:3.20 AS base\nENV APP=${MODE} MODE=prod\n",
+    "after": "FROM alpine:3.20 AS base\nENV MODE=prod\nENV APP=${MODE}\n"
+  },
+  "DL3045": {
+    "before": "FROM alpine:3.20 AS base\nCOPY main.c .\n",
+    "after": "FROM alpine:3.20 AS base\nCOPY main.c /app/\n"
+  },
+  "DL4001": {
+    "before": "FROM alpine:3.20 AS base\nRUN wget -q https://example.invalid/app && curl -fsSL https://example.invalid/api\n",
+    "after": "FROM alpine:3.20 AS base\nRUN curl -fsSL https://example.invalid/app && curl -fsSL https://example.invalid/api\n"
+  },
+  "DL3048": {
+    "before": "FROM alpine:3.20 AS base\nLABEL abc@def=\"value\"\n",
+    "after": "FROM alpine:3.20 AS base\nLABEL abc.def=\"value\"\n"
+  },
+  "DL3059": {
+    "before": "FROM alpine:3.20 AS base\nRUN echo one\nRUN echo two\n",
+    "after": "FROM alpine:3.20 AS base\nRUN echo one && echo two\n"
+  },
+  "DL4003": {
+    "before": "FROM alpine:3.20 AS base\nCMD [\"echo\", \"one\"]\nCMD [\"echo\", \"two\"]\n",
+    "after": "FROM alpine:3.20 AS base\nCMD [\"echo\", \"two\"]\n"
+  },
+  "DL4004": {
+    "before": "FROM alpine:3.20 AS base\nENTRYPOINT [\"echo\", \"one\"]\nENTRYPOINT [\"echo\", \"two\"]\n",
+    "after": "FROM alpine:3.20 AS base\nENTRYPOINT [\"echo\", \"two\"]\n"
+  },
+  "DL3006": {
+    "before": "FROM alpine\n",
+    "after": "FROM alpine:3.20\n"
+  },
+  "DL3007": {
+    "before": "FROM alpine:latest\n",
+    "after": "FROM alpine:3.20\n"
+  },
+  "DL3008": {
+    "before": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*\n",
+    "after": "FROM alpine:3.20 AS base\nRUN apt-get update && apt-get install -y --no-install-recommends curl=1 && rm -rf /var/lib/apt/lists/*\n"
+  },
+  "DL3000": {
+    "before": "FROM alpine:3.20 AS base\nWORKDIR app\n",
+    "after": "FROM alpine:3.20 AS base\nWORKDIR /app\n"
+  },
+  "DL3033": {
+    "before": "FROM alpine:3.20 AS base\nRUN yum install -y httpd && yum clean all\n",
+    "after": "FROM alpine:3.20 AS base\nRUN yum install -y httpd-2.4.0 && yum clean all\n"
+  }
+}

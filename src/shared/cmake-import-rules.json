@@ -1,0 +1,684 @@
+{
+  "include-unknown-module": {
+    "command": "include",
+    "match": "include could not find requested file",
+    "title": [
+      "Не найден подключаемый модуль или файл",
+      "Included module or file was not found"
+    ],
+    "ru": "Для имени модуля проверьте написание и CMAKE_MODULE_PATH. Для имени файла проверьте путь относительно каталога, из которого выполняется include. Внутри подключаемого скрипта его собственный каталог доступен через CMAKE_CURRENT_LIST_DIR.",
+    "en": "For a module name, check its spelling and CMAKE_MODULE_PATH. For a file, check the path resolved by include. Inside an included script, CMAKE_CURRENT_LIST_DIR identifies the script's own directory.",
+    "url": "https://cmake.org/cmake/help/latest/command/include.html"
+  },
+  "package-config-not-found": {
+    "command": "find_package",
+    "match": "could not find a package configuration file provided by",
+    "title": [
+      "Не найдена конфигурация пакета",
+      "Package configuration was not found"
+    ],
+    "ru": "Проверьте имя пакета и установку его файлов для разработки. Укажите каталог с конфигурацией через <Имя>_DIR либо добавьте префикс установки в CMAKE_PREFIX_PATH. При NO_DEFAULT_PATH учитываются только разрешённые вызовом пути.",
+    "en": "Check the package name and whether its development files are installed. Set <Name>_DIR to the configuration directory or add the installation prefix to CMAKE_PREFIX_PATH. With NO_DEFAULT_PATH, check the explicit search locations.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_package.html"
+  },
+  "package-version-mismatch": {
+    "command": "find_package",
+    "match": "could not find a configuration file for package .*compatible with requested version",
+    "title": [
+      "Версия пакета не подходит",
+      "No compatible package version"
+    ],
+    "ru": "CMake нашёл конфигурации, но их файлы версий отклонили запрос. Сравните запрошенную версию и EXACT с перечисленными кандидатами. Укажите подходящую установку или пересмотрите требование проекта.",
+    "en": "CMake found configurations whose version files rejected the request. Compare the requested version and EXACT with the listed candidates. Select a compatible installation or revise the project's requirement.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_package.html"
+  },
+  "package-config-mode-conflict": {
+    "command": "find_package",
+    "match": "options exclusive to Module mode:.*options exclusive to Config mode",
+    "title": [
+      "В запросе пакета смешаны режимы поиска",
+      "Conflicting package search modes"
+    ],
+    "ru": "MODULE ищет Find<Имя>.cmake, а CONFIG использует конфигурацию, поставляемую пакетом. Оставьте параметры нужного режима поиска.",
+    "en": "MODULE searches for Find<Name>.cmake and CONFIG uses the package's own configuration. Keep options for the intended search mode.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_package.html"
+  },
+  "package-invalid-version": {
+    "command": "find_package",
+    "match": "find_package called with invalid argument",
+    "title": [
+      "Не распознан аргумент find_package",
+      "Unrecognized find_package argument"
+    ],
+    "ru": "Проверьте отмеченный аргумент и его позицию. Версия записывается числами через точки после имени пакета, а компоненты перечисляются после COMPONENTS.",
+    "en": "Check the reported argument and its position. Write a numeric dotted version after the package name and list components after COMPONENTS.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_package.html"
+  },
+  "package-exact-range": {
+    "command": "find_package",
+    "match": "EXACT cannot be specified with a version range",
+    "title": [
+      "Диапазон версий несовместим с EXACT",
+      "EXACT conflicts with a version range"
+    ],
+    "ru": "Для одной строго заданной версии оставьте EXACT и номер. Для интервала укажите диапазон и уберите EXACT.",
+    "en": "Use EXACT with a single version, or specify the acceptable range and remove EXACT.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_package.html"
+  },
+  "package-required-quiet-disabled": {
+    "command": "find_package",
+    "match": "A REQUIRED package cannot be disabled",
+    "title": [
+      "Обязательный пакет отключён",
+      "Required package is disabled"
+    ],
+    "ru": "Проверьте CMAKE_DISABLE_FIND_PACKAGE_<Имя> в проекте, пресете и кэше сборки. Для обязательной зависимости разрешите поиск. Если зависимость действительно необязательная, обработайте отсутствие пакета.",
+    "en": "Check CMAKE_DISABLE_FIND_PACKAGE_<Name> in the project, preset and build cache. Enable lookup for a required dependency. For an optional one, handle the package being absent.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_package.html"
+  },
+  "find-path-required": {
+    "command": "find_path",
+    "match": "Could not find .* using the following files",
+    "title": [
+      "Не найден каталог с обязательным файлом",
+      "Directory containing a required file was not found"
+    ],
+    "ru": "find_path ищет каталог, в котором существует одно из имён NAMES. Сверьте имя заголовка, PATHS и PATH_SUFFIXES. Для вызова с NO_DEFAULT_PATH явно укажите корень поиска.",
+    "en": "find_path searches for a directory containing a NAMES entry. Check the header name, PATHS and PATH_SUFFIXES. Supply an explicit search root with NO_DEFAULT_PATH.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_path.html"
+  },
+  "find-file-required": {
+    "command": "find_file",
+    "match": "Could not find .* using the following files",
+    "title": [
+      "Не найден обязательный файл",
+      "Required file was not found"
+    ],
+    "ru": "find_file вернул ошибку при REQUIRED. Сверьте имя и расширение файла и проверьте, какие каталоги указаны в PATHS или HINTS.",
+    "en": "A required find_file lookup failed. Check the filename and extension and inspect the directories in PATHS or HINTS.",
+    "url": "https://cmake.org/cmake/help/latest/command/find_file.html"
+  },
+  "pch-reuse-nonexistent": {
+    "command": "",
+    "match": "PRECOMPILE_HEADERS_REUSE_FROM.*does not exist",
+    "title": [
+      "Не найдена цель с предкомпилированным заголовком",
+      "Precompiled-header provider target was not found"
+    ],
+    "ru": "После REUSE_FROM укажите имя существующей цели с предкомпилированным заголовком. Согласуйте параметры компиляции у цели-поставщика и потребителя.",
+    "en": "Pass an existing target that provides a precompiled header to REUSE_FROM. Use compatible compiler options and definitions on both targets.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_precompile_headers.html"
+  },
+  "pch-reuse-extra": {
+    "command": "target_precompile_headers",
+    "match": "target_precompile_headers called with incorrect number of arguments",
+    "title": [
+      "Неверная форма target_precompile_headers",
+      "Invalid target_precompile_headers argument count"
+    ],
+    "ru": "Для повторного использования напишите target_precompile_headers(цель REUSE_FROM поставщик). Для собственного заголовка выберите форму с областью PRIVATE, PUBLIC или INTERFACE и списком файлов.",
+    "en": "Use target_precompile_headers(target REUSE_FROM provider) for reuse. To declare headers, use the form with PRIVATE, PUBLIC or INTERFACE and a list of files.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_precompile_headers.html"
+  },
+  "link-group-missing-feature": {
+    "command": "(?:add_(?:executable|library)|target_link_libraries)",
+    "match": "Feature .* generator-expression '\\$<LINK_GROUP>'.* is not supported",
+    "title": [
+      "Режим группировки библиотек недоступен",
+      "Link group feature is unsupported"
+    ],
+    "ru": "Выбранная возможность LINK_GROUP не определена для языка компоновки и этого набора инструментов. Проверьте поддержку через CMAKE_<LANG>_LINK_GROUP_USING_<FEATURE>_SUPPORTED. Если группе не нужна особая обработка, перечислите библиотеки обычным способом.",
+    "en": "The LINK_GROUP feature is unavailable for this link language and toolchain. Check CMAKE_<LANG>_LINK_GROUP_USING_<FEATURE>_SUPPORTED. List libraries normally if group processing is unnecessary.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#genex:LINK_GROUP"
+  },
+  "link-library-feature-unsupported": {
+    "command": "(?:add_(?:executable|library)|target_link_libraries)",
+    "match": "Feature .* generator-expression '\\$<LINK_LIBRARY>'.* is not supported",
+    "title": [
+      "Режим подключения библиотеки недоступен",
+      "Library link feature is unsupported"
+    ],
+    "ru": "Проверьте имя возможности LINK_LIBRARY и CMAKE_<LANG>_LINK_LIBRARY_USING_<FEATURE>_SUPPORTED. Если достаточно обычной компоновки, передайте саму библиотеку в target_link_libraries.",
+    "en": "Check the LINK_LIBRARY feature name and CMAKE_<LANG>_LINK_LIBRARY_USING_<FEATURE>_SUPPORTED. Pass the library directly to target_link_libraries for ordinary linking.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#genex:LINK_LIBRARY"
+  },
+  "link-group-invalid-feature-name": {
+    "command": "(?:target_link_libraries|add_(?:executable|library))",
+    "match": "feature name .* contains invalid characters",
+    "title": [
+      "Недопустимое имя возможности компоновки",
+      "Invalid link feature name"
+    ],
+    "ru": "Для имени возможности в LINK_GROUP или LINK_LIBRARY разрешены буквы, цифры и подчёркивание. Сверьте написание с возможностью, определённой для используемого линкера.",
+    "en": "Names of LINK_GROUP and LINK_LIBRARY features accept letters, digits and underscores. Match the feature defined for the selected linker.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html#genex:LINK_GROUP"
+  },
+  "interface-target-pch": {
+    "command": "target_precompile_headers",
+    "match": "may only set INTERFACE properties on INTERFACE targets",
+    "title": [
+      "Заголовок интерфейсной цели требует INTERFACE",
+      "An interface target requires INTERFACE headers"
+    ],
+    "ru": "У интерфейсной библиотеки нет собственной компиляции. Объявите заголовки для потребителей через INTERFACE либо задайте PRIVATE на конкретной компилируемой цели.",
+    "en": "An interface library has no compilation of its own. Export the headers with INTERFACE or put PRIVATE headers on a compiled target.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_precompile_headers.html"
+  },
+  "object-path-target": {
+    "command": "target_sources",
+    "match": "Objects of target .* referenced but no such target exists",
+    "title": [
+      "Не найдена цель в TARGET_OBJECTS",
+      "Target referenced by TARGET_OBJECTS was not found"
+    ],
+    "ru": "Проверьте имя внутри TARGET_OBJECTS и порядок подключения подкаталогов. Объектные файлы можно получить из цели, объявленной через add_library с типом OBJECT.",
+    "en": "Check the name inside TARGET_OBJECTS and the order of add_subdirectory calls. Use an OBJECT library as the source of object files.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_sources.html"
+  },
+  "custom-command-duplicate-modes": {
+    "command": "add_custom_command",
+    "match": "A TARGET and OUTPUT can ?not both be specified",
+    "title": [
+      "Команда одновременно задаёт TARGET и OUTPUT",
+      "Custom command specifies both TARGET and OUTPUT"
+    ],
+    "ru": "Выберите назначение шага. Для события до или после сборки используйте TARGET и этап. Для создания файла по зависимостям используйте OUTPUT и DEPENDS.",
+    "en": "Choose the purpose of this step. For a target build event, use TARGET and its phase. For a generated file with dependencies, use OUTPUT and DEPENDS.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_custom_command.html"
+  },
+  "custom-command-bad-target": {
+    "command": "add_custom_command",
+    "match": "No TARGET .* has been created in this directory",
+    "title": [
+      "Цель шага сборки отсутствует в каталоге",
+      "Build event target is missing from this directory"
+    ],
+    "ru": "Шаг TARGET привязывается к цели из этого каталога. Сверьте имя с add_executable или add_library, а для цели из подкаталога перенесите шаг к её объявлению.",
+    "en": "A TARGET build event attaches to a target created in this directory. Check its declared name, or move the event to the directory where the target is defined.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_custom_command.html"
+  },
+  "custom-command-conflicting-pool": {
+    "command": "add_custom_(?:command|target)",
+    "match": "JOB_POOL is shadowed by USES_TERMINAL",
+    "title": [
+      "Терминал и пул задач несовместимы",
+      "Terminal access conflicts with the job pool"
+    ],
+    "ru": "Для генератора Ninja параметр USES_TERMINAL выбирает консольный пул. Оставьте USES_TERMINAL для интерактивного шага или JOB_POOL для выбранного пула.",
+    "en": "With Ninja, USES_TERMINAL assigns the console pool. Use it for interactive output, or keep JOB_POOL to select a named pool.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_custom_command.html"
+  },
+  "custom-command-timing": {
+    "command": "add_custom_command",
+    "match": "Exactly one of PRE_BUILD, PRE_LINK, or POST_BUILD must be given",
+    "title": [
+      "Нужен один этап шага сборки",
+      "Choose one build event phase"
+    ],
+    "ru": "Укажите ровно один этап. PRE_LINK выполняет шаг перед компоновкой, POST_BUILD — после сборки цели. PRE_BUILD имеет отдельную семантику в Visual Studio.",
+    "en": "Specify exactly one phase. PRE_LINK runs before linking and POST_BUILD after building the target. PRE_BUILD has special semantics with Visual Studio generators.",
+    "url": "https://cmake.org/cmake/help/latest/command/add_custom_command.html"
+  },
+  "install-target-missing": {
+    "command": "install",
+    "match": "install TARGETS given target .* which does not exist",
+    "title": [
+      "Цель установки не объявлена",
+      "Install target has not been declared"
+    ],
+    "ru": "В install(TARGETS ...) передают логическое имя существующей цели. Проверьте имя после TARGETS и порядок обработки каталога с объявлением.",
+    "en": "Pass an existing logical target name to install(TARGETS ...). Check its spelling and when the declaring directory is processed.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-file-needs-destination": {
+    "command": "install",
+    "match": "given no DESTINATION",
+    "title": [
+      "Не задан каталог установки файлов",
+      "File installation destination is missing"
+    ],
+    "ru": "Задайте DESTINATION относительно префикса установки либо стандартную категорию установки через TYPE.",
+    "en": "Supply a DESTINATION relative to the installation prefix, or select a standard installation category with TYPE.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-type-and-destination": {
+    "command": "install",
+    "match": "given both TYPE and DESTINATION",
+    "title": [
+      "Одновременно указаны TYPE и DESTINATION",
+      "Both TYPE and DESTINATION were specified"
+    ],
+    "ru": "Для стандартного каталога оставьте TYPE. Для конкретного пути оставьте DESTINATION. Выберите один способ указать место установки.",
+    "en": "Use TYPE for a standard destination or DESTINATION for an explicit directory. Choose one mechanism.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-rename-many": {
+    "command": "install",
+    "match": "RENAME option with more than one file",
+    "title": [
+      "Одно имя RENAME задано нескольким файлам",
+      "One RENAME was specified for multiple files"
+    ],
+    "ru": "RENAME задаёт новое имя одного устанавливаемого файла. Уберите RENAME для группы или разделите установку на отдельные вызовы.",
+    "en": "RENAME gives a single installed file a new name. Remove it from a multi-file rule or split the installation into separate calls.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-unknown-type": {
+    "command": "install",
+    "match": "given non-type .* with TYPE argument",
+    "title": [
+      "Неизвестная категория установки",
+      "Unknown installation category"
+    ],
+    "ru": "TYPE принимает категории из документации install, например BIN, LIB, INCLUDE или DATA. Для произвольного каталога используйте DESTINATION.",
+    "en": "TYPE accepts installation categories such as BIN, LIB, INCLUDE and DATA. Use DESTINATION for a custom directory.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-program-directory": {
+    "command": "install",
+    "match": "install (?:PROGRAMS|FILES) given directory .* to install",
+    "title": [
+      "Каталог передан как устанавливаемый файл",
+      "Directory passed as an installable file"
+    ],
+    "ru": "Для дерева файлов используйте install(DIRECTORY ...). Завершающий слеш у исходного каталога выбирает его содержимое для копирования.",
+    "en": "Use install(DIRECTORY ...) for a directory tree. A trailing slash on the source selects its contents for installation.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-export-missing": {
+    "command": "",
+    "match": "INSTALL\\(EXPORT\\) given unknown export",
+    "title": [
+      "Не создан набор экспортируемых целей",
+      "Export set has not been populated"
+    ],
+    "ru": "Сначала добавьте цели в набор через install(TARGETS ... EXPORT имя). Затем передайте то же имя в install(EXPORT ...).",
+    "en": "Populate the export set with install(TARGETS ... EXPORT name), then use that same name in install(EXPORT ...).",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "configure-copy-and-newlines": {
+    "command": "configure_file",
+    "match": "COPYONLY could not be used in combination with NEWLINE_STYLE",
+    "title": [
+      "COPYONLY не допускает смену перевода строк",
+      "COPYONLY cannot convert line endings"
+    ],
+    "ru": "Для точной копии оставьте COPYONLY. Чтобы преобразовать переводы строк, уберите COPYONLY и проверьте, нужна ли подстановка переменных в файле.",
+    "en": "Use COPYONLY for an exact copy. To convert line endings, remove COPYONLY and check whether variable substitution is appropriate.",
+    "url": "https://cmake.org/cmake/help/latest/command/configure_file.html"
+  },
+  "configure-input-directory": {
+    "command": "configure_file",
+    "match": "input location .* is a directory but a file was expected",
+    "title": [
+      "Вместо входного файла указан каталог",
+      "Input is a directory"
+    ],
+    "ru": "Первым аргументом configure_file должен быть файл шаблона или копируемый файл. Укажите конкретный файл внутри каталога.",
+    "en": "Pass a template or source file as the first configure_file argument. Select the actual file inside the directory.",
+    "url": "https://cmake.org/cmake/help/latest/command/configure_file.html"
+  },
+  "configure-invalid-newlines": {
+    "command": "configure_file",
+    "match": "NEWLINE_STYLE sets an unknown style",
+    "title": [
+      "Неизвестный формат конца строки",
+      "Unknown newline style"
+    ],
+    "ru": "Выберите LF или UNIX для перевода LF, либо CRLF, DOS или WIN32 для CRLF. Название операционной системы само по себе может не быть допустимым значением.",
+    "en": "Choose LF or UNIX for LF endings, or CRLF, DOS or WIN32 for CRLF. Use one of the documented values.",
+    "url": "https://cmake.org/cmake/help/latest/command/configure_file.html"
+  },
+  "file-read-missing": {
+    "command": "file",
+    "match": "(?:failed to open for reading|STRINGS file .* cannot be read|SIZE requested of path that is not readable|failed to read file)",
+    "title": [
+      "Не удалось прочитать входной файл",
+      "Input file could not be read"
+    ],
+    "ru": "Проверьте путь, существование и доступность входного файла. Относительное имя разрешается в контексте выполняемой команды. Для файла рядом со скриптом явно используйте CMAKE_CURRENT_LIST_DIR.",
+    "en": "Check the path, existence and readability of the input. A relative name is resolved in the command's context. Use CMAKE_CURRENT_LIST_DIR for a file next to the script.",
+    "url": "https://cmake.org/cmake/help/latest/command/file.html"
+  },
+  "file-relative-needs-absolute": {
+    "command": "file",
+    "match": "RELATIVE_PATH must be passed a full path",
+    "title": [
+      "Для относительного пути нужны абсолютные аргументы",
+      "RELATIVE_PATH requires absolute input paths"
+    ],
+    "ru": "Передайте полный путь к базовому каталогу и полный путь к объекту. Результат будет путём от этого каталога к объекту.",
+    "en": "Supply an absolute base directory and an absolute file or directory path. The result is relative to the specified base.",
+    "url": "https://cmake.org/cmake/help/latest/command/file.html"
+  },
+  "file-generate-missing-content": {
+    "command": "file",
+    "match": "Incorrect arguments to GENERATE subcommand",
+    "title": [
+      "Неверные аргументы file(GENERATE)",
+      "Invalid file(GENERATE) arguments"
+    ],
+    "ru": "Проверьте OUTPUT и источник содержимого. Укажите либо INPUT с именем файла, либо CONTENT с текстом. Результат появится на стадии генерации.",
+    "en": "Check OUTPUT and the content source. Use INPUT with a filename or CONTENT with text. The output is created during generation.",
+    "url": "https://cmake.org/cmake/help/latest/command/file.html"
+  },
+  "list-index-range": {
+    "command": "list",
+    "match": "list index: .* out of range",
+    "title": [
+      "Индекс списка выходит за границы",
+      "List index is out of range"
+    ],
+    "ru": "Сверьте индекс с длиной списка в момент вызова. Нумерация начинается с нуля, отрицательные индексы считаются с конца. Для вставки в конец можно использовать APPEND.",
+    "en": "Check the index against the list's current length. Positive indices start at zero and negative indices count from the end. Use APPEND to insert at the end.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-index-nonnumeric": {
+    "command": "list",
+    "match": "list index: .* is not a valid index",
+    "title": [
+      "Индекс списка должен быть целым числом",
+      "List index must be an integer"
+    ],
+    "ru": "Для последнего элемента используйте -1. Если индекс хранится в переменной, подставьте её значение и проверьте, что оно целое.",
+    "en": "Use -1 for the last element. If a variable holds the index, expand it and confirm its value is an integer.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-sublist-length": {
+    "command": "list",
+    "match": "list length: .* should be -1 or greater",
+    "title": [
+      "Некорректная длина подсписка",
+      "Invalid sublist length"
+    ],
+    "ru": "В SUBLIST длина -1 выбирает оставшуюся часть списка. Для конечного числа элементов передайте неотрицательную длину.",
+    "en": "In SUBLIST, -1 selects the remainder of the list. Use a nonnegative length to select a finite number of items.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-filter-direction": {
+    "command": "list",
+    "match": "FILTER does not recognize operator",
+    "title": [
+      "Неизвестный режим фильтрации списка",
+      "Unknown list filter mode"
+    ],
+    "ru": "После имени списка выберите INCLUDE для сохранения совпадений или EXCLUDE для их удаления. Далее укажите REGEX и выражение.",
+    "en": "Select INCLUDE to keep matches or EXCLUDE to remove them. Follow the mode with REGEX and its expression.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-sort-order": {
+    "command": "list",
+    "match": "SORT value .* for option \"ORDER\" is invalid",
+    "title": [
+      "Неизвестное направление сортировки",
+      "Unknown list sort order"
+    ],
+    "ru": "После ORDER используйте ASCENDING или DESCENDING. Направление меняет порядок результата, поэтому проверьте, какое требуется.",
+    "en": "Use ASCENDING or DESCENDING after ORDER. Check which ordering the result requires.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-sort-case": {
+    "command": "list",
+    "match": "SORT value .* for option \"CASE\" is invalid",
+    "title": [
+      "Неизвестный режим регистра",
+      "Unknown sort case handling"
+    ],
+    "ru": "После CASE допустимы SENSITIVE и INSENSITIVE. Выберите, должен ли регистр влиять на сортировку.",
+    "en": "Use SENSITIVE or INSENSITIVE after CASE to select whether case affects sorting.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-sort-compare": {
+    "command": "list",
+    "match": "SORT value .* for option \"COMPARE\" is invalid",
+    "title": [
+      "Неизвестный способ сравнения при сортировке",
+      "Unknown list sort comparison"
+    ],
+    "ru": "После COMPARE используйте STRING, FILE_BASENAME или NATURAL. NATURAL сравнивает последовательности цифр как числа.",
+    "en": "Use STRING, FILE_BASENAME or NATURAL after COMPARE. NATURAL compares digit sequences numerically.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-transform-action": {
+    "command": "list",
+    "match": "TRANSFORM, .* invalid action",
+    "title": [
+      "Неизвестное преобразование списка",
+      "Unknown list transformation"
+    ],
+    "ru": "Укажите действие TRANSFORM, например TOUPPER, TOLOWER, STRIP или REPLACE. Аргументы и возможный селектор зависят от действия.",
+    "en": "Specify a TRANSFORM action such as TOUPPER, TOLOWER, STRIP or REPLACE. Check the action's arguments and optional selector.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-transform-selector": {
+    "command": "list",
+    "match": "TRANSFORM, selector .*index: .* out of range",
+    "title": [
+      "Селектор выбрал несуществующий элемент",
+      "List transformation selects a missing element"
+    ],
+    "ru": "Селектор AT принимает индексы существующих элементов. Сверьте их с длиной списка непосредственно перед преобразованием.",
+    "en": "The AT selector accepts existing element indices. Check them against the list length immediately before the transformation.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "list-missing-output": {
+    "command": "list",
+    "match": "LENGTH requires two arguments",
+    "title": [
+      "Не хватает аргумента list(LENGTH)",
+      "Missing list(LENGTH) argument"
+    ],
+    "ru": "После LENGTH укажите имя списка и имя переменной, куда CMake запишет количество элементов.",
+    "en": "After LENGTH, supply the list variable name and the output variable that will receive the count.",
+    "url": "https://cmake.org/cmake/help/latest/command/list.html"
+  },
+  "string-ascii-range": {
+    "command": "string",
+    "match": "Character with code .* does not exist",
+    "title": [
+      "Недопустимый код символа",
+      "Invalid character code"
+    ],
+    "ru": "Для string(ASCII) выбирайте коды от 1 до 255. Проверьте, не передан ли номер символа Unicode вместо байтового кода.",
+    "en": "Use codes from 1 through 255 with string(ASCII). Check whether a Unicode code point was passed where a byte code was expected.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-substring-length": {
+    "command": "string",
+    "match": "end index: .* should be -1 or greater",
+    "title": [
+      "Некорректная длина подстроки",
+      "Invalid substring length"
+    ],
+    "ru": "Длина в SUBSTRING измеряется в байтах. Значение -1 выбирает остаток строки. Для ограниченной подстроки укажите неотрицательную длину.",
+    "en": "SUBSTRING measures length in bytes. Use -1 for the remainder or a nonnegative length for a bounded substring.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-substring-start": {
+    "command": "string",
+    "match": "begin index: .* is out of range",
+    "title": [
+      "Начало подстроки за пределами строки",
+      "Substring starts outside the string"
+    ],
+    "ru": "Проверьте начальное смещение по длине строки в байтах. Первый байт имеет индекс 0. Для UTF-8 число символов может отличаться от числа байтов.",
+    "en": "Check the start offset against the string's byte length. The first byte is at index 0. A UTF-8 character count may differ from a byte count.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-unexpected-subcommand": {
+    "command": "string",
+    "match": "does not recognize sub-command",
+    "title": [
+      "Неизвестная операция string",
+      "Unknown string operation"
+    ],
+    "ru": "Сверьте первое слово после string с именем подкоманды, например TOUPPER или TOLOWER для изменения регистра.",
+    "en": "Check the first argument against the documented subcommands. For case conversion, use TOUPPER or TOLOWER.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-regex-invalid": {
+    "command": "string",
+    "match": "Failed to compile regex",
+    "title": [
+      "Регулярное выражение не компилируется",
+      "Invalid regular expression"
+    ],
+    "ru": "Проверьте скобки, диапазоны и экранирование в синтаксисе регулярных выражений CMake. Учтите отдельный уровень обработки обратных слешей в аргументе команды.",
+    "en": "Check brackets, ranges and escaping against CMake's regular expression syntax. Account for the command argument's own backslash processing.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-regex-backref": {
+    "command": "string",
+    "match": "contains an out-of-range escape for regex",
+    "title": [
+      "Ссылка на отсутствующую группу",
+      "Replacement refers to a missing capture"
+    ],
+    "ru": "В строке замены используйте номера существующих групп захвата. Проверьте количество круглых скобок в шаблоне и запись обратного слеша в аргументе CMake.",
+    "en": "Use capture numbers present in the pattern. Check the capturing parentheses and the escaping of the backslash in the CMake argument.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-json-malformed": {
+    "command": "string",
+    "match": "JSON failed parsing json string",
+    "title": [
+      "Входная строка не является корректным JSON",
+      "Invalid JSON input"
+    ],
+    "ru": "Проверьте кавычки у ключей и строк, запятые и закрывающие скобки. При встраивании JSON в CMake аргумент в квадратных скобках сохраняет его кавычки.",
+    "en": "Check quoted keys and strings, commas and closing delimiters. A CMake bracket argument can preserve JSON quotes when embedding a literal document.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-json-missing-member": {
+    "command": "string",
+    "match": "JSON member .* not found",
+    "title": [
+      "Ключ JSON отсутствует",
+      "JSON member was not found"
+    ],
+    "ru": "Проверьте точное имя ключа на текущем уровне объекта, включая регистр. При необязательном поле обработайте ошибку через ERROR_VARIABLE.",
+    "en": "Check the exact, case-sensitive key at the current object level. For an optional field, handle lookup failure through ERROR_VARIABLE.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-json-noncontainer": {
+    "command": "string",
+    "match": "need element of OBJECT or ARRAY type to lookup",
+    "title": [
+      "Путь JSON продолжается после скалярного значения",
+      "JSON path descends into a scalar"
+    ],
+    "ru": "Путь GET может идти глубже только через объект или массив. Остановитесь на скалярном значении либо исправьте структуру входного документа.",
+    "en": "A GET path can descend only through an object or array. Stop at the scalar value or correct the input structure.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "string-json-index": {
+    "command": "string",
+    "match": "JSON expected an index less than",
+    "title": [
+      "Индекс массива JSON вне диапазона",
+      "JSON array index is out of range"
+    ],
+    "ru": "Сверьте индекс с длиной массива на текущем уровне JSON. Первый элемент имеет индекс 0.",
+    "en": "Compare the index with the array length at this JSON path. The first element has index 0.",
+    "url": "https://cmake.org/cmake/help/latest/command/string.html"
+  },
+  "math-expression-invalid": {
+    "command": "math",
+    "match": "cannot parse the expression",
+    "title": [
+      "Целочисленное выражение не разбирается",
+      "Invalid integer expression"
+    ],
+    "ru": "Проверьте порядок операндов, операторы и скобки в math(EXPR). До вычисления проверьте также значения подставленных переменных.",
+    "en": "Check operands, operators and parentheses in math(EXPR), including the expanded values of variables.",
+    "url": "https://cmake.org/cmake/help/latest/command/math.html"
+  },
+  "math-output-format": {
+    "command": "math",
+    "match": "for option \"OUTPUT_FORMAT\" is invalid",
+    "title": [
+      "Неизвестный формат результата math",
+      "Unknown math output format"
+    ],
+    "ru": "Для OUTPUT_FORMAT укажите DECIMAL или HEXADECIMAL. Формат задаёт представление результата целочисленного выражения.",
+    "en": "Use DECIMAL or HEXADECIMAL for OUTPUT_FORMAT. This controls the representation of the integer result.",
+    "url": "https://cmake.org/cmake/help/latest/command/math.html"
+  },
+  "path-relative-variable": {
+    "command": "cmake_path",
+    "match": "undefined variable for input path",
+    "title": [
+      "Не задана переменная с путём",
+      "Path variable is undefined"
+    ],
+    "ru": "cmake_path(GET ...) принимает имя переменной с путём. Сначала присвойте путь переменной и передайте её имя без подстановки.",
+    "en": "cmake_path(GET ...) expects the name of a variable holding a path. Assign the path to a variable first, then pass its unexpanded name.",
+    "url": "https://cmake.org/cmake/help/latest/command/cmake_path.html"
+  },
+  "path-get-component-unknown": {
+    "command": "cmake_path",
+    "match": "GET called with an unknown action",
+    "title": [
+      "Неизвестная часть пути",
+      "Unknown path component"
+    ],
+    "ru": "После имени переменной выберите компонент, например FILENAME, EXTENSION, STEM или PARENT_PATH, и укажите выходную переменную.",
+    "en": "After the input variable name, specify a component such as FILENAME, EXTENSION, STEM or PARENT_PATH and provide the output variable.",
+    "url": "https://cmake.org/cmake/help/latest/command/cmake_path.html"
+  },
+  "cmake-language-missing-call": {
+    "command": "cmake_language",
+    "match": "CALL missing command name",
+    "title": [
+      "Не указана команда для вызова",
+      "Missing command name for CALL"
+    ],
+    "ru": "После cmake_language(CALL ...) требуется имя вызываемой команды. Проверьте подстановку, если имя хранится в переменной.",
+    "en": "Supply a command name after CALL. If it comes from a variable, check the expanded value.",
+    "url": "https://cmake.org/cmake/help/latest/command/cmake_language.html"
+  },
+  "cmake-language-forbidden-call": {
+    "command": "cmake_language",
+    "match": "invalid command specified: (?:if|else|endif|while|foreach|function|macro|block)\\b",
+    "title": [
+      "Управляющая конструкция недоступна через CALL",
+      "Control command cannot be called through CALL"
+    ],
+    "ru": "Ветвление, циклы и определения функций оформите непосредственно в CMake-коде. Через CALL вызывайте обычную команду или уже объявленную функцию.",
+    "en": "Write control flow and function definitions directly in CMake code. Use CALL for a regular command or an already defined function.",
+    "url": "https://cmake.org/cmake/help/latest/command/cmake_language.html"
+  },
+  "cmake-language-eval-code": {
+    "command": "cmake_language",
+    "match": "called without CODE argument",
+    "title": [
+      "В EVAL пропущено CODE",
+      "Missing CODE keyword in EVAL"
+    ],
+    "ru": "После EVAL нужно ключевое слово CODE и текст CMake-команд. Проверьте разбиение на аргументы.",
+    "en": "Follow EVAL with the CODE keyword and the CMake source text. Check the argument boundaries.",
+    "url": "https://cmake.org/cmake/help/latest/command/cmake_language.html"
+  },
+  "foreach-invalid-range-step": {
+    "command": "foreach",
+    "match": "called with incorrect range specification",
+    "title": [
+      "Шаг не соответствует направлению диапазона",
+      "Step conflicts with the range direction"
+    ],
+    "ru": "Проверьте начало, конец и знак шага RANGE. Для возрастающего диапазона нужен положительный шаг, для убывающего — отрицательный.",
+    "en": "Check the RANGE bounds and step sign. Use a positive step to ascend and a negative step to descend.",
+    "url": "https://cmake.org/cmake/help/latest/command/foreach.html"
+  },
+  "foreach-zip-count": {
+    "command": "foreach",
+    "match": "Expected \\d+ list variables, but given \\d+",
+    "title": [
+      "Число переменных не совпадает с числом списков",
+      "Loop variable count differs from list count"
+    ],
+    "ru": "При нескольких переменных перед IN ZIP_LISTS каждой должен соответствовать свой список. Сверьте число имён с обеих сторон. Для одной переменной CMake предоставляет индексированные варианты имени.",
+    "en": "When multiple variables precede IN ZIP_LISTS, supply a list for each variable. Compare the counts. With a single loop variable, CMake provides indexed variable names.",
+    "url": "https://cmake.org/cmake/help/latest/command/foreach.html"
+  }
+}

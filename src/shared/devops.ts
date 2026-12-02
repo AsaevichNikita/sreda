@@ -1,0 +1,116 @@
+export type DevOpsRuntime = "docker" | "kubernetes";
+
+export interface DevOpsQuery {
+  runtime: DevOpsRuntime;
+  context: string;
+  namespace: string;
+  observations: boolean;
+  relay: string;
+  kubeconfig?: string;
+}
+
+export type DevOpsKubeconfig = {
+  file: string;
+  contexts: string[];
+  current: string;
+};
+export type DevOpsConnection = {
+  context: string;
+  server: string;
+  version: string;
+};
+export interface PodInspection {
+  name: string;
+  namespace: string;
+  uid: string;
+  container: string;
+  tab: "logs" | "environment" | "certificates";
+  reveal: boolean;
+}
+export interface PodReport {
+  containers: string[];
+  container: string;
+  text: string;
+  findings: { ru: string; en: string; evidence: string }[];
+}
+
+export interface DevOpsDraft {
+  path: string;
+  content: string;
+}
+
+export type DevOpsConfigQuery = { valuesFile?: string; overlay?: string } & (
+  | { kind: "local"; drafts: DevOpsDraft[] }
+  | { kind: "github"; repository: string; ref: string; folder: string }
+);
+
+export type DeploymentSource = (
+  { path: string; url?: never } | { url: string; path?: never }
+) & {
+  relativePath: string;
+  line: number;
+  column: number;
+  label: string;
+};
+
+export interface DevOpsNode {
+  id: string;
+  kind: "container" | "network" | "pod" | "service" | "resource";
+  name: string;
+  scope?: string;
+  state?: string;
+  addresses?: string[];
+  images?: string[];
+  owner?: string;
+  host?: string;
+  resourceKind?: string;
+  sources: DeploymentSource[];
+}
+
+export interface DevOpsLink {
+  from: string;
+  to: string;
+  kind:
+    | "network"
+    | "endpoint"
+    | "owner"
+    | "tcp"
+    | "forwarded"
+    | "dropped"
+    | "route"
+    | "dependency"
+    | "reference";
+  detail?: string;
+  ready?: boolean;
+  count?: number;
+}
+
+export interface DevOpsSnapshot {
+  nodes: DevOpsNode[];
+  links: DevOpsLink[];
+  contexts: string[];
+  sampledAt: number;
+  configuration?: { files: number; revision?: string };
+  workers?: number;
+  changes?: string[];
+  notices: {
+    code:
+      | "endpoints"
+      | "sources"
+      | "owners"
+      | "observations"
+      | "limit"
+      | "helm"
+      | "config-yaml"
+      | "config-helm"
+      | "config-compose"
+      | "worker-access";
+    detail?: string;
+  }[];
+  observation?: {
+    coverage: number;
+    total: number;
+    unavailableReaders: number;
+    deniedReaders: number;
+  };
+}

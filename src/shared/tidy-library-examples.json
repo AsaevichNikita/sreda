@@ -1,0 +1,191 @@
+{
+  "modernize-use-default-member-init": {
+    "ru": "Значение поля по умолчанию можно записать в его объявлении. Тогда новый конструктор тоже получит это значение, а своё значение по-прежнему сможет задать в списке инициализации.",
+    "en": "Put the default value in the member declaration. New constructors then inherit it and can still override it in their initializer lists.",
+    "before": "struct Counter {\n  int value;\n  Counter() : value(7) {}\n};",
+    "after": "struct Counter {\n  int value{7};\n  Counter() {}\n};",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-default-member-init.html"
+  },
+  "modernize-unary-static-assert": {
+    "ru": "Пустое сообщение static_assert ничего не добавляет к диагностике. Начиная с C++17 его можно опустить. Если причина ограничения неочевидна, вместо пустой строки напишите её.",
+    "en": "An empty static_assert message adds no detail. Omit it in C++17 and later, or supply a message that explains why the condition matters.",
+    "before": "static_assert(sizeof(char) == 1, \"\");\nint bytes() { return sizeof(char); }",
+    "after": "static_assert(sizeof(char) == 1);\nint bytes() { return sizeof(char); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/unary-static-assert.html"
+  },
+  "modernize-min-max-use-initializer-list": {
+    "ru": "Вложенные вызовы ищут максимум нескольких значений одного типа. Для небольших копируемых значений их можно перечислить в одном вызове std::max. Такой вариант возвращает значение.",
+    "en": "Nested calls select an extremum of several values of one type. For small copyable values, pass an initializer list to one call. This overload returns by value.",
+    "before": "#include <algorithm>\nint largest(int a, int b, int c) { return std::max(std::max(a, b), c); }",
+    "after": "#include <algorithm>\nint largest(int a, int b, int c) { return std::max({a, b, c}); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/min-max-use-initializer-list.html"
+  },
+  "modernize-type-traits": {
+    "ru": "У стандартных признаков типов есть короткие формы. Для логического значения в C++17 используйте окончание _v, для вложенного type в C++14 — _t.",
+    "en": "Standard type traits have shorthand forms. Use the C++17 _v variable template for a Boolean value or the C++14 _t alias for a nested type.",
+    "before": "#include <type_traits>\ntemplate<class T> constexpr bool integral() { return std::is_integral<T>::value; }",
+    "after": "#include <type_traits>\ntemplate<class T> constexpr bool integral() { return std::is_integral_v<T>; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/type-traits.html"
+  },
+  "modernize-use-transparent-functors": {
+    "ru": "Указанный тип аргумента у std::less может потребовать преобразования ключа перед сравнением. Прозрачный компаратор std::less<> выводит типы обоих аргументов и позволяет контейнеру поддерживать разнородный поиск.",
+    "en": "A typed std::less can require a conversion before comparing a lookup key. The transparent std::less<> deduces both operand types and permits heterogeneous container lookup.",
+    "before": "#include <set>\n#include <functional>\nbool contains(int n) { std::set<int, std::less<int>> s{4, 8}; return s.count(n); }",
+    "after": "#include <set>\n#include <functional>\nbool contains(int n) { std::set<int, std::less<>> s{4, 8}; return s.count(n); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-transparent-functors.html"
+  },
+  "modernize-use-ranges": {
+    "ru": "Если начало и конец принадлежат одному контейнеру, алгоритму C++20 можно передать его целиком. Для обработки части контейнера сохраните границы поддиапазона.",
+    "en": "When both iterators span one container, pass the whole range to the C++20 algorithm. Preserve subrange bounds when only part of the container should be processed.",
+    "before": "#include <algorithm>\n#include <vector>\nint first(std::vector<int> v) { std::sort(v.begin(), v.end()); return v.at(0); }",
+    "after": "#include <algorithm>\n#include <vector>\nint first(std::vector<int> v) { std::ranges::sort(v); return v.at(0); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-ranges.html"
+  },
+  "modernize-use-scoped-lock": {
+    "ru": "В C++17 std::scoped_lock выводит тип мьютекса и освобождает его при выходе из области видимости. Дайте объекту имя, чтобы блокировка действовала во время всей защищённой операции.",
+    "en": "In C++17 std::scoped_lock deduces the mutex type and releases it at scope exit. Give the lock a name so it lasts throughout the protected operation.",
+    "before": "#include <mutex>\nint read(int n) { std::mutex m; std::lock_guard<std::mutex> guard(m); return n; }",
+    "after": "#include <mutex>\nint read(int n) { std::mutex m; std::scoped_lock guard(m); return n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-scoped-lock.html"
+  },
+  "performance-inefficient-vector-operation": {
+    "ru": "Число добавлений в вектор известно до цикла. reserve заранее выделяет ёмкость и позволяет избежать повторных выделений и переноса элементов. Размер вектора от reserve не меняется.",
+    "en": "The loop's number of insertions is known in advance. Calling reserve avoids repeated reallocations and element transfers without changing the vector's size.",
+    "before": "#include <vector>\nint last() {\n  std::vector<int> values;\n  for (int i = 0; i < 16; ++i) values.push_back(i);\n  return values.back();\n}",
+    "after": "#include <vector>\nint last() {\n  std::vector<int> values;\n  values.reserve(16);\n  for (int i = 0; i < 16; ++i) values.push_back(i);\n  return values.back();\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/inefficient-vector-operation.html"
+  },
+  "performance-implicit-conversion-in-loop": {
+    "ru": "Тип ссылки в цикле отличается от типа элемента. В std::map ключ имеет тип const Key, поэтому при несовпадении может копироваться вся пара, включая значение. const auto& связывается с самим элементом.",
+    "en": "The loop reference type differs from the element type. A map stores a const key, so converting each pair can copy the mapped value too. Use const auto& to bind to the actual element.",
+    "before": "#include <map>\n#include <string>\nint length(const std::map<int, std::string>& m) {\n  int n = 0;\n  for (const std::pair<int, std::string>& item : m) n += item.second.size();\n  return n;\n}",
+    "after": "#include <map>\n#include <string>\nint length(const std::map<int, std::string>& m) {\n  int n = 0;\n  for (const auto& item : m) n += item.second.size();\n  return n;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/implicit-conversion-in-loop.html",
+    "discussion": "https://stackoverflow.com/questions/62863726/why-does-const-stdpairk-v-in-range-based-for-loop-on-stdmap-not-work"
+  },
+  "performance-inefficient-string-concatenation": {
+    "ru": "При каждом проходе s = s + part может создавать новую строку и копировать уже накопленный текст. Для дописывания в конец используйте += или append у существующей строки.",
+    "en": "Assigning s + part back to s in a loop can build a new string and copy the entire prefix each time. Append to the existing buffer using += or append.",
+    "before": "#include <string>\nstd::string repeat(int n) { std::string s; for (int i = 0; i < n; ++i) s = s + \"ab\"; return s; }",
+    "after": "#include <string>\nstd::string repeat(int n) { std::string s; for (int i = 0; i < n; ++i) s += \"ab\"; return s; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/inefficient-string-concatenation.html"
+  },
+  "readability-string-compare": {
+    "ru": "Для проверки равенства двух строк запишите условие через == или !=. Метод compare возвращает ноль при равенстве и нужен, когда важен порядок строк.",
+    "en": "Express equality and inequality directly with == or !=. The compare method returns zero on equality and also represents lexicographic order.",
+    "before": "#include <string>\nbool same(const std::string& a, const std::string& b) { return a.compare(b) == 0; }",
+    "after": "#include <string>\nbool same(const std::string& a, const std::string& b) { return a == b; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/string-compare.html"
+  },
+  "bugprone-suspicious-string-compare": {
+    "ru": "strcmp возвращает ноль для одинаковых строк. Проверьте результат явно. Для лексикографического порядка сравнивайте его знак с нулём, поскольку величина положительного или отрицательного результата не задана.",
+    "en": "strcmp returns zero for equal strings. Test the result explicitly. For lexicographic order compare its sign with zero since the magnitude of the return value is unspecified.",
+    "before": "#include <string.h>\nint different(const char* a, const char* b) { if (strcmp(a, b)) return 1; return 0; }",
+    "after": "#include <string.h>\nint different(const char* a, const char* b) { if (strcmp(a, b) != 0) return 1; return 0; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/suspicious-string-compare.html",
+    "c": {
+      "before": "#include <string.h>\nint different(const char* a, const char* b) { if (strcmp(a, b)) return 1; return 0; }",
+      "after": "#include <string.h>\nint different(const char* a, const char* b) { if (strcmp(a, b) != 0) return 1; return 0; }"
+    }
+  },
+  "bugprone-string-literal-with-embedded-nul": {
+    "ru": "При создании std::string из указателя чтение останавливается у первого нулевого байта. Чтобы сохранить данные после него, передайте размер явно или используйте строковый литерал с суффиксом s.",
+    "en": "Constructing a std::string from a C string stops at the first null byte. To preserve following bytes, supply the length or use the s string-literal suffix.",
+    "before": "#include <string>\nstd::string tag() { return std::string(\"A\\0B\"); }",
+    "after": "#include <string>\nstd::string tag() { return std::string(\"A\\0B\", 3); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/string-literal-with-embedded-nul.html"
+  },
+  "bugprone-suspicious-missing-comma": {
+    "ru": "Два соседних строковых литерала склеиваются при компиляции. Если это отдельные элементы массива, разделите их запятой и проверьте фактическое число элементов.",
+    "en": "Adjacent string literals concatenate at compile time. Insert a comma if each literal should be a separate array element, and check the resulting element count.",
+    "before": "const char* labels[] = {\n  \"one\", \"two\", \"three\", \"four\",\n  \"five\"\n  \"six\", \"seven\", \"eight\", \"nine\", \"ten\"\n};",
+    "after": "const char* labels[] = {\n  \"one\", \"two\", \"three\", \"four\",\n  \"five\",\n  \"six\", \"seven\", \"eight\", \"nine\", \"ten\"\n};",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/suspicious-missing-comma.html",
+    "c": {
+      "before": "const char* labels[] = {\n  \"one\", \"two\", \"three\", \"four\",\n  \"five\"\n  \"six\", \"seven\", \"eight\", \"nine\", \"ten\"\n};",
+      "after": "const char* labels[] = {\n  \"one\", \"two\", \"three\", \"four\",\n  \"five\",\n  \"six\", \"seven\", \"eight\", \"nine\", \"ten\"\n};"
+    }
+  },
+  "bugprone-throw-keyword-missing": {
+    "ru": "Создание временного объекта исключения само по себе не передаёт управление в catch. Если эта ветка сообщает об ошибке через исключение, добавьте throw.",
+    "en": "Constructing a temporary exception object does not transfer control to a handler. Use throw when this branch must signal failure by raising that exception.",
+    "before": "#include <stdexcept>\nint positive(int n) {\n  try { if (n < 0) std::runtime_error(\"negative\"); return n; }\n  catch (const std::runtime_error&) { return 0; }\n}",
+    "after": "#include <stdexcept>\nint positive(int n) {\n  try { if (n < 0) throw std::runtime_error(\"negative\"); return n; }\n  catch (const std::runtime_error&) { return 0; }\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/throw-keyword-missing.html"
+  },
+  "bugprone-undelegated-constructor": {
+    "ru": "Вызов конструктора в теле другого конструктора создаёт отдельный временный объект. Для инициализации текущего объекта укажите делегирующий конструктор в списке инициализации.",
+    "en": "Calling another constructor in the body creates a separate temporary. Delegate in the initializer list to initialize the current object.",
+    "before": "struct Level {\n  int value = 0;\n  explicit Level(int n) : value(n) {}\n  Level() { Level(9); }\n};",
+    "after": "struct Level {\n  int value = 0;\n  explicit Level(int n) : value(n) {}\n  Level() : Level(9) {}\n};",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/undelegated-constructor.html"
+  },
+  "bugprone-inc-dec-in-conditions": {
+    "ru": "Условие и меняет переменную, и читает её повторно. Сохраните старое значение перед изменением и явно укажите, какая проверка использует новое. Для && и || учитывайте сокращённое вычисление.",
+    "en": "The condition modifies a variable and reads it again. Capture the old value explicitly and identify which comparison uses the new one. Preserve short-circuit evaluation for && and ||.",
+    "before": "int inside(int i) { if (i++ < 5 && i > 0) return i; return 0; }",
+    "after": "int inside(int i) { int old = i++; if (old < 5 && i > 0) return i; return 0; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/inc-dec-in-conditions.html",
+    "c": {
+      "before": "int inside(int i) { if (i++ < 5 && i > 0) return i; return 0; }",
+      "after": "int inside(int i) { int old = i++; if (old < 5 && i > 0) return i; return 0; }"
+    }
+  },
+  "readability-redundant-preprocessor": {
+    "ru": "Внутренний блок повторяет условие внешнего. Если состояние макроса между проверками не меняется, достаточно одной пары условных директив.",
+    "en": "The inner block repeats the outer guard. A single conditional block suffices when the macro's state cannot change between checks.",
+    "before": "int level(void);\n#define ENABLE_LEVEL 1\n#ifdef ENABLE_LEVEL\n#ifdef ENABLE_LEVEL\nint level() { return 7; }\n#endif\n#endif",
+    "after": "int level(void);\n#define ENABLE_LEVEL 1\n#ifdef ENABLE_LEVEL\nint level() { return 7; }\n#endif",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/redundant-preprocessor.html",
+    "c": {
+      "before": "int level(void);\n#define ENABLE_LEVEL 1\n#ifdef ENABLE_LEVEL\n#ifdef ENABLE_LEVEL\nint level() { return 7; }\n#endif\n#endif",
+      "after": "int level(void);\n#define ENABLE_LEVEL 1\n#ifdef ENABLE_LEVEL\nint level() { return 7; }\n#endif"
+    }
+  },
+  "readability-use-concise-preprocessor-directives": {
+    "ru": "Простую проверку существования макроса можно записать через #ifdef или #ifndef. Подходит условие, где важно только наличие определения, включая определение со значением 0.",
+    "en": "Use #ifdef or #ifndef for a simple test of whether a macro is defined. Even a definition with value zero counts as present.",
+    "before": "int level(void);\n#define ENABLE_LEVEL 0\n#if defined(ENABLE_LEVEL)\nint level() { return 7; }\n#endif",
+    "after": "int level(void);\n#define ENABLE_LEVEL 0\n#ifdef ENABLE_LEVEL\nint level() { return 7; }\n#endif",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/use-concise-preprocessor-directives.html",
+    "c": {
+      "before": "int level(void);\n#define ENABLE_LEVEL 0\n#if defined(ENABLE_LEVEL)\nint level() { return 7; }\n#endif",
+      "after": "int level(void);\n#define ENABLE_LEVEL 0\n#ifdef ENABLE_LEVEL\nint level() { return 7; }\n#endif"
+    }
+  },
+  "readability-reference-to-constructed-temporary": {
+    "ru": "Локальная ссылка продлевает жизнь только что созданного временного объекта. Именованный объект того же типа напрямую владеет значением и имеет ту же область жизни в этом примере.",
+    "en": "A local reference extends the lifetime of a newly constructed temporary. Declare a named value of the same type to own it directly for this scope.",
+    "before": "struct Point { int x; int y; };\nint length() { const Point& p{3, 4}; return p.x + p.y; }",
+    "after": "struct Point { int x; int y; };\nint length() { const Point p{3, 4}; return p.x + p.y; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/reference-to-constructed-temporary.html"
+  },
+  "bugprone-misleading-setter-of-reference": {
+    "ru": "Присваивание через поле-ссылку изменяет уже привязанный объект. Если метод должен переключать цель, храните указатель или reference_wrapper. Если он меняет значение, сделайте это явным в имени и параметре метода.",
+    "en": "Assigning through a reference member updates the original object. To switch targets store a pointer or reference_wrapper. To update its value, make the method name and parameter express that operation.",
+    "before": "struct Reader {\n  int& item;\n  void set(int* next) { item = *next; }\n};\nbool works() { int a = 3, b = 9; Reader r{a}; r.set(&b); return a == 3 && r.item == 9; }",
+    "after": "struct Reader {\n  int* item;\n  void set(int* next) { item = next; }\n};\nbool works() { int a = 3, b = 9; Reader r{&a}; r.set(&b); return a == 3 && *r.item == 9; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/misleading-setter-of-reference.html"
+  },
+  "bugprone-unused-raii": {
+    "ru": "У временного объекта деструктор вызывается в конце выражения. Если его назначение — держать ресурс во время следующей операции, объявите именованную переменную в нужной области видимости.",
+    "en": "A temporary is destroyed at the end of its expression. If its job is to hold a resource during the next operation, give it a name in the scope that needs the resource.",
+    "before": "struct Guard {\n  bool& held;\n  explicit Guard(bool& value) : held(value) { held = true; }\n  ~Guard() { held = false; }\n};\nbool active() {\n  bool flag = false;\n  Guard{flag};\n  return flag;\n}",
+    "after": "struct Guard {\n  bool& held;\n  explicit Guard(bool& value) : held(value) { held = true; }\n  ~Guard() { held = false; }\n};\nbool active() {\n  bool flag = false;\n  Guard guard{flag};\n  return flag;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/unused-raii.html"
+  },
+  "performance-no-automatic-move": {
+    "ru": "const у возвращаемой локальной переменной может заставить конструктор результата скопировать её содержимое. Снятие const допускает перемещение. Проверьте, какую перегрузку выбирает возвращаемый тип.",
+    "en": "A const local can select a copying constructor when converted to the return type. Removing const permits an automatic move. Check the semantics of the newly selected overload.",
+    "before": "#include <string>\nstruct Message { std::string text; Message(const std::string& s) : text(s) {} Message(std::string&& s) : text(static_cast<std::string&&>(s)) {} };\nMessage send() { const std::string text(64, 'x'); return text; }",
+    "after": "#include <string>\nstruct Message { std::string text; Message(const std::string& s) : text(s) {} Message(std::string&& s) : text(static_cast<std::string&&>(s)) {} };\nMessage send() { std::string text(64, 'x'); return text; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/no-automatic-move.html"
+  },
+  "modernize-use-equals-delete": {
+    "ru": "Закрытая специальная функция объявлена без определения. Если операция должна быть запрещена, объявите её публичной с = delete. Тогда причина будет видна уже при компиляции вызова.",
+    "en": "A private special member is declared without a definition. If the operation should be forbidden, declare it public and deleted so the compiler explains the restriction at the call site.",
+    "before": "#include <type_traits>\nclass Handle {\npublic:\n  Handle() = default;\nprivate:\n  Handle(const Handle&);\n};",
+    "after": "#include <type_traits>\nclass Handle {\npublic:\n  Handle() = default;\n  Handle(const Handle&) = delete;\n};",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-equals-delete.html"
+  }
+}

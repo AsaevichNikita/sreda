@@ -1,0 +1,504 @@
+{
+  "cmath": {
+    "section": "cmath.syn",
+    "symbols": [
+      "sin",
+      "cos",
+      "tan",
+      "asin",
+      "acos",
+      "atan",
+      "atan2",
+      "sqrt",
+      "cbrt",
+      "hypot",
+      "exp",
+      "exp2",
+      "log",
+      "log2",
+      "log10",
+      "pow",
+      "floor",
+      "ceil",
+      "round",
+      "trunc",
+      "isfinite",
+      "isinf",
+      "isnan"
+    ]
+  },
+  "utility": {
+    "section": "utility.syn",
+    "symbols": [
+      "pair",
+      "make_pair",
+      "forward",
+      "exchange",
+      "as_const",
+      "in_place",
+      "in_place_t"
+    ]
+  },
+  "iomanip": {
+    "section": "iomanip.syn",
+    "symbols": [
+      "setw",
+      "setprecision",
+      "setfill",
+      "setbase",
+      "setiosflags",
+      "resetiosflags",
+      "quoted"
+    ]
+  },
+  "cstdint": {
+    "section": "cstdint.syn",
+    "symbols": [
+      "int8_t",
+      "int16_t",
+      "int32_t",
+      "int64_t",
+      "uint8_t",
+      "uint16_t",
+      "uint32_t",
+      "uint64_t",
+      "intmax_t",
+      "uintmax_t",
+      "intptr_t",
+      "uintptr_t"
+    ]
+  },
+  "cstdio": {
+    "section": "cstdio.syn",
+    "symbols": [
+      "printf",
+      "fprintf",
+      "snprintf",
+      "puts",
+      "putchar",
+      "getchar",
+      "fopen",
+      "fclose",
+      "fread",
+      "fwrite",
+      "perror"
+    ]
+  },
+  "cstdlib": {
+    "section": "cstdlib.syn",
+    "symbols": [
+      "strtol",
+      "strtoll",
+      "strtoul",
+      "strtod",
+      "atoi",
+      "atol",
+      "atoll",
+      "malloc",
+      "calloc",
+      "realloc",
+      "free"
+    ]
+  },
+  "iterator": {
+    "section": "iterator.synopsis",
+    "symbols": [
+      "advance",
+      "distance",
+      "next",
+      "prev",
+      "back_inserter",
+      "front_inserter",
+      "inserter",
+      "istream_iterator",
+      "ostream_iterator",
+      "reverse_iterator",
+      "make_reverse_iterator"
+    ]
+  },
+  "condition_variable": {
+    "section": "condition.variable.syn",
+    "symbols": [
+      "condition_variable",
+      "condition_variable_any",
+      "cv_status"
+    ]
+  },
+  "future": {
+    "section": "future.syn",
+    "symbols": [
+      "promise",
+      "future",
+      "shared_future",
+      "packaged_task",
+      "async",
+      "launch",
+      "future_status",
+      "future_error"
+    ]
+  },
+  "iostream": {
+    "section": "iostream.syn",
+    "symbols": [
+      "cout",
+      "cin",
+      "cerr",
+      "clog",
+      "wcout",
+      "wcin",
+      "wcerr",
+      "wclog"
+    ]
+  },
+  "vector": {
+    "section": "vector.syn",
+    "symbols": [
+      "vector"
+    ]
+  },
+  "array": {
+    "section": "array.syn",
+    "symbols": [
+      "array"
+    ]
+  },
+  "string": {
+    "section": "string.syn",
+    "symbols": [
+      "string",
+      "wstring",
+      "u16string",
+      "u32string",
+      "stoi",
+      "stol",
+      "stoll",
+      "stoul",
+      "stoull",
+      "stof",
+      "stod",
+      "stold",
+      "to_string",
+      "to_wstring"
+    ]
+  },
+  "map": {
+    "section": "associative.map.syn",
+    "symbols": [
+      "map",
+      "multimap"
+    ]
+  },
+  "set": {
+    "section": "associative.set.syn",
+    "symbols": [
+      "set",
+      "multiset"
+    ]
+  },
+  "deque": {
+    "section": "deque.syn",
+    "symbols": [
+      "deque"
+    ]
+  },
+  "list": {
+    "section": "list.syn",
+    "symbols": [
+      "list"
+    ]
+  },
+  "forward_list": {
+    "section": "forward.list.syn",
+    "symbols": [
+      "forward_list"
+    ]
+  },
+  "unordered_map": {
+    "section": "unord.map.syn",
+    "symbols": [
+      "unordered_map",
+      "unordered_multimap"
+    ]
+  },
+  "unordered_set": {
+    "section": "unord.set.syn",
+    "symbols": [
+      "unordered_set",
+      "unordered_multiset"
+    ]
+  },
+  "stack": {
+    "section": "stack.syn",
+    "symbols": [
+      "stack"
+    ]
+  },
+  "queue": {
+    "section": "queue.syn",
+    "symbols": [
+      "queue",
+      "priority_queue"
+    ]
+  },
+  "optional": {
+    "section": "optional.syn",
+    "symbols": [
+      "optional",
+      "nullopt",
+      "nullopt_t",
+      "bad_optional_access",
+      "make_optional"
+    ]
+  },
+  "variant": {
+    "section": "variant.syn",
+    "symbols": [
+      "variant",
+      "monostate",
+      "bad_variant_access",
+      "holds_alternative",
+      "visit"
+    ]
+  },
+  "any": {
+    "section": "any.synop",
+    "symbols": [
+      "any",
+      "any_cast",
+      "bad_any_cast",
+      "make_any"
+    ]
+  },
+  "string_view": {
+    "section": "string.view.synop",
+    "symbols": [
+      "string_view",
+      "wstring_view",
+      "u16string_view",
+      "u32string_view"
+    ]
+  },
+  "tuple": {
+    "section": "tuple.syn",
+    "symbols": [
+      "tuple",
+      "make_tuple",
+      "tie",
+      "tuple_cat"
+    ]
+  },
+  "bitset": {
+    "section": "bitset.syn",
+    "symbols": [
+      "bitset"
+    ]
+  },
+  "regex": {
+    "section": "re.syn",
+    "symbols": [
+      "regex",
+      "wregex",
+      "regex_match",
+      "regex_search",
+      "regex_replace",
+      "regex_error"
+    ]
+  },
+  "fstream": {
+    "section": "fstream.syn",
+    "symbols": [
+      "ifstream",
+      "ofstream",
+      "fstream",
+      "wifstream",
+      "wofstream",
+      "wfstream"
+    ]
+  },
+  "sstream": {
+    "section": "sstream.syn",
+    "symbols": [
+      "stringstream",
+      "istringstream",
+      "ostringstream",
+      "wstringstream",
+      "wistringstream",
+      "wostringstream"
+    ]
+  },
+  "numeric": {
+    "section": "numeric.ops.overview",
+    "symbols": [
+      "accumulate",
+      "inner_product",
+      "partial_sum",
+      "adjacent_difference",
+      "iota",
+      "gcd",
+      "lcm",
+      "reduce"
+    ]
+  },
+  "algorithm": {
+    "section": "algorithm.syn",
+    "symbols": [
+      "sort",
+      "stable_sort",
+      "find",
+      "find_if",
+      "count_if",
+      "all_of",
+      "any_of",
+      "none_of",
+      "lower_bound",
+      "upper_bound",
+      "binary_search",
+      "reverse",
+      "rotate",
+      "clamp"
+    ]
+  },
+  "limits": {
+    "section": "limits.syn",
+    "symbols": [
+      "numeric_limits"
+    ]
+  },
+  "functional": {
+    "section": "functional.syn",
+    "symbols": [
+      "function",
+      "ref",
+      "cref",
+      "reference_wrapper",
+      "bind",
+      "hash"
+    ]
+  },
+  "memory": {
+    "section": "memory.syn",
+    "symbols": [
+      "unique_ptr",
+      "shared_ptr",
+      "weak_ptr",
+      "make_shared",
+      "make_unique",
+      "allocator"
+    ]
+  },
+  "chrono": {
+    "section": "time.syn",
+    "symbols": [
+      "chrono::seconds",
+      "chrono::minutes",
+      "chrono::hours",
+      "chrono::milliseconds",
+      "chrono::microseconds",
+      "chrono::nanoseconds",
+      "chrono::duration",
+      "chrono::steady_clock",
+      "chrono::system_clock",
+      "chrono::year",
+      "chrono::month",
+      "chrono::day",
+      "chrono::weekday",
+      "chrono::year_month_day",
+      "chrono::sys_days",
+      "chrono::sys_seconds",
+      "chrono::time_point",
+      "chrono::duration_cast",
+      "chrono::time_point_cast",
+      "chrono::hh_mm_ss"
+    ]
+  },
+  "filesystem": {
+    "section": "fs.filesystem.syn",
+    "symbols": [
+      "filesystem::path",
+      "filesystem::exists",
+      "filesystem::directory_iterator",
+      "filesystem::file_status",
+      "filesystem::is_directory"
+    ]
+  },
+  "complex": {
+    "section": "complex.syn",
+    "symbols": [
+      "complex",
+      "polar",
+      "conj",
+      "norm"
+    ]
+  },
+  "random": {
+    "section": "rand.synopsis",
+    "symbols": [
+      "mt19937",
+      "mt19937_64",
+      "random_device",
+      "uniform_int_distribution",
+      "normal_distribution"
+    ]
+  },
+  "bit": {
+    "section": "bit.syn",
+    "symbols": [
+      "popcount",
+      "bit_width",
+      "bit_floor",
+      "bit_ceil",
+      "rotl",
+      "rotr",
+      "bit_cast",
+      "endian"
+    ]
+  },
+  "span": {
+    "section": "span.syn",
+    "symbols": [
+      "span",
+      "dynamic_extent"
+    ]
+  },
+  "numbers": {
+    "section": "numbers.syn",
+    "symbols": [
+      "numbers::pi",
+      "numbers::pi_v",
+      "numbers::e",
+      "numbers::e_v",
+      "numbers::sqrt2"
+    ]
+  },
+  "atomic": {
+    "section": "atomics.syn",
+    "symbols": [
+      "atomic",
+      "atomic_flag",
+      "memory_order"
+    ]
+  },
+  "mutex": {
+    "section": "mutex.syn",
+    "symbols": [
+      "mutex",
+      "recursive_mutex",
+      "timed_mutex",
+      "lock_guard",
+      "unique_lock",
+      "scoped_lock",
+      "once_flag",
+      "call_once"
+    ]
+  },
+  "thread": {
+    "section": "thread.syn",
+    "symbols": [
+      "thread",
+      "jthread",
+      "this_thread::get_id",
+      "this_thread::yield",
+      "this_thread::sleep_for"
+    ]
+  }
+}

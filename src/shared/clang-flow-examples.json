@@ -1,0 +1,129 @@
+{
+  "bugprone-use-after-move": {
+    "ru": "Ресурс передан другому объекту через std::move. Строка-источник остаётся допустимой, но её содержимое после перемещения не определено. Прочитайте результат у нового владельца либо присвойте источнику новое значение.",
+    "en": "The resource was moved to another object. The source string remains valid, but its contents are unspecified. Read the new owner or assign the source a fresh value.",
+    "before": "#include <string>\n#include <utility>\nint width(std::string src) {\n  auto saved = std::move(src);\n  return src.size();\n}",
+    "after": "#include <string>\n#include <utility>\nint width(std::string src) {\n  auto saved = std::move(src);\n  return saved.size();\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/use-after-move.html",
+    "discussion": "https://stackoverflow.com/questions/20850196/what-is-left-in-a-variable-after-using-stdmove-on-it"
+  },
+  "bugprone-unchecked-optional-access": {
+    "ru": "На пути к этой строке optional может быть пустым. Проверьте has_value() или задайте значение для пустого случая через value_or(). Выбирайте его по смыслу операции.",
+    "en": "The optional can be empty on a path to this statement. Test has_value(), or use value_or() with a fallback that matches the operation.",
+    "before": "#include <optional>\nint quantity(std::optional<int> count) {\n  return count.value();\n}",
+    "after": "#include <optional>\nint quantity(std::optional<int> count) {\n  return count.value_or(0);\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/unchecked-optional-access.html"
+  },
+  "clang-analyzer-core.DivideZero": {
+    "ru": "Анализатор нашёл путь, на котором делитель равен нулю. Проследите значения в примечаниях. Обработайте нулевой делитель до деления согласно контракту функции.",
+    "en": "The analyzer found a path where the divisor is zero. Follow the values in the notes, then handle a zero divisor according to the function's contract before dividing.",
+    "before": "int quotient(int n, int divisor) {\n  return n / divisor;\n}\nint sample() { return quotient(7, 0); }",
+    "after": "int quotient(int n, int divisor) {\n  return divisor ? n / divisor : 0;\n}\nint sample() { return quotient(7, 0); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.DivideZero.html"
+  },
+  "clang-analyzer-core.uninitialized.Branch": {
+    "ru": "Одна из ветвей оставляет переменную без значения, а следующая проверка читает её. Задайте начальное состояние или присвойте значение на каждом пути к условию.",
+    "en": "A branch leaves the variable uninitialized before it is tested. Establish its initial state or assign it along every path to the condition.",
+    "before": "int selected(int input) {\n  int ready;\n  if (input > 0) ready = 1;\n  if (ready) return 7;\n  return 0;\n}",
+    "after": "int selected(int input) {\n  int ready=0;\n  if (input > 0) ready = 1;\n  if (ready) return 7;\n  return 0;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.uninitialized.Branch.html"
+  },
+  "clang-analyzer-core.uninitialized.Assign": {
+    "ru": "Присваивание копирует неопределённое значение. В примечаниях найдите объявление источника и ветвь, пропускающую инициализацию.",
+    "en": "An assignment copies an uninitialized value. Follow the notes to its declaration and the branch that bypasses initialization.",
+    "before": "int score(int input) {\n  int n;\n  if (input > 0) n=7;\n  int output=n;\n  return output;\n}",
+    "after": "int score(int input) {\n  int n=0;\n  if (input > 0) n=7;\n  int output=n;\n  return output;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.uninitialized.Assign.html"
+  },
+  "clang-analyzer-core.uninitialized.UndefReturn": {
+    "ru": "Функция может вернуть неинициализированную переменную. Проверьте, какое значение положено вернуть по каждой ветви, включая входные данные на границе диапазона.",
+    "en": "The return value is uninitialized on some paths. Define the result for each branch, including boundary inputs.",
+    "before": "int score(int input) {\n  int points;\n  if (input > 0) points=7;\n  return points;\n}",
+    "after": "int score(int input) {\n  int points=0;\n  if (input > 0) points=7;\n  return points;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.uninitialized.UndefReturn.html"
+  },
+  "clang-analyzer-core.UndefinedBinaryOperatorResult": {
+    "ru": "В этом выражении один из операндов не получил значения. Исправьте вычисление операнда на пропущенном пути до выполнения операции.",
+    "en": "An operand has no initialized value on this path. Set it on the missing path before evaluating the expression.",
+    "before": "int plus(int flag) {\n  int delta;\n  if (flag) delta=2;\n  return 5+delta;\n}",
+    "after": "int plus(int flag) {\n  int delta=0;\n  if (flag) delta=2;\n  return 5+delta;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/core.UndefinedBinaryOperatorResult.html"
+  },
+  "clang-analyzer-deadcode.DeadStores": {
+    "ru": "Присвоенное значение перезаписывается до первого чтения. Удалите лишнюю запись, если её правая часть не имеет нужного побочного действия, или используйте значение там, где это было задумано.",
+    "en": "The stored value is overwritten before it is read. Remove the store if evaluating its right-hand side is unnecessary, or use the value where intended.",
+    "before": "int score(int n) {\n  int result;\n  result = n;\n  result = n + 1;\n  return result;\n}",
+    "after": "int score(int n) {\n  int result = n + 1;\n  return result;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/deadcode.DeadStores.html"
+  },
+  "clang-analyzer-optin.core.EnumCastOutOfRange": {
+    "ru": "По найденному пути числовое значение выходит за диапазон, допустимый для этого перечисления. Проверьте внешнее число до преобразования и задайте поведение для неизвестного значения.",
+    "en": "The numeric value on the reported path is outside the expected enumeration range. Validate it before conversion and define how to handle an unknown value.",
+    "before": "enum State { idle=1, busy=2 };\nState parse(int raw) { return static_cast<State>(raw); }\nState trial() { return parse(7); }",
+    "after": "enum State { idle=1, busy=2 };\nState parse(int raw) { return raw==2 ? busy : idle; }\nState trial() { return parse(7); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/optin.core.EnumCastOutOfRange.html"
+  },
+  "clang-analyzer-optin.cplusplus.UninitializedObject": {
+    "ru": "Конструктор завершился, оставив часть состояния объекта неинициализированной. Имена полей указаны в примечаниях. Задайте начальные значения в объявлении полей или в списке инициализации.",
+    "en": "The constructor finished with part of the object uninitialized. The notes identify the fields. Initialize them in their declarations or the constructor initializer list.",
+    "before": "struct Counters { int done; int pending; Counters():done(1) {} };\nint read() { Counters c; return c.done; }",
+    "after": "struct Counters { int done; int pending; Counters():done(1),pending(0) {} };\nint read() { Counters c; return c.done; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/optin.cplusplus.UninitializedObject.html"
+  },
+  "clang-analyzer-optin.cplusplus.VirtualCall": {
+    "ru": "В конструкторе или деструкторе виртуальный вызов ограничен текущей частью объекта. Если базе нужны данные потомка, передайте их явно в конструктор либо перенесите вызов на момент после создания объекта.",
+    "en": "Virtual dispatch during construction or destruction is limited to the current class. Pass derived data explicitly to the base constructor or defer the call until construction is complete.",
+    "before": "struct Base { int n; Base():n(read()) {} virtual int read() const { return 1; } }; struct Child : Base { int read() const override { return 7; } };",
+    "after": "struct Base { int n; explicit Base(int value=1):n(value) {} virtual int read() const { return n; } }; struct Child : Base { Child():Base(7) {} int read() const override { return 7; } };",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/clang-analyzer/optin.cplusplus.VirtualCall.html"
+  },
+  "misc-no-recursion": {
+    "ru": "В графе вызовов обнаружен цикл. Проверьте цепочку в примечаниях. Если глубина зависит от входных данных, используйте цикл или явно управляемую очередь.",
+    "en": "The call graph contains a cycle. Follow the call chain in the notes. When the depth depends on input, consider a loop or an explicit work queue.",
+    "before": "int total(int n) { return n>0 ? n+total(n-1) : 0; }",
+    "after": "int total(int n) { int sum=0; for (;n>0;--n) sum+=n; return sum; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/misc/no-recursion.html"
+  },
+  "bugprone-exception-escape": {
+    "ru": "По этому пути исключение может выйти за пределы функции. Для noexcept это приводит к std::terminate. Обработайте отказ внутри функции или пересмотрите её гарантию. Для main задайте обработку и код завершения.",
+    "en": "An exception can escape on this path. Escaping a noexcept function calls std::terminate. Handle the failure inside the function or revise its guarantee. In main, handle the failure and choose an exit status.",
+    "before": "#include <stdexcept>\nint load(int n) noexcept { if (!n) throw std::runtime_error(\"empty\"); return n; }",
+    "after": "#include <stdexcept>\nint load(int n) noexcept { if (!n) return -1; return n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/exception-escape.html"
+  },
+  "bugprone-infinite-loop": {
+    "ru": "Условие выхода может оставаться истинным всё время. Убедитесь, что на каждой итерации меняется нужная переменная и что шаг приближает её к границе.",
+    "en": "The exit condition can stay true indefinitely. Check that each iteration updates the intended variable and moves it toward the bound.",
+    "before": "int reach(int n) { int i=0, turns=0; while(i<n) { ++turns; } return turns; }",
+    "after": "int reach(int n) { int i=0, turns=0; while(i<n) { ++turns; ++i; } return turns; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/infinite-loop.html"
+  },
+  "bugprone-redundant-branch-condition": {
+    "ru": "Внешняя ветвь уже установила значение условия, и между проверками оно не менялось. Упростите внутреннюю проверку или уточните, какую вторую переменную вы хотели проверить.",
+    "en": "The enclosing branch already establishes this condition, and it has not changed. Simplify the inner test or check whether a different variable was intended.",
+    "before": "int choose(bool ready) { if (ready) { if (ready) return 7; } return 0; }",
+    "after": "int choose(bool ready) { if (ready) { return 7; } return 0; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/redundant-branch-condition.html"
+  },
+  "misc-redundant-expression": {
+    "ru": "Части выражения повторяют одну проверку. Сверьте обе границы или оба операнда. Если они действительно должны совпадать, достаточно одного условия.",
+    "en": "Parts of the expression repeat the same check. Verify both bounds or operands. If they are intentionally identical, keep a single condition.",
+    "before": "int middle(int x) { return x > 5 && x > 5; }",
+    "after": "int middle(int x) { return x > 5; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/misc/redundant-expression.html"
+  },
+  "bugprone-suspicious-semicolon": {
+    "ru": "Точка с запятой образует пустое тело условия или цикла. Проверьте, какая инструкция должна им управляться, и обозначьте блок фигурными скобками.",
+    "en": "A semicolon forms an empty condition or loop body. Identify the intended controlled statement and delimit it with braces.",
+    "before": "int choose(int n) { int result=0; if (n>0);\n  { result=7; }\n  return result;\n}",
+    "after": "int choose(int n) { int result=0; if (n>0)\n  { result=7; }\n  return result;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/suspicious-semicolon.html"
+  },
+  "bugprone-terminating-continue": {
+    "ru": "В цикле do с постоянно ложным условием continue сразу приводит к выходу. Если вы намерены покинуть блок, запишите break. Если нужна следующая итерация, проверьте условие цикла.",
+    "en": "In a do loop with a constant false condition, continue immediately exits the loop. Express an intended exit as break, or revise the condition for another iteration.",
+    "before": "int last() { int n=0; do { ++n; continue; } while(false); return n; }",
+    "after": "int last() { int n=0; do { ++n; break; } while(false); return n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/terminating-continue.html"
+  }
+}

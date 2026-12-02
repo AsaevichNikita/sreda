@@ -1,0 +1,193 @@
+{
+  "file-extension": {
+    "code": "export-file-extension",
+    "before": "export(TARGETS app FILE tools.cmkae)",
+    "after": "export(TARGETS app FILE tools.cmake)",
+    "line": 4,
+    "replacement": "tools.cmake",
+    "artifact": "build/tools.cmake"
+  },
+  "install-file-extension": {
+    "code": "install-export-file-extension",
+    "before": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\ninstall(EXPORT tools DESTINATION lib/cmake/tools FILE tools.cmak)",
+    "after": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\ninstall(EXPORT tools DESTINATION lib/cmake/tools FILE tools.cmake)",
+    "line": 5,
+    "replacement": "tools.cmake",
+    "artifact": "prefix/lib/cmake/tools/tools.cmake"
+  },
+  "install-file-path": {
+    "code": "install-export-file-basename",
+    "before": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\ninstall(EXPORT tools DESTINATION lib/cmake/tools FILE cmake/tools.cmake)",
+    "after": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\ninstall(EXPORT tools DESTINATION lib/cmake/tools FILE tools.cmake)",
+    "line": 5,
+    "artifact": "prefix/lib/cmake/tools/tools.cmake"
+  },
+  "export-custom": {
+    "code": "export-custom-target",
+    "before": "add_custom_target(package_step)\nexport(TARGETS package_step FILE tools.cmake)",
+    "after": "add_custom_target(package_step)\nexport(TARGETS app FILE tools.cmake)",
+    "line": 5,
+    "artifact": "build/tools.cmake"
+  },
+  "export-missing-target": {
+    "code": "export-target-missing",
+    "before": "export(TARGETS apx FILE tools.cmake)",
+    "after": "export(TARGETS app FILE tools.cmake)",
+    "line": 4,
+    "replacement": "app",
+    "artifact": "build/tools.cmake"
+  },
+  "export-missing-set": {
+    "code": "export-set-not-found",
+    "before": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\nexport(EXPORT toolz FILE tools.cmake)",
+    "after": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\nexport(EXPORT tools FILE tools.cmake)",
+    "line": 5,
+    "replacement": "tools",
+    "artifact": "build/tools.cmake"
+  },
+  "export-destination-collision": {
+    "code": "export-output-already-written",
+    "before": "add_library(mathlib STATIC math.c)\nexport(TARGETS app FILE tools.cmake)\nexport(TARGETS mathlib FILE tools.cmake)",
+    "after": "add_library(mathlib STATIC math.c)\nexport(TARGETS app FILE tools.cmake)\nexport(TARGETS mathlib APPEND FILE tools.cmake)",
+    "line": 6,
+    "artifact": "build/tools.cmake"
+  },
+  "export-set-append": {
+    "code": "export-set-append",
+    "before": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\nexport(EXPORT tools APPEND FILE tools.cmake)",
+    "after": "install(TARGETS app EXPORT tools RUNTIME DESTINATION bin)\nexport(EXPORT tools FILE tools.cmake)",
+    "line": 5,
+    "artifact": "build/tools.cmake"
+  },
+  "missing-transitive-target": {
+    "code": "export-missing-dependency",
+    "before": "add_library(mathlib STATIC math.c)\ntarget_link_libraries(app PRIVATE mathlib)\nadd_library(headers INTERFACE)\ntarget_link_libraries(mathlib PUBLIC headers)\nexport(TARGETS mathlib FILE lab.cmake)",
+    "after": "add_library(mathlib STATIC math.c)\ntarget_link_libraries(app PRIVATE mathlib)\nadd_library(headers INTERFACE)\ntarget_link_libraries(mathlib PUBLIC headers)\nexport(TARGETS mathlib headers FILE lab.cmake)",
+    "line": 8,
+    "artifact": "build/lab.cmake"
+  },
+  "reserved-export-property": {
+    "code": "export-reserved-property",
+    "before": "set_target_properties(app PROPERTIES INTERFACE_TONE warm EXPORT_PROPERTIES INTERFACE_TONE)\nexport(TARGETS app FILE tools.cmake)",
+    "after": "set_target_properties(app PROPERTIES TONE warm EXPORT_PROPERTIES TONE)\nexport(TARGETS app FILE tools.cmake)",
+    "line": 4,
+    "artifact": "build/tools.cmake"
+  },
+  "installed-transitive-target": {
+    "code": "export-missing-dependency",
+    "before": "add_library(mathlib STATIC math.c)\nadd_library(headers INTERFACE)\ntarget_link_libraries(mathlib PUBLIC headers)\ninstall(TARGETS mathlib EXPORT tools ARCHIVE DESTINATION lib)\ninstall(EXPORT tools NAMESPACE Lab:: DESTINATION lib/cmake/lab FILE LabTargets.cmake)",
+    "after": "add_library(mathlib STATIC math.c)\nadd_library(headers INTERFACE)\ntarget_link_libraries(mathlib PUBLIC headers)\ninstall(TARGETS mathlib headers EXPORT tools ARCHIVE DESTINATION lib)\ninstall(EXPORT tools NAMESPACE Lab:: DESTINATION lib/cmake/lab FILE LabTargets.cmake)",
+    "line": 8,
+    "artifact": "prefix/lib/cmake/lab/LabTargets.cmake",
+    "consumer": true
+  },
+  "dynamic-export-property": {
+    "code": "export-dynamic-property",
+    "before": "set_target_properties(app PROPERTIES FLAVOR \"$<CONFIG>\" EXPORT_PROPERTIES FLAVOR)\nexport(TARGETS app FILE tools.cmake)",
+    "after": "set_target_properties(app PROPERTIES FLAVOR portable EXPORT_PROPERTIES FLAVOR)\nexport(TARGETS app FILE tools.cmake)",
+    "line": 4,
+    "artifact": "build/tools.cmake"
+  },
+  "namelink-component": {
+    "code": "install-namelink-artifact-group",
+    "before": "install(TARGETS app RUNTIME DESTINATION bin NAMELINK_COMPONENT dev)",
+    "after": "install(TARGETS app RUNTIME DESTINATION bin COMPONENT dev)",
+    "line": 4,
+    "replacement": "COMPONENT",
+    "artifact": "prefix/bin/app"
+  },
+  "namelink-only": {
+    "code": "install-namelink-artifact-group",
+    "before": "install(TARGETS app RUNTIME DESTINATION bin NAMELINK_ONLY)",
+    "after": "install(TARGETS app RUNTIME DESTINATION bin)",
+    "line": 4,
+    "artifact": "prefix/bin/app"
+  },
+  "runtime-dependencies-conflict": {
+    "code": "install-runtime-dependency-conflict",
+    "before": "install(TARGETS app RUNTIME_DEPENDENCY_SET deps RUNTIME_DEPENDENCIES)",
+    "after": "install(TARGETS app RUNTIME_DEPENDENCY_SET deps RUNTIME DESTINATION bin)",
+    "line": 4,
+    "artifact": "prefix/bin/app"
+  },
+  "directory-filter-order": {
+    "code": "install-directory-filter-order",
+    "before": "install(DIRECTORY include/ DESTINATION include PATTERN \"*.h\" MESSAGE_NEVER)",
+    "after": "install(DIRECTORY include/ DESTINATION include MESSAGE_NEVER PATTERN \"*.h\")",
+    "line": 4,
+    "artifact": "prefix/include/math.h"
+  },
+  "code-component-conflict": {
+    "code": "install-code-component-conflict",
+    "before": "install(CODE \"message(STATUS installed)\" COMPONENT dev ALL_COMPONENTS)\ninstall(FILES plain.xyz DESTINATION share)",
+    "after": "install(CODE \"message(STATUS installed)\" COMPONENT dev)\ninstall(FILES plain.xyz DESTINATION share)",
+    "line": 4,
+    "artifact": "prefix/share/plain.xyz"
+  },
+  "install-missing-code": {
+    "code": "install-code-missing-payload",
+    "before": "install(CODE)\ninstall(FILES plain.xyz DESTINATION share)",
+    "after": "install(CODE \"message(STATUS installed)\")\ninstall(FILES plain.xyz DESTINATION share)",
+    "line": 4,
+    "artifact": "prefix/share/plain.xyz"
+  },
+  "install-missing-script": {
+    "code": "install-code-missing-payload",
+    "before": "install(SCRIPT)\ninstall(FILES plain.xyz DESTINATION share)",
+    "after": "install(SCRIPT tools/CMakeLists.txt)\ninstall(FILES plain.xyz DESTINATION share)",
+    "line": 4,
+    "artifact": "prefix/share/plain.xyz"
+  },
+  "unknown-permission": {
+    "code": "install-unknown-permission",
+    "before": "install(DIRECTORY include/ DESTINATION include FILE_PERMISSIONS OWNER_RAED)",
+    "after": "install(DIRECTORY include/ DESTINATION include FILE_PERMISSIONS OWNER_READ)",
+    "line": 4,
+    "replacement": "OWNER_READ",
+    "artifact": "prefix/include/math.h"
+  },
+  "opaque-file-permission": {
+    "code": "install-unknown-permission",
+    "before": "install(FILES plain.xyz DESTINATION share\n  PERMISSIONS OWNER_RAED GROUP_READ)",
+    "after": "install(FILES plain.xyz DESTINATION share\n  PERMISSIONS OWNER_READ GROUP_READ)",
+    "line": 5,
+    "replacement": "OWNER_READ",
+    "artifact": "prefix/share/plain.xyz"
+  },
+  "directory-missing-match": {
+    "code": "install-directory-filter-required",
+    "before": "install(DIRECTORY include/ DESTINATION include EXCLUDE)",
+    "after": "install(DIRECTORY include/ DESTINATION include PATTERN \"*.xyz\" EXCLUDE)",
+    "line": 4,
+    "artifact": "prefix/include/math.h"
+  },
+  "directory-pattern-permissions": {
+    "code": "install-directory-filter-required",
+    "before": "install(DIRECTORY include/ DESTINATION include PERMISSIONS OWNER_READ)",
+    "after": "install(DIRECTORY include/ DESTINATION include PATTERN \"*.h\" PERMISSIONS OWNER_READ)",
+    "line": 4,
+    "artifact": "prefix/include/math.h"
+  },
+  "header-set-omitted": {
+    "code": "install-export-missing-file-set",
+    "before": "add_library(mathlib STATIC math.c)\ntarget_sources(mathlib PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/math.h)\ninstall(TARGETS mathlib EXPORT tools)\ninstall(EXPORT tools DESTINATION lib/cmake/tools)",
+    "after": "add_library(mathlib STATIC math.c)\ntarget_sources(mathlib PUBLIC FILE_SET HEADERS BASE_DIRS include FILES include/math.h)\ninstall(TARGETS mathlib EXPORT tools FILE_SET HEADERS DESTINATION include)\ninstall(EXPORT tools DESTINATION lib/cmake/tools)",
+    "line": 6,
+    "artifact": "prefix/include/math.h"
+  },
+  "install-export-from-source": {
+    "code": "install-export-source-path",
+    "before": "add_library(headers INTERFACE)\ntarget_include_directories(headers INTERFACE \"${CMAKE_CURRENT_SOURCE_DIR}/include\")\ninstall(TARGETS headers EXPORT tools)\ninstall(EXPORT tools DESTINATION lib/cmake/tools)",
+    "after": "add_library(headers INTERFACE)\ntarget_include_directories(headers INTERFACE \"$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>\" \"$<INSTALL_INTERFACE:include>\")\ninstall(TARGETS headers EXPORT tools)\ninstall(EXPORT tools DESTINATION lib/cmake/tools)\ninstall(DIRECTORY include/ DESTINATION include)",
+    "line": 5,
+    "artifact": "prefix/include/math.h"
+  },
+  "install-unknown-type": {
+    "code": "install-unknown-type",
+    "before": "install(FILES plain.xyz TYPE SYSCONFI)",
+    "after": "install(FILES plain.xyz TYPE SYSCONF)",
+    "line": 4,
+    "replacement": "SYSCONF",
+    "artifact": "prefix/etc/plain.xyz"
+  }
+}

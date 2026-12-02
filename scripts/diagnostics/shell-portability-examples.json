@@ -1,0 +1,254 @@
+{
+  "SC3001": {
+    "before": "cat <(printf \"ok\\n\")",
+    "after": "printf \"ok\\n\" | cat"
+  },
+  "SC3002": {
+    "before": "for f in @(app|api).log; do echo \"$f\"; done",
+    "after": "for f in *.log; do case \"$f\" in app.log|api.log) echo \"$f\";; esac; done"
+  },
+  "SC3003": {
+    "before": "tab=$'\\t'\nprintf '%s' \"$tab\"",
+    "after": "tab=$(printf '\\t')\nprintf '%s' \"$tab\""
+  },
+  "SC3004": {
+    "before": "printf \"%s\\n\" $\"Ready\"",
+    "after": "printf \"%s\\n\" \"Ready\""
+  },
+  "SC3005": {
+    "before": "for ((i=0;i<2;i++)); do echo \"$i\"; done",
+    "after": "i=0\nwhile [ \"$i\" -lt 2 ]; do echo \"$i\"; i=$((i+1)); done"
+  },
+  "SC3006": {
+    "before": "n=2\nif ((n)); then echo ready; fi",
+    "after": "n=2\nif [ \"$n\" -ne 0 ]; then echo ready; fi"
+  },
+  "SC3007": {
+    "before": "count=$[1 + 2] # retries\necho \"$count\"",
+    "after": "count=$((1 + 2)) # retries\necho \"$count\"",
+    "fix": true
+  },
+  "SC3008": {
+    "before": "select env in dev prod; do echo \"$env\"; break; done",
+    "after": "printf '%s\\n' 'Choose dev or prod'\nIFS= read -r env\ncase \"$env\" in dev|prod) echo \"$env\";; esac"
+  },
+  "SC3009": {
+    "before": "for n in {1..3}; do echo \"$n\"; done",
+    "after": "for n in 1 2 3; do echo \"$n\"; done"
+  },
+  "SC3010": {
+    "before": "if [[ -f \"$1\" ]]; then echo found; fi",
+    "after": "if [ -f \"$1\" ]; then echo found; fi",
+    "fix": true
+  },
+  "SC3011": {
+    "before": "wc -l <<< \"$1\"",
+    "after": "printf '%s\\n' \"$1\" | wc -l"
+  },
+  "SC3012": {
+    "before": "if [ \"$1\" \\< \"$2\" ]; then echo first; fi",
+    "after": "printf \"%s\\n\" \"$1\" \"$2\" | LC_ALL=C sort"
+  },
+  "SC3014": {
+    "before": "if [ \"$1\" == prod ]; then echo ready; fi",
+    "after": "if [ \"$1\" = prod ]; then echo ready; fi",
+    "fix": true
+  },
+  "SC3015": {
+    "before": "if [ \"$1\" =~ v[0-9]+ ]; then echo tag; fi",
+    "after": "if printf '%s\\n' \"$1\" | grep -Eq '^v[0-9]+$'; then echo tag; fi"
+  },
+  "SC3016": {
+    "before": "if [ -v PORT ]; then echo set; fi",
+    "after": "if [ -n \"${PORT+x}\" ]; then echo set; fi",
+    "fix": true
+  },
+  "SC3017": {
+    "before": "if [ -a \"$1\" ]; then echo present; fi",
+    "after": "if [ -e \"$1\" ]; then echo present; fi",
+    "fix": true
+  },
+  "SC3018": {
+    "before": "i=0\necho \"$((i++))\"",
+    "after": "i=0\necho \"$i\"\ni=$((i+1))"
+  },
+  "SC3019": {
+    "before": "n=3\necho \"$((n ** 2))\"",
+    "after": "n=3\necho \"$((n * n))\""
+  },
+  "SC3020": {
+    "before": "collect 3&>run#1.log # combined",
+    "after": "collect 3 >run#1.log 2>&1 # combined",
+    "fix": true
+  },
+  "SC3021": {
+    "before": "collect >& run.log",
+    "after": "collect > run.log 2>&1",
+    "fix": true
+  },
+  "SC3022": {
+    "before": "exec {log}> out.log\necho ready >&\"$log\"",
+    "after": "exec 3> out.log\necho ready >&3\nexec 3>&-"
+  },
+  "SC3023": {
+    "before": "exec 12> out.log\necho ok >&12",
+    "after": "exec 3> out.log\necho ok >&3"
+  },
+  "SC3024": {
+    "before": "tag=api\ntag+=\"-dev\"\necho \"$tag\"",
+    "after": "tag=api\ntag=\"${tag}-dev\"\necho \"$tag\"",
+    "fix": true
+  },
+  "SC3025": {
+    "before": "printf ok > /dev/tcp/localhost/8080",
+    "after": "printf ok | nc localhost 8080"
+  },
+  "SC3026": {
+    "before": "printf '%s\\n' log-[^0]*",
+    "after": "printf '%s\\n' log-[!0]*",
+    "fix": true
+  },
+  "SC3028": {
+    "before": "echo \"$HOSTNAME\"",
+    "after": "uname -n"
+  },
+  "SC3029": {
+    "before": "collect |& tee run.log",
+    "after": "collect 2>&1 | tee run.log",
+    "fix": true
+  },
+  "SC3030": {
+    "before": "items=(api \"web ui\")\nprintf \"%s\\n\" \"${items[@]}\"",
+    "after": "set -- api \"web ui\"\nprintf \"%s\\n\" \"$@\""
+  },
+  "SC3031": {
+    "before": "echo ok > logs/*.out",
+    "after": "set -- logs/*.out\n[ \"$#\" -eq 1 ] && [ -f \"$1\" ] && echo ok > \"$1\""
+  },
+  "SC3032": {
+    "before": "coproc collector",
+    "after": "collector &\nwait"
+  },
+  "SC3033": {
+    "before": "check-app() { echo ok; }\ncheck-app",
+    "after": "check_app() { echo ok; }\ncheck_app"
+  },
+  "SC3034": {
+    "before": "config=$(<settings.ini)\necho \"$config\"",
+    "after": "config=$(cat <settings.ini)\necho \"$config\"",
+    "fix": true
+  },
+  "SC3036": {
+    "before": "echo -e 'ready\\nnext'",
+    "after": "printf 'ready\\nnext\\n'",
+    "shell": "dash"
+  },
+  "SC3037": {
+    "before": "echo -ne 'ready\\n'",
+    "after": "printf 'ready\\n'"
+  },
+  "SC3038": {
+    "before": "exec -a reporter report",
+    "after": "exec report"
+  },
+  "SC3039": {
+    "before": "let total=2+3\necho \"$total\"",
+    "after": "total=$((2+3))\necho \"$total\""
+  },
+  "SC3040": {
+    "before": "set -o pipefail\ncollect | sort",
+    "after": "collect > report.tmp || exit \"$?\"\nsort < report.tmp"
+  },
+  "SC3041": {
+    "before": "set -B\nprintf '%s\\n' one two",
+    "after": "printf '%s\\n' one two"
+  },
+  "SC3043": {
+    "before": "collect() { local first=api; echo \"$first\"; }\ncollect",
+    "after": "collect() ( first=api; echo \"$first\"; )\ncollect"
+  },
+  "SC3044": {
+    "before": "declare item=api\necho \"$item\"",
+    "after": "item=api\necho \"$item\""
+  },
+  "SC3046": {
+    "before": "source ./settings.sh # load",
+    "after": ". ./settings.sh # load",
+    "fix": true
+  },
+  "SC3047": {
+    "before": "trap 'echo failed' ERR\ncollect",
+    "after": "collect || { echo failed >&2; exit 1; }"
+  },
+  "SC3048": {
+    "before": "trap 'echo stopping' SIGTERM",
+    "after": "trap 'echo stopping' TERM",
+    "fix": true
+  },
+  "SC3049": {
+    "before": "trap 'echo stopping' term",
+    "after": "trap 'echo stopping' TERM",
+    "fix": true
+  },
+  "SC3050": {
+    "before": "printf '%q\\n' \"$1\"",
+    "after": "printf '%s\\n' \"$1\""
+  },
+  "SC3052": {
+    "before": "echo \"$((16#ff))\"",
+    "after": "echo \"$((0xff))\""
+  },
+  "SC3053": {
+    "before": "name=HOME\necho \"${!name}\"",
+    "after": "name=HOME\ncase \"$name\" in HOME) echo \"$HOME\";; esac"
+  },
+  "SC3054": {
+    "before": "items=(api web)\necho \"${items[1]}\"",
+    "after": "set -- api web\necho \"$2\""
+  },
+  "SC3055": {
+    "before": "echo \"${!items[@]}\"",
+    "after": "set -- api web\nprintf \"%s\\n\" \"$@\""
+  },
+  "SC3056": {
+    "before": "echo \"${!APP_*}\"",
+    "after": "printf \"%s\\n\" APP_PORT APP_HOST"
+  },
+  "SC3057": {
+    "before": "echo \"${USER:0:1}\"",
+    "after": "printf '%s\\n' \"$USER\" | cut -c 1"
+  },
+  "SC3059": {
+    "before": "echo \"${USER^^}\"",
+    "after": "printf '%s\\n' \"$USER\" | tr '[:lower:]' '[:upper:]'"
+  },
+  "SC3060": {
+    "before": "tag=dev-api\necho \"${tag//dev/test}\"",
+    "after": "tag=dev-api\nprintf '%s\\n' \"$tag\" | sed 's/dev/test/g'"
+  },
+  "SC3061": {
+    "before": "read -r\necho \"$REPLY\"",
+    "after": "IFS= read -r REPLY\necho \"$REPLY\"",
+    "fix": true
+  },
+  "SC3062": {
+    "before": "if [ -o errexit ]; then echo enabled; fi",
+    "after": "case $- in *e*) echo enabled;; esac"
+  },
+  "SC3064": {
+    "before": "if [ -N report ]; then echo changed; fi",
+    "after": "find report -newer last-processed -print"
+  },
+  "SC3065": {
+    "before": "if [ -k \"$1\" ]; then echo sticky; fi",
+    "after": "find \"$1\" -prune -perm -1000 -print"
+  },
+  "SC3066": {
+    "before": "if [ -G \"$1\" ]; then echo group; fi",
+    "after": "find \"$1\" -prune -group \"$(id -g)\" -print"
+  },
+  "SC3067": {
+    "before": "if [ -O \"$1\" ]; then echo owner; fi",
+    "after": "find \"$1\" -prune -user \"$(id -u)\" -print"
+  }
+}

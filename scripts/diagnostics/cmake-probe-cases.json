@@ -1,0 +1,138 @@
+{
+  "try_compile-absolute": {
+    "code": "probe-binary-relative",
+    "before": "try_compile(compiled checks \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled ${CMAKE_CURRENT_BINARY_DIR}/checks \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4,
+    "replacement": "${CMAKE_CURRENT_BINARY_DIR}/checks"
+  },
+  "try_compile-basename": {
+    "code": "probe-source-basename",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT checks/probe.c \"int main(void){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4,
+    "replacement": "probe.c"
+  },
+  "try_compile-source-missing": {
+    "code": "probe-source-copy",
+    "before": "try_compile(compiled SOURCE_FROM_FILE probe.c \"${CMAKE_CURRENT_LIST_DIR}/missing-probe.c\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_FILE probe.c \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "try_compile-link-utility": {
+    "code": "probe-link-target",
+    "before": "add_custom_target(prepare)\ntry_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" LINK_LIBRARIES prepare)\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "add_custom_target(prepare)\ntry_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 5
+  },
+  "try_compile-output_variable": {
+    "code": "probe-output-name",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" OUTPUT_VARIABLE)\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" OUTPUT_VARIABLE captured)\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "try_run-absolute": {
+    "code": "probe-binary-relative",
+    "before": "try_run(ran compiled checks \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled ${CMAKE_CURRENT_BINARY_DIR}/checks \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4,
+    "replacement": "${CMAKE_CURRENT_BINARY_DIR}/checks"
+  },
+  "try_run-basename": {
+    "code": "probe-source-basename",
+    "before": "try_run(ran compiled SOURCE_FROM_CONTENT checks/probe.c \"int main(void){return 0;}\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4,
+    "replacement": "probe.c"
+  },
+  "try_run-source-missing": {
+    "code": "probe-source-copy",
+    "before": "try_run(ran compiled SOURCE_FROM_FILE probe.c \"${CMAKE_CURRENT_LIST_DIR}/missing-probe.c\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_FILE probe.c \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "try_run-link-utility": {
+    "code": "probe-link-target",
+    "before": "add_custom_target(prepare)\ntry_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" LINK_LIBRARIES prepare)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "add_custom_target(prepare)\ntry_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 5
+  },
+  "try_run-compile_output_variable": {
+    "code": "probe-output-name",
+    "before": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" COMPILE_OUTPUT_VARIABLE)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" COMPILE_OUTPUT_VARIABLE captured)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "try_run-run_output_stdout_variable": {
+    "code": "probe-output-name",
+    "before": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" RUN_OUTPUT_STDOUT_VARIABLE)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" RUN_OUTPUT_STDOUT_VARIABLE captured)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "try_run-run_output_stderr_variable": {
+    "code": "probe-output-name",
+    "before": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" RUN_OUTPUT_STDERR_VARIABLE)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" RUN_OUTPUT_STDERR_VARIABLE captured)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "try_run-run_output_variable": {
+    "code": "probe-output-name",
+    "before": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" RUN_OUTPUT_VARIABLE)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" RUN_OUTPUT_VARIABLE captured)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "content-split": {
+    "code": "probe-source-pair",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int\" \"main(void){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "content-missing": {
+    "code": "probe-source-pair",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT probe.c)\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "probe-disabled-cxx": {
+    "code": "probe-language",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT example.cpp \"int main(){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "enable_language(CXX)\ntry_compile(compiled SOURCE_FROM_CONTENT example.cpp \"int main(){return 0;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "capture-without-copy": {
+    "code": "probe-copy-errors",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" COPY_FILE_ERROR copy_issue)\nif(NOT (compiled AND EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/saved-probe${CMAKE_EXECUTABLE_SUFFIX}\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" COPY_FILE \"${CMAKE_CURRENT_BINARY_DIR}/saved-probe${CMAKE_EXECUTABLE_SUFFIX}\" COPY_FILE_ERROR copy_issue)\nif(NOT (compiled AND EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/saved-probe${CMAKE_EXECUTABLE_SUFFIX}\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "copy-path-empty": {
+    "code": "probe-copy-path",
+    "before": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" COPY_FILE \"\")\nif(NOT (compiled AND EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/saved-probe${CMAKE_EXECUTABLE_SUFFIX}\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" COPY_FILE \"${CMAKE_CURRENT_BINARY_DIR}/saved-probe${CMAKE_EXECUTABLE_SUFFIX}\")\nif(NOT (compiled AND EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/saved-probe${CMAKE_EXECUTABLE_SUFFIX}\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "bad-probe-type": {
+    "code": "probe-target-type",
+    "before": "set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC)\ntry_compile(compiled SOURCE_FROM_CONTENT test.c \"int answer(void){return 42;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)\ntry_compile(compiled SOURCE_FROM_CONTENT test.c \"int answer(void){return 42;}\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 5
+  },
+  "missing-sources": {
+    "code": "probe-sources-empty",
+    "before": "try_compile(compiled \"${CMAKE_CURRENT_BINARY_DIR}\" SOURCES)\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled SOURCES \"${CMAKE_CURRENT_LIST_DIR}/another.c\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "missing-working-dir": {
+    "code": "probe-working-dir",
+    "before": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" WORKING_DIRECTORY)\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_run(ran compiled SOURCE_FROM_CONTENT probe.c \"int main(void){return 0;}\" WORKING_DIRECTORY \"${CMAKE_CURRENT_BINARY_DIR}\")\nif(NOT (compiled AND ran STREQUAL \"0\"))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  },
+  "empty-probe-project-root": {
+    "code": "probe-project-source",
+    "before": "try_compile(compiled PROJECT probe SOURCE_DIR \"\")\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "after": "try_compile(compiled PROJECT probe SOURCE_DIR \"${CMAKE_CURRENT_LIST_DIR}/probe-project\" TARGET feature)\nif(NOT (compiled))\n  message(FATAL_ERROR \"Probe did not complete as expected\")\nendif()",
+    "line": 4
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "DL4000": [
+    "Устаревшая инструкция MAINTAINER",
+    "Deprecated MAINTAINER instruction",
+    "Храните сведения об авторе в LABEL, например org.opencontainers.image.authors.",
+    "Store author metadata in a LABEL such as org.opencontainers.image.authors."
+  ],
+  "DL3002": [
+    "Контейнер запускается от root",
+    "Container runs as root",
+    "В финальной стадии выберите пользователя с минимальными правами и проверьте владельца файлов, которые ему понадобятся.",
+    "Select a least-privilege user in the final stage and verify the ownership of files it needs."
+  ],
+  "DL3003": [
+    "Переход в каталог через cd",
+    "Directory change via cd",
+    "WORKDIR применяется к следующим инструкциям. Если нужен постоянный рабочий каталог, задайте его перед RUN.",
+    "WORKDIR applies to subsequent instructions. Set it before RUN if the working directory should persist."
+  ],
+  "DL3004": [
+    "sudo в инструкции RUN",
+    "sudo in a RUN instruction",
+    "При сборке RUN работает от пользователя текущей стадии. Установите нужные права через USER и вернитесь к непривилегированному пользователю перед запуском.",
+    "RUN uses the stage’s current user. Choose the required privileges with USER and restore the unprivileged user before runtime."
+  ],
+  "DL3009": [
+    "Списки apt остаются в слое",
+    "APT lists remain in the layer",
+    "Удалите /var/lib/apt/lists/* в том же RUN после установки. Удаление в следующем слое оставит прежний слой большим.",
+    "Remove /var/lib/apt/lists/* in the same RUN after installing. A later layer cannot shrink the original layer."
+  ],
+  "DL3020": [
+    "Локальный файл через ADD",
+    "Local file copied with ADD",
+    "Для обычной передачи файлов используйте COPY. Оставьте ADD, если сборке требуется распаковка локального архива или другая возможность ADD.",
+    "Use COPY for ordinary file transfer. Keep ADD when the build relies on extracting a local archive or another ADD feature."
+  ],
+  "DL3011": [
+    "Недопустимый порт EXPOSE",
+    "Invalid EXPOSE port",
+    "Укажите номер от 1 до 65535 и при необходимости протокол. EXPOSE описывает порт образа, которым пользуется приложение.",
+    "Use a port from 1 to 65535 with an optional protocol. EXPOSE describes the image port used by the application."
+  ],
+  "DL3012": [
+    "Несколько проверок HEALTHCHECK",
+    "Multiple HEALTHCHECK instructions",
+    "В одной стадии действует последняя инструкция. Оставьте выбранную проверку или HEALTHCHECK NONE, если она должна быть отключена.",
+    "The final instruction in a stage takes effect. Keep the intended test, or HEALTHCHECK NONE to disable it."
+  ],
+  "DL3013": [
+    "Версия Python-пакета не закреплена",
+    "Unpinned Python package version",
+    "Используйте файл зависимостей с закреплёнными версиями или укажите версию пакета через ==.",
+    "Use a dependency file with pinned versions or specify the package version with ==."
+  ],
+  "DL3014": [
+    "apt-get может запросить подтверждение",
+    "apt-get may prompt for confirmation",
+    "Для автоматической сборки задайте -y у apt-get install. Если пакет отдельно запрашивает настройки, задайте их явно.",
+    "Use -y for unattended apt-get install. Configure packages explicitly if they have additional prompts."
+  ],
+  "DL3015": [
+    "apt-get устанавливает рекомендуемые пакеты",
+    "apt-get installs recommended packages",
+    "Добавьте --no-install-recommends, если образу нужны только обязательные зависимости. Пакеты, нужные приложению, перечислите явно.",
+    "Use --no-install-recommends if the image needs only required dependencies. List any additional packages the application needs."
+  ],
+  "DL3016": [
+    "Версия npm-пакета не закреплена",
+    "Unpinned npm package version",
+    "Для зависимостей проекта используйте npm ci с lock-файлом. При установке отдельного пакета укажите точную версию.",
+    "Use npm ci with a lockfile for project dependencies. Specify an exact version when installing an individual package."
+  ],
+  "DL3018": [
+    "Версия Alpine-пакета не закреплена",
+    "Unpinned Alpine package version",
+    "Проверьте доступные версии в репозитории выбранной ветки Alpine и укажите имя=версия.",
+    "Check availability in the repository for the selected Alpine release and use name=version."
+  ],
+  "DL3019": [
+    "Индекс apk сохраняется в образе",
+    "apk cache can remain in the image",
+    "Добавьте --no-cache к apk add, если после установки образу не понадобится локальный индекс.",
+    "Use --no-cache with apk add when the image does not need a local package index after installation."
+  ],
+  "DL3021": [
+    "COPY нескольких файлов требует каталог",
+    "Multiple COPY sources require a directory",
+    "Завершите путь назначения символом /. Тогда Docker поместит все источники в указанный каталог.",
+    "End the destination with /. Docker will put every source in that directory."
+  ],
+  "DL3022": [
+    "Стадия COPY не найдена",
+    "COPY stage was not found",
+    "Сверьте алиас с FROM … AS в предыдущей стадии. Если источник внешний, проверьте, указывает ли имя на нужный образ или контекст.",
+    "Check the alias against FROM … AS in an earlier stage. For external sources, verify the intended image or named context."
+  ],
+  "DL3023": [
+    "COPY ссылается на текущую стадию",
+    "COPY points to the current stage",
+    "Укажите предыдущую стадию для артефакта сборки. Для файла из контекста используйте обычный COPY с подходящим исходным путём.",
+    "Select an earlier stage for a build artifact. For a build-context file, use ordinary COPY with the appropriate source path."
+  ],
+  "DL3024": [
+    "Имя стадии повторяется",
+    "Duplicate build-stage name",
+    "Дайте стадиям уникальные алиасы и обновите ссылки в FROM, COPY --from и RUN --mount.",
+    "Give stages unique aliases and update references in FROM, COPY --from and RUN --mount."
+  ],
+  "DL3025": [
+    "Команда запуска задана строкой",
+    "Startup command uses shell form",
+    "Для запуска процесса напрямую запишите JSON-массив, в котором команда и каждый аргумент отдельные строки. Команды с подстановками или конвейерами требуют оболочку.",
+    "For direct process startup, use a JSON array with a separate entry for the executable and each argument. Expansions and pipelines require a shell."
+  ],
+  "DL3027": [
+    "apt в сценарии сборки",
+    "apt used in a build script",
+    "Используйте apt-get в автоматизации. Интерфейс apt предназначен для интерактивного использования и может меняться.",
+    "Use apt-get in automation. The interactive apt interface may change."
+  ],
+  "DL3029": [
+    "Платформа образа задана константой",
+    "Constant image platform",
+    "Если стадия должна работать на нескольких архитектурах, выбирайте платформу при запуске сборки или используйте подходящий параметр BuildKit.",
+    "If the stage should build for multiple architectures, select the platform at build time or use an appropriate BuildKit argument."
+  ],
+  "DL3030": [
+    "yum может запросить подтверждение",
+    "yum may prompt for confirmation",
+    "Для установки без ввода добавьте -y к yum install, сохранив явный список пакетов.",
+    "For unattended installation, add -y to yum install and keep the package list explicit."
+  ],
+  "DL3032": [
+    "Кэш yum остаётся в слое",
+    "yum cache remains in the layer",
+    "Очистите кэш через yum clean all в том же RUN после установки.",
+    "Run yum clean all in the same RUN after installation."
+  ],
+  "DL3042": [
+    "Кэш pip сохраняется в образе",
+    "pip cache remains in the image",
+    "Добавьте --no-cache-dir при установке, если кэш не вынесен в отдельное монтирование и не нужен в образе.",
+    "Use --no-cache-dir when installing if the cache is not mounted separately and should not remain in the image."
+  ],
+  "DL3043": [
+    "ONBUILD вложен в ONBUILD",
+    "Nested ONBUILD trigger",
+    "Укажите одну инструкцию ONBUILD перед командой, которую должен выполнить дочерний образ.",
+    "Use one ONBUILD before the instruction the downstream image should execute."
+  ],
+  "DL3044": [
+    "ENV ссылается на соседнее присваивание",
+    "ENV refers to an assignment on the same line",
+    "Подстановка видит значения окружения, существовавшие перед инструкцией. Задайте переменную отдельной строкой ENV перед её использованием.",
+    "Expansion sees the environment before the instruction. Set a variable in a separate ENV before referring to it."
+  ],
+  "DL3045": [
+    "Относительное назначение COPY без WORKDIR",
+    "Relative COPY destination without WORKDIR",
+    "Укажите абсолютное назначение или объявите WORKDIR до COPY, чтобы назначение было однозначным.",
+    "Use an absolute destination or set WORKDIR before COPY so the destination is unambiguous."
+  ],
+  "DL4001": [
+    "curl и wget в одном образе",
+    "Both curl and wget in one image",
+    "Если задачи сборки допускают один клиент, выберите его и согласуйте параметры скачивания.",
+    "If one client meets the build’s needs, choose it and adapt the download options."
+  ],
+  "DL3048": [
+    "Недопустимый ключ LABEL",
+    "Invalid LABEL key",
+    "Выберите ключ из строчных букв, цифр, точек и дефисов. Для своих меток укажите пространство имён организации.",
+    "Choose a key with lowercase letters, digits, dots and hyphens. Use an organization namespace for custom labels."
+  ],
+  "DL3059": [
+    "Соседние инструкции RUN",
+    "Consecutive RUN instructions",
+    "Связанные команды можно объединить через &&, чтобы второй шаг выполнялся после успеха первого. Отдельные слои могут быть полезны для кэширования независимых операций.",
+    "Combine related commands with && to run the second step after the first succeeds. Separate layers can be useful for independently cached operations."
+  ],
+  "DL4003": [
+    "Несколько инструкций CMD",
+    "Multiple CMD instructions",
+    "В стадии действует только последняя CMD. Соберите нужные аргументы в одной инструкции.",
+    "Only the last CMD in a stage takes effect. Put the intended default arguments in one instruction."
+  ],
+  "DL4004": [
+    "Несколько инструкций ENTRYPOINT",
+    "Multiple ENTRYPOINT instructions",
+    "В стадии действует только последняя ENTRYPOINT. Для последовательных подготовительных действий используйте один скрипт запуска.",
+    "Only the last ENTRYPOINT in a stage takes effect. Use one startup script for sequential preparation steps."
+  ],
+  "DL3006": [
+    "Базовый образ без тега",
+    "Base image lacks a tag",
+    "Без тега Docker использует latest. Укажите поддерживаемый тег или точный digest базового образа.",
+    "Docker defaults to latest when no tag is given. Specify a supported tag or an exact image digest."
+  ],
+  "DL3007": [
+    "Нефиксированный тег latest",
+    "Mutable latest tag",
+    "latest может переназначаться. Выберите нужную версию, а для фиксации содержимого задайте digest.",
+    "The latest tag can move. Choose the intended version, or use a digest to pin the image content."
+  ],
+  "DL3008": [
+    "Версия пакета apt не закреплена",
+    "Unpinned apt package version",
+    "Для повторяемой сборки выберите версию из настроенных репозиториев и укажите имя=версия. Обновляйте версии вместе с базовым образом.",
+    "Use name=version for a version available in your configured repositories. Update package versions alongside the base image."
+  ],
+  "DL3000": [
+    "Относительный WORKDIR",
+    "Relative WORKDIR",
+    "Укажите абсолютный путь, если каталог не должен зависеть от WORKDIR базового образа.",
+    "Use an absolute path when the directory should be independent of the base image’s WORKDIR."
+  ],
+  "DL3033": [
+    "Версия пакета yum не закреплена",
+    "Unpinned yum package version",
+    "Для повторяемой сборки выберите доступную версию пакета в репозиториях базового образа и укажите её при установке.",
+    "For repeatable builds, choose an available package version from the base image’s repositories and specify it during installation."
+  ]
+}

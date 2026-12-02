@@ -1,0 +1,216 @@
+{
+  "alias-unknown-target": {
+    "code": "alias-unknown-target",
+    "before": "add_executable(tool ALIAS appp)",
+    "after": "add_executable(tool ALIAS app)",
+    "replacement": "app",
+    "line": 4
+  },
+  "alias-of-alias": {
+    "code": "alias-of-alias",
+    "before": "add_executable(tool ALIAS app)\nadd_executable(other ALIAS tool)",
+    "after": "add_executable(tool ALIAS app)\nadd_executable(other ALIAS app)",
+    "replacement": "app",
+    "line": 5
+  },
+  "alias-target-kind": {
+    "code": "alias-target-kind",
+    "before": "add_library(other ALIAS app)",
+    "after": "add_executable(other ALIAS app)",
+    "replacement": "add_executable",
+    "line": 4
+  },
+  "duplicate-target-name": {
+    "code": "duplicate-target-name",
+    "before": "add_executable(app another.c)",
+    "after": "add_executable(another another.c)",
+    "line": 4
+  },
+  "reserved-target-name": {
+    "code": "reserved-target-name",
+    "before": "add_executable(clean another.c)",
+    "after": "add_executable(cleaner another.c)",
+    "line": 4
+  },
+  "reserved-target-namespace": {
+    "code": "reserved-target-namespace",
+    "before": "add_library(local::math STATIC math.c)",
+    "after": "add_library(math STATIC math.c)\nadd_library(local::math ALIAS math)",
+    "line": 4
+  },
+  "link-missing-namespaced-target": {
+    "code": "link-missing-namespaced-target",
+    "before": "add_library(math STATIC math.c)\nadd_library(local::math ALIAS math)\ntarget_link_libraries(app PRIVATE local::maht)",
+    "after": "add_library(math STATIC math.c)\nadd_library(local::math ALIAS math)\ntarget_link_libraries(app PRIVATE local::math)",
+    "replacement": "local::math",
+    "line": 6
+  },
+  "external-target-location": {
+    "code": "external-target-location",
+    "before": "set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)\ntry_compile(have_math SOURCES \"${CMAKE_CURRENT_SOURCE_DIR}/math.c\" COPY_FILE \"${CMAKE_CURRENT_BINARY_DIR}/math.bin\")\nadd_library(bin STATIC IMPORTED)\ntarget_link_libraries(app PRIVATE bin)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)",
+    "after": "set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)\ntry_compile(have_math SOURCES \"${CMAKE_CURRENT_SOURCE_DIR}/math.c\" COPY_FILE \"${CMAKE_CURRENT_BINARY_DIR}/math.bin\")\nadd_library(bin STATIC IMPORTED)\nset_target_properties(bin PROPERTIES IMPORTED_LOCATION \"${CMAKE_CURRENT_BINARY_DIR}/math.bin\")\ntarget_link_libraries(app PRIVATE bin)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)",
+    "line": 6
+  },
+  "self-link": {
+    "code": "self-link",
+    "before": "add_library(math STATIC math.c)\ntarget_link_libraries(math PRIVATE math)\ntarget_link_libraries(app PRIVATE math)",
+    "after": "add_library(math STATIC math.c)\ntarget_link_libraries(app PRIVATE math)",
+    "line": 4
+  },
+  "non-exporting-executable-dependency": {
+    "code": "non-exporting-executable-dependency",
+    "before": "add_executable(peer another.c)\ntarget_link_libraries(app PRIVATE peer)",
+    "after": "add_executable(peer another.c)\nadd_dependencies(app peer)",
+    "line": 5
+  },
+  "utility-target-link-dependency": {
+    "code": "utility-target-link-dependency",
+    "before": "add_custom_target(generate)\ntarget_link_libraries(app PRIVATE generate)",
+    "after": "add_custom_target(generate)\nadd_dependencies(app generate)",
+    "line": 5
+  },
+  "utility-target-link-inputs": {
+    "code": "utility-target-link-inputs",
+    "before": "add_library(math STATIC math.c)\nadd_custom_target(generate)\ntarget_link_libraries(generate PRIVATE math)",
+    "after": "add_library(math STATIC math.c)\nadd_custom_target(generate)\nadd_dependencies(generate math)",
+    "line": 6
+  },
+  "mixed-link-signature": {
+    "code": "mixed-link-signature",
+    "before": "add_library(math STATIC math.c)\ntarget_link_libraries(app math)\ntarget_link_libraries(app PRIVATE math)",
+    "after": "add_library(math STATIC math.c)\ntarget_link_libraries(app PRIVATE math)",
+    "line": 6
+  },
+  "interface-private-dependency": {
+    "code": "interface-private-dependency",
+    "before": "add_library(api INTERFACE)\nadd_library(math STATIC math.c)\ntarget_link_libraries(api PRIVATE math)",
+    "after": "add_library(api INTERFACE)\nadd_library(math STATIC math.c)\ntarget_link_libraries(api INTERFACE math)",
+    "replacement": "INTERFACE",
+    "line": 6
+  },
+  "unknown-target-dependency": {
+    "code": "unknown-target-dependency",
+    "before": "add_custom_target(generate)\nadd_dependencies(app generte)",
+    "after": "add_custom_target(generate)\nadd_dependencies(app generate)",
+    "replacement": "generate",
+    "line": 5
+  },
+  "target-does-not-exist": {
+    "code": "target-does-not-exist",
+    "before": "target_sources(appp PRIVATE math.c)",
+    "after": "target_sources(app PRIVATE math.c)",
+    "replacement": "app",
+    "line": 4
+  },
+  "target-source-missing": {
+    "code": "target-source-missing",
+    "before": "target_sources(app PRIVATE maths.c)",
+    "after": "target_sources(app PRIVATE math.c)",
+    "replacement": "math.c",
+    "line": 4
+  },
+  "missing-target-sources": {
+    "code": "missing-target-sources",
+    "before": "add_library(math STATIC)",
+    "after": "add_library(math STATIC math.c)",
+    "line": 4
+  },
+  "unknown-source-language": {
+    "code": "unknown-source-language",
+    "before": "add_library(math STATIC plain.xyz)",
+    "after": "add_library(math STATIC math.c)",
+    "line": 4
+  },
+  "unknown-compile-feature": {
+    "code": "unknown-compile-feature",
+    "before": "target_compile_features(app PRIVATE c_std_65535)",
+    "after": "target_compile_features(app PRIVATE c_std_11)",
+    "line": 4
+  },
+  "target-scope-required": {
+    "code": "target-scope-required",
+    "before": "target_include_directories(app include)",
+    "after": "target_include_directories(app PRIVATE include)",
+    "line": 4
+  },
+  "subdirectory-missing": {
+    "code": "subdirectory-missing",
+    "before": "add_subdirectory(toools)",
+    "after": "add_subdirectory(tools)",
+    "replacement": "tools",
+    "line": 4
+  },
+  "subdirectory-missing-manifest": {
+    "code": "subdirectory-missing-manifest",
+    "before": "add_subdirectory(include)",
+    "after": "add_subdirectory(tools)",
+    "line": 4
+  },
+  "subdirectory-reused-build-tree": {
+    "code": "subdirectory-reused-build-tree",
+    "before": "add_subdirectory(tools common)\nadd_subdirectory(helpers common)",
+    "after": "add_subdirectory(tools tools-build)\nadd_subdirectory(helpers helpers-build)",
+    "line": 5
+  },
+  "repeated-binary-output": {
+    "code": "repeated-binary-output",
+    "before": "add_custom_command(OUTPUT result.txt COMMAND ${CMAKE_COMMAND} -E touch result.txt)\nadd_custom_command(OUTPUT result.txt COMMAND ${CMAKE_COMMAND} -E echo duplicate)\nadd_custom_target(generate ALL DEPENDS result.txt)",
+    "after": "add_custom_command(OUTPUT result.txt COMMAND ${CMAKE_COMMAND} -E touch result.txt)\nadd_custom_target(generate ALL DEPENDS result.txt)",
+    "line": 5
+  },
+  "append-without-output-rule": {
+    "code": "append-without-output-rule",
+    "before": "add_custom_command(OUTPUT result.txt APPEND COMMAND ${CMAKE_COMMAND} -E touch result.txt)",
+    "after": "add_custom_command(OUTPUT result.txt COMMAND ${CMAKE_COMMAND} -E touch result.txt)",
+    "line": 4
+  },
+  "properties-need-pairs": {
+    "code": "properties-need-pairs",
+    "before": "set_target_properties(app PROPERTIES OUTPUT_NAME)",
+    "after": "set_target_properties(app PROPERTIES OUTPUT_NAME app)",
+    "line": 4
+  },
+  "unknown-property-scope": {
+    "code": "unknown-property-scope",
+    "before": "set_property(BUILD app PROPERTY LABELS smoke)",
+    "after": "set_property(TARGET app PROPERTY LABELS smoke)",
+    "line": 4
+  },
+  "imported-target-link-scope": {
+    "code": "interface-private-dependency",
+    "before": "add_library(api INTERFACE IMPORTED)\nadd_library(math STATIC math.c)\ntarget_link_libraries(api PRIVATE math)",
+    "after": "add_library(api INTERFACE IMPORTED)\nadd_library(math STATIC math.c)\ntarget_link_libraries(api INTERFACE math)",
+    "replacement": "INTERFACE",
+    "line": 6
+  },
+  "unknown-generator-expression": {
+    "code": "unknown-generator-expression",
+    "before": "target_compile_definitions(app PRIVATE $<$<BOOLLL:1>:ENABLED>)",
+    "after": "target_compile_definitions(app PRIVATE $<$<BOOL:1>:ENABLED>)",
+    "line": 4
+  },
+  "generator-expression-needs-three-arguments": {
+    "code": "generator-expression-needs-three-arguments",
+    "before": "target_compile_definitions(app PRIVATE $<IF:1,ONE>)",
+    "after": "target_compile_definitions(app PRIVATE $<IF:1,ONE,TWO>)",
+    "line": 4
+  },
+  "bad-file-set-name": {
+    "code": "bad-file-set-name",
+    "before": "target_sources(app PRIVATE FILE_SET WrongName TYPE HEADERS FILES include/math.h)",
+    "after": "target_sources(app PRIVATE FILE_SET math_headers TYPE HEADERS FILES include/math.h)",
+    "line": 4
+  },
+  "file-set-path-outside-base": {
+    "code": "file-set-path-outside-base",
+    "before": "target_sources(app PUBLIC FILE_SET api TYPE HEADERS BASE_DIRS include FILES outside.h)",
+    "after": "target_sources(app PUBLIC FILE_SET api TYPE HEADERS BASE_DIRS include FILES include/math.h)",
+    "line": 4
+  },
+  "overlapping-file-set-bases": {
+    "code": "overlapping-file-set-bases",
+    "before": "target_sources(app PUBLIC FILE_SET api TYPE HEADERS BASE_DIRS include include/sub FILES include/math.h)",
+    "after": "target_sources(app PUBLIC FILE_SET api TYPE HEADERS BASE_DIRS include FILES include/math.h)",
+    "line": 4
+  }
+}

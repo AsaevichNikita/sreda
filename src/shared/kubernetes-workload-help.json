@@ -1,0 +1,145 @@
+{
+  "selector-label": {
+    "doc": "deployment",
+    "ru": [
+      "Метка Pod не совпадает с селектором Deployment",
+      "Deployment управляет Pod по spec.selector. Приведите значение в spec.template.metadata.labels к значению из matchLabels. У существующего Deployment селектор неизменяем."
+    ],
+    "en": [
+      "Pod label differs from the Deployment selector",
+      "Set the Pod template label to the value required by matchLabels. An existing Deployment’s selector is immutable."
+    ]
+  },
+  "restart": {
+    "doc": "deployment",
+    "ru": [
+      "Контроллер Deployment требует restartPolicy Always",
+      "Kubernetes перезапускает завершившиеся контейнеры в Pod этого контроллера. Выберите Always для шаблона Pod. Для задачи с завершением подходит Job."
+    ],
+    "en": [
+      "Deployment requires restartPolicy Always",
+      "Use Always on the Pod template so the controller can restart containers. A Job supports workloads that run to completion."
+    ]
+  },
+  "deadline": {
+    "doc": "deployment",
+    "ru": [
+      "Срок развёртывания слишком короткий",
+      "progressDeadlineSeconds должен превышать minReadySeconds. Увеличьте срок с учётом прогрева приложения."
+    ],
+    "en": [
+      "Rollout deadline is too short",
+      "Set progressDeadlineSeconds above minReadySeconds and allow enough time for application startup."
+    ]
+  },
+  "strategy": {
+    "doc": "deployment",
+    "ru": [
+      "Параметры rollingUpdate заданы при стратегии Recreate",
+      "Recreate останавливает старые Pod перед созданием новых. Чтобы использовать указанные параметры постепенной замены, выберите RollingUpdate."
+    ],
+    "en": [
+      "Rolling update settings conflict with Recreate",
+      "Recreate stops old Pods before creating replacements. Select RollingUpdate to use the configured rolling update budgets."
+    ]
+  },
+  "zero-budget": {
+    "doc": "deployment",
+    "ru": [
+      "Обновление не может заменить ни одного Pod",
+      "При нулевых maxSurge и maxUnavailable контроллер не может ни добавить Pod, ни вывести старый из работы. Разрешите один дополнительный Pod или один недоступный Pod."
+    ],
+    "en": [
+      "Both rollout budgets are zero",
+      "Allow one additional Pod or one unavailable Pod so the controller can make progress."
+    ]
+  },
+  "unavailable-percent": {
+    "doc": "deployment",
+    "ru": [
+      "Доля недоступных Pod превышает 100%",
+      "Для maxUnavailable допустим процент от 0 до 100 или целое количество Pod. Выберите предел, при котором приложение сохраняет нужную доступность."
+    ],
+    "en": [
+      "Unavailable Pod percentage exceeds 100%",
+      "Choose a maxUnavailable percentage from 0 through 100, or use an integer Pod count. Size the budget to meet application availability requirements."
+    ]
+  },
+  "probe-success": {
+    "doc": "pod",
+    "ru": [
+      "Для этой проверки достаточно одного успеха",
+      "У livenessProbe и startupProbe поле successThreshold должно равняться 1. Несколько успешных ответов подряд можно требовать у readinessProbe."
+    ],
+    "en": [
+      "This probe requires a success threshold of one",
+      "Set successThreshold to 1 for a liveness or startup probe. A readiness probe can require several consecutive successes."
+    ]
+  },
+  "readiness-grace": {
+    "doc": "pod",
+    "ru": [
+      "Readiness-проба не задаёт время остановки",
+      "Потеря готовности выводит Pod из обслуживания трафика. Время завершения контейнера можно задать в livenessProbe, startupProbe или в спецификации Pod."
+    ],
+    "en": [
+      "Readiness probes cannot set a termination grace period",
+      "Readiness controls whether the Pod receives traffic. Set the termination grace period on a liveness probe, a startup probe, or the Pod spec."
+    ]
+  },
+  "mount-propagation": {
+    "doc": "pod",
+    "ru": [
+      "Двустороннее распространение монтирований требует privileged",
+      "Bidirectional передаёт монтирования контейнера на узел. Для обычного контейнера выберите HostToContainer, если нужно видеть новые монтирования узла, или None для изоляции."
+    ],
+    "en": [
+      "Bidirectional mount propagation requires a privileged container",
+      "Bidirectional propagates container mounts to the host. Use HostToContainer to receive host mounts, or None to isolate mount events."
+    ]
+  },
+  "cluster-nodeport": {
+    "doc": "service",
+    "ru": [
+      "Внутреннему Service назначен nodePort",
+      "ClusterIP предоставляет доступ по адресу внутри кластера. Удалите nodePort, чтобы сохранить этот тип доступа. Для публикации на узлах предусмотрен тип NodePort."
+    ],
+    "en": [
+      "A ClusterIP Service specifies a node port",
+      "Remove nodePort to keep this Service reachable through its cluster address. The NodePort type is available for exposure on nodes."
+    ]
+  },
+  "allocate-nodeports": {
+    "doc": "service",
+    "ru": [
+      "Резервирование портов относится к LoadBalancer",
+      "Поле allocateLoadBalancerNodePorts управляет выделением портов узлов для балансировщика. Удалите поле, чтобы сохранить выбранный тип Service."
+    ],
+    "en": [
+      "Node port allocation requires a LoadBalancer Service",
+      "The allocateLoadBalancerNodePorts setting controls node port allocation for a load balancer. Remove it to keep the current Service type."
+    ]
+  },
+  "affinity-mode": {
+    "doc": "service",
+    "ru": [
+      "Настройки привязки клиентов заданы при отключённой привязке",
+      "Kubernetes принимает Service и отбрасывает sessionAffinityConfig при режиме None. Чтобы повторные подключения клиента направлялись к одному Pod, выберите ClientIP. Чтобы сохранить текущую маршрутизацию, удалите неиспользуемый блок."
+    ],
+    "en": [
+      "Session affinity settings require ClientIP",
+      "Kubernetes accepts the Service and discards sessionAffinityConfig when the mode is None. Select ClientIP to route repeat connections to one Pod, or remove the unused block to keep the current routing."
+    ]
+  },
+  "affinity-timeout": {
+    "doc": "service",
+    "ru": [
+      "Срок привязки клиента выходит за допустимые границы",
+      "Для sessionAffinityConfig.clientIP.timeoutSeconds укажите от 1 до 86400 секунд. Этот срок определяет, сколько времени сохраняется привязка по IP."
+    ],
+    "en": [
+      "Client affinity timeout is outside the allowed range",
+      "Set sessionAffinityConfig.clientIP.timeoutSeconds to a value from 1 through 86400. It controls how long the client IP binding persists."
+    ]
+  }
+}

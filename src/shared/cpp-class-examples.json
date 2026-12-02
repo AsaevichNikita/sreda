@@ -1,0 +1,304 @@
+{
+  "delegating_initializer_alone": [
+    {
+      "section": "class.base.init",
+      "ru": "Делегирующий конструктор передаёт инициализацию всего объекта другому конструктору. Оставьте делегирование единственным элементом списка и передайте нужное значение целевому конструктору.",
+      "en": "A delegating constructor hands initialization of the whole object to its target. Keep the delegation as its only initializer and pass the required value to the target.",
+      "before": "struct Item {\n    int size;\n    Item() : Item(3), size(3) {}\n    Item(int n) : size(n) {}\n};",
+      "after": "struct Item {\n    int size;\n    Item() : Item(3) {}\n    Item(int n) : size(n) {}\n};",
+      "discussion": "https://stackoverflow.com/questions/12190051/member-initialization-while-using-delegated-constructor"
+    }
+  ],
+  "-Wdelegating-ctor-cycles": [
+    {
+      "section": "class.base.init",
+      "ru": "Цепочка делегирования конструкторов замкнулась. Найдите конструктор, который должен непосредственно инициализировать поля, и завершите цепочку в нём.",
+      "en": "The delegation chain returns to a constructor already in the chain. End it in the constructor that initializes the members directly.",
+      "before": "struct Item {\n    int size;\n    Item() : Item(3) {}\n    Item(int n) : Item() {}\n};",
+      "after": "struct Item {\n    int size;\n    Item() : Item(3) {}\n    Item(int n) : size(n) {}\n};"
+    }
+  ],
+  "multiple_mem_initialization": [
+    {
+      "section": "class.base.init",
+      "ru": "Поле указано в списке инициализации дважды. Выберите, откуда берётся его начальное значение, и оставьте один инициализатор.",
+      "en": "A member occurs twice in the initializer list. Decide which value initializes it and keep a single initializer.",
+      "before": "struct Item {\n    int size;\n    Item(int n) : size(n), size(3) {}\n};",
+      "after": "struct Item {\n    int size;\n    Item(int n) : size(n) {}\n};"
+    }
+  ],
+  "multiple_base_initialization": [
+    {
+      "section": "class.base.init",
+      "ru": "Один базовый подобъект инициализирован дважды. Выберите подходящие аргументы и вызовите его конструктор один раз.",
+      "en": "The same base subobject has two initializers. Choose its constructor arguments and initialize it once.",
+      "before": "struct Base { int size; Base(int n) : size(n) {} };\nstruct Item : Base {\n    Item(int n) : Base(n), Base(3) {}\n};",
+      "after": "struct Base { int size; Base(int n) : size(n) {} };\nstruct Item : Base {\n    Item(int n) : Base(n) {}\n};"
+    }
+  ],
+  "mem_init_not_member_or_class": [
+    {
+      "section": "class.base.init",
+      "ru": "В списке инициализации проверьте имя собственного нестатического поля или прямого либо виртуального базового класса. В примере поле унаследовано, поэтому значение передаётся конструктору базы.",
+      "en": "Check that the initializer names a direct non-static member or a direct or virtual base class. In the example the member is inherited, so pass its initial value to the base constructor.",
+      "before": "struct Base { int size; Base(int n) : size(n) {} };\nstruct Item : Base {\n    Item() : size(3) {}\n};",
+      "after": "struct Base { int size; Base(int n) : size(n) {} };\nstruct Item : Base {\n    Item() : Base(3) {}\n};"
+    }
+  ],
+  "not_direct_base_or_virtual": [
+    {
+      "section": "class.base.init",
+      "ru": "Этот невиртуальный базовый класс унаследован косвенно. Инициализируйте непосредственный базовый класс и передайте аргументы дальше по цепочке.",
+      "en": "This nonvirtual base is indirect. Initialize the direct base and let its constructor forward the arguments.",
+      "before": "struct Root { int size; Root(int n) : size(n) {} };\nstruct Base : Root { Base(int n) : Root(n) {} };\nstruct Item : Base { Item() : Root(3) {} };",
+      "after": "struct Root { int size; Root(int n) : size(n) {} };\nstruct Base : Root { Base(int n) : Root(n) {} };\nstruct Item : Base { Item() : Base(3) {} };"
+    }
+  ],
+  "uninitialized_member_in_ctor": [
+    {
+      "section": "class.base.init",
+      "ru": "Поле-ссылка должно получить объект при инициализации. Привяжите ссылку в списке инициализации и проверьте, что объект переживёт экземпляр класса.",
+      "en": "A reference member must bind to an object during initialization. Bind it in the initializer list and ensure the referenced object outlives the instance.",
+      "before": "struct Alias {\n    int& value;\n    Alias(int& input) {}\n};",
+      "after": "struct Alias {\n    int& value;\n    Alias(int& input) : value(input) {}\n};",
+      "message": "reference member"
+    },
+    {
+      "section": "class.base.init",
+      "ru": "У константного поля нет начального значения. Задайте его при объявлении поля или в списке инициализации конструктора.",
+      "en": "The const member lacks an initial value. Supply one in its declaration or in the constructor initializer list.",
+      "before": "struct Limit {\n    const int value;\n    Limit(int n) {}\n};",
+      "after": "struct Limit {\n    const int value;\n    Limit(int n) : value(n) {}\n};",
+      "message": "const member"
+    }
+  ],
+  "constructor_return_type": [
+    {
+      "section": "class.ctor",
+      "ru": "Имя функции совпадает с именем класса, и объявление задаёт конструктор. Уберите тип результата. Для обычного метода выберите другое имя.",
+      "en": "This declaration names a constructor. Remove the return type. If an ordinary member function was intended, give it another name.",
+      "before": "struct Item {\n    int value;\n    void Item(int n) : value(n) {}\n};",
+      "after": "struct Item {\n    int value;\n    Item(int n) : value(n) {}\n};"
+    }
+  ],
+  "constructor_cannot_be": [
+    {
+      "section": "class.ctor",
+      "ru": "Конструктор не участвует в виртуальной диспетчеризации. Уберите virtual. Для полиморфного создания объектов можно выделить отдельную фабричную функцию.",
+      "en": "Constructors do not participate in virtual dispatch. Remove virtual. A separate factory function can provide polymorphic construction.",
+      "before": "struct Item {\n    int size;\n    virtual Item(int n) : size(n) {}\n};",
+      "after": "struct Item {\n    int size;\n    Item(int n) : size(n) {}\n};",
+      "message": "declared 'virtual'"
+    },
+    {
+      "section": "class.ctor",
+      "ru": "Конструктор создаёт конкретный экземпляр. Уберите static из его объявления. Для именованной операции создания можно добавить отдельный статический метод.",
+      "en": "A constructor initializes a particular instance. Remove static from the declaration. A named creation operation can be a separate static method.",
+      "before": "struct Item {\n    int size;\n    static Item(int n) : size(n) {}\n};",
+      "after": "struct Item {\n    int size;\n    Item(int n) : size(n) {}\n};",
+      "message": "declared 'static'"
+    }
+  ],
+  "invalid_qualified_constructor": [
+    {
+      "section": "class.ctor",
+      "ru": "Квалификатор const или volatile после параметров неприменим к конструктору. Сам конструктор может создавать и константные объекты.",
+      "en": "A constructor cannot have a trailing const or volatile qualifier. It can still be used to construct const objects.",
+      "before": "struct Item {\n    int size;\n    Item(int n) const : size(n) {}\n};",
+      "after": "struct Item {\n    int size;\n    Item(int n) : size(n) {}\n};"
+    }
+  ],
+  "ref_qualifier_constructor": [
+    {
+      "section": "class.ctor",
+      "ru": "После параметров конструктора указан ref-квалификатор. Такой квалификатор ограничивает вызов метода на уже существующем объекте. Уберите его из объявления конструктора.",
+      "en": "A constructor has a trailing ref-qualifier. This qualifier restricts calls on an existing receiver. Remove it from the constructor.",
+      "before": "struct Item {\n    int size;\n    Item(int n) & : size(n) {}\n};",
+      "after": "struct Item {\n    int size;\n    Item(int n) : size(n) {}\n};"
+    }
+  ],
+  "-Wreturn-mismatch": [
+    {
+      "section": "stmt.return",
+      "ru": "В теле конструктора return может завершить выполнение без значения. Сохраните результат в поле либо верните его из отдельной фабричной функции.",
+      "en": "A constructor can use a bare return to exit. Store the value in a member or return it from a separate factory function.",
+      "before": "struct Item {\n    int size;\n    Item(int n) : size(n) { return n; }\n};",
+      "after": "struct Item {\n    int size;\n    Item(int n) : size(n) { return; }\n};",
+      "message": "Constructor '"
+    },
+    {
+      "section": "stmt.return",
+      "ru": "Деструктор может завершиться через return без выражения. Значение или ошибку операции передайте вызывающему коду до начала разрушения объекта.",
+      "en": "A destructor may exit with a bare return. Deliver results or report failures to callers before destruction begins.",
+      "before": "struct Item {\n    int n = 3;\n    ~Item() { return n; }\n};",
+      "after": "struct Item {\n    int n = 3;\n    ~Item() { return; }\n};",
+      "message": "Destructor '"
+    }
+  ],
+  "destructor_with_params": [
+    {
+      "section": "class.dtor",
+      "ru": "Деструктор вызывается без аргументов. Если для завершения операции нужен параметр, передайте его обычному методу, пока объект ещё существует.",
+      "en": "A destructor takes no arguments. Pass any required shutdown information to an ordinary method while the object is still alive.",
+      "before": "struct Item {\n    int n = 3;\n    ~Item(int reason) {}\n};",
+      "after": "struct Item {\n    int n = 3;\n    ~Item() {}\n};"
+    }
+  ],
+  "destructor_cannot_be": [
+    {
+      "section": "class.dtor",
+      "ru": "Деструктор работает с завершающим жизнь экземпляром. Уберите static из его объявления.",
+      "en": "A destructor acts on the instance whose lifetime is ending. Remove static from its declaration.",
+      "before": "struct Item {\n    int n = 3;\n    static ~Item() {}\n};",
+      "after": "struct Item {\n    int n = 3;\n    ~Item() {}\n};",
+      "message": "declared 'static'"
+    }
+  ],
+  "destructor_return_type": [
+    {
+      "section": "class.dtor",
+      "ru": "Тип результата у деструктора не указывается, включая void. Оставьте имя с тильдой и пустой список параметров.",
+      "en": "Destructors have no declared return type, including void. Keep the tilde-prefixed name and empty parameter list.",
+      "before": "struct Item {\n    int n = 3;\n    void ~Item() {}\n};",
+      "after": "struct Item {\n    int n = 3;\n    ~Item() {}\n};"
+    }
+  ],
+  "invalid_qualified_destructor": [
+    {
+      "section": "class.dtor",
+      "ru": "Уберите cv-квалификатор после параметров деструктора. Один деструктор завершает жизнь как изменяемых, так и константных объектов этого типа.",
+      "en": "Remove the trailing cv-qualifier. The same destructor is used for mutable and const objects of this type.",
+      "before": "struct Item {\n    int n = 3;\n    ~Item() const {}\n};",
+      "after": "struct Item {\n    int n = 3;\n    ~Item() {}\n};"
+    }
+  ],
+  "ref_qualifier_destructor": [
+    {
+      "section": "class.dtor",
+      "ru": "Деструктор не принимает ref-квалификатор. Уберите & или && после списка параметров.",
+      "en": "A destructor cannot be ref-qualified. Remove the trailing & or && after the parameter list.",
+      "before": "struct Item {\n    int n = 3;\n    ~Item() && {}\n};",
+      "after": "struct Item {\n    int n = 3;\n    ~Item() {}\n};"
+    }
+  ],
+  "multiple_mem_union_initialization": [
+    {
+      "section": "class.union",
+      "ru": "Инициализировать можно один вариант union. Выберите активное поле и укажите начальное значение только для него.",
+      "en": "A union initializer selects one active member. Choose the intended member and supply only its initial value.",
+      "before": "union Choice {\n    int whole;\n    double decimal;\n    Choice() : whole(3), decimal(3.0) {}\n};",
+      "after": "union Choice {\n    int whole;\n    double decimal;\n    Choice() : whole(3) {}\n};"
+    }
+  ],
+  "only_constructors_take_base_inits": [
+    {
+      "section": "class.base.init",
+      "ru": "Список инициализации после параметров относится к конструкторам. В обычном методе поля уже существуют, и их можно изменять в теле метода.",
+      "en": "Only a constructor can have a member initializer list. In an ordinary method the fields already exist. Update them in its body.",
+      "before": "struct Item {\n    int size = 0;\n    void reset(int n) : size(n) {}\n};",
+      "after": "struct Item {\n    int size = 0;\n    void reset(int n) { size = n; }\n};"
+    }
+  ],
+  "typecheck_nonviable_condition": [
+    {
+      "section": "dcl.init",
+      "ru": "Инициализация через знак равенства не рассматривает explicit-конструктор для этого преобразования. Если создание объекта намеренное, используйте прямую инициализацию.",
+      "en": "Copy-initialization does not use the explicit constructor for this conversion. Use direct initialization if you intend to construct the object.",
+      "before": "struct Item {\n    explicit Item(int n) : size(n) {}\n    int size;\n};\nItem make() { Item value = 3; return value; }",
+      "after": "struct Item {\n    explicit Item(int n) : size(n) {}\n    int size;\n};\nItem make() { Item value{3}; return value; }",
+      "note": "Explicit constructor is not a candidate"
+    }
+  ],
+  "missing_default_ctor": [
+    {
+      "section": "class.base.init",
+      "ru": "У базового класса нет подходящего конструктора без аргументов. Передайте аргументы в списке инициализации. В примере база виртуальная, и её инициализирует наиболее производный класс.",
+      "en": "The base class needs constructor arguments. Supply them in the initializer list. The example uses a virtual base, which the most-derived class initializes.",
+      "before": "struct Root { int size; Root(int n) : size(n) {} };\nstruct Base : virtual Root { Base() : Root(3) {} };\nstruct Item : Base { Item() {} };",
+      "after": "struct Root { int size; Root(int n) : size(n) {} };\nstruct Base : virtual Root { Base() : Root(3) {} };\nstruct Item : Base { Item() : Root(3) {} };",
+      "message": "must explicitly initialize the base class"
+    }
+  ],
+  "definition_of_explicitly_defaulted_member": [
+    {
+      "section": "dcl.fct.def.default",
+      "ru": "Объявление с = default уже является определением. Для реализации вне класса оставьте внутри только объявление или сохраните единственное определение в классе.",
+      "en": "An explicitly defaulted declaration is already a definition. Keep a single in-class definition or declare the member in the class and define it outside.",
+      "before": "struct Item {\n    Item() = default;\n    int n = 3;\n};\nItem::Item() = default;",
+      "after": "struct Item {\n    Item() = default;\n    int n = 3;\n};"
+    }
+  ],
+  "deleted_decl_not_first": [
+    {
+      "section": "dcl.fct.def.delete",
+      "ru": "Пометку = delete нужно поставить на первом объявлении функции. Перенесите её в объявление класса, чтобы вызывающий код видел ограничение.",
+      "en": "Put = delete on the function’s first declaration. Move it into the class declaration so callers see the restriction.",
+      "before": "struct Item {\n    Item() = default;\n    Item(int);\n};\nItem::Item(int) = delete;",
+      "after": "struct Item {\n    Item() = default;\n    Item(int) = delete;\n};"
+    }
+  ],
+  "default_special_members": [
+    {
+      "section": "dcl.fct.def.default",
+      "ru": "Для этой обычной функции компилятор не генерирует реализацию по = default. Определите тело, которое вычисляет заявленный результат.",
+      "en": "This ordinary member function cannot have a compiler-generated defaulted definition. Define a body that computes its result.",
+      "before": "struct Item {\n    int size() const = default;\n};",
+      "after": "struct Item {\n    int size() const { return 3; }\n};"
+    }
+  ],
+  "non_virtual_pure": [
+    {
+      "section": "class.abstract",
+      "ru": "Объявление с = 0 требует виртуальной функции. Отметьте исходную функцию как virtual, если производный класс должен предоставить реализацию.",
+      "en": "A pure-specifier requires a virtual function. Declare the base member virtual if derived classes must implement it.",
+      "before": "struct Base { int size() const = 0; };\nstruct Item : Base { int size() const override { return 3; } };",
+      "after": "struct Base { virtual int size() const = 0; };\nstruct Item : Base { int size() const override { return 3; } };"
+    }
+  ],
+  "class_marked_final_used_as_base": [
+    {
+      "section": "class.pre",
+      "ru": "Класс с final закрыт для наследования. В примере нужный объект хранится в поле. Уберите final только если вы владеете классом и хотите разрешить наследование.",
+      "en": "A final class cannot be a base. The example stores an instance as a member. Remove final only if you own the class and intend to allow inheritance.",
+      "before": "struct Base final { int size = 3; };\nstruct Item : Base {};",
+      "after": "struct Base final { int size = 3; };\nstruct Item { Base base; int size = base.size; };"
+    }
+  ],
+  "final_function_overridden": [
+    {
+      "section": "class.virtual",
+      "ru": "Базовый метод с final уже задаёт окончательную реализацию. Используйте унаследованный метод или пересмотрите контракт базового класса.",
+      "en": "A final virtual member provides the last override. Use the inherited behavior or revise the base class contract.",
+      "before": "struct Base { virtual int size() const final { return 3; } };\nstruct Item : Base { int size() const override { return 4; } };",
+      "after": "struct Base { virtual int size() const final { return 3; } };\nstruct Item : Base {};"
+    }
+  ],
+  "virtual_non_function": [
+    {
+      "section": "class.static.mfct",
+      "ru": "Виртуальный вызов требует нестатического метода экземпляра. В примере метод вызывается через имя класса, поэтому достаточно static. Для полиморфного вызова потребуется объект.",
+      "en": "Virtual dispatch requires a non-static member function. The example calls the function through the class name and keeps it static. A polymorphic call needs an object.",
+      "before": "struct Item { static virtual int size() { return 3; } };",
+      "after": "struct Item { static int size() { return 3; } };"
+    }
+  ],
+  "invalid_qualified_function_type": [
+    {
+      "section": "class.static.mfct",
+      "ru": "Квалификатор const после параметров относится к объекту вызова. У статического метода такого объекта нет. Уберите квалификатор или сделайте метод нестатическим.",
+      "en": "A trailing const qualifies the receiver. Static methods have no receiver. Remove that qualifier or use an instance method.",
+      "before": "struct Item { static int size() const { return 3; } };",
+      "after": "struct Item { static int size() { return 3; } };",
+      "message": "Static member function"
+    }
+  ],
+  "invalid_this_use": [
+    {
+      "section": "expr.prim.this",
+      "ru": "this доступен в контексте экземпляра. Если вычисление читает поле объекта, передайте объект явно или сделайте функцию методом экземпляра.",
+      "en": "this requires an instance context. To read an object's field, pass the object explicitly or make the function an instance method.",
+      "before": "struct Item { int n = 3; static int size() { return this->n; } };",
+      "after": "struct Item { int n = 3; int size() const { return this->n; } };"
+    }
+  ]
+}

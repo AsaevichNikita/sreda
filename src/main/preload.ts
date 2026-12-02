@@ -1,0 +1,76 @@
+import { contextBridge, ipcRenderer } from "electron";
+import type { IDEApi, IDEEvent } from "../shared/types";
+
+const methods = [
+  "openDocumentation",
+  "bootstrap",
+  "settings",
+  "tools",
+  "openWorkspace",
+  "createProject",
+  "tree",
+  "devopsTopology",
+  "devopsConfiguration",
+  "chooseDevOpsKubeconfig",
+  "testDevOpsKubeConnection",
+  "openDevOpsSource",
+  "inspectDevOpsPod",
+  "compareDevOpsConfig",
+  "completePath",
+  "copyRelativePath",
+  "readFile",
+  "writeFile",
+  "newFile",
+  "openTidyConfig",
+  "inspectNativeFile",
+  "inspectHelmChart",
+  "inspectWorkflow",
+  "inspectDockerfile",
+  "inspectGitLabPipeline",
+  "inspectPrometheus",
+  "inspectPromConfig",
+  "inspectPromTests",
+  "inspectPromOperator",
+  "inspectPromMonitors",
+  "newDirectory",
+  "configure",
+  "build",
+  "test",
+  "addDependency",
+  "run",
+  "runWrite",
+  "chooseExecutable",
+  "stop",
+  "lspRequest",
+  "lspNotify",
+  "format",
+  "terminalStart",
+  "terminalCopy",
+  "terminalWrite",
+  "terminalResize",
+  "gitStatus",
+  "gitDiff",
+  "gitStage",
+  "gitApply",
+  "gitCommit",
+  "gitHistory",
+  "debugStart",
+  "debugBreakpoints",
+  "debugCommand",
+  "debugVariables",
+  "debugFrame",
+] as const;
+const api = Object.fromEntries(
+  methods.map((method) => [
+    method,
+    (...args: unknown[]) => ipcRenderer.invoke("sreda", method, args),
+  ]),
+);
+contextBridge.exposeInMainWorld("sreda", {
+  ...api,
+  onEvent: (listener: (event: IDEEvent) => void) => {
+    const handler = (_: unknown, event: IDEEvent) => listener(event);
+    ipcRenderer.on("sreda:event", handler);
+    return () => ipcRenderer.removeListener("sreda:event", handler);
+  },
+} as unknown as IDEApi);

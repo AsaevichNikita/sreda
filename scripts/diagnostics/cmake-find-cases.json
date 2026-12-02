@@ -1,0 +1,120 @@
+{
+  "lowercase-option": {
+    "replacement": "HANDLE_VERSION_RANGE",
+    "code": "find-version-unknown-keyword",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 4,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_check_version(\"2.1\" ok handle_version_range)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_check_version(\"2.1\" ok HANDLE_VERSION_RANGE)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "lowercase-sort": {
+    "code": "list-sort-order",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 3,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nset(parts alpha beta)\nlist(SORT parts ORDER descending)\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nset(parts alpha beta)\nlist(SORT parts ORDER DESCENDING)\n",
+    "support": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "replacement": "DESCENDING"
+  },
+  "required-include": {
+    "code": "find-module-required-input",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 3,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nset(search_dir \"${CMAKE_CURRENT_LIST_DIR}/wrong\")\nfind_package(LabMath MODULE REQUIRED)\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nset(search_dir \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n",
+    "support": "include(FindPackageHandleStandardArgs)\nfind_path(LabMath_INCLUDE_DIR NAMES math-api.h PATHS \"${search_dir}\" NO_DEFAULT_PATH NO_CACHE)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR)\n"
+  },
+  "required-component": {
+    "code": "find-module-required-input",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 2,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED COMPONENTS Reder)\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED COMPONENTS Render)\n",
+    "support": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nset(LabMath_Render_FOUND TRUE)\nfind_package_handle_standard_args(LabMath HANDLE_COMPONENTS REQUIRED_VARS LabMath_INCLUDE_DIR)\n"
+  },
+  "version": {
+    "code": "find-module-version",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 2,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath 8.0 MODULE REQUIRED)\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath 2.0 MODULE REQUIRED)\n",
+    "support": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n"
+  },
+  "required-vars": {
+    "code": "find-module-no-required-vars",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 4,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath VERSION_VAR LabMath_VERSION)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "found-name": {
+    "code": "find-module-found-name",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 4,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath FOUND_VAR Library_FOUND REQUIRED_VARS LabMath_INCLUDE_DIR)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "unknown-keyword": {
+    "replacement": "HANDLE_VERSION_RANGE",
+    "code": "find-module-unknown-keyword",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 4,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath HANDLE_COMPONENTS HANDEL_VERSION_RANGE REQUIRED_VARS LabMath_INCLUDE_DIR)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath HANDLE_COMPONENTS HANDLE_VERSION_RANGE REQUIRED_VARS LabMath_INCLUDE_DIR)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "name-override": {
+    "code": "find-module-name-mismatch-override",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 5,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nset(FPHSA_NAME_MISMATCHED TRUE)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR NAME_MISMATCHED)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath NAME_MISMATCHED REQUIRED_VARS LabMath_INCLUDE_DIR)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "version-option": {
+    "replacement": "HANDLE_VERSION_RANGE",
+    "code": "find-version-unknown-keyword",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 4,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_check_version(\"2.1\" ok HANDEL_VERSION_RANGE)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_check_version(\"2.1\" ok HANDLE_VERSION_RANGE)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "result-variable": {
+    "code": "find-version-message-variable",
+    "editFile": "native client/cmake/modules/FindLabMath.cmake",
+    "line": 4,
+    "before": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_check_version(\"2.1\" ok RESULT_MESSAGE_VARIABLE)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "after": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_check_version(\"2.1\" ok RESULT_MESSAGE_VARIABLE version_message)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "support": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nfind_package(LabMath MODULE REQUIRED)\n"
+  },
+  "outside-find": {
+    "code": "find-version-outside-module",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 3,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\ninclude(FindPackageHandleStandardArgs)\nfind_package_check_version(\"2.1\" ok)\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\nif(\"2.1\" VERSION_LESS \"2.0\")\n  message(FATAL_ERROR \"2.0 required\")\nendif()\n",
+    "support": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n"
+  },
+  "list-relative-path": {
+    "code": "include-unknown-module",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 2,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\ninclude(\"${CMAKE_CURRENT_LIST_DIR}/детали сборки/Флагx.cmake\")\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\ninclude(\"${CMAKE_CURRENT_LIST_DIR}/детали сборки/Флаги.cmake\")\n",
+    "support": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "replacement": "детали сборки/Флаги.cmake"
+  },
+  "ambiguous-list-relative": {
+    "code": "include-unknown-module",
+    "editFile": "native client/cmake/setup.cmake",
+    "line": 2,
+    "before": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\ninclude(\"${CMAKE_CURRENT_LIST_DIR}/ambiguous/Flagx.cmake\")\n",
+    "after": "list(PREPEND CMAKE_MODULE_PATH \"${CMAKE_CURRENT_LIST_DIR}/modules\")\ninclude(\"${CMAKE_CURRENT_LIST_DIR}/ambiguous/Flags.cmake\")\n",
+    "support": "include(FindPackageHandleStandardArgs)\nset(LabMath_INCLUDE_DIR \"${CMAKE_CURRENT_LIST_DIR}\")\nset(LabMath_VERSION 2.1)\nfind_package_handle_standard_args(LabMath REQUIRED_VARS LabMath_INCLUDE_DIR VERSION_VAR LabMath_VERSION)\n",
+    "ambiguous": true
+  }
+}

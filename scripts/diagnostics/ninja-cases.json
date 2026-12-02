@@ -1,0 +1,276 @@
+{
+  "unknown-rule": {
+    "line": 1,
+    "code": "unknown-rule",
+    "before": "build app: comp\n",
+    "after": "build app: phony\n"
+  },
+  "duplicate-rule": {
+    "line": 3,
+    "code": "duplicate-rule",
+    "before": "rule buildit\n  command = ninja --version\nrule buildit\n  command = ninja --version\nbuild all: phony\n",
+    "after": "rule buildit\n  command = ninja --version\nrule other\n  command = ninja --version\nbuild all: phony\n"
+  },
+  "rule-command-required": {
+    "line": 1,
+    "code": "rule-command-required",
+    "before": "rule cc\n  description = Compile\nbuild all: phony\n",
+    "after": "rule cc\n  command = ninja --version\n  description = Compile\nbuild all: phony\n"
+  },
+  "unknown-rule-binding": {
+    "line": 2,
+    "code": "binding",
+    "before": "rule cc\n  commands = ninja --version\nbuild all: phony\n",
+    "after": "rule cc\n  command = ninja --version\nbuild all: phony\n",
+    "keyboard": true
+  },
+  "rspfile-without-content": {
+    "line": 1,
+    "code": "rspfile",
+    "before": "rule cc\n  command = ninja --version\n  rspfile = $out.rsp\nbuild all: phony\n",
+    "after": "rule cc\n  command = ninja --version\n  rspfile = $out.rsp\n  rspfile_content = $in\nbuild all: phony\n"
+  },
+  "content-without-rspfile": {
+    "line": 1,
+    "code": "rspfile",
+    "before": "rule cc\n  command = ninja --version\n  rspfile_content = $in\nbuild all: phony\n",
+    "after": "rule cc\n  command = ninja --version\n  rspfile = $out.rsp\n  rspfile_content = $in\nbuild all: phony\n"
+  },
+  "pool-unknown": {
+    "line": 3,
+    "code": "pool-unknown",
+    "before": "rule cc\n  command = ninja --version\n  pool = missing\nbuild res: cc\n",
+    "after": "pool workers\n  depth = 2\nrule cc\n  command = ninja --version\n  pool = workers\nbuild res: cc\n"
+  },
+  "pool-duplicate": {
+    "line": 3,
+    "code": "pool-duplicate",
+    "before": "pool workers\n  depth = 1\npool workers\n  depth = 2\nbuild all: phony\n",
+    "after": "pool workers\n  depth = 1\npool io\n  depth = 2\nbuild all: phony\n"
+  },
+  "pool-no-depth": {
+    "line": 1,
+    "code": "pool-no-depth",
+    "before": "pool workers\nbuild all: phony\n",
+    "after": "pool workers\n  depth = 1\nbuild all: phony\n",
+    "keyboard": true
+  },
+  "pool-negative": {
+    "line": 2,
+    "code": "pool-negative",
+    "before": "pool workers\n  depth = -1\nbuild all: phony\n",
+    "after": "pool workers\n  depth = 1\nbuild all: phony\n",
+    "keyboard": true
+  },
+  "pool-unknown-binding": {
+    "line": 2,
+    "code": "binding",
+    "before": "pool workers\n  size = 2\nbuild all: phony\n",
+    "after": "pool workers\n  depth = 2\nbuild all: phony\n",
+    "keyboard": true
+  },
+  "default-unknown": {
+    "line": 2,
+    "code": "default-unknown",
+    "before": "build all: phony\ndefault other\n",
+    "after": "build all: phony\ndefault all\n"
+  },
+  "default-empty": {
+    "line": 2,
+    "code": "default-empty",
+    "before": "build all: phony\ndefault\n",
+    "after": "build all: phony\ndefault all\n"
+  },
+  "output-missing": {
+    "line": 1,
+    "code": "output-missing",
+    "before": "build : phony\n",
+    "after": "build app: phony\n"
+  },
+  "output-duplicate": {
+    "line": 2,
+    "code": "output-duplicate",
+    "before": "build app: phony lib\nbuild app: phony lib\nbuild lib: phony\n",
+    "after": "build app: phony lib\nbuild second: phony lib\nbuild lib: phony\n"
+  },
+  "input-missing": {
+    "line": 1,
+    "code": "input-missing",
+    "before": "build app: phony missing.c\n",
+    "after": "build app: phony main.c\n"
+  },
+  "cycle": {
+    "line": null,
+    "code": "cycle",
+    "before": "build app: phony lib\nbuild lib: phony app\n",
+    "after": "build app: phony lib\nbuild lib: phony\n"
+  },
+  "unescaped-dollar": {
+    "line": 1,
+    "code": "bad-escape",
+    "before": "var = $!\nbuild app: phony\n",
+    "after": "var = $$!\nbuild app: phony\n",
+    "keyboard": true
+  },
+  "unclosed-variable": {
+    "line": 2,
+    "code": "bad-escape",
+    "before": "name = demo\nbuild ${name: phony\n",
+    "after": "name = demo\nbuild ${name}: phony\n",
+    "keyboard": true
+  },
+  "unknown-directive": {
+    "line": 1,
+    "code": "expected-equals",
+    "before": "rul cc\n  command = ninja --version\nbuild app: phony\n",
+    "after": "rule cc\n  command = ninja --version\nbuild app: phony\n",
+    "keyboard": true
+  },
+  "unexpected-indent": {
+    "line": 1,
+    "code": "unexpected-indent",
+    "before": "  args = opt\nbuild app: phony\n",
+    "after": "args = opt\nbuild app: phony\n",
+    "keyboard": true
+  },
+  "tab-indent": {
+    "line": 2,
+    "code": "rule-command-required",
+    "before": "rule emit\n\tcommand = ninja --version\nbuild app: phony\n",
+    "after": "rule emit\n  command = ninja --version\nbuild app: phony\n",
+    "keyboard": true
+  },
+  "missing-colon": {
+    "line": 1,
+    "code": "missing-colon",
+    "before": "build app phony\n",
+    "after": "build app: phony\n",
+    "keyboard": true
+  },
+  "empty-rule-name": {
+    "line": 1,
+    "code": "empty-rule-name",
+    "before": "rule\n  command = ninja --version\nbuild app: phony\n",
+    "after": "rule emit\n  command = ninja --version\nbuild app: phony\n"
+  },
+  "empty-target-name": {
+    "line": 2,
+    "code": "empty-path",
+    "before": "x =\nbuild $x: phony\n",
+    "after": "x = app\nbuild $x: phony\n"
+  },
+  "include-missing": {
+    "line": 1,
+    "code": "include-missing",
+    "before": "include absent.ninja\nbuild app: phony\n",
+    "after": "include vars.ninja\nbuild app: phony\n"
+  },
+  "subninja-missing": {
+    "line": 1,
+    "code": "include-missing",
+    "before": "subninja absent.ninja\nbuild app: phony\n",
+    "after": "subninja vars.ninja\nbuild app: phony\n"
+  },
+  "minimum-version": {
+    "line": 1,
+    "code": "minimum-version",
+    "before": "ninja_required_version = 99.3\nbuild app: phony\n",
+    "after": "ninja_required_version = 1.10\nbuild app: phony\n"
+  },
+  "dyndep-not-input": {
+    "line": 4,
+    "code": "dyndep-not-input",
+    "before": "rule emit\n  command = ninja --version\nbuild app: emit\n  dyndep = app.dd\n",
+    "after": "rule emit\n  command = ninja --version\nbuild app: emit || app.dd\n  dyndep = app.dd\n"
+  },
+  "deps-unknown": {
+    "line": 3,
+    "code": "deps-unknown",
+    "before": "rule emit\n  command = ninja --version\n  deps = xyz\nbuild app: emit\n",
+    "after": "rule emit\n  command = ninja --version\n  deps = gcc\n  depfile = app.d\nbuild app: emit\n"
+  },
+  "unexpected-eof": {
+    "line": 1,
+    "code": "unexpected-eof",
+    "before": "build app: phony",
+    "after": "build app: phony\n",
+    "keyboard": true
+  },
+  "empty-include": {
+    "line": 1,
+    "code": "include-missing",
+    "before": "include\nbuild app: phony\n",
+    "after": "include vars.ninja\nbuild app: phony\n"
+  },
+  "default-before-build": {
+    "line": 1,
+    "code": "default-unknown",
+    "before": "default app\nbuild app: phony\n",
+    "after": "build app: phony\ndefault app\n"
+  },
+  "dd-version-required": {
+    "line": 1,
+    "code": "dd-version-required",
+    "file": "app.dd",
+    "before": "build app: dyndep\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n",
+    "keyboard": true
+  },
+  "dd-version-unsupported": {
+    "line": 1,
+    "code": "dd-version-unsupported",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 2\nbuild app: dyndep\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  },
+  "dd-rule": {
+    "line": 2,
+    "code": "dd-rule",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild app: compile\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n",
+    "keyboard": true
+  },
+  "dd-explicit-output": {
+    "line": 2,
+    "code": "dd-explicit-output",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild app extra: dyndep\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  },
+  "dd-explicit-input": {
+    "line": 2,
+    "code": "dd-explicit-input",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild app: dyndep src\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  },
+  "dd-order-input": {
+    "line": 2,
+    "code": "dd-order-input",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild app: dyndep || src\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  },
+  "dd-unknown-edge": {
+    "line": 2,
+    "code": "dd-unknown-edge",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild other: dyndep\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  },
+  "dd-duplicate-edge": {
+    "line": 3,
+    "code": "dd-duplicate-edge",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild app: dyndep\nbuild app: dyndep\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  },
+  "dd-block-key": {
+    "line": 3,
+    "code": "dd-block-key",
+    "file": "app.dd",
+    "before": "ninja_dyndep_version = 1\nbuild app: dyndep\n  pool = console\n",
+    "after": "ninja_dyndep_version = 1\nbuild app: dyndep\n"
+  }
+}

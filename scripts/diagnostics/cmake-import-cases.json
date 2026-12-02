@@ -1,0 +1,435 @@
+{
+  "include-unknown-module": {
+    "code": "include-unknown-module",
+    "before": "include(CheckCSourceCompilez)\nif(NOT (COMMAND check_c_source_compiles))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "include(CheckCSourceCompiles)\nif(NOT (COMMAND check_c_source_compiles))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4,
+    "replacement": "CheckCSourceCompiles"
+  },
+  "include-local-script": {
+    "code": "include-unknown-module",
+    "before": "include(cmake/Flagsx.cmake)\nif(NOT (LAB_FLAGS_LOADED))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "include(cmake/Flags.cmake)\nif(NOT (LAB_FLAGS_LOADED))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4,
+    "replacement": "cmake/Flags.cmake"
+  },
+  "package-config-not-found": {
+    "code": "package-config-not-found",
+    "before": "find_package(LabMatx CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_package(LabMath CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "package-version-mismatch": {
+    "code": "package-version-mismatch",
+    "before": "find_package(LabMath 9.0 CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (LabMath_VERSION VERSION_EQUAL 2.1))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_package(LabMath 2.1 CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (LabMath_VERSION VERSION_EQUAL 2.1))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "package-config-mode-conflict": {
+    "code": "package-config-mode-conflict",
+    "before": "find_package(LabMath MODULE CONFIG REQUIRED)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_package(LabMath CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "package-invalid-version": {
+    "code": "package-invalid-version",
+    "before": "find_package(LabMath two CONFIG REQUIRED)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_package(LabMath 2.1 CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "package-exact-range": {
+    "code": "package-exact-range",
+    "before": "find_package(LabMath 2...3 EXACT CONFIG REQUIRED)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_package(LabMath 2.1 EXACT CONFIG REQUIRED PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "package-required-quiet-disabled": {
+    "code": "package-required-quiet-disabled",
+    "before": "set(CMAKE_DISABLE_FIND_PACKAGE_LabMath TRUE)\nfind_package(LabMath REQUIRED CONFIG)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(CMAKE_DISABLE_FIND_PACKAGE_LabMath FALSE)\nfind_package(LabMath REQUIRED CONFIG PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/packages\" NO_DEFAULT_PATH)\nif(NOT (TARGET LabMath::Math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "find-path-required": {
+    "code": "find-path-required",
+    "before": "find_path(lab_inc NAMES lab_missing.h PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/include\" NO_DEFAULT_PATH REQUIRED)\nif(NOT (EXISTS \"${lab_inc}/math.h\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_path(lab_inc NAMES math.h PATHS \"${CMAKE_CURRENT_SOURCE_DIR}/include\" NO_DEFAULT_PATH REQUIRED)\nif(NOT (EXISTS \"${lab_inc}/math.h\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "find-file-required": {
+    "code": "find-file-required",
+    "before": "find_file(lab_file NAMES missing.txt PATHS \"${CMAKE_CURRENT_SOURCE_DIR}\" NO_DEFAULT_PATH REQUIRED)\nif(NOT (EXISTS \"${lab_file}\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "find_file(lab_file NAMES main.c PATHS \"${CMAKE_CURRENT_SOURCE_DIR}\" NO_DEFAULT_PATH REQUIRED)\nif(NOT (EXISTS \"${lab_file}\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "pch-reuse-nonexistent": {
+    "code": "pch-reuse-nonexistent",
+    "before": "target_precompile_headers(app REUSE_FROM utilx)",
+    "after": "add_library(util STATIC math.c)\ntarget_precompile_headers(util PRIVATE include/math.h)\ntarget_precompile_headers(app REUSE_FROM util)",
+    "line": 4
+  },
+  "pch-reuse-extra": {
+    "code": "pch-reuse-extra",
+    "before": "add_library(util STATIC math.c)\ntarget_precompile_headers(util PRIVATE include/math.h)\ntarget_precompile_headers(app REUSE_FROM util include/math.h)",
+    "after": "add_library(util STATIC math.c)\ntarget_precompile_headers(util PRIVATE include/math.h)\ntarget_precompile_headers(app REUSE_FROM util)",
+    "line": 6
+  },
+  "link-group-missing-feature": {
+    "code": "link-group-missing-feature",
+    "before": "add_library(util STATIC math.c)\ntarget_link_libraries(app PRIVATE \"$<LINK_GROUP:missinggroup,util>\")",
+    "after": "add_library(util STATIC math.c)\ntarget_link_libraries(app PRIVATE util)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)",
+    "line": 5
+  },
+  "link-library-feature-unsupported": {
+    "code": "link-library-feature-unsupported",
+    "before": "add_library(util STATIC math.c)\ntarget_link_libraries(app PRIVATE \"$<LINK_LIBRARY:unknownmode,util>\")",
+    "after": "add_library(util STATIC math.c)\ntarget_link_libraries(app PRIVATE util)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)",
+    "line": 5
+  },
+  "link-group-invalid-feature-name": {
+    "code": "link-group-invalid-feature-name",
+    "before": "add_library(util STATIC math.c)\ntarget_link_libraries(app PRIVATE \"$<LINK_GROUP:bad-mode,util>\")",
+    "after": "add_library(util STATIC math.c)\ntarget_link_libraries(app PRIVATE util)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)",
+    "line": 5
+  },
+  "interface-target-pch": {
+    "code": "interface-target-pch",
+    "before": "add_library(api INTERFACE)\ntarget_precompile_headers(api PRIVATE include/math.h)\ntarget_link_libraries(app PRIVATE api)",
+    "after": "add_library(api INTERFACE)\ntarget_precompile_headers(api INTERFACE include/math.h)\ntarget_link_libraries(app PRIVATE api)",
+    "line": 5,
+    "replacement": "INTERFACE"
+  },
+  "object-path-target": {
+    "code": "object-path-target",
+    "before": "target_sources(app PRIVATE \"$<TARGET_OBJECTS:missing_object>\")",
+    "after": "add_library(math_objects OBJECT math.c)\ntarget_sources(app PRIVATE \"$<TARGET_OBJECTS:math_objects>\")\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)",
+    "line": 4
+  },
+  "custom-command-duplicate-modes": {
+    "code": "custom-command-duplicate-modes",
+    "before": "add_custom_command(TARGET app POST_BUILD OUTPUT stray COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "after": "add_custom_command(TARGET app POST_BUILD COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "line": 4
+  },
+  "custom-command-bad-target": {
+    "code": "custom-command-bad-target",
+    "before": "add_custom_command(TARGET appp POST_BUILD COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "after": "add_custom_command(TARGET app POST_BUILD COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "line": 4,
+    "replacement": "app"
+  },
+  "custom-command-conflicting-pool": {
+    "code": "custom-command-conflicting-pool",
+    "before": "add_custom_command(TARGET app POST_BUILD USES_TERMINAL JOB_POOL compile COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "after": "add_custom_command(TARGET app POST_BUILD USES_TERMINAL COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "line": 4
+  },
+  "custom-target-conflicting-pool": {
+    "code": "custom-command-conflicting-pool",
+    "before": "add_custom_target(verify ALL USES_TERMINAL JOB_POOL compile COMMAND \"${CMAKE_COMMAND}\" -E echo verified)",
+    "after": "add_custom_target(verify ALL USES_TERMINAL COMMAND \"${CMAKE_COMMAND}\" -E echo verified)",
+    "line": 4
+  },
+  "custom-command-timing": {
+    "code": "custom-command-timing",
+    "before": "add_custom_command(TARGET app POST_BUILD PRE_LINK COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "after": "add_custom_command(TARGET app POST_BUILD COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "line": 4
+  },
+  "custom-command-no-timing": {
+    "code": "custom-command-timing",
+    "before": "add_custom_command(TARGET app COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "after": "add_custom_command(TARGET app POST_BUILD COMMAND \"${CMAKE_COMMAND}\" -E echo ok)",
+    "line": 4
+  },
+  "install-target-missing": {
+    "code": "install-target-missing",
+    "before": "install(TARGETS appp RUNTIME DESTINATION bin)",
+    "after": "install(TARGETS app RUNTIME DESTINATION bin)",
+    "line": 4,
+    "replacement": "app"
+  },
+  "install-file-needs-destination": {
+    "code": "install-file-needs-destination",
+    "before": "install(FILES main.c)",
+    "after": "install(FILES main.c DESTINATION share/labs)",
+    "line": 4
+  },
+  "install-type-and-destination": {
+    "code": "install-type-and-destination",
+    "before": "install(FILES main.c TYPE DATA DESTINATION share/labs)",
+    "after": "install(FILES main.c DESTINATION share/labs)",
+    "line": 4
+  },
+  "install-rename-many": {
+    "code": "install-rename-many",
+    "before": "install(FILES main.c math.c DESTINATION share/labs RENAME lab.c)",
+    "after": "install(FILES main.c math.c DESTINATION share/labs)",
+    "line": 4
+  },
+  "install-unknown-type": {
+    "code": "install-unknown-type",
+    "before": "install(FILES main.c TYPE RANDOM)",
+    "after": "install(FILES main.c TYPE DATA)",
+    "line": 4
+  },
+  "install-program-directory": {
+    "code": "install-program-directory",
+    "before": "install(PROGRAMS include DESTINATION bin)",
+    "after": "install(DIRECTORY include/ DESTINATION include)",
+    "line": 4
+  },
+  "install-file-directory": {
+    "code": "install-program-directory",
+    "before": "install(FILES include DESTINATION include)",
+    "after": "install(DIRECTORY include/ DESTINATION include)",
+    "line": 4
+  },
+  "install-export-missing": {
+    "code": "install-export-missing",
+    "before": "install(EXPORT LabTargets DESTINATION cmake)",
+    "after": "install(TARGETS app EXPORT LabTargets RUNTIME DESTINATION bin)\ninstall(EXPORT LabTargets DESTINATION cmake)",
+    "line": 4
+  },
+  "configure-copy-and-newlines": {
+    "code": "configure-copy-and-newlines",
+    "before": "configure_file(main.c main-copy.c COPYONLY NEWLINE_STYLE UNIX)\nif(NOT (EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/main-copy.c\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "configure_file(main.c main-copy.c COPYONLY)\nif(NOT (EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/main-copy.c\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "configure-input-directory": {
+    "code": "configure-input-directory",
+    "before": "configure_file(include output.c COPYONLY)\nif(NOT (EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/output.h\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "configure_file(include/math.h output.h COPYONLY)\nif(NOT (EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/output.h\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "configure-invalid-newlines": {
+    "code": "configure-invalid-newlines",
+    "before": "configure_file(main.c main-copy.c NEWLINE_STYLE Linux)\nif(NOT (EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/main-copy.c\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "configure_file(main.c main-copy.c NEWLINE_STYLE UNIX)\nif(NOT (EXISTS \"${CMAKE_CURRENT_BINARY_DIR}/main-copy.c\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "file-read-missing": {
+    "code": "file-read-missing",
+    "before": "file(READ missing-src.c src)\nif(NOT (src MATCHES target-42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "file(READ main.c src)\nif(NOT (src MATCHES target-42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "file-missing-strings-input": {
+    "code": "file-read-missing",
+    "before": "file(STRINGS missing-src.c first LIMIT_COUNT 1)\nif(NOT (first MATCHES include))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "file(STRINGS main.c first LIMIT_COUNT 1)\nif(NOT (first MATCHES include))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "file-size-missing": {
+    "code": "file-read-missing",
+    "before": "file(SIZE missing-src.c size)\nif(NOT (size GREATER 0))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "file(SIZE main.c size)\nif(NOT (size GREATER 0))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "file-hash-missing": {
+    "code": "file-read-missing",
+    "before": "file(SHA256 missing-src.c checksum)\nif(NOT (checksum MATCHES \"^[0-9a-f]+$\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "file(SHA256 main.c checksum)\nif(NOT (checksum MATCHES \"^[0-9a-f]+$\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "file-relative-needs-absolute": {
+    "code": "file-relative-needs-absolute",
+    "before": "file(RELATIVE_PATH short source main.c)\nif(NOT (short STREQUAL main.c))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "file(RELATIVE_PATH short \"${CMAKE_CURRENT_SOURCE_DIR}\" \"${CMAKE_CURRENT_SOURCE_DIR}/main.c\")\nif(NOT (short STREQUAL main.c))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "file-generate-missing-content": {
+    "code": "file-generate-missing-content",
+    "before": "file(GENERATE OUTPUT \"${CMAKE_CURRENT_BINARY_DIR}/lab.out\")",
+    "after": "file(GENERATE OUTPUT \"${CMAKE_CURRENT_BINARY_DIR}/lab.out\" CONTENT \"ok\")",
+    "line": 4
+  },
+  "list-index-range": {
+    "code": "list-index-range",
+    "before": "set(parts core math)\nlist(GET parts 2 part)\nif(NOT (part STREQUAL math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(GET parts 1 part)\nif(NOT (part STREQUAL math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "list-index-nonnumeric": {
+    "code": "list-index-nonnumeric",
+    "before": "set(parts core math)\nlist(GET parts last part)\nif(NOT (part STREQUAL math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(GET parts -1 part)\nif(NOT (part STREQUAL math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "list-insert-range": {
+    "code": "list-index-range",
+    "before": "set(parts core math)\nlist(INSERT parts 7 extra)\nif(NOT (parts MATCHES extra))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(APPEND parts extra)\nif(NOT (parts MATCHES extra))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "list-sublist-length": {
+    "code": "list-sublist-length",
+    "before": "set(parts core math)\nlist(SUBLIST parts 0 -2 part)\nif(NOT (part MATCHES math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(SUBLIST parts 0 -1 part)\nif(NOT (part MATCHES math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "list-filter-direction": {
+    "code": "list-filter-direction",
+    "before": "set(parts core math)\nlist(FILTER parts INCLUD REGEX \"^m\")\nif(NOT (parts STREQUAL math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(FILTER parts INCLUDE REGEX \"^m\")\nif(NOT (parts STREQUAL math))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5,
+    "replacement": "INCLUDE"
+  },
+  "list-sort-order": {
+    "code": "list-sort-order",
+    "before": "set(parts core math)\nlist(SORT parts ORDER DESCEDING)\nif(NOT (parts MATCHES \"^math\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(SORT parts ORDER DESCENDING)\nif(NOT (parts MATCHES \"^math\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5,
+    "replacement": "DESCENDING"
+  },
+  "list-sort-case": {
+    "code": "list-sort-case",
+    "before": "set(parts core math)\nlist(SORT parts CASE SENSITVE)\nif(NOT (parts MATCHES \"^core\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(SORT parts CASE SENSITIVE)\nif(NOT (parts MATCHES \"^core\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5,
+    "replacement": "SENSITIVE"
+  },
+  "list-sort-compare": {
+    "code": "list-sort-compare",
+    "before": "set(parts core math)\nlist(SORT parts COMPARE NATURALL)\nif(NOT (parts MATCHES \"^core\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(SORT parts COMPARE NATURAL)\nif(NOT (parts MATCHES \"^core\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5,
+    "replacement": "NATURAL"
+  },
+  "list-transform-action": {
+    "code": "list-transform-action",
+    "before": "set(parts core math)\nlist(TRANSFORM parts TOUPER)\nif(NOT (parts STREQUAL \"CORE;MATH\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(TRANSFORM parts TOUPPER)\nif(NOT (parts STREQUAL \"CORE;MATH\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5,
+    "replacement": "TOUPPER"
+  },
+  "list-transform-selector": {
+    "code": "list-transform-selector",
+    "before": "set(parts core math)\nlist(TRANSFORM parts TOUPPER AT 4)\nif(NOT (parts STREQUAL \"core;MATH\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(TRANSFORM parts TOUPPER AT 1)\nif(NOT (parts STREQUAL \"core;MATH\"))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "list-missing-output": {
+    "code": "list-missing-output",
+    "before": "set(parts core math)\nlist(LENGTH parts)\nif(NOT (count EQUAL 2))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(parts core math)\nlist(LENGTH parts count)\nif(NOT (count EQUAL 2))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5
+  },
+  "string-ascii-range": {
+    "code": "string-ascii-range",
+    "before": "string(ASCII 999 ch)\nif(NOT (ch STREQUAL A))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(ASCII 65 ch)\nif(NOT (ch STREQUAL A))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-substring-length": {
+    "code": "string-substring-length",
+    "before": "string(SUBSTRING abc 0 -2 out)\nif(NOT (out STREQUAL abc))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(SUBSTRING abc 0 -1 out)\nif(NOT (out STREQUAL abc))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-substring-start": {
+    "code": "string-substring-start",
+    "before": "string(SUBSTRING abc 5 1 out)\nif(NOT (out STREQUAL b))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(SUBSTRING abc 1 1 out)\nif(NOT (out STREQUAL b))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-unexpected-subcommand": {
+    "code": "string-unexpected-subcommand",
+    "before": "string(TOUPER abc out)\nif(NOT (out STREQUAL ABC))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(TOUPPER abc out)\nif(NOT (out STREQUAL ABC))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4,
+    "replacement": "TOUPPER"
+  },
+  "string-regex-invalid": {
+    "code": "string-regex-invalid",
+    "before": "string(REGEX MATCH \"[\" out \"abc\")\nif(NOT (out STREQUAL a))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(REGEX MATCH \"[ab]\" out \"abc\")\nif(NOT (out STREQUAL a))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-regex-backref": {
+    "code": "string-regex-backref",
+    "before": "string(REGEX REPLACE \"(a)\" \"\\\\2\" out \"a\")\nif(NOT (out STREQUAL a))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(REGEX REPLACE \"(a)\" \"\\\\1\" out \"a\")\nif(NOT (out STREQUAL a))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-json-malformed": {
+    "code": "string-json-malformed",
+    "before": "string(JSON value GET \"oops\" x)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(JSON value GET [[{\"x\":42}]] x)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-json-missing-member": {
+    "code": "string-json-missing-member",
+    "before": "string(JSON value GET [[{\"answer\":42}]] missing)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(JSON value GET [[{\"answer\":42}]] answer)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-json-noncontainer": {
+    "code": "string-json-noncontainer",
+    "before": "string(JSON value GET [[{\"x\":42}]] x y)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(JSON value GET [[{\"x\":42}]] x)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "string-json-index": {
+    "code": "string-json-index",
+    "before": "string(JSON value GET \"[40,42]\" 3)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "string(JSON value GET \"[40,42]\" 1)\nif(NOT (value EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "math-expression-invalid": {
+    "code": "math-expression-invalid",
+    "before": "math(EXPR result \"2 + * 3\")\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "math(EXPR result \"2 * 21\")\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "math-output-format": {
+    "code": "math-output-format",
+    "before": "math(EXPR result \"2 * 21\" OUTPUT_FORMAT DECIMALL)\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "math(EXPR result \"2 * 21\" OUTPUT_FORMAT DECIMAL)\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4,
+    "replacement": "DECIMAL"
+  },
+  "path-relative-variable": {
+    "code": "path-relative-variable",
+    "before": "cmake_path(GET /some/path FILENAME component)\nif(NOT (component STREQUAL path))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(p /some/path)\ncmake_path(GET p FILENAME component)\nif(NOT (component STREQUAL path))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "path-get-component-unknown": {
+    "code": "path-get-component-unknown",
+    "before": "set(p /some/path)\ncmake_path(GET p FILENAM component)\nif(NOT (component STREQUAL path))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(p /some/path)\ncmake_path(GET p FILENAME component)\nif(NOT (component STREQUAL path))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 5,
+    "replacement": "FILENAME"
+  },
+  "cmake-language-missing-call": {
+    "code": "cmake-language-missing-call",
+    "before": "cmake_language(CALL)\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "cmake_language(CALL set result 42)\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "cmake-language-forbidden-call": {
+    "code": "cmake-language-forbidden-call",
+    "before": "cmake_language(CALL if TRUE)\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "if(TRUE)\n  set(result 42)\nendif()\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "cmake-language-eval-code": {
+    "code": "cmake-language-eval-code",
+    "before": "cmake_language(EVAL \"set(result 42)\")\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "cmake_language(EVAL CODE \"set(result 42)\")\nif(NOT (result EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "foreach-invalid-range-step": {
+    "code": "foreach-invalid-range-step",
+    "before": "foreach(n RANGE 1 9 -1)\nendforeach()\nif(NOT (last EQUAL 9))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "foreach(n RANGE 1 9 2)\n  set(last ${n})\nendforeach()\nif(NOT (last EQUAL 9))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 4
+  },
+  "foreach-zip-count": {
+    "code": "foreach-zip-count",
+    "before": "set(as 40)\nset(bs 2)\nforeach(x y z IN ZIP_LISTS as bs)\nendforeach()\nif(NOT (sum EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "after": "set(as 40)\nset(bs 2)\nforeach(x y IN ZIP_LISTS as bs)\n  math(EXPR sum \"${x} + ${y}\")\nendforeach()\nif(NOT (sum EQUAL 42))\n  message(FATAL_ERROR \"fixture check failed\")\nendif()",
+    "line": 6
+  }
+}

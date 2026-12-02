@@ -1,0 +1,2434 @@
+{
+  "apt/choice/state": {
+    "before": {
+      "autoremove": true,
+      "state": "absentx"
+    },
+    "after": {
+      "autoremove": true,
+      "state": "absent"
+    }
+  },
+  "apt/bool/update_cache": {
+    "before": {
+      "autoremove": true,
+      "update_cache": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "update_cache": false
+    }
+  },
+  "apt/int/update_cache_retries": {
+    "before": {
+      "autoremove": true,
+      "update_cache_retries": "three"
+    },
+    "after": {
+      "autoremove": true,
+      "update_cache_retries": 3
+    }
+  },
+  "apt/int/update_cache_retry_max_delay": {
+    "before": {
+      "autoremove": true,
+      "update_cache_retry_max_delay": "three"
+    },
+    "after": {
+      "autoremove": true,
+      "update_cache_retry_max_delay": 3
+    }
+  },
+  "apt/int/cache_valid_time": {
+    "before": {
+      "autoremove": true,
+      "cache_valid_time": "three"
+    },
+    "after": {
+      "autoremove": true,
+      "cache_valid_time": 3
+    }
+  },
+  "apt/bool/purge": {
+    "before": {
+      "autoremove": true,
+      "purge": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "purge": false
+    }
+  },
+  "apt/bool/install_recommends": {
+    "before": {
+      "autoremove": true,
+      "install_recommends": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "install_recommends": false
+    }
+  },
+  "apt/bool/force": {
+    "before": {
+      "autoremove": true,
+      "force": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "force": false
+    }
+  },
+  "apt/choice/upgrade": {
+    "before": {
+      "autoremove": true,
+      "upgrade": "distx"
+    },
+    "after": {
+      "autoremove": true,
+      "upgrade": "dist"
+    }
+  },
+  "apt/bool/autoremove": {
+    "before": {
+      "autoremove": "maybe"
+    },
+    "after": {
+      "autoremove": false
+    }
+  },
+  "apt/bool/autoclean": {
+    "before": {
+      "autoremove": true,
+      "autoclean": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "autoclean": false
+    }
+  },
+  "apt/bool/fail_on_autoremove": {
+    "before": {
+      "autoremove": true,
+      "fail_on_autoremove": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "fail_on_autoremove": false
+    }
+  },
+  "apt/int/policy_rc_d": {
+    "before": {
+      "autoremove": true,
+      "policy_rc_d": "three"
+    },
+    "after": {
+      "autoremove": true,
+      "policy_rc_d": 3
+    }
+  },
+  "apt/bool/only_upgrade": {
+    "before": {
+      "autoremove": true,
+      "only_upgrade": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "only_upgrade": false
+    }
+  },
+  "apt/bool/force_apt_get": {
+    "before": {
+      "autoremove": true,
+      "force_apt_get": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "force_apt_get": false
+    }
+  },
+  "apt/bool/clean": {
+    "before": {
+      "autoremove": true,
+      "clean": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "clean": false
+    }
+  },
+  "apt/bool/allow_unauthenticated": {
+    "before": {
+      "autoremove": true,
+      "allow_unauthenticated": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "allow_unauthenticated": false
+    }
+  },
+  "apt/bool/allow_downgrade": {
+    "before": {
+      "autoremove": true,
+      "allow_downgrade": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "allow_downgrade": false
+    }
+  },
+  "apt/bool/allow_change_held_packages": {
+    "before": {
+      "autoremove": true,
+      "allow_change_held_packages": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "allow_change_held_packages": false
+    }
+  },
+  "apt/int/lock_timeout": {
+    "before": {
+      "autoremove": true,
+      "lock_timeout": "three"
+    },
+    "after": {
+      "autoremove": true,
+      "lock_timeout": 3
+    }
+  },
+  "apt/bool/auto_install_module_deps": {
+    "before": {
+      "autoremove": true,
+      "auto_install_module_deps": "maybe"
+    },
+    "after": {
+      "autoremove": true,
+      "auto_install_module_deps": false
+    }
+  },
+  "apt/exclusive/deb/name": {
+    "before": {
+      "autoremove": true,
+      "deb": "sample",
+      "name": [
+        "sample"
+      ]
+    },
+    "after": {
+      "autoremove": true,
+      "deb": "sample"
+    }
+  },
+  "apt/exclusive/deb/upgrade": {
+    "before": {
+      "autoremove": true,
+      "deb": "sample",
+      "upgrade": "dist"
+    },
+    "after": {
+      "autoremove": true,
+      "deb": "sample"
+    }
+  },
+  "apt/exclusive/name/upgrade": {
+    "before": {
+      "autoremove": true,
+      "name": [
+        "sample"
+      ],
+      "upgrade": "dist"
+    },
+    "after": {
+      "autoremove": true,
+      "name": [
+        "sample"
+      ]
+    }
+  },
+  "apt_key/bool/validate_certs": {
+    "before": {
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "validate_certs": false
+    }
+  },
+  "apt_key/choice/state": {
+    "before": {
+      "state": "absentx"
+    },
+    "after": {
+      "state": "absent"
+    }
+  },
+  "apt_key/exclusive/data/file": {
+    "before": {
+      "data": "sample",
+      "file": "sample"
+    },
+    "after": {
+      "data": "sample"
+    }
+  },
+  "apt_key/exclusive/data/keyserver": {
+    "before": {
+      "data": "sample",
+      "keyserver": "sample"
+    },
+    "after": {
+      "data": "sample"
+    }
+  },
+  "apt_key/exclusive/data/url": {
+    "before": {
+      "data": "sample",
+      "url": "sample"
+    },
+    "after": {
+      "data": "sample"
+    }
+  },
+  "apt_key/exclusive/file/keyserver": {
+    "before": {
+      "file": "sample",
+      "keyserver": "sample"
+    },
+    "after": {
+      "file": "sample"
+    }
+  },
+  "apt_key/exclusive/file/url": {
+    "before": {
+      "file": "sample",
+      "url": "sample"
+    },
+    "after": {
+      "file": "sample"
+    }
+  },
+  "apt_key/exclusive/keyserver/url": {
+    "before": {
+      "keyserver": "sample",
+      "url": "sample"
+    },
+    "after": {
+      "keyserver": "sample"
+    }
+  },
+  "apt_repository/choice/state": {
+    "before": {
+      "repo": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "repo": "sample",
+      "state": "absent"
+    }
+  },
+  "apt_repository/bool/update_cache": {
+    "before": {
+      "repo": "sample",
+      "update_cache": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "update_cache": false
+    }
+  },
+  "apt_repository/int/update_cache_retries": {
+    "before": {
+      "repo": "sample",
+      "update_cache_retries": "three"
+    },
+    "after": {
+      "repo": "sample",
+      "update_cache_retries": 3
+    }
+  },
+  "apt_repository/int/update_cache_retry_max_delay": {
+    "before": {
+      "repo": "sample",
+      "update_cache_retry_max_delay": "three"
+    },
+    "after": {
+      "repo": "sample",
+      "update_cache_retry_max_delay": 3
+    }
+  },
+  "apt_repository/bool/install_python_apt": {
+    "before": {
+      "repo": "sample",
+      "install_python_apt": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "install_python_apt": false
+    }
+  },
+  "apt_repository/bool/validate_certs": {
+    "before": {
+      "repo": "sample",
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "validate_certs": false
+    }
+  },
+  "apt_repository/required/repo": {
+    "before": {},
+    "after": {
+      "repo": "sample"
+    }
+  },
+  "assemble/bool/backup": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "backup": false
+    }
+  },
+  "assemble/bool/remote_src": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "remote_src": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "remote_src": false
+    }
+  },
+  "assemble/bool/ignore_hidden": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "ignore_hidden": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "ignore_hidden": false
+    }
+  },
+  "assemble/bool/decrypt": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "decrypt": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "decrypt": false
+    }
+  },
+  "assemble/required/src": {
+    "before": {
+      "dest": "sample"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample"
+    }
+  },
+  "assemble/required/dest": {
+    "before": {
+      "src": "sample"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample"
+    }
+  },
+  "async_status/choice/mode": {
+    "before": {
+      "jid": "sample",
+      "mode": "cleanupx"
+    },
+    "after": {
+      "jid": "sample",
+      "mode": "cleanup"
+    }
+  },
+  "async_status/required/jid": {
+    "before": {},
+    "after": {
+      "jid": "sample"
+    }
+  },
+  "blockinfile/choice/state": {
+    "before": {
+      "path": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "path": "sample",
+      "state": "absent"
+    }
+  },
+  "blockinfile/bool/create": {
+    "before": {
+      "path": "sample",
+      "create": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "create": false
+    }
+  },
+  "blockinfile/bool/backup": {
+    "before": {
+      "path": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "backup": false
+    }
+  },
+  "blockinfile/bool/append_newline": {
+    "before": {
+      "path": "sample",
+      "append_newline": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "append_newline": false
+    }
+  },
+  "blockinfile/bool/prepend_newline": {
+    "before": {
+      "path": "sample",
+      "prepend_newline": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "prepend_newline": false
+    }
+  },
+  "blockinfile/exclusive/insertbefore/insertafter": {
+    "before": {
+      "path": "sample",
+      "insertbefore": "sample",
+      "insertafter": "sample"
+    },
+    "after": {
+      "path": "sample",
+      "insertbefore": "sample"
+    }
+  },
+  "blockinfile/required/path": {
+    "before": {},
+    "after": {
+      "path": "sample"
+    }
+  },
+  "command/bool/expand_argument_vars": {
+    "before": {
+      "expand_argument_vars": "maybe",
+      "argv": [
+        "echo",
+        "example"
+      ]
+    },
+    "after": {
+      "expand_argument_vars": false,
+      "argv": [
+        "echo",
+        "example"
+      ]
+    }
+  },
+  "command/bool/stdin_add_newline": {
+    "before": {
+      "stdin_add_newline": "maybe",
+      "argv": [
+        "echo",
+        "example"
+      ]
+    },
+    "after": {
+      "stdin_add_newline": false,
+      "argv": [
+        "echo",
+        "example"
+      ]
+    }
+  },
+  "command/bool/strip_empty_ends": {
+    "before": {
+      "strip_empty_ends": "maybe",
+      "argv": [
+        "echo",
+        "example"
+      ]
+    },
+    "after": {
+      "strip_empty_ends": false,
+      "argv": [
+        "echo",
+        "example"
+      ]
+    }
+  },
+  "copy/bool/backup": {
+    "before": {
+      "dest": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "dest": "sample",
+      "backup": false
+    }
+  },
+  "copy/bool/force": {
+    "before": {
+      "dest": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "dest": "sample",
+      "force": false
+    }
+  },
+  "copy/bool/remote_src": {
+    "before": {
+      "dest": "sample",
+      "remote_src": "maybe"
+    },
+    "after": {
+      "dest": "sample",
+      "remote_src": false
+    }
+  },
+  "copy/bool/local_follow": {
+    "before": {
+      "dest": "sample",
+      "local_follow": "maybe"
+    },
+    "after": {
+      "dest": "sample",
+      "local_follow": false
+    }
+  },
+  "copy/bool/follow": {
+    "before": {
+      "dest": "sample",
+      "follow": "maybe"
+    },
+    "after": {
+      "dest": "sample",
+      "follow": false
+    }
+  },
+  "copy/required/dest": {
+    "before": {},
+    "after": {
+      "dest": "sample"
+    }
+  },
+  "cron/choice/state": {
+    "before": {
+      "name": "sample",
+      "state": "presentx"
+    },
+    "after": {
+      "name": "sample",
+      "state": "present"
+    }
+  },
+  "cron/bool/backup": {
+    "before": {
+      "name": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "backup": false
+    }
+  },
+  "cron/choice/special_time": {
+    "before": {
+      "name": "sample",
+      "special_time": "rebootx"
+    },
+    "after": {
+      "name": "sample",
+      "special_time": "reboot"
+    }
+  },
+  "cron/bool/disabled": {
+    "before": {
+      "name": "sample",
+      "disabled": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "disabled": false
+    }
+  },
+  "cron/bool/env": {
+    "before": {
+      "name": "sample",
+      "env": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "env": false
+    }
+  },
+  "cron/exclusive/insertafter/insertbefore": {
+    "before": {
+      "name": "sample",
+      "insertafter": "sample",
+      "insertbefore": "sample"
+    },
+    "after": {
+      "name": "sample",
+      "insertafter": "sample"
+    }
+  },
+  "cron/required/name": {
+    "before": {},
+    "after": {
+      "name": "sample"
+    }
+  },
+  "deb822_repository/bool/allow_downgrade_to_insecure": {
+    "before": {
+      "name": "sample",
+      "allow_downgrade_to_insecure": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "allow_downgrade_to_insecure": false
+    }
+  },
+  "deb822_repository/bool/allow_insecure": {
+    "before": {
+      "name": "sample",
+      "allow_insecure": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "allow_insecure": false
+    }
+  },
+  "deb822_repository/bool/allow_weak": {
+    "before": {
+      "name": "sample",
+      "allow_weak": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "allow_weak": false
+    }
+  },
+  "deb822_repository/bool/by_hash": {
+    "before": {
+      "name": "sample",
+      "by_hash": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "by_hash": false
+    }
+  },
+  "deb822_repository/bool/check_date": {
+    "before": {
+      "name": "sample",
+      "check_date": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "check_date": false
+    }
+  },
+  "deb822_repository/bool/check_valid_until": {
+    "before": {
+      "name": "sample",
+      "check_valid_until": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "check_valid_until": false
+    }
+  },
+  "deb822_repository/int/date_max_future": {
+    "before": {
+      "name": "sample",
+      "date_max_future": "three"
+    },
+    "after": {
+      "name": "sample",
+      "date_max_future": 3
+    }
+  },
+  "deb822_repository/bool/enabled": {
+    "before": {
+      "name": "sample",
+      "enabled": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "enabled": false
+    }
+  },
+  "deb822_repository/bool/install_python_debian": {
+    "before": {
+      "name": "sample",
+      "install_python_debian": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "install_python_debian": false
+    }
+  },
+  "deb822_repository/bool/pdiffs": {
+    "before": {
+      "name": "sample",
+      "pdiffs": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "pdiffs": false
+    }
+  },
+  "deb822_repository/bool/trusted": {
+    "before": {
+      "name": "sample",
+      "trusted": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "trusted": false
+    }
+  },
+  "deb822_repository/choice/state": {
+    "before": {
+      "name": "sample",
+      "state": "presentx"
+    },
+    "after": {
+      "name": "sample",
+      "state": "present"
+    }
+  },
+  "deb822_repository/required/name": {
+    "before": {},
+    "after": {
+      "name": "sample"
+    }
+  },
+  "debconf/bool/unseen": {
+    "before": {
+      "name": "sample",
+      "unseen": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "unseen": false
+    }
+  },
+  "debconf/required/name": {
+    "before": {},
+    "after": {
+      "name": "sample"
+    }
+  },
+  "debconf/together/question/vtype/value": {
+    "before": {
+      "name": "sample",
+      "question": "sample",
+      "vtype": "boolean"
+    },
+    "after": {
+      "name": "sample",
+      "question": "sample",
+      "vtype": "boolean",
+      "value": "sample"
+    }
+  },
+  "dpkg_selections/choice/selection": {
+    "before": {
+      "name": "sample",
+      "selection": "installx"
+    },
+    "after": {
+      "name": "sample",
+      "selection": "install"
+    }
+  },
+  "dpkg_selections/required/name": {
+    "before": {
+      "selection": "install"
+    },
+    "after": {
+      "name": "sample",
+      "selection": "install"
+    }
+  },
+  "dpkg_selections/required/selection": {
+    "before": {
+      "name": "sample"
+    },
+    "after": {
+      "name": "sample",
+      "selection": "install"
+    }
+  },
+  "expect/dict/responses": {
+    "before": {
+      "command": "sample",
+      "responses": [
+        "invalid"
+      ]
+    },
+    "after": {
+      "command": "sample",
+      "responses": {}
+    }
+  },
+  "expect/bool/echo": {
+    "before": {
+      "command": "sample",
+      "responses": {},
+      "echo": "maybe"
+    },
+    "after": {
+      "command": "sample",
+      "responses": {},
+      "echo": false
+    }
+  },
+  "expect/required/command": {
+    "before": {
+      "responses": {}
+    },
+    "after": {
+      "command": "sample",
+      "responses": {}
+    }
+  },
+  "expect/required/responses": {
+    "before": {
+      "command": "sample"
+    },
+    "after": {
+      "command": "sample",
+      "responses": {}
+    }
+  },
+  "file/choice/state": {
+    "before": {
+      "path": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "path": "sample",
+      "state": "absent"
+    }
+  },
+  "file/bool/recurse": {
+    "before": {
+      "path": "sample",
+      "recurse": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "recurse": false
+    }
+  },
+  "file/bool/force": {
+    "before": {
+      "path": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "force": false
+    }
+  },
+  "file/bool/follow": {
+    "before": {
+      "path": "sample",
+      "follow": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "follow": false
+    }
+  },
+  "file/required/path": {
+    "before": {},
+    "after": {
+      "path": "sample"
+    }
+  },
+  "find/bool/read_whole_file": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "read_whole_file": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "read_whole_file": false
+    }
+  },
+  "find/choice/file_type": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "file_type": "anyx"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "file_type": "any"
+    }
+  },
+  "find/choice/age_stamp": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "age_stamp": "atimex"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "age_stamp": "atime"
+    }
+  },
+  "find/bool/recurse": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "recurse": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "recurse": false
+    }
+  },
+  "find/bool/hidden": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "hidden": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "hidden": false
+    }
+  },
+  "find/bool/follow": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "follow": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "follow": false
+    }
+  },
+  "find/bool/get_checksum": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "get_checksum": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "get_checksum": false
+    }
+  },
+  "find/bool/use_regex": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "use_regex": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "use_regex": false
+    }
+  },
+  "find/int/depth": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "depth": "three"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "depth": 3
+    }
+  },
+  "find/bool/exact_mode": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "exact_mode": "maybe"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "exact_mode": false
+    }
+  },
+  "find/int/limit": {
+    "before": {
+      "paths": [
+        "sample"
+      ],
+      "limit": "three"
+    },
+    "after": {
+      "paths": [
+        "sample"
+      ],
+      "limit": 3
+    }
+  },
+  "find/required/paths": {
+    "before": {},
+    "after": {
+      "paths": [
+        "sample"
+      ]
+    }
+  },
+  "get_url/bool/force": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "force": false
+    }
+  },
+  "get_url/bool/use_proxy": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "use_proxy": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "use_proxy": false
+    }
+  },
+  "get_url/bool/validate_certs": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "validate_certs": false
+    }
+  },
+  "get_url/bool/force_basic_auth": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "force_basic_auth": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "force_basic_auth": false
+    }
+  },
+  "get_url/bool/use_gssapi": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "use_gssapi": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "use_gssapi": false
+    }
+  },
+  "get_url/bool/backup": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "backup": false
+    }
+  },
+  "get_url/int/timeout": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "timeout": "three"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "timeout": 3
+    }
+  },
+  "get_url/dict/headers": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "headers": [
+        "invalid"
+      ]
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "headers": {}
+    }
+  },
+  "get_url/bool/decompress": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "decompress": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "decompress": false
+    }
+  },
+  "get_url/bool/use_netrc": {
+    "before": {
+      "url": "sample",
+      "dest": "sample",
+      "use_netrc": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample",
+      "use_netrc": false
+    }
+  },
+  "get_url/required/url": {
+    "before": {
+      "dest": "sample"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample"
+    }
+  },
+  "get_url/required/dest": {
+    "before": {
+      "url": "sample"
+    },
+    "after": {
+      "url": "sample",
+      "dest": "sample"
+    }
+  },
+  "getent/bool/fail_key": {
+    "before": {
+      "database": "sample",
+      "fail_key": "maybe"
+    },
+    "after": {
+      "database": "sample",
+      "fail_key": false
+    }
+  },
+  "getent/required/database": {
+    "before": {},
+    "after": {
+      "database": "sample"
+    }
+  },
+  "git/bool/force": {
+    "before": {
+      "repo": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "force": false
+    }
+  },
+  "git/int/depth": {
+    "before": {
+      "repo": "sample",
+      "depth": "three"
+    },
+    "after": {
+      "repo": "sample",
+      "depth": 3
+    }
+  },
+  "git/bool/clone": {
+    "before": {
+      "repo": "sample",
+      "clone": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "clone": false
+    }
+  },
+  "git/bool/update": {
+    "before": {
+      "repo": "sample",
+      "update": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "update": false
+    }
+  },
+  "git/bool/verify_commit": {
+    "before": {
+      "repo": "sample",
+      "verify_commit": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "verify_commit": false
+    }
+  },
+  "git/bool/accept_hostkey": {
+    "before": {
+      "repo": "sample",
+      "accept_hostkey": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "accept_hostkey": false
+    }
+  },
+  "git/bool/accept_newhostkey": {
+    "before": {
+      "repo": "sample",
+      "accept_newhostkey": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "accept_newhostkey": false
+    }
+  },
+  "git/bool/bare": {
+    "before": {
+      "repo": "sample",
+      "bare": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "bare": false
+    }
+  },
+  "git/bool/recursive": {
+    "before": {
+      "repo": "sample",
+      "recursive": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "recursive": false
+    }
+  },
+  "git/bool/single_branch": {
+    "before": {
+      "repo": "sample",
+      "single_branch": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "single_branch": false
+    }
+  },
+  "git/bool/track_submodules": {
+    "before": {
+      "repo": "sample",
+      "track_submodules": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "track_submodules": false
+    }
+  },
+  "git/exclusive/separate_git_dir/bare": {
+    "before": {
+      "repo": "sample",
+      "separate_git_dir": "sample",
+      "bare": true
+    },
+    "after": {
+      "repo": "sample",
+      "separate_git_dir": "sample"
+    }
+  },
+  "git/exclusive/accept_hostkey/accept_newhostkey": {
+    "before": {
+      "repo": "sample",
+      "accept_hostkey": true,
+      "accept_newhostkey": true
+    },
+    "after": {
+      "repo": "sample",
+      "accept_hostkey": true
+    }
+  },
+  "git/required/repo": {
+    "before": {},
+    "after": {
+      "repo": "sample"
+    }
+  },
+  "group/choice/state": {
+    "before": {
+      "name": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "name": "sample",
+      "state": "absent"
+    }
+  },
+  "group/bool/force": {
+    "before": {
+      "name": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "force": false
+    }
+  },
+  "group/int/gid": {
+    "before": {
+      "name": "sample",
+      "gid": "three"
+    },
+    "after": {
+      "name": "sample",
+      "gid": 3
+    }
+  },
+  "group/bool/system": {
+    "before": {
+      "name": "sample",
+      "system": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "system": false
+    }
+  },
+  "group/bool/local": {
+    "before": {
+      "name": "sample",
+      "local": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "local": false
+    }
+  },
+  "group/bool/non_unique": {
+    "before": {
+      "name": "sample",
+      "non_unique": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "non_unique": false
+    }
+  },
+  "group/int/gid_min": {
+    "before": {
+      "name": "sample",
+      "gid_min": "three"
+    },
+    "after": {
+      "name": "sample",
+      "gid_min": 3
+    }
+  },
+  "group/int/gid_max": {
+    "before": {
+      "name": "sample",
+      "gid_max": "three"
+    },
+    "after": {
+      "name": "sample",
+      "gid_max": 3
+    }
+  },
+  "group/required/name": {
+    "before": {},
+    "after": {
+      "name": "sample"
+    }
+  },
+  "group/required-if/non_unique/gid": {
+    "before": {
+      "name": "sample",
+      "non_unique": true
+    },
+    "after": {
+      "name": "sample",
+      "non_unique": true,
+      "gid": 1
+    }
+  },
+  "hostname/choice/use": {
+    "before": {
+      "name": "sample",
+      "use": "alpinex"
+    },
+    "after": {
+      "name": "sample",
+      "use": "alpine"
+    }
+  },
+  "hostname/required/name": {
+    "before": {},
+    "after": {
+      "name": "sample"
+    }
+  },
+  "known_hosts/bool/hash_host": {
+    "before": {
+      "name": "sample",
+      "hash_host": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "hash_host": false
+    }
+  },
+  "known_hosts/choice/state": {
+    "before": {
+      "name": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "name": "sample",
+      "state": "absent"
+    }
+  },
+  "known_hosts/required/name": {
+    "before": {},
+    "after": {
+      "name": "sample"
+    }
+  },
+  "lineinfile/choice/state": {
+    "before": {
+      "path": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "path": "sample",
+      "state": "absent"
+    }
+  },
+  "lineinfile/bool/backrefs": {
+    "before": {
+      "path": "sample",
+      "backrefs": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "backrefs": false
+    }
+  },
+  "lineinfile/bool/create": {
+    "before": {
+      "path": "sample",
+      "create": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "create": false
+    }
+  },
+  "lineinfile/bool/backup": {
+    "before": {
+      "path": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "backup": false
+    }
+  },
+  "lineinfile/bool/firstmatch": {
+    "before": {
+      "path": "sample",
+      "firstmatch": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "firstmatch": false
+    }
+  },
+  "lineinfile/exclusive/insertbefore/insertafter": {
+    "before": {
+      "path": "sample",
+      "insertbefore": "sample",
+      "insertafter": "sample"
+    },
+    "after": {
+      "path": "sample",
+      "insertbefore": "sample"
+    }
+  },
+  "lineinfile/exclusive/regexp/search_string": {
+    "before": {
+      "path": "sample",
+      "regexp": "sample",
+      "search_string": "sample"
+    },
+    "after": {
+      "path": "sample",
+      "regexp": "sample"
+    }
+  },
+  "lineinfile/exclusive/backrefs/search_string": {
+    "before": {
+      "path": "sample",
+      "backrefs": true,
+      "search_string": "sample"
+    },
+    "after": {
+      "path": "sample",
+      "backrefs": true
+    }
+  },
+  "lineinfile/required/path": {
+    "before": {},
+    "after": {
+      "path": "sample"
+    }
+  },
+  "mount_facts/float/timeout": {
+    "before": {
+      "timeout": "several"
+    },
+    "after": {
+      "timeout": 2.5
+    }
+  },
+  "mount_facts/choice/on_timeout": {
+    "before": {
+      "on_timeout": "errorx"
+    },
+    "after": {
+      "on_timeout": "error"
+    }
+  },
+  "mount_facts/bool/include_aggregate_mounts": {
+    "before": {
+      "include_aggregate_mounts": "maybe"
+    },
+    "after": {
+      "include_aggregate_mounts": false
+    }
+  },
+  "pip/choice/state": {
+    "before": {
+      "name": [
+        "sample"
+      ],
+      "state": "presentx"
+    },
+    "after": {
+      "name": [
+        "sample"
+      ],
+      "state": "present"
+    }
+  },
+  "pip/bool/virtualenv_site_packages": {
+    "before": {
+      "name": [
+        "sample"
+      ],
+      "virtualenv_site_packages": "maybe"
+    },
+    "after": {
+      "name": [
+        "sample"
+      ],
+      "virtualenv_site_packages": false
+    }
+  },
+  "pip/bool/editable": {
+    "before": {
+      "name": [
+        "sample"
+      ],
+      "editable": "maybe"
+    },
+    "after": {
+      "name": [
+        "sample"
+      ],
+      "editable": false
+    }
+  },
+  "pip/bool/break_system_packages": {
+    "before": {
+      "name": [
+        "sample"
+      ],
+      "break_system_packages": "maybe"
+    },
+    "after": {
+      "name": [
+        "sample"
+      ],
+      "break_system_packages": false
+    }
+  },
+  "pip/exclusive/name/requirements": {
+    "before": {
+      "name": [
+        "sample"
+      ],
+      "requirements": "sample"
+    },
+    "after": {
+      "name": [
+        "sample"
+      ]
+    }
+  },
+  "pip/exclusive/executable/virtualenv": {
+    "before": {
+      "name": [
+        "sample"
+      ],
+      "executable": "sample",
+      "virtualenv": "sample"
+    },
+    "after": {
+      "name": [
+        "sample"
+      ],
+      "executable": "sample"
+    }
+  },
+  "pip/one-of/name/requirements": {
+    "before": {},
+    "after": {
+      "name": [
+        "sample"
+      ]
+    }
+  },
+  "replace/bool/backup": {
+    "before": {
+      "path": "sample",
+      "regexp": "sample",
+      "backup": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "regexp": "sample",
+      "backup": false
+    }
+  },
+  "replace/required/path": {
+    "before": {
+      "regexp": "sample"
+    },
+    "after": {
+      "path": "sample",
+      "regexp": "sample"
+    }
+  },
+  "replace/required/regexp": {
+    "before": {
+      "path": "sample"
+    },
+    "after": {
+      "path": "sample",
+      "regexp": "sample"
+    }
+  },
+  "rpm_key/choice/state": {
+    "before": {
+      "key": "sample",
+      "state": "absentx"
+    },
+    "after": {
+      "key": "sample",
+      "state": "absent"
+    }
+  },
+  "rpm_key/bool/validate_certs": {
+    "before": {
+      "key": "sample",
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "key": "sample",
+      "validate_certs": false
+    }
+  },
+  "rpm_key/required/key": {
+    "before": {},
+    "after": {
+      "key": "sample"
+    }
+  },
+  "service/choice/state": {
+    "before": {
+      "name": "sample",
+      "state": "startedx"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started"
+    }
+  },
+  "service/int/sleep": {
+    "before": {
+      "name": "sample",
+      "state": "started",
+      "sleep": "three"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started",
+      "sleep": 3
+    }
+  },
+  "service/bool/enabled": {
+    "before": {
+      "name": "sample",
+      "state": "started",
+      "enabled": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started",
+      "enabled": false
+    }
+  },
+  "service/required/name": {
+    "before": {
+      "state": "started"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started"
+    }
+  },
+  "service/one-of/state/enabled": {
+    "before": {
+      "name": "sample"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started"
+    }
+  },
+  "setup/int/gather_timeout": {
+    "before": {
+      "gather_timeout": "three"
+    },
+    "after": {
+      "gather_timeout": 3
+    }
+  },
+  "slurp/required/src": {
+    "before": {},
+    "after": {
+      "src": "sample"
+    }
+  },
+  "stat/bool/follow": {
+    "before": {
+      "path": "sample",
+      "follow": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "follow": false
+    }
+  },
+  "stat/bool/get_checksum": {
+    "before": {
+      "path": "sample",
+      "get_checksum": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "get_checksum": false
+    }
+  },
+  "stat/bool/get_mime": {
+    "before": {
+      "path": "sample",
+      "get_mime": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "get_mime": false
+    }
+  },
+  "stat/bool/get_attributes": {
+    "before": {
+      "path": "sample",
+      "get_attributes": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "get_attributes": false
+    }
+  },
+  "stat/bool/get_selinux_context": {
+    "before": {
+      "path": "sample",
+      "get_selinux_context": "maybe"
+    },
+    "after": {
+      "path": "sample",
+      "get_selinux_context": false
+    }
+  },
+  "stat/choice/checksum_algorithm": {
+    "before": {
+      "path": "sample",
+      "checksum_algorithm": "md5x"
+    },
+    "after": {
+      "path": "sample",
+      "checksum_algorithm": "md5"
+    }
+  },
+  "stat/required/path": {
+    "before": {},
+    "after": {
+      "path": "sample"
+    }
+  },
+  "subversion/bool/force": {
+    "before": {
+      "repo": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "force": false
+    }
+  },
+  "subversion/bool/export": {
+    "before": {
+      "repo": "sample",
+      "export": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "export": false
+    }
+  },
+  "subversion/bool/checkout": {
+    "before": {
+      "repo": "sample",
+      "checkout": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "checkout": false
+    }
+  },
+  "subversion/bool/update": {
+    "before": {
+      "repo": "sample",
+      "update": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "update": false
+    }
+  },
+  "subversion/bool/switch": {
+    "before": {
+      "repo": "sample",
+      "switch": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "switch": false
+    }
+  },
+  "subversion/bool/in_place": {
+    "before": {
+      "repo": "sample",
+      "in_place": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "in_place": false
+    }
+  },
+  "subversion/bool/validate_certs": {
+    "before": {
+      "repo": "sample",
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "repo": "sample",
+      "validate_certs": false
+    }
+  },
+  "subversion/required/repo": {
+    "before": {},
+    "after": {
+      "repo": "sample"
+    }
+  },
+  "sysvinit/choice/state": {
+    "before": {
+      "name": "sample",
+      "state": "startedx"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started"
+    }
+  },
+  "sysvinit/bool/enabled": {
+    "before": {
+      "name": "sample",
+      "state": "started",
+      "enabled": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started",
+      "enabled": false
+    }
+  },
+  "sysvinit/int/sleep": {
+    "before": {
+      "name": "sample",
+      "state": "started",
+      "sleep": "three"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started",
+      "sleep": 3
+    }
+  },
+  "sysvinit/bool/daemonize": {
+    "before": {
+      "name": "sample",
+      "state": "started",
+      "daemonize": "maybe"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started",
+      "daemonize": false
+    }
+  },
+  "sysvinit/required/name": {
+    "before": {
+      "state": "started"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started"
+    }
+  },
+  "sysvinit/one-of/state/enabled": {
+    "before": {
+      "name": "sample"
+    },
+    "after": {
+      "name": "sample",
+      "state": "started"
+    }
+  },
+  "tempfile/choice/state": {
+    "before": {
+      "state": "filex"
+    },
+    "after": {
+      "state": "file"
+    }
+  },
+  "unarchive/bool/remote_src": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "remote_src": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "remote_src": false
+    }
+  },
+  "unarchive/bool/list_files": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "list_files": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "list_files": false
+    }
+  },
+  "unarchive/bool/keep_newer": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "keep_newer": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "keep_newer": false
+    }
+  },
+  "unarchive/bool/validate_certs": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "validate_certs": false
+    }
+  },
+  "unarchive/int/io_buffer_size": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "io_buffer_size": "three"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "io_buffer_size": 3
+    }
+  },
+  "unarchive/bool/copy": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "copy": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "copy": false
+    }
+  },
+  "unarchive/bool/decrypt": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "decrypt": "maybe"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "decrypt": false
+    }
+  },
+  "unarchive/exclusive/include/exclude": {
+    "before": {
+      "src": "sample",
+      "dest": "sample",
+      "include": [
+        "sample"
+      ],
+      "exclude": [
+        "sample"
+      ]
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample",
+      "include": [
+        "sample"
+      ]
+    }
+  },
+  "unarchive/required/src": {
+    "before": {
+      "dest": "sample"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample"
+    }
+  },
+  "unarchive/required/dest": {
+    "before": {
+      "src": "sample"
+    },
+    "after": {
+      "src": "sample",
+      "dest": "sample"
+    }
+  },
+  "uri/bool/force": {
+    "before": {
+      "url": "sample",
+      "force": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "force": false
+    }
+  },
+  "uri/bool/use_proxy": {
+    "before": {
+      "url": "sample",
+      "use_proxy": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "use_proxy": false
+    }
+  },
+  "uri/bool/validate_certs": {
+    "before": {
+      "url": "sample",
+      "validate_certs": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "validate_certs": false
+    }
+  },
+  "uri/bool/force_basic_auth": {
+    "before": {
+      "url": "sample",
+      "force_basic_auth": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "force_basic_auth": false
+    }
+  },
+  "uri/bool/use_gssapi": {
+    "before": {
+      "url": "sample",
+      "use_gssapi": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "use_gssapi": false
+    }
+  },
+  "uri/choice/body_format": {
+    "before": {
+      "url": "sample",
+      "body_format": "form-urlencodedx"
+    },
+    "after": {
+      "url": "sample",
+      "body_format": "form-urlencoded"
+    }
+  },
+  "uri/bool/return_content": {
+    "before": {
+      "url": "sample",
+      "return_content": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "return_content": false
+    }
+  },
+  "uri/list-int/status_code": {
+    "before": {
+      "url": "sample",
+      "status_code": [
+        "three"
+      ]
+    },
+    "after": {
+      "url": "sample",
+      "status_code": [
+        3
+      ]
+    }
+  },
+  "uri/int/timeout": {
+    "before": {
+      "url": "sample",
+      "timeout": "three"
+    },
+    "after": {
+      "url": "sample",
+      "timeout": 3
+    }
+  },
+  "uri/dict/headers": {
+    "before": {
+      "url": "sample",
+      "headers": [
+        "invalid"
+      ]
+    },
+    "after": {
+      "url": "sample",
+      "headers": {}
+    }
+  },
+  "uri/bool/remote_src": {
+    "before": {
+      "url": "sample",
+      "remote_src": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "remote_src": false
+    }
+  },
+  "uri/bool/decompress": {
+    "before": {
+      "url": "sample",
+      "decompress": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "decompress": false
+    }
+  },
+  "uri/bool/use_netrc": {
+    "before": {
+      "url": "sample",
+      "use_netrc": "maybe"
+    },
+    "after": {
+      "url": "sample",
+      "use_netrc": false
+    }
+  },
+  "uri/exclusive/body/src": {
+    "before": {
+      "url": "sample",
+      "body": "sample",
+      "src": "sample"
+    },
+    "after": {
+      "url": "sample",
+      "body": "sample"
+    }
+  },
+  "uri/required/url": {
+    "before": {},
+    "after": {
+      "url": "sample"
+    }
+  },
+  "wait_for/int/timeout": {
+    "before": {
+      "timeout": "three"
+    },
+    "after": {
+      "timeout": 3
+    }
+  },
+  "wait_for/int/connect_timeout": {
+    "before": {
+      "connect_timeout": "three"
+    },
+    "after": {
+      "connect_timeout": 3
+    }
+  },
+  "wait_for/int/delay": {
+    "before": {
+      "delay": "three"
+    },
+    "after": {
+      "delay": 3
+    }
+  },
+  "wait_for/int/port": {
+    "before": {
+      "port": "three"
+    },
+    "after": {
+      "port": 3
+    }
+  },
+  "wait_for/choice/state": {
+    "before": {
+      "state": "absentx"
+    },
+    "after": {
+      "state": "absent"
+    }
+  },
+  "wait_for/int/sleep": {
+    "before": {
+      "sleep": "three"
+    },
+    "after": {
+      "sleep": 3
+    }
+  }
+}

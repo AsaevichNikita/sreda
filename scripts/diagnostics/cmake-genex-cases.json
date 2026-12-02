@@ -1,0 +1,350 @@
+{
+  "if-on": {
+    "code": "genex-boolean",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:ON,calc,missing>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:1,calc,missing>\" # selected library\n)",
+    "replacement": "1",
+    "line": 7
+  },
+  "if-false": {
+    "code": "genex-boolean",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:FALSE,missing,calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:0,missing,calc>\" # selected library\n)",
+    "replacement": "0",
+    "line": 7
+  },
+  "and-true": {
+    "code": "genex-boolean",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<AND:1,TRUE>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<AND:1,1>,1>:calc>\" # selected library\n)",
+    "replacement": "1",
+    "line": 7
+  },
+  "or-off": {
+    "code": "genex-boolean",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<OR:OFF,0>,0>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<OR:0,0>,0>:calc>\" # selected library\n)",
+    "replacement": "0",
+    "line": 7
+  },
+  "not-yes": {
+    "code": "genex-boolean",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<NOT:YES>,0>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<NOT:1>,0>:calc>\" # selected library\n)",
+    "replacement": "1",
+    "line": 7
+  },
+  "short-condition": {
+    "code": "genex-conditional-head",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<ON:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<1:calc>\" # selected library\n)",
+    "replacement": "1",
+    "line": 7
+  },
+  "compare-arity": {
+    "code": "genex-compare-arity",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<STREQUAL:calc>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<STREQUAL:calc,calc>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "not-arity": {
+    "code": "genex-not-arity",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<NOT:0,1>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<NOT:0>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "equal-int": {
+    "code": "genex-equal-integer",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<EQUAL:two,2>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<EQUAL:2,2>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "config-invalid": {
+    "code": "genex-config-name",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<CONFIG:De bug>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<CONFIG:Debug>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "language-context": {
+    "code": "genex-compile-in-link",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<COMPILE_LANGUAGE:C>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<LINK_LANGUAGE:C>,1>:calc>\" # selected library\n)",
+    "replacement": "LINK_LANGUAGE",
+    "line": 7
+  },
+  "lang-id-context": {
+    "code": "genex-compile-in-link",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<COMPILE_LANG_AND_ID:C,Clang>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<LINK_LANG_AND_ID:C,Clang>,1>:calc>\" # selected library\n)",
+    "replacement": "LINK_LANG_AND_ID",
+    "line": 7
+  },
+  "target-file-absent": {
+    "code": "genex-unknown-target",
+    "before": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:cacl>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:calc>\" # selected library\n)",
+    "replacement": "calc",
+    "line": 8
+  },
+  "target-property-absent": {
+    "code": "genex-unknown-target",
+    "before": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:cacl,DEP>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,DEP>\" # selected library\n)",
+    "replacement": "calc",
+    "line": 8
+  },
+  "target-property-arity": {
+    "code": "genex-property-arity",
+    "before": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,DEP,OTHER>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,DEP>\" # selected library\n)",
+    "line": 8
+  },
+  "target-property-empty": {
+    "code": "genex-property-name",
+    "before": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,DEP>\" # selected library\n)",
+    "line": 8
+  },
+  "target-property-name": {
+    "code": "genex-property-name",
+    "before": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,BAD PROP>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nset_property(TARGET calc PROPERTY DEP calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_PROPERTY:calc,DEP>\" # selected library\n)",
+    "line": 8
+  },
+  "target-file-utility": {
+    "code": "genex-target-file-kind",
+    "before": "add_library(calc STATIC math.c)\nadd_custom_target(prep)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:prep>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_custom_target(prep)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:calc>\" # selected library\n)",
+    "line": 9
+  },
+  "target-file-interface": {
+    "code": "genex-target-file-kind",
+    "before": "add_library(calc STATIC math.c)\nadd_library(options INTERFACE)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:options>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_library(options INTERFACE)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:calc>\" # selected library\n)",
+    "line": 9
+  },
+  "target-linker-exe": {
+    "code": "genex-self-link-language",
+    "before": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_LINKER_FILE:app>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_LINKER_FILE:calc>\" # selected library\n)",
+    "line": 8
+  },
+  "target-objects-kind": {
+    "code": "genex-objects-kind",
+    "before": "add_library(calc STATIC math.c)\nadd_custom_target(prep)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<BOOL:$<TARGET_OBJECTS:prep>>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_custom_target(prep)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<BOOL:$<TARGET_OBJECTS:calc>>,1>:calc>\" # selected library\n)",
+    "line": 8
+  },
+  "target-dlls-kind": {
+    "code": "genex-runtime-dlls-kind",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE calc)\nfile(GENERATE OUTPUT runtime-libraries.txt\n  CONTENT \"$<TARGET_RUNTIME_DLLS:calc>\"\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE calc)\nfile(GENERATE OUTPUT runtime-libraries.txt\n  CONTENT \"$<TARGET_RUNTIME_DLLS:app>\"\n)",
+    "line": 8
+  },
+  "target-soname-static": {
+    "code": "genex-soname-platform",
+    "before": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_SONAME_FILE:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:calc>\" # selected library\n)",
+    "line": 8
+  },
+  "target-bundle": {
+    "code": "genex-bundle-target",
+    "before": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_BUNDLE_DIR:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\nadd_dependencies(app calc)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_FILE:calc>\" # selected library\n)",
+    "line": 8
+  },
+  "list-typo": {
+    "code": "genex-list-operation",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:REVERES,calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:REVERSE,calc>\" # selected library\n)",
+    "replacement": "REVERSE",
+    "line": 7
+  },
+  "list-index": {
+    "code": "genex-list-range",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:GET,other;calc,2>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:GET,other;calc,1>\" # selected library\n)",
+    "line": 7
+  },
+  "list-index-negative": {
+    "code": "genex-list-range",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:GET,calc;other,-3>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:GET,calc;other,-2>\" # selected library\n)",
+    "line": 7
+  },
+  "list-remove-index": {
+    "code": "genex-list-range",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:REMOVE_AT,other;calc,3>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:REMOVE_AT,other;calc,0>\" # selected library\n)",
+    "line": 7
+  },
+  "transform-range": {
+    "code": "genex-list-range",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER,AT,1>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER,AT,0>\" # selected library\n)",
+    "line": 7
+  },
+  "list-insert-index": {
+    "code": "genex-list-range",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<LIST:INSERT,x,2,calc>,x;calc>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<LIST:INSERT,x,1,calc>,x;calc>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "sublist-start": {
+    "code": "genex-list-range",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SUBLIST,other;calc,2,1>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SUBLIST,other;calc,1,1>\" # selected library\n)",
+    "line": 7
+  },
+  "list-index-int": {
+    "code": "genex-list-index-integer",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:GET,other;calc,last>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:GET,other;calc,-1>\" # selected library\n)",
+    "line": 7
+  },
+  "sublist-length": {
+    "code": "genex-sublist-length",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SUBLIST,other;calc,1,-2>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SUBLIST,other;calc,1,-1>\" # selected library\n)",
+    "line": 7
+  },
+  "filter-mode": {
+    "code": "genex-filter-mode",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<FILTER:calc;unused,INLCUDE,^calc$>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<FILTER:calc;unused,INCLUDE,^calc$>\" # selected library\n)",
+    "replacement": "INCLUDE",
+    "line": 7
+  },
+  "list-filter-mode": {
+    "code": "genex-filter-mode",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:FILTER,calc;unused,EXLCUDE,^unused$>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:FILTER,calc;unused,EXCLUDE,^unused$>\" # selected library\n)",
+    "replacement": "EXCLUDE",
+    "line": 7
+  },
+  "filter-regex": {
+    "code": "genex-filter-pattern",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<FILTER:calc;unused,INCLUDE,[>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<FILTER:calc;unused,INCLUDE,^calc$>\" # selected library\n)",
+    "line": 7
+  },
+  "transform-op": {
+    "code": "genex-transform-action",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWRE>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER>\" # selected library\n)",
+    "replacement": "TOLOWER",
+    "line": 7
+  },
+  "transform-selector": {
+    "code": "genex-transform-selector",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER,REGXE,^CALC$>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER,REGEX,^CALC$>\" # selected library\n)",
+    "replacement": "REGEX",
+    "line": 7
+  },
+  "transform-zero-step": {
+    "code": "genex-transform-step",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER,FOR,0,0,0>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:TRANSFORM,CALC,TOLOWER,FOR,0,0,1>\" # selected library\n)",
+    "line": 7
+  },
+  "sort-compare": {
+    "code": "genex-sort-comparison",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,COMPARE:NATRUAL>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,COMPARE:NATURAL>\" # selected library\n)",
+    "replacement": "NATURAL",
+    "line": 7
+  },
+  "sort-order": {
+    "code": "genex-sort-order",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,ORDER:ASCENDIGN>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,ORDER:ASCENDING>\" # selected library\n)",
+    "replacement": "ASCENDING",
+    "line": 7
+  },
+  "sort-case": {
+    "code": "genex-sort-case",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,CASE:INSENSITVE>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,CASE:INSENSITIVE>\" # selected library\n)",
+    "replacement": "INSENSITIVE",
+    "line": 7
+  },
+  "sort-duplicate": {
+    "code": "genex-sort-repeat",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,ORDER:ASCENDING,ORDER:DESCENDING>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,ORDER:ASCENDING>\" # selected library\n)",
+    "line": 7
+  },
+  "sort-option": {
+    "code": "genex-sort-key",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,ODRER:ASCENDING>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<LIST:SORT,calc,ORDER:ASCENDING>\" # selected library\n)",
+    "replacement": "ORDER",
+    "line": 7
+  },
+  "path-operation": {
+    "code": "genex-path-operation",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:GET_FILENMAE,folder/calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:GET_FILENAME,folder/calc>\" # selected library\n)",
+    "replacement": "GET_FILENAME",
+    "line": 7
+  },
+  "path-last-only": {
+    "code": "genex-path-stem",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:GET_STEM,LAST_ONYL,calc.a>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:GET_STEM,LAST_ONLY,calc.a>\" # selected library\n)",
+    "replacement": "LAST_ONLY",
+    "line": 7
+  },
+  "path-normalize": {
+    "code": "genex-path-normalize",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:CMAKE_PATH,NORMALZIE,calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:CMAKE_PATH,NORMALIZE,calc>\" # selected library\n)",
+    "replacement": "NORMALIZE",
+    "line": 7
+  },
+  "path-relativity": {
+    "code": "genex-path-base",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:RELATIVE_PATH,/libs/calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<PATH:RELATIVE_PATH,/libs/calc,/libs>\" # selected library\n)",
+    "line": 7
+  },
+  "shell-path-relative": {
+    "code": "genex-shell-absolute",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<SHELL_PATH:some/relative>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<BOOL:$<SHELL_PATH:${CMAKE_CURRENT_SOURCE_DIR}>>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "compile-feature": {
+    "code": "genex-unknown-feature",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<COMPILE_FEATURES:c_std_100>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<COMPILE_FEATURES:c_std_11>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "target-policy": {
+    "code": "genex-policy-context",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<TARGET_POLICY:CMP9999>,1>:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<$<STREQUAL:$<TARGET_POLICY:CMP0063>,1>:calc>\" # selected library\n)",
+    "line": 7
+  },
+  "unknown-nested": {
+    "code": "unknown-generator-expression",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:$<CONIFG:Debug>,calc,missing>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:$<CONFIG:Debug>,calc,missing>\" # selected library\n)",
+    "replacement": "CONFIG",
+    "line": 7
+  },
+  "unknown-target-op": {
+    "code": "unknown-generator-expression",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_NMAE_IF_EXISTS:calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<TARGET_NAME_IF_EXISTS:calc>\" # selected library\n)",
+    "replacement": "TARGET_NAME_IF_EXISTS",
+    "line": 7
+  },
+  "if-arity": {
+    "code": "generator-expression-needs-three-arguments",
+    "before": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:1,calc>\" # selected library\n)",
+    "after": "add_library(calc STATIC math.c)\ntarget_compile_definitions(app PRIVATE REQUIRE_MATH)\ntarget_link_libraries(app PRIVATE\n  \"$<IF:1,calc,>\" # selected library\n)",
+    "line": 7
+  }
+}

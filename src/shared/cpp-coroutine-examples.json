@@ -1,0 +1,346 @@
+{
+  "return_in_coroutine": [
+    {
+      "id": "ordinary-return",
+      "before": "Task work() { co_await std::suspend_always{}; return 42; }",
+      "after": "Task work() { co_await std::suspend_always{}; co_return 42; }",
+      "ru": "В теле корутины завершите вычисление через co_return. Значение получит метод return_value объекта promise, после чего корутина перейдёт к финальной приостановке.",
+      "en": "Finish this coroutine with co_return. Its promise receives the value through return_value before final suspension.",
+      "section": "stmt.return.coroutine"
+    }
+  ],
+  "coroutine_invalid_func_context": [
+    {
+      "id": "constexpr",
+      "before": "constexpr Task work() {\n    co_return 42;\n}",
+      "after": "Task work() {\n    co_return 42;\n}",
+      "ru": "В C++20 корутину нельзя вычислить при компиляции. Уберите constexpr из объявления, если функция должна продолжать работать как корутина.",
+      "en": "A C++20 coroutine cannot be evaluated at compile time. Remove constexpr if the function should remain a coroutine.",
+      "section": "dcl.fct.def.coroutine",
+      "message": "constexpr function"
+    },
+    {
+      "id": "consteval",
+      "before": "consteval Task work() { co_return 42; }",
+      "after": "Task work() { co_return 42; }",
+      "ru": "Функция consteval должна выполняться при компиляции. Чтобы сохранить co_return и запуск корутины во время выполнения, уберите consteval.",
+      "en": "A consteval function must run at compile time. Remove consteval to keep co_return and run the coroutine at runtime.",
+      "section": "dcl.fct.def.coroutine",
+      "message": "consteval function"
+    },
+    {
+      "id": "auto-result",
+      "before": "auto work() { co_return 42; }",
+      "after": "auto work() -> Task { co_return 42; }",
+      "ru": "Укажите возвращаемый тип корутины явно, например через -> Task. Компилятору нужен этот тип, чтобы определить promise_type до разбора co_return.",
+      "en": "Specify the coroutine's return type, for example with -> Task. The compiler needs it to find promise_type before processing co_return.",
+      "section": "dcl.fct.def.coroutine",
+      "message": "deduced return type"
+    },
+    {
+      "id": "c-varargs",
+      "before": "Task work(int n, ...) { co_return n; }",
+      "after": "Task work(int n) { co_return n; }",
+      "ru": "Корутина не может принимать аргументы через многоточие в стиле C. Объявите используемые параметры явно или передайте типизированный пакет параметров шаблона.",
+      "en": "Replace a C-style ellipsis with explicit parameters or a typed template parameter pack so the coroutine can retain its arguments.",
+      "section": "dcl.fct.def.coroutine",
+      "message": "varargs"
+    },
+    {
+      "id": "constructor",
+      "before": "struct Worker { Worker() { co_return; } };",
+      "after": "struct Worker { Task work() { co_return 42; } };",
+      "ru": "Конструктор не может вернуть объект корутины. Инициализируйте объект в конструкторе, а приостанавливаемую работу вынесите в метод с типом результата.",
+      "en": "Initialize the object in its constructor and move the coroutine body to a member function whose return type supplies the coroutine promise.",
+      "section": "dcl.fct.def.coroutine",
+      "message": "constructor"
+    },
+    {
+      "id": "destructor",
+      "before": "struct Worker { ~Worker() { co_return; } };",
+      "after": "struct Worker { Task close() { co_return 42; } };",
+      "ru": "Деструктор должен завершить уничтожение объекта синхронно. Перенесите приостанавливаемое закрытие в отдельный метод и дождитесь его до уничтожения объекта.",
+      "en": "Move asynchronous cleanup into a separate coroutine. Complete it while the object is still alive, before its destructor runs.",
+      "section": "dcl.fct.def.coroutine",
+      "message": "destructor"
+    }
+  ],
+  "coroutine_within_handler": [
+    {
+      "id": "catch-suspension",
+      "before": "Task work() { try { throw 42; } catch (int n) { co_await std::suspend_always{}; co_return n; } }",
+      "after": "Task work() { int value; try { throw 42; } catch (int n) { value = n; } co_await std::suspend_always{}; co_return value; }",
+      "ru": "В обработчике catch сохраните нужное значение. Вынесите co_await за закрывающую скобку обработчика, чтобы возобновление продолжалось уже после обработки исключения.",
+      "en": "Save the needed value in the catch block, then move co_await outside the handler so resumption happens after exception handling.",
+      "section": "expr.await"
+    }
+  ],
+  "coroutine_unevaluated_context": [
+    {
+      "id": "unevaluated",
+      "before": "Task work() { (void)sizeof(co_await std::suspend_never{}); co_return 42; }",
+      "after": "Task work() { co_await std::suspend_never{}; co_return 42; }",
+      "ru": "Операнд sizeof или decltype не выполняется. Поместите co_await в выполняемое выражение. Если нужен только тип, исследуйте тип результата await_resume.",
+      "en": "Put co_await in an evaluated expression. To inspect only the result type, form a type expression for await_resume instead.",
+      "section": "expr.await"
+    }
+  ],
+  "coroutine_outside_function": [
+    {
+      "id": "global-await",
+      "before": "auto token = co_await std::suspend_never{};\nTask work() { co_return 42; }",
+      "after": "Task work() { co_await std::suspend_never{}; co_return 42; }",
+      "ru": "Инициализатор уровня файла не предоставляет кадр корутины. Перенесите co_await в тело функции с подходящим типом результата.",
+      "en": "A file-scope initializer has no coroutine frame. Move co_await into the body of a function with a coroutine return type.",
+      "section": "expr.await"
+    }
+  ],
+  "implied_std_coroutine_traits_promise_type_not_found": [
+    {
+      "id": "missing-promise",
+      "before": "int work() { co_return 42; }",
+      "after": "Task work() { co_return 42; }",
+      "ru": "Найдите тип задачи, который возвращает ваша библиотека корутин. Для объявленного результата std::coroutine_traits не предоставляет promise_type, через который компилятор обрабатывает co_return.",
+      "en": "Use the task or generator return type supplied by the coroutine library. std::coroutine_traits for the declared result does not provide the promise_type needed for co_return.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "implied_std_coroutine_traits_promise_type_not_class": [
+    {
+      "id": "nonclass-promise",
+      "before": "struct Wrong { using promise_type = int; };\nWrong work() { co_return 42; }",
+      "after": "using Right = Job<NumberPromise>;\nRight work() { co_return 42; }",
+      "ru": "promise_type должен обозначать класс с операциями корутины. Свяжите тип задачи с классом promise, который умеет создавать результат и обрабатывать приостановку.",
+      "en": "Make promise_type name a class implementing the coroutine protocol, including creating the return object and handling suspension.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "coroutine_promise_type_incomplete": [
+    {
+      "id": "incomplete-promise",
+      "before": "struct Pending;\nJob<Pending> work() { co_return 42; }",
+      "after": "struct Pending : PromiseBase<Pending> { void return_value(int n) { result = n; } };\nJob<Pending> work() { co_return 42; }",
+      "ru": "Одного предварительного объявления promise_type недостаточно для определения корутины. Включите его полное определение до тела функции.",
+      "en": "Make the complete promise type available before defining the coroutine. A forward declaration alone does not provide its members or storage.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "coroutine_promise_incompatible_return_functions": [
+    {
+      "id": "both-returns",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    void return_void() {}\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "Выберите один протокол завершения для promise. Задаче, возвращающей значение, нужен return_value. Для задачи без значения определите return_void в отдельном типе promise.",
+      "en": "Choose one completion protocol per promise. A value-producing task uses return_value. A void task defines return_void on its own promise type.",
+      "section": "dcl.fct.def.coroutine",
+      "discussion": "https://stackoverflow.com/questions/79545673/declare-return-void-return-value-conditionally"
+    }
+  ],
+  "no_member": [
+    {
+      "id": "void-completion",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n};\nJob<Promise> work() { co_return; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_void() { result = 42; }\n};\nJob<Promise> work() { co_return; }",
+      "ru": "При co_return без значения компилятор вызывает return_void(). Реализуйте его в promise задачи без результата. Если задача должна вернуть значение, укажите его в co_return.",
+      "en": "A bare co_return calls return_void(). Implement it on a void task's promise, or supply a value if this task is meant to produce one.",
+      "section": "stmt.return.coroutine",
+      "message": "'return_void'",
+      "site": "co_return"
+    },
+    {
+      "id": "value-completion",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_void() { result = 0; }\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "Выражение после co_return передаётся в return_value. Добавьте принимающий его метод в promise задачи с результатом и оставьте один способ завершения.",
+      "en": "co_return with an operand forwards it to return_value. Give the value-producing promise a compatible method and keep a single completion protocol.",
+      "section": "stmt.return.coroutine",
+      "message": "'return_value'",
+      "site": "co_return"
+    },
+    {
+      "id": "value-yield",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n};\nJob<Promise> work() { co_yield 10; co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always yield_value(int n) { result = n; return {}; }\n};\nJob<Promise> work() { co_yield 10; co_return 42; }",
+      "ru": "co_yield передаёт значение в promise.yield_value. Реализуйте этот метод в типе генератора и верните объект ожидания, задающий момент передачи управления потребителю.",
+      "en": "co_yield calls promise.yield_value. Implement it on the generator promise and return an awaitable controlling when the caller resumes control.",
+      "section": "expr.yield",
+      "message": "'yield_value'",
+      "site": "co_yield"
+    },
+    {
+      "id": "missing-ready",
+      "before": "struct Wait {\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "Объект ожидания должен предоставить await_ready(). Верните true, если вычисление уже готово, и false, если потребуется вызвать await_suspend.",
+      "en": "Provide await_ready() on the awaiter. Return true when its result is ready or false to enter the suspension path.",
+      "section": "expr.await",
+      "message": "'await_ready'",
+      "site": "co_await"
+    },
+    {
+      "id": "missing-suspend",
+      "before": "struct Wait {\n    bool await_ready() const { return false; }\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "Реализуйте await_suspend с параметром std::coroutine_handle. Через него вызывающий код или планировщик сможет возобновить приостановленную корутину.",
+      "en": "Provide await_suspend with a compatible std::coroutine_handle parameter so the caller or scheduler can resume the suspended coroutine.",
+      "section": "expr.await",
+      "message": "'await_suspend'",
+      "site": "co_await"
+    },
+    {
+      "id": "missing-resume",
+      "before": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "Реализуйте await_resume(). Именно его результат получает выражение co_await, в том числе когда await_ready сразу вернул true.",
+      "en": "Provide await_resume(). Its return value is the result of co_await, including when await_ready succeeds immediately.",
+      "section": "expr.await",
+      "message": "'await_resume'",
+      "site": "co_await"
+    }
+  ],
+  "coroutine_promise_final_suspend_requires_nothrow": [
+    {
+      "id": "throwing-final",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always final_suspend() { return {}; }\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always final_suspend() noexcept { return {}; }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "Финальная приостановка корутины должна обходиться без исключений. Проверьте final_suspend и операции возвращаемого объекта ожидания. Помечайте noexcept только операции, которые действительно не выбрасывают исключений.",
+      "en": "Ensure that final_suspend and the operations of its returned awaiter cannot throw. Mark each operation noexcept only when its implementation satisfies that promise.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "coroutine_promise_get_return_object_on_allocation_failure": [
+    {
+      "id": "allocator-static",
+      "before": "#include <new> // IWYU pragma: keep\nstruct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    Job<Promise> get_return_object_on_allocation_failure() { return Job<Promise>{nullptr}; }\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "#include <new> // IWYU pragma: keep\nstruct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    static Job<Promise> get_return_object_on_allocation_failure() { return Job<Promise>{nullptr}; }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "При неудачном выделении кадра корутины объекта promise ещё нет. Объявите get_return_object_on_allocation_failure статическим и верните предусмотренный типом задачи результат отказа.",
+      "en": "Make get_return_object_on_allocation_failure static. Allocation can fail before any promise exists, so the failure result must be constructed without an instance.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "await_suspend_invalid_return_type": [
+    {
+      "id": "suspend-result",
+      "before": "struct Wait {\n    bool await_ready() const { return false; }\n    int await_suspend(std::coroutine_handle<>) { return true; }\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    bool await_suspend(std::coroutine_handle<>) { return true; }\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "await_suspend может вернуть void, bool или std::coroutine_handle. Если метод возвращает признак приостановки, объявите bool. Значение false немедленно продолжает текущую корутину.",
+      "en": "await_suspend returns void, bool, or std::coroutine_handle. Use bool for a suspension decision. Returning false resumes this coroutine immediately.",
+      "section": "expr.await"
+    }
+  ],
+  "typecheck_bool_condition": [
+    {
+      "id": "ready-result",
+      "before": "struct Wait {\n    void await_ready() const {}\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "Результат await_ready проверяется как условие. Верните значение, приводимое к bool. Если работа ещё не готова, верните false, чтобы вызвать await_suspend.",
+      "en": "Return a contextually boolean value from await_ready. A false result tells the coroutine machinery to call await_suspend.",
+      "section": "expr.await",
+      "notePattern": "return type of 'await_ready'"
+    }
+  ],
+  "coroutine_promise_new_requires_nothrow": [
+    {
+      "id": "allocator-throws",
+      "before": "#include <cstddef>\n#include <new>\nstruct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    static Job<Promise> get_return_object_on_allocation_failure() { return Job<Promise>{nullptr}; }\n    static void* operator new(std::size_t bytes) { return ::operator new(bytes, std::nothrow); }\n    static void operator delete(void* p) noexcept { ::operator delete(p); }\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "#include <cstddef>\n#include <new>\nstruct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    static Job<Promise> get_return_object_on_allocation_failure() { return Job<Promise>{nullptr}; }\n    static void* operator new(std::size_t bytes) noexcept { return ::operator new(bytes, std::nothrow); }\n    static void operator delete(void* p) noexcept { ::operator delete(p); }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "Если promise обрабатывает отказ выделения кадра, оператор new должен вернуть nullptr при отказе и иметь спецификацию noexcept. Здесь тело уже вызывает непорождающую исключений форму с std::nothrow.",
+      "en": "The allocation-failure protocol requires a nonthrowing allocation function. Ensure it returns nullptr on failure and declare it noexcept. This allocator already delegates to the std::nothrow overload.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "coroutine_unusable_new": [
+    {
+      "id": "allocator-params",
+      "before": "#include <cstddef>\nstruct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    static void* operator new(std::size_t bytes, const char*) { return ::operator new(bytes); }\n    static void operator delete(void* p) noexcept { ::operator delete(p); }\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "#include <cstddef>\nstruct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    static void* operator new(std::size_t bytes) { return ::operator new(bytes); }\n    static void operator delete(void* p) noexcept { ::operator delete(p); }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "Проверьте параметры оператора new в promise. Для этой корутины подходит перегрузка с одним размером. Для размещающей формы после размера должны подходить аргументы самой корутины.",
+      "en": "Provide an allocation overload accepting the frame size or one accepting the size followed by compatible coroutine arguments.",
+      "section": "dcl.fct.def.coroutine"
+    }
+  ],
+  "typecheck_nonviable_condition": [
+    {
+      "id": "transform-filter",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always await_transform(int) { return {}; }\n};\nJob<Promise> work() { co_await std::suspend_always{}; co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always await_transform(std::suspend_always a) { return a; }\n};\nJob<Promise> work() { co_await std::suspend_always{}; co_return 42; }",
+      "ru": "При наличии await_transform компилятор сначала передаёт ему операнд co_await. Добавьте подходящую перегрузку или уберите преобразование, если корутина должна ожидать объект напрямую.",
+      "en": "A promise declaring await_transform must accept the operand of each explicit co_await. Add a compatible overload or remove the transformation for direct awaiting.",
+      "section": "expr.await",
+      "notePattern": "await_transform"
+    },
+    {
+      "id": "suspend-handle-type",
+      "before": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<int>) {}\n    int await_resume() const { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() const { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "Дескриптор корутины зависит от типа promise. Если объекту ожидания достаточно возобновить корутину, примите std::coroutine_handle<>. Если нужен promise, используйте его действительный тип.",
+      "en": "If the awaiter only needs to resume the coroutine, accept the type-erased std::coroutine_handle<>. Use the actual promise type when promise access is needed.",
+      "section": "expr.await",
+      "site": "co_await",
+      "message": "coroutine_handle<"
+    },
+    {
+      "id": "return-object",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    int get_return_object() { return 0; }\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    Job<Promise> get_return_object() { return PromiseBase<Promise>::get_return_object(); }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "Результат get_return_object инициализирует возвращаемый тип функции. Верните объект задачи, связанный с текущим кадром корутины и совместимый с типом в её объявлении.",
+      "en": "get_return_object initializes the coroutine's declared return type. Produce a compatible task object linked to this coroutine frame.",
+      "section": "dcl.fct.def.coroutine",
+      "notePattern": "get_return_object"
+    }
+  ],
+  "typecheck_member_reference_struct_union": [
+    {
+      "id": "await-void",
+      "before": "void fetch() {}\nTask work() { co_await fetch(); co_return 42; }",
+      "after": "std::suspend_always fetch() { return {}; }\nTask work() { co_await fetch(); co_return 42; }",
+      "ru": "Выражение после co_await имеет тип void. Верните из вызываемой функции объект ожидания либо вызовите синхронную функцию напрямую.",
+      "en": "The operand of co_await produces no object. Return an awaitable from the called function, or call it directly if it completes synchronously.",
+      "section": "expr.await",
+      "message": "'void'",
+      "site": "co_await"
+    },
+    {
+      "id": "yield-awaitable",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    void yield_value(int n) { result = n; }\n};\nJob<Promise> work() { co_yield 10; co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always yield_value(int n) { result = n; return {}; }\n};\nJob<Promise> work() { co_yield 10; co_return 42; }",
+      "ru": "После yield_value корутина неявно выполняет co_await на возвращённом объекте. Для генератора, отдающего управление после каждого значения, верните std::suspend_always.",
+      "en": "The result of yield_value is implicitly awaited. Return std::suspend_always for a generator that hands control back after each yielded value.",
+      "section": "expr.yield",
+      "message": "'void'",
+      "site": "co_yield"
+    },
+    {
+      "id": "initial-awaitable",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    void initial_suspend() noexcept {}\n};\nJob<Promise> work() { co_return 42; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    std::suspend_always initial_suspend() noexcept { return {}; }\n};\nJob<Promise> work() { co_return 42; }",
+      "ru": "initial_suspend определяет, когда начнёт выполняться тело корутины. Верните объект ожидания. Например, std::suspend_always откладывает начало до явного resume().",
+      "en": "Return an awaitable from initial_suspend. For example, std::suspend_always makes the caller resume the coroutine before its body begins.",
+      "section": "dcl.fct.def.coroutine",
+      "notePattern": "initial_suspend",
+      "message": "'void'"
+    }
+  ],
+  "typecheck_call_too_many_args": [
+    {
+      "id": "suspend-parameters",
+      "before": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend() {}\n    int await_resume() const { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "after": "struct Wait {\n    bool await_ready() const { return false; }\n    void await_suspend(std::coroutine_handle<>) {}\n    int await_resume() const { return 42; }\n};\nTask work() { co_return co_await Wait{}; }",
+      "ru": "Когда await_ready вернул false, корутина передаёт свой дескриптор в await_suspend. Добавьте параметр std::coroutine_handle<> либо дескриптор нужного типа promise.",
+      "en": "await_suspend receives the handle of the suspended coroutine. Accept std::coroutine_handle<> or a handle compatible with the caller's promise.",
+      "section": "expr.await",
+      "notePattern": "await_suspend"
+    }
+  ],
+  "deleted_function_use": [
+    {
+      "id": "unhandled-deleted",
+      "before": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    void unhandled_exception() = delete;\n};\nJob<Promise> work() { throw 42; co_return 0; }",
+      "after": "struct Promise : PromiseBase<Promise> {\n    void return_value(int n) { result = n; }\n    void unhandled_exception() noexcept { result = -77; }\n};\nJob<Promise> work() { throw 42; co_return 0; }",
+      "ru": "Исключение, вышедшее из тела корутины, обрабатывает promise.unhandled_exception(). Реализуйте доступный метод. Он может сохранить исключение, чтобы его получил вызывающий код.",
+      "en": "Provide an accessible unhandled_exception() on the promise. It can capture an exception escaping the coroutine body for delivery to the caller.",
+      "section": "dcl.fct.def.coroutine",
+      "notePattern": "'unhandled_exception'.*deleted"
+    }
+  ]
+}

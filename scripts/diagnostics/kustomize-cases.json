@@ -1,0 +1,17 @@
+[
+  {"id":"fifo-legacy","code":"sortConflict","from":"sortOptions: {order: fifo, legacySortOptions: {orderFirst: [Pod]}}","to":"sortOptions: {order: legacy, legacySortOptions: {orderFirst: [Pod]}}","error":"legacySortOptions' is set","fix":"legacy"},
+  {"id":"source-conflict","code":"sourceConflict","from":"replacements:\n- sourceValue: changed\n  source: {kind: ConfigMap, name: demo, fieldPath: data.key}\n  targets: [{select: {name: demo}, fieldPaths: [data.key]}]","to":"replacements:\n- sourceValue: changed\n  targets: [{select: {name: demo}, fieldPaths: [data.key]}]","error":"mutually exclusive","contains":"key: changed"},
+  {"id":"target-select","code":"targetSelect","from":"replacements:\n- sourceValue: changed\n  targets: [{fieldPaths: [data.key]}]","to":"replacements:\n- sourceValue: changed\n  targets: [{select: {name: demo}, fieldPaths: [data.key]}]","error":"target must specify resources to select","contains":"key: changed"},
+  {"id":"version","code":"version","from":"apiVersion: v1","to":"apiVersion: kustomize.config.k8s.io/v1beta1","error":"apiVersion for Kustomization should be","fix":"kustomize.config.k8s.io/v1beta1"},
+  {"id":"kind","code":"kind","from":"kind: Kustomizaton","to":"kind: Kustomization","error":"kind should be Kustomization or Component","fix":"Kustomization"},
+  {"id":"suffix","code":"typo","from":"nameSufix: -prod","to":"nameSuffix: -prod","error":"unknown field \"nameSufix\"","fix":"nameSuffix","name":"demo-prod"},
+  {"id":"sort","code":"sort","from":"sortOptions: {order: legcy}","to":"sortOptions: {order: legacy}","error":"sortOptions.order","fix":"legacy"},
+  {"id":"literal","code":"literal","from":"configMapGenerator:\n- name: generated\n  literals: ['=foo']","to":"configMapGenerator:\n- name: generated\n  literals: ['setting=foo']","error":"invalid literal source","contains":"setting: foo"},
+  {"id":"generator","code":"generatorName","from":"configMapGenerator:\n- literals: [setting=foo]","to":"configMapGenerator:\n- name: generated\n  literals: [setting=foo]","error":"must have a name","contains":"setting: foo"},
+  {"id":"duplicate-literal","code":"duplicate","from":"configMapGenerator:\n- name: generated\n  literals:\n    - setting=foo\n    - setting=foo # note","to":"configMapGenerator:\n- name: generated\n  literals:\n    - setting=foo\n    # note","error":"illegally repeats the key","drop":true,"contains":"setting: foo"},
+  {"id":"duplicate-resource","code":"resource","from":"resources:\n- cm.yaml\n- cm.yaml # same input","to":"resources:\n- cm.yaml\n# same input","error":"already registered id","drop":true},
+  {"id":"two-patch-sources","code":"patch","from":"patches:\n- path: patch.yaml\n  patch: hello","to":"patches:\n- path: patch.yaml","error":"patch and path can't be set","contains":"patched: applied"},
+  {"id":"no-patch-source","code":"patch","from":"patches: [{}]","to":"patches:\n- path: patch.yaml","error":"must specify one of patch and path","contains":"patched: applied"},
+  {"id":"external-replacement","code":"replacement","from":"replacements:\n- path: replacement.yaml\n  source: {kind: ConfigMap}","to":"replacements:\n- path: replacement.yaml","error":"cannot specify both path and inline replacement","contains":"key: changed"},
+  {"id":"replacement-targets","code":"endpoints","from":"replacements:\n- sourceValue: changed\n  targets: []","to":"replacements:\n- sourceValue: changed\n  targets: [{select: {kind: ConfigMap}, fieldPaths: [data.key]}]","error":"must specify a source and at least one target","contains":"key: changed"}
+]

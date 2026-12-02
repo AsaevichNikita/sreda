@@ -1,0 +1,12 @@
+[
+  "src/main/ansible-arguments.ts",
+  "src/shared/ansible.ts",
+  "src/shared/ansible-nested-modules.json",
+  "src/shared/ansible-nested-meanings.json",
+  "scripts/diagnostics/ansible-platform-sources.py",
+  "scripts/diagnostics/ansible-platform-specs.py",
+  "scripts/diagnostics/ansible-container-spec.py",
+  "scripts/diagnostics/check-ansible-nested.py",
+  "scripts/diagnostics/ansible-nested-inputs.json",
+  "tests/e2e/ansible-collections.spec.ts"
+]

@@ -1,0 +1,87 @@
+[
+  {
+    "name": "servicemonitors-spec",
+    "url": "https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.88.0/example/prometheus-operator-crd/monitoring.coreos.com_servicemonitors.yaml",
+    "sha256": "f229e79e7e7e90ce38c7a4954077466060d93c81f96183b79dc6f4a9d9618531"
+  },
+  {
+    "name": "podmonitors-spec",
+    "url": "https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.88.0/example/prometheus-operator-crd/monitoring.coreos.com_podmonitors.yaml",
+    "sha256": "37d201baaa73f283019fba7396b3cdc125472afdb63a2315e03b0bd25d9194a5"
+  },
+  {
+    "name": "prometheus-operator",
+    "url": "https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.88.0/example/prometheus-operator-crd/monitoring.coreos.com_prometheusrules.yaml",
+    "sha256": "49b1a18537152d774ff3c6bcb1b5af941b1ae4d1ab4f2084c2e551f32fdc939c"
+  },
+  {
+    "name": "kubernetes",
+    "url": "https://raw.githubusercontent.com/kubernetes/kubernetes/v1.37.3/api/openapi-spec/swagger.json",
+    "sha256": "465276aedf437726de5a6ed23a41b86d78bb0d347edf251a755ae26a93cdd8a6"
+  },
+  {
+    "name": "compose",
+    "url": "https://raw.githubusercontent.com/compose-spec/compose-spec/main/schema/compose-spec.json",
+    "sha256": "49eb9a1e1de41315949f302f8e6221bb42acd6038977f7c0974e38596ec4cdf6"
+  },
+  {
+    "name": "github-workflow",
+    "url": "https://www.schemastore.org/github-workflow.json",
+    "sha256": "dc7058e3ec7d8bd25530d63120544f2b0b8331c0ca34db0ec0850fe8e8aa5560"
+  },
+  {
+    "name": "gitlab-ci",
+    "url": "https://gitlab.com/gitlab-org/gitlab-foss/-/raw/master/app/assets/javascripts/editor/schema/ci.json",
+    "sha256": "e42383382b0c9bc205f5deb97a5c06aebf3902b20bda50871304bcc56634e5ac"
+  },
+  {
+    "name": "chart",
+    "url": "https://www.schemastore.org/chart.json",
+    "sha256": "632ece859517b2d133950300c43c6180503a5a83a21fb5389fccc1dfb757f826"
+  },
+  {
+    "name": "prometheus",
+    "url": "https://www.schemastore.org/prometheus.json",
+    "sha256": "83972dab8cab38f5a213fd978b4c6dc5382a6532700e9894fd8b6971d15488e7"
+  },
+  {
+    "name": "prometheus-rules",
+    "url": "https://www.schemastore.org/prometheus.rules.json",
+    "sha256": "d7e9960f4e42671af969c17616c63a1fdcec2c9f74abd1216fc3568e7ab7ef6a"
+  },
+  {
+    "name": "alertmanager",
+    "url": "https://www.schemastore.org/prometheus-alertmanager.json",
+    "sha256": "778e17db8ca210311321d0c4c113a67aeac38e550db350d7fd37f29d82b6e817"
+  },
+  {
+    "name": "ansible-playbook",
+    "url": "https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible.json#/$defs/playbook",
+    "sha256": "4d70ff5c7d764acfc85f40bd246ddf49abcf5d46bd81a75c71650e15954110f7"
+  },
+  {
+    "name": "ansible-tasks",
+    "url": "https://raw.githubusercontent.com/ansible/ansible-lint/main/src/ansiblelint/schemas/ansible.json#/$defs/tasks",
+    "sha256": "4d70ff5c7d764acfc85f40bd246ddf49abcf5d46bd81a75c71650e15954110f7"
+  },
+  {
+    "name": "helmfile",
+    "url": "https://www.schemastore.org/helmfile.json",
+    "sha256": "1454decbbe08094274844c1e683146ce5630d5f0f5d5fb5c0ac833b335d129dd"
+  },
+  {
+    "name": "argocd-application",
+    "url": "https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/crds/application-crd.yaml",
+    "sha256": "9fd0da3e7097ad6d1af614fabd5c960bc7ddb00d768c3ef485a2fda6e9460df8"
+  },
+  {
+    "name": "argocd-project",
+    "url": "https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/crds/appproject-crd.yaml",
+    "sha256": "084150a2feccd188a1dee09cd8a3a259dfacecdfb7e10037df78900f60816482"
+  },
+  {
+    "name": "argocd-applicationset",
+    "url": "https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/crds/applicationset-crd.yaml",
+    "sha256": "980128848a8d2152b946aec6a11cdd1174b38b04587f4fba94537c040fd84202"
+  }
+]

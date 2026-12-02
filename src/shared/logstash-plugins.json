@@ -1,0 +1,5186 @@
+{
+  "input/stdin": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    }
+  },
+  "input/generator": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "threads": {
+      "type": "number"
+    },
+    "message": {
+      "type": "string"
+    },
+    "lines": {
+      "type": "other"
+    },
+    "count": {
+      "type": "number"
+    }
+  },
+  "input/file": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "path": {
+      "type": "other",
+      "required": true
+    },
+    "exclude": {
+      "type": "other"
+    },
+    "stat_interval": {
+      "type": "other"
+    },
+    "discover_interval": {
+      "type": "number"
+    },
+    "sincedb_path": {
+      "type": "string"
+    },
+    "sincedb_write_interval": {
+      "type": "other"
+    },
+    "start_position": {
+      "type": "enum",
+      "choices": [
+        "beginning",
+        "end"
+      ]
+    },
+    "delimiter": {
+      "type": "string"
+    },
+    "ignore_older": {
+      "type": "other"
+    },
+    "close_older": {
+      "type": "other"
+    },
+    "max_open_files": {
+      "type": "number"
+    },
+    "mode": {
+      "type": "enum",
+      "choices": [
+        "tail",
+        "read"
+      ]
+    },
+    "file_completed_action": {
+      "type": "enum",
+      "choices": [
+        "delete",
+        "log",
+        "log_and_delete"
+      ]
+    },
+    "file_completed_log_path": {
+      "type": "string"
+    },
+    "sincedb_clean_after": {
+      "type": "other"
+    },
+    "file_chunk_size": {
+      "type": "number"
+    },
+    "file_chunk_count": {
+      "type": "number"
+    },
+    "file_sort_by": {
+      "type": "enum",
+      "choices": [
+        "last_modified",
+        "path"
+      ]
+    },
+    "file_sort_direction": {
+      "type": "enum",
+      "choices": [
+        "asc",
+        "desc"
+      ]
+    },
+    "exit_after_read": {
+      "type": "boolean"
+    },
+    "check_archive_validity": {
+      "type": "boolean"
+    }
+  },
+  "input/beats": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "number",
+      "required": true
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_key_passphrase": {
+      "type": "other"
+    },
+    "ssl_certificate_authorities": {
+      "type": "other"
+    },
+    "ssl_client_authentication": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "optional",
+        "required"
+      ]
+    },
+    "include_codec_tag": {
+      "type": "boolean"
+    },
+    "ssl_handshake_timeout": {
+      "type": "number"
+    },
+    "ssl_cipher_suites": {
+      "type": "enum",
+      "choices": [
+        "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+        "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+        "TLS_DHE_DSS_WITH_AES_128_GCM_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+        "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256",
+        "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+        "TLS_AES_128_GCM_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "TLS_DHE_DSS_WITH_AES_256_CBC_SHA",
+        "TLS_AES_256_GCM_SHA384",
+        "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+        "TLS_EMPTY_RENEGOTIATION_INFO_SCSV",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_256_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+        "TLS_CHACHA20_POLY1305_SHA256",
+        "TLS_DHE_DSS_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+      ],
+      "list": true
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "client_inactivity_timeout": {
+      "type": "number"
+    },
+    "executor_threads": {
+      "type": "number"
+    },
+    "event_loop_threads": {
+      "type": "number"
+    },
+    "add_hostname": {
+      "type": "boolean"
+    },
+    "ssl": {
+      "type": "other"
+    },
+    "ssl_peer_metadata": {
+      "type": "other"
+    },
+    "ssl_verify_mode": {
+      "type": "other"
+    },
+    "cipher_suites": {
+      "type": "other"
+    },
+    "tls_min_version": {
+      "type": "other"
+    },
+    "tls_max_version": {
+      "type": "other"
+    },
+    "enrich": {
+      "type": "enum",
+      "choices": [
+        "source_metadata",
+        "codec_metadata",
+        "ssl_peer_metadata",
+        "none",
+        "all"
+      ],
+      "list": true
+    }
+  },
+  "input/tcp": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "number",
+      "required": true
+    },
+    "mode": {
+      "type": "enum",
+      "choices": [
+        "server",
+        "client"
+      ]
+    },
+    "proxy_protocol": {
+      "type": "boolean"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_client_authentication": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "optional",
+        "required"
+      ]
+    },
+    "ssl_verification_mode": {
+      "type": "enum",
+      "choices": [
+        "full",
+        "none"
+      ]
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_key_passphrase": {
+      "type": "other"
+    },
+    "ssl_extra_chain_certs": {
+      "type": "other"
+    },
+    "ssl_certificate_authorities": {
+      "type": "other"
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "ssl_cipher_suites": {
+      "type": "enum",
+      "choices": [
+        "TLS_AES_256_GCM_SHA384",
+        "TLS_AES_128_GCM_SHA256",
+        "TLS_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+        "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256",
+        "TLS_DHE_DSS_WITH_AES_128_GCM_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+        "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+        "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+        "TLS_DHE_RSA_WITH_AES_256_CBC_SHA",
+        "TLS_DHE_DSS_WITH_AES_256_CBC_SHA",
+        "TLS_DHE_RSA_WITH_AES_128_CBC_SHA",
+        "TLS_DHE_DSS_WITH_AES_128_CBC_SHA",
+        "TLS_EMPTY_RENEGOTIATION_INFO_SCSV"
+      ],
+      "list": true
+    },
+    "tcp_keep_alive": {
+      "type": "boolean"
+    },
+    "dns_reverse_lookup_enabled": {
+      "type": "boolean"
+    },
+    "ssl_enable": {
+      "type": "other"
+    },
+    "ssl_verify": {
+      "type": "other"
+    },
+    "ssl_cert": {
+      "type": "other"
+    }
+  },
+  "input/udp": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "number",
+      "required": true
+    },
+    "buffer_size": {
+      "type": "number"
+    },
+    "receive_buffer_bytes": {
+      "type": "number"
+    },
+    "workers": {
+      "type": "number"
+    },
+    "queue_size": {
+      "type": "number"
+    },
+    "source_ip_fieldname": {
+      "type": "string"
+    }
+  },
+  "input/http": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "number"
+    },
+    "user": {
+      "type": "string"
+    },
+    "password": {
+      "type": "other"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_keystore_path": {
+      "type": "other"
+    },
+    "ssl_keystore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "ssl_key_passphrase": {
+      "type": "other"
+    },
+    "ssl_truststore_password": {
+      "type": "other"
+    },
+    "ssl_truststore_path": {
+      "type": "other"
+    },
+    "ssl_truststore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "ssl_certificate_authorities": {
+      "type": "other"
+    },
+    "ssl_client_authentication": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "optional",
+        "required"
+      ]
+    },
+    "ssl_handshake_timeout": {
+      "type": "number"
+    },
+    "ssl_cipher_suites": {
+      "type": "enum",
+      "choices": [
+        "TLS_DHE_DSS_WITH_AES_256_GCM_SHA384",
+        "TLS_DHE_DSS_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_CBC_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA",
+        "TLS_DHE_DSS_WITH_AES_128_GCM_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384",
+        "TLS_DHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_GCM_SHA256",
+        "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384",
+        "TLS_AES_128_GCM_SHA256",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256",
+        "TLS_DHE_DSS_WITH_AES_256_CBC_SHA",
+        "TLS_AES_256_GCM_SHA384",
+        "TLS_DHE_RSA_WITH_AES_256_CBC_SHA256",
+        "TLS_EMPTY_RENEGOTIATION_INFO_SCSV",
+        "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+        "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256",
+        "TLS_DHE_DSS_WITH_AES_256_CBC_SHA256",
+        "TLS_DHE_RSA_WITH_AES_256_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+        "TLS_DHE_RSA_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA",
+        "TLS_CHACHA20_POLY1305_SHA256",
+        "TLS_DHE_DSS_WITH_AES_128_CBC_SHA",
+        "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+        "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256"
+      ],
+      "list": true
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "additional_codecs": {
+      "type": "hash"
+    },
+    "response_headers": {
+      "type": "hash"
+    },
+    "remote_host_target_field": {
+      "type": "string"
+    },
+    "request_headers_target_field": {
+      "type": "string"
+    },
+    "threads": {
+      "type": "number"
+    },
+    "max_pending_requests": {
+      "type": "number"
+    },
+    "max_content_length": {
+      "type": "number"
+    },
+    "response_code": {
+      "type": "enum",
+      "choices": [
+        200,
+        201,
+        202,
+        204
+      ]
+    },
+    "ssl": {
+      "type": "other"
+    },
+    "keystore": {
+      "type": "other"
+    },
+    "keystore_password": {
+      "type": "other"
+    },
+    "verify_mode": {
+      "type": "other"
+    },
+    "cipher_suites": {
+      "type": "other"
+    },
+    "tls_min_version": {
+      "type": "other"
+    },
+    "tls_max_version": {
+      "type": "other"
+    },
+    "ssl_verify_mode": {
+      "type": "other"
+    }
+  },
+  "input/syslog": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "number"
+    },
+    "syslog_field": {
+      "type": "string"
+    },
+    "grok_pattern": {
+      "type": "string"
+    },
+    "proxy_protocol": {
+      "type": "boolean"
+    },
+    "use_labels": {
+      "type": "boolean"
+    },
+    "facility_labels": {
+      "type": "other"
+    },
+    "severity_labels": {
+      "type": "other"
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "service_type": {
+      "type": "string"
+    }
+  },
+  "input/kafka": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "connections_max_idle_ms": {
+      "type": "number"
+    },
+    "metadata_max_age_ms": {
+      "type": "number"
+    },
+    "request_timeout_ms": {
+      "type": "number"
+    },
+    "schema_registry_key": {
+      "type": "string"
+    },
+    "schema_registry_secret": {
+      "type": "other"
+    },
+    "schema_registry_url": {
+      "type": "other"
+    },
+    "schema_registry_proxy": {
+      "type": "other"
+    },
+    "schema_registry_ssl_keystore_location": {
+      "type": "string"
+    },
+    "schema_registry_ssl_keystore_password": {
+      "type": "other"
+    },
+    "schema_registry_ssl_keystore_type": {
+      "type": "enum",
+      "choices": [
+        "jks",
+        "PKCS12"
+      ]
+    },
+    "schema_registry_ssl_truststore_location": {
+      "type": "string"
+    },
+    "schema_registry_ssl_truststore_password": {
+      "type": "other"
+    },
+    "schema_registry_ssl_truststore_type": {
+      "type": "enum",
+      "choices": [
+        "jks",
+        "PKCS12"
+      ]
+    },
+    "schema_registry_validation": {
+      "type": "enum",
+      "choices": [
+        "auto",
+        "skip"
+      ]
+    },
+    "auto_commit_interval_ms": {
+      "type": "number"
+    },
+    "auto_offset_reset": {
+      "type": "string"
+    },
+    "bootstrap_servers": {
+      "type": "string"
+    },
+    "check_crcs": {
+      "type": "boolean"
+    },
+    "client_dns_lookup": {
+      "type": "enum",
+      "choices": [
+        "default",
+        "use_all_dns_ips",
+        "resolve_canonical_bootstrap_servers_only"
+      ]
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "consumer_threads": {
+      "type": "number"
+    },
+    "enable_auto_commit": {
+      "type": "boolean"
+    },
+    "exclude_internal_topics": {
+      "type": "string"
+    },
+    "fetch_max_bytes": {
+      "type": "number"
+    },
+    "fetch_max_wait_ms": {
+      "type": "number"
+    },
+    "fetch_min_bytes": {
+      "type": "number"
+    },
+    "group_id": {
+      "type": "string"
+    },
+    "group_instance_id": {
+      "type": "string"
+    },
+    "group_protocol": {
+      "type": "enum",
+      "choices": [
+        "classic",
+        "consumer"
+      ]
+    },
+    "heartbeat_interval_ms": {
+      "type": "number"
+    },
+    "isolation_level": {
+      "type": "enum",
+      "choices": [
+        "read_uncommitted",
+        "read_committed"
+      ]
+    },
+    "key_deserializer_class": {
+      "type": "string"
+    },
+    "max_poll_interval_ms": {
+      "type": "number"
+    },
+    "max_partition_fetch_bytes": {
+      "type": "number"
+    },
+    "max_poll_records": {
+      "type": "number"
+    },
+    "partition_assignment_strategy": {
+      "type": "string"
+    },
+    "receive_buffer_bytes": {
+      "type": "number"
+    },
+    "reconnect_backoff_ms": {
+      "type": "number"
+    },
+    "reconnect_backoff_max_ms": {
+      "type": "number"
+    },
+    "retry_backoff_ms": {
+      "type": "number"
+    },
+    "send_buffer_bytes": {
+      "type": "number"
+    },
+    "session_timeout_ms": {
+      "type": "number"
+    },
+    "value_deserializer_class": {
+      "type": "string"
+    },
+    "topics": {
+      "type": "other"
+    },
+    "topics_pattern": {
+      "type": "string"
+    },
+    "poll_timeout_ms": {
+      "type": "number"
+    },
+    "client_rack": {
+      "type": "string"
+    },
+    "ssl_truststore_type": {
+      "type": "string"
+    },
+    "ssl_truststore_location": {
+      "type": "other"
+    },
+    "ssl_truststore_password": {
+      "type": "other"
+    },
+    "ssl_keystore_type": {
+      "type": "string"
+    },
+    "ssl_keystore_location": {
+      "type": "other"
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_key_password": {
+      "type": "other"
+    },
+    "ssl_endpoint_identification_algorithm": {
+      "type": "string"
+    },
+    "security_protocol": {
+      "type": "enum",
+      "choices": [
+        "PLAINTEXT",
+        "SSL",
+        "SASL_PLAINTEXT",
+        "SASL_SSL"
+      ]
+    },
+    "sasl_client_callback_handler_class": {
+      "type": "string"
+    },
+    "sasl_oauthbearer_token_endpoint_url": {
+      "type": "string"
+    },
+    "sasl_oauthbearer_scope_claim_name": {
+      "type": "string"
+    },
+    "sasl_login_callback_handler_class": {
+      "type": "string"
+    },
+    "sasl_iam_jar_paths": {
+      "type": "other"
+    },
+    "sasl_login_connect_timeout_ms": {
+      "type": "number"
+    },
+    "sasl_login_read_timeout_ms": {
+      "type": "number"
+    },
+    "sasl_login_retry_backoff_ms": {
+      "type": "number"
+    },
+    "sasl_login_retry_backoff_max_ms": {
+      "type": "number"
+    },
+    "sasl_mechanism": {
+      "type": "string"
+    },
+    "sasl_kerberos_service_name": {
+      "type": "string"
+    },
+    "jaas_path": {
+      "type": "other"
+    },
+    "sasl_jaas_config": {
+      "type": "other"
+    },
+    "kerberos_config": {
+      "type": "other"
+    },
+    "auto_create_topics": {
+      "type": "boolean"
+    },
+    "consumer_mode": {
+      "type": "enum",
+      "choices": [
+        "consumer_group",
+        "share_group"
+      ]
+    },
+    "share_group_acknowledgement_on_error": {
+      "type": "enum",
+      "choices": [
+        "release",
+        "reject"
+      ]
+    },
+    "decorate_events": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "basic",
+        "extended",
+        "false",
+        "true"
+      ]
+    }
+  },
+  "input/heartbeat": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "threads": {
+      "type": "number"
+    },
+    "message": {
+      "type": "string"
+    },
+    "interval": {
+      "type": "number"
+    },
+    "count": {
+      "type": "number"
+    },
+    "sequence": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "epoch",
+        "sequence"
+      ]
+    }
+  },
+  "input/logstash": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "number"
+    },
+    "username": {
+      "type": "string"
+    },
+    "password": {
+      "type": "other"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_key_passphrase": {
+      "type": "other"
+    },
+    "ssl_keystore_path": {
+      "type": "other"
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_client_authentication": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "optional",
+        "required"
+      ]
+    },
+    "ssl_certificate_authorities": {
+      "type": "other",
+      "list": true
+    },
+    "ssl_handshake_timeout": {
+      "type": "number"
+    },
+    "ssl_cipher_suites": {
+      "type": "string",
+      "list": true
+    },
+    "ssl_supported_protocols": {
+      "type": "string",
+      "list": true
+    }
+  },
+  "input/pipeline": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "debug": {
+      "type": "other"
+    },
+    "format": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "other"
+    },
+    "message_format": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "address": {
+      "type": "string",
+      "required": true
+    }
+  },
+  "filter/mutate": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "coerce": {
+      "type": "hash"
+    },
+    "rename": {
+      "type": "hash"
+    },
+    "replace": {
+      "type": "hash"
+    },
+    "update": {
+      "type": "hash"
+    },
+    "convert": {
+      "type": "hash"
+    },
+    "gsub": {
+      "type": "other"
+    },
+    "uppercase": {
+      "type": "other"
+    },
+    "lowercase": {
+      "type": "other"
+    },
+    "capitalize": {
+      "type": "other"
+    },
+    "split": {
+      "type": "hash"
+    },
+    "join": {
+      "type": "hash"
+    },
+    "strip": {
+      "type": "other"
+    },
+    "merge": {
+      "type": "hash"
+    },
+    "copy": {
+      "type": "hash"
+    },
+    "tag_on_failure": {
+      "type": "string"
+    }
+  },
+  "filter/grok": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "match": {
+      "type": "hash"
+    },
+    "patterns_dir": {
+      "type": "other"
+    },
+    "pattern_definitions": {
+      "type": "hash"
+    },
+    "patterns_files_glob": {
+      "type": "string"
+    },
+    "break_on_match": {
+      "type": "boolean"
+    },
+    "named_captures_only": {
+      "type": "boolean"
+    },
+    "keep_empty_captures": {
+      "type": "boolean"
+    },
+    "target": {
+      "type": "string"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    },
+    "timeout_millis": {
+      "type": "number"
+    },
+    "timeout_scope": {
+      "type": "enum",
+      "choices": [
+        "pattern",
+        "event"
+      ]
+    },
+    "tag_on_timeout": {
+      "type": "string"
+    },
+    "overwrite": {
+      "type": "other"
+    }
+  },
+  "filter/date": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "match": {
+      "type": "other"
+    },
+    "target": {
+      "type": "string"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    },
+    "precision": {
+      "type": "enum",
+      "choices": [
+        "ms",
+        "ns"
+      ]
+    }
+  },
+  "filter/dissect": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "mapping": {
+      "type": "hash"
+    },
+    "convert_datatype": {
+      "type": "hash"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    }
+  },
+  "filter/json": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string",
+      "required": true
+    },
+    "target": {
+      "type": "other"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    },
+    "skip_on_invalid_json": {
+      "type": "boolean"
+    }
+  },
+  "filter/csv": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string"
+    },
+    "columns": {
+      "type": "other"
+    },
+    "separator": {
+      "type": "string"
+    },
+    "quote_char": {
+      "type": "string"
+    },
+    "target": {
+      "type": "other"
+    },
+    "autogenerate_column_names": {
+      "type": "boolean"
+    },
+    "skip_header": {
+      "type": "boolean"
+    },
+    "skip_empty_columns": {
+      "type": "boolean"
+    },
+    "skip_empty_rows": {
+      "type": "boolean"
+    },
+    "convert": {
+      "type": "hash"
+    },
+    "autodetect_column_names": {
+      "type": "boolean"
+    }
+  },
+  "filter/kv": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "trim_value": {
+      "type": "string"
+    },
+    "trim_key": {
+      "type": "string"
+    },
+    "remove_char_value": {
+      "type": "string"
+    },
+    "remove_char_key": {
+      "type": "string"
+    },
+    "transform_value": {
+      "type": "enum",
+      "choices": [
+        "lowercase",
+        "uppercase",
+        "capitalize"
+      ]
+    },
+    "transform_key": {
+      "type": "enum",
+      "choices": [
+        "lowercase",
+        "uppercase",
+        "capitalize"
+      ]
+    },
+    "field_split": {
+      "type": "string"
+    },
+    "field_split_pattern": {
+      "type": "string"
+    },
+    "value_split": {
+      "type": "string"
+    },
+    "value_split_pattern": {
+      "type": "string"
+    },
+    "prefix": {
+      "type": "string"
+    },
+    "source": {
+      "type": "other"
+    },
+    "target": {
+      "type": "other"
+    },
+    "include_keys": {
+      "type": "other"
+    },
+    "exclude_keys": {
+      "type": "other"
+    },
+    "default_keys": {
+      "type": "hash"
+    },
+    "allow_duplicate_values": {
+      "type": "boolean"
+    },
+    "allow_empty_values": {
+      "type": "boolean"
+    },
+    "include_brackets": {
+      "type": "boolean"
+    },
+    "recursive": {
+      "type": "boolean"
+    },
+    "whitespace": {
+      "type": "enum",
+      "choices": [
+        "strict",
+        "lenient"
+      ]
+    },
+    "timeout_millis": {
+      "type": "number"
+    },
+    "tag_on_timeout": {
+      "type": "string"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    }
+  },
+  "filter/drop": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "percentage": {
+      "type": "number"
+    }
+  },
+  "filter/clone": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "clones": {
+      "type": "other",
+      "required": true
+    }
+  },
+  "filter/useragent": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string",
+      "required": true
+    },
+    "target": {
+      "type": "string"
+    },
+    "regexes": {
+      "type": "string"
+    },
+    "prefix": {
+      "type": "string"
+    },
+    "lru_cache_size": {
+      "type": "number"
+    }
+  },
+  "filter/dns": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "reverse": {
+      "type": "other"
+    },
+    "resolve": {
+      "type": "other"
+    },
+    "action": {
+      "type": "enum",
+      "choices": [
+        "append",
+        "replace"
+      ]
+    },
+    "nameserver": {
+      "type": "other"
+    },
+    "timeout": {
+      "type": "number"
+    },
+    "max_retries": {
+      "type": "number"
+    },
+    "hit_cache_size": {
+      "type": "number"
+    },
+    "hit_cache_ttl": {
+      "type": "number"
+    },
+    "failed_cache_size": {
+      "type": "number"
+    },
+    "failed_cache_ttl": {
+      "type": "number"
+    },
+    "hostsfile": {
+      "type": "other"
+    },
+    "tag_on_timeout": {
+      "type": "string",
+      "list": true
+    }
+  },
+  "filter/fingerprint": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "other"
+    },
+    "target": {
+      "type": "string"
+    },
+    "key": {
+      "type": "other"
+    },
+    "base64encode": {
+      "type": "boolean"
+    },
+    "method": {
+      "type": "enum",
+      "choices": [
+        "SHA1",
+        "SHA256",
+        "SHA384",
+        "SHA512",
+        "MD5",
+        "MURMUR3",
+        "MURMUR3_128",
+        "IPV4_NETWORK",
+        "UUID",
+        "PUNCTUATION"
+      ]
+    },
+    "concatenate_sources": {
+      "type": "boolean"
+    },
+    "concatenate_all_fields": {
+      "type": "boolean"
+    }
+  },
+  "filter/geoip": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "database": {
+      "type": "other"
+    },
+    "default_database_type": {
+      "type": "enum",
+      "choices": [
+        "City",
+        "ASN"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "required": true
+    },
+    "fields": {
+      "type": "other"
+    },
+    "target": {
+      "type": "string"
+    },
+    "cache_size": {
+      "type": "number"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    }
+  },
+  "filter/urldecode": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "field": {
+      "type": "string"
+    },
+    "all_fields": {
+      "type": "boolean"
+    },
+    "tag_on_failure": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "enum",
+      "choices": [
+        "ASCII-8BIT",
+        "UTF-8",
+        "US-ASCII",
+        "Big5",
+        "Big5-HKSCS",
+        "Big5-UAO",
+        "CESU-8",
+        "CP949",
+        "Emacs-Mule",
+        "EUC-JP",
+        "EUC-KR",
+        "EUC-TW",
+        "GB18030",
+        "GBK",
+        "ISO-8859-1",
+        "ISO-8859-2",
+        "ISO-8859-3",
+        "ISO-8859-4",
+        "ISO-8859-5",
+        "ISO-8859-6",
+        "ISO-8859-7",
+        "ISO-8859-8",
+        "ISO-8859-9",
+        "ISO-8859-10",
+        "ISO-8859-11",
+        "ISO-8859-13",
+        "ISO-8859-14",
+        "ISO-8859-15",
+        "ISO-8859-16",
+        "KOI8-R",
+        "KOI8-U",
+        "Shift_JIS",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-32BE",
+        "UTF-32LE",
+        "Windows-31J",
+        "Windows-1250",
+        "Windows-1251",
+        "Windows-1252",
+        "Windows-1253",
+        "Windows-1254",
+        "Windows-1257",
+        "IBM437",
+        "IBM720",
+        "IBM737",
+        "IBM775",
+        "CP850",
+        "IBM852",
+        "CP852",
+        "IBM855",
+        "CP855",
+        "IBM857",
+        "IBM860",
+        "IBM861",
+        "IBM862",
+        "IBM863",
+        "IBM864",
+        "IBM865",
+        "IBM866",
+        "IBM869",
+        "Windows-1258",
+        "GB1988",
+        "macCentEuro",
+        "macCroatian",
+        "macCyrillic",
+        "macGreek",
+        "macIceland",
+        "macRoman",
+        "macRomania",
+        "macThai",
+        "macTurkish",
+        "macUkraine",
+        "CP950",
+        "CP951",
+        "IBM037",
+        "stateless-ISO-2022-JP",
+        "eucJP-ms",
+        "CP51932",
+        "EUC-JIS-2004",
+        "GB2312",
+        "GB12345",
+        "ISO-2022-JP",
+        "ISO-2022-JP-2",
+        "CP50220",
+        "CP50221",
+        "Windows-1256",
+        "Windows-1255",
+        "TIS-620",
+        "Windows-874",
+        "MacJapanese",
+        "UTF-7",
+        "UTF8-MAC",
+        "UTF-16",
+        "UTF-32",
+        "UTF8-DoCoMo",
+        "SJIS-DoCoMo",
+        "UTF8-KDDI",
+        "SJIS-KDDI",
+        "ISO-2022-JP-KDDI",
+        "stateless-ISO-2022-JP-KDDI",
+        "UTF8-SoftBank",
+        "SJIS-SoftBank",
+        "BINARY",
+        "CP437",
+        "CP720",
+        "CP737",
+        "CP775",
+        "IBM850",
+        "CP857",
+        "CP860",
+        "CP861",
+        "CP862",
+        "CP863",
+        "CP864",
+        "CP865",
+        "CP866",
+        "CP869",
+        "CP1258",
+        "Big5-HKSCS:2008",
+        "ebcdic-cp-us",
+        "eucJP",
+        "euc-jp-ms",
+        "EUC-JISX0213",
+        "eucKR",
+        "eucTW",
+        "EUC-CN",
+        "eucCN",
+        "CP936",
+        "ISO2022-JP",
+        "ISO2022-JP2",
+        "ISO8859-1",
+        "ISO8859-2",
+        "ISO8859-3",
+        "ISO8859-4",
+        "ISO8859-5",
+        "ISO8859-6",
+        "CP1256",
+        "ISO8859-7",
+        "ISO8859-8",
+        "CP1255",
+        "ISO8859-9",
+        "ISO8859-10",
+        "ISO8859-11",
+        "CP874",
+        "ISO8859-13",
+        "ISO8859-14",
+        "ISO8859-15",
+        "ISO8859-16",
+        "CP878",
+        "MacJapan",
+        "ASCII",
+        "ANSI_X3.4-1968",
+        "646",
+        "CP65000",
+        "CP65001",
+        "UTF-8-MAC",
+        "UTF-8-HFS",
+        "UCS-2BE",
+        "UCS-4BE",
+        "UCS-4LE",
+        "CP932",
+        "csWindows31J",
+        "SJIS",
+        "PCK",
+        "CP1250",
+        "CP1251",
+        "CP1252",
+        "CP1253",
+        "CP1254",
+        "CP1257",
+        "MS932",
+        "UTF8",
+        "external",
+        "filesystem",
+        "internal",
+        "locale"
+      ]
+    }
+  },
+  "filter/ruby": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "init": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "path": {
+      "type": "other"
+    },
+    "script_params": {
+      "type": "other"
+    },
+    "tag_on_exception": {
+      "type": "other"
+    },
+    "tag_with_exception_message": {
+      "type": "other"
+    }
+  },
+  "filter/xml": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string",
+      "required": true
+    },
+    "target": {
+      "type": "string"
+    },
+    "xpath": {
+      "type": "hash"
+    },
+    "parse_options": {
+      "type": "string"
+    },
+    "store_xml": {
+      "type": "boolean"
+    },
+    "force_array": {
+      "type": "boolean"
+    },
+    "force_content": {
+      "type": "boolean"
+    },
+    "namespaces": {
+      "type": "hash"
+    },
+    "remove_namespaces": {
+      "type": "boolean"
+    },
+    "suppress_empty": {
+      "type": "boolean"
+    }
+  },
+  "filter/split": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "terminator": {
+      "type": "string"
+    },
+    "field": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    }
+  },
+  "filter/aggregate": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "task_id": {
+      "type": "string",
+      "required": true
+    },
+    "code": {
+      "type": "string",
+      "required": true
+    },
+    "map_action": {
+      "type": "enum",
+      "choices": [
+        "create",
+        "update",
+        "create_or_update"
+      ]
+    },
+    "end_of_task": {
+      "type": "boolean"
+    },
+    "aggregate_maps_path": {
+      "type": "string"
+    },
+    "timeout": {
+      "type": "number"
+    },
+    "inactivity_timeout": {
+      "type": "number"
+    },
+    "timeout_code": {
+      "type": "string"
+    },
+    "push_map_as_event_on_timeout": {
+      "type": "boolean"
+    },
+    "push_previous_map_as_event": {
+      "type": "boolean"
+    },
+    "timeout_timestamp_field": {
+      "type": "string"
+    },
+    "timeout_task_id_field": {
+      "type": "string"
+    },
+    "timeout_tags": {
+      "type": "other"
+    },
+    "map_count_warning_threshold": {
+      "type": "number"
+    }
+  },
+  "filter/cidr": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "address": {
+      "type": "other"
+    },
+    "address_field": {
+      "type": "other"
+    },
+    "network": {
+      "type": "other"
+    },
+    "network_path": {
+      "type": "other"
+    },
+    "refresh_interval": {
+      "type": "number"
+    },
+    "separator": {
+      "type": "string"
+    }
+  },
+  "filter/prune": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "add_tag": {
+      "type": "other"
+    },
+    "remove_tag": {
+      "type": "other"
+    },
+    "add_field": {
+      "type": "hash"
+    },
+    "remove_field": {
+      "type": "other"
+    },
+    "periodic_flush": {
+      "type": "boolean"
+    },
+    "interpolate": {
+      "type": "boolean"
+    },
+    "whitelist_names": {
+      "type": "other"
+    },
+    "blacklist_names": {
+      "type": "other"
+    },
+    "whitelist_values": {
+      "type": "hash"
+    },
+    "blacklist_values": {
+      "type": "hash"
+    }
+  },
+  "output/stdout": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    }
+  },
+  "output/file": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "path": {
+      "type": "string",
+      "required": true
+    },
+    "flush_interval": {
+      "type": "number"
+    },
+    "gzip": {
+      "type": "boolean"
+    },
+    "filename_failure": {
+      "type": "string"
+    },
+    "create_if_deleted": {
+      "type": "boolean"
+    },
+    "dir_mode": {
+      "type": "number"
+    },
+    "file_mode": {
+      "type": "number"
+    },
+    "write_behavior": {
+      "type": "enum",
+      "choices": [
+        "overwrite",
+        "append"
+      ]
+    },
+    "stale_cleanup_interval": {
+      "type": "number"
+    }
+  },
+  "output/elasticsearch": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "user": {
+      "type": "string"
+    },
+    "password": {
+      "type": "other"
+    },
+    "api_key": {
+      "type": "other"
+    },
+    "cloud_auth": {
+      "type": "other"
+    },
+    "document_id": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "bulk_path": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "hash"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_verification_mode": {
+      "type": "enum",
+      "choices": [
+        "full",
+        "none"
+      ]
+    },
+    "ssl_certificate_authorities": {
+      "type": "other",
+      "list": true
+    },
+    "ca_trusted_fingerprint": {
+      "type": "other",
+      "list": true
+    },
+    "ssl_truststore_path": {
+      "type": "other"
+    },
+    "ssl_truststore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "ssl_truststore_password": {
+      "type": "other"
+    },
+    "ssl_keystore_path": {
+      "type": "other"
+    },
+    "ssl_keystore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_cipher_suites": {
+      "type": "string",
+      "list": true
+    },
+    "sniffing": {
+      "type": "boolean"
+    },
+    "sniffing_delay": {
+      "type": "number"
+    },
+    "sniffing_path": {
+      "type": "string"
+    },
+    "proxy": {
+      "type": "other"
+    },
+    "timeout": {
+      "type": "number"
+    },
+    "failure_type_logging_whitelist": {
+      "type": "other"
+    },
+    "silence_errors_in_log": {
+      "type": "other"
+    },
+    "pool_max": {
+      "type": "number"
+    },
+    "pool_max_per_route": {
+      "type": "number"
+    },
+    "healthcheck_path": {
+      "type": "string"
+    },
+    "resurrect_delay": {
+      "type": "number"
+    },
+    "validate_after_inactivity": {
+      "type": "number"
+    },
+    "http_compression": {
+      "type": "boolean"
+    },
+    "compression_level": {
+      "type": "enum",
+      "choices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "custom_headers": {
+      "type": "hash"
+    },
+    "hosts": {
+      "type": "other",
+      "list": true
+    },
+    "cloud_id": {
+      "type": "string"
+    },
+    "retry_initial_interval": {
+      "type": "number"
+    },
+    "retry_max_interval": {
+      "type": "number"
+    },
+    "dlq_custom_codes": {
+      "type": "number",
+      "list": true
+    },
+    "dlq_on_failed_indexname_interpolation": {
+      "type": "boolean"
+    },
+    "drop_error_types": {
+      "type": "string",
+      "list": true
+    },
+    "ssl": {
+      "type": "other"
+    },
+    "ssl_certificate_verification": {
+      "type": "other"
+    },
+    "cacert": {
+      "type": "other"
+    },
+    "truststore": {
+      "type": "other"
+    },
+    "keystore": {
+      "type": "other"
+    },
+    "truststore_password": {
+      "type": "other"
+    },
+    "keystore_password": {
+      "type": "other"
+    },
+    "data_stream": {
+      "type": "enum",
+      "choices": [
+        "true",
+        "false",
+        "auto"
+      ]
+    },
+    "data_stream_type": {
+      "type": "enum",
+      "choices": [
+        "logs",
+        "metrics",
+        "synthetics",
+        "traces"
+      ]
+    },
+    "data_stream_dataset": {
+      "type": "other"
+    },
+    "data_stream_namespace": {
+      "type": "other"
+    },
+    "data_stream_sync_fields": {
+      "type": "boolean"
+    },
+    "data_stream_auto_routing": {
+      "type": "boolean"
+    },
+    "action": {
+      "type": "string"
+    },
+    "index": {
+      "type": "string"
+    },
+    "document_type": {
+      "type": "string"
+    },
+    "manage_template": {
+      "type": "boolean"
+    },
+    "template_name": {
+      "type": "string"
+    },
+    "template": {
+      "type": "other"
+    },
+    "template_overwrite": {
+      "type": "boolean"
+    },
+    "template_api": {
+      "type": "enum",
+      "choices": [
+        "auto",
+        "legacy",
+        "composable"
+      ]
+    },
+    "version": {
+      "type": "string"
+    },
+    "version_type": {
+      "type": "enum",
+      "choices": [
+        "internal",
+        "external",
+        "external_gt",
+        "external_gte",
+        "force"
+      ]
+    },
+    "routing": {
+      "type": "string"
+    },
+    "parent": {
+      "type": "string"
+    },
+    "join_field": {
+      "type": "string"
+    },
+    "upsert": {
+      "type": "string"
+    },
+    "doc_as_upsert": {
+      "type": "boolean"
+    },
+    "script": {
+      "type": "string"
+    },
+    "script_type": {
+      "type": "enum",
+      "choices": [
+        "inline",
+        "indexed",
+        "file"
+      ]
+    },
+    "script_lang": {
+      "type": "string"
+    },
+    "script_var_name": {
+      "type": "string"
+    },
+    "scripted_upsert": {
+      "type": "boolean"
+    },
+    "retry_on_conflict": {
+      "type": "number"
+    },
+    "pipeline": {
+      "type": "string"
+    },
+    "ilm_enabled": {
+      "type": "enum",
+      "choices": [
+        true,
+        false,
+        "true",
+        "false",
+        "auto"
+      ]
+    },
+    "ilm_rollover_alias": {
+      "type": "string"
+    },
+    "ilm_pattern": {
+      "type": "string"
+    },
+    "ilm_policy": {
+      "type": "string"
+    }
+  },
+  "output/http": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "request_timeout": {
+      "type": "number"
+    },
+    "socket_timeout": {
+      "type": "number"
+    },
+    "connect_timeout": {
+      "type": "number"
+    },
+    "follow_redirects": {
+      "type": "boolean"
+    },
+    "pool_max": {
+      "type": "number"
+    },
+    "pool_max_per_route": {
+      "type": "number"
+    },
+    "keepalive": {
+      "type": "boolean"
+    },
+    "automatic_retries": {
+      "type": "number"
+    },
+    "retry_non_idempotent": {
+      "type": "boolean"
+    },
+    "validate_after_inactivity": {
+      "type": "number"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_certificate_authorities": {
+      "type": "other",
+      "list": true
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_keystore_path": {
+      "type": "other"
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_keystore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "ssl_verification_mode": {
+      "type": "enum",
+      "choices": [
+        "full",
+        "none"
+      ]
+    },
+    "ssl_cipher_suites": {
+      "type": "string",
+      "list": true
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "ssl_truststore_path": {
+      "type": "other"
+    },
+    "ssl_truststore_password": {
+      "type": "other"
+    },
+    "ssl_truststore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "cookies": {
+      "type": "boolean"
+    },
+    "proxy": {
+      "type": "other"
+    },
+    "user": {
+      "type": "string"
+    },
+    "password": {
+      "type": "other"
+    },
+    "cacert": {
+      "type": "other"
+    },
+    "client_cert": {
+      "type": "other"
+    },
+    "client_key": {
+      "type": "other"
+    },
+    "keystore": {
+      "type": "other"
+    },
+    "keystore_type": {
+      "type": "other"
+    },
+    "truststore": {
+      "type": "other"
+    },
+    "truststore_type": {
+      "type": "other"
+    },
+    "keystore_password": {
+      "type": "other"
+    },
+    "truststore_password": {
+      "type": "other"
+    },
+    "url": {
+      "type": "string",
+      "required": true
+    },
+    "http_method": {
+      "type": "enum",
+      "choices": [
+        "put",
+        "post",
+        "patch",
+        "delete",
+        "get",
+        "head"
+      ],
+      "required": true
+    },
+    "headers": {
+      "type": "hash"
+    },
+    "content_type": {
+      "type": "string"
+    },
+    "retry_failed": {
+      "type": "boolean"
+    },
+    "retryable_codes": {
+      "type": "number",
+      "list": true
+    },
+    "ignorable_codes": {
+      "type": "number",
+      "list": true
+    },
+    "mapping": {
+      "type": "hash"
+    },
+    "format": {
+      "type": "enum",
+      "choices": [
+        "json",
+        "json_batch",
+        "form",
+        "message"
+      ]
+    },
+    "http_compression": {
+      "type": "boolean"
+    },
+    "message": {
+      "type": "string"
+    }
+  },
+  "output/kafka": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "connections_max_idle_ms": {
+      "type": "number"
+    },
+    "metadata_max_age_ms": {
+      "type": "number"
+    },
+    "request_timeout_ms": {
+      "type": "number"
+    },
+    "acks": {
+      "type": "enum",
+      "choices": [
+        "0",
+        "1",
+        "all"
+      ]
+    },
+    "batch_size": {
+      "type": "number"
+    },
+    "bootstrap_servers": {
+      "type": "string"
+    },
+    "buffer_memory": {
+      "type": "number"
+    },
+    "compression_type": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "gzip",
+        "snappy",
+        "lz4",
+        "zstd"
+      ]
+    },
+    "client_dns_lookup": {
+      "type": "enum",
+      "choices": [
+        "default",
+        "use_all_dns_ips",
+        "resolve_canonical_bootstrap_servers_only"
+      ]
+    },
+    "client_id": {
+      "type": "string"
+    },
+    "key_serializer": {
+      "type": "string"
+    },
+    "linger_ms": {
+      "type": "number"
+    },
+    "max_request_size": {
+      "type": "number"
+    },
+    "message_key": {
+      "type": "string"
+    },
+    "message_headers": {
+      "type": "hash"
+    },
+    "metadata_fetch_timeout_ms": {
+      "type": "number"
+    },
+    "partitioner": {
+      "type": "string"
+    },
+    "receive_buffer_bytes": {
+      "type": "number"
+    },
+    "reconnect_backoff_ms": {
+      "type": "number"
+    },
+    "reconnect_backoff_max_ms": {
+      "type": "number"
+    },
+    "retries": {
+      "type": "number"
+    },
+    "retry_backoff_ms": {
+      "type": "number"
+    },
+    "send_buffer_bytes": {
+      "type": "number"
+    },
+    "ssl_truststore_type": {
+      "type": "string"
+    },
+    "ssl_truststore_location": {
+      "type": "other"
+    },
+    "ssl_truststore_password": {
+      "type": "other"
+    },
+    "ssl_keystore_type": {
+      "type": "string"
+    },
+    "ssl_keystore_location": {
+      "type": "other"
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_key_password": {
+      "type": "other"
+    },
+    "ssl_endpoint_identification_algorithm": {
+      "type": "string"
+    },
+    "security_protocol": {
+      "type": "enum",
+      "choices": [
+        "PLAINTEXT",
+        "SSL",
+        "SASL_PLAINTEXT",
+        "SASL_SSL"
+      ]
+    },
+    "sasl_client_callback_handler_class": {
+      "type": "string"
+    },
+    "sasl_iam_jar_paths": {
+      "type": "other"
+    },
+    "sasl_oauthbearer_token_endpoint_url": {
+      "type": "string"
+    },
+    "sasl_oauthbearer_scope_claim_name": {
+      "type": "string"
+    },
+    "sasl_login_callback_handler_class": {
+      "type": "string"
+    },
+    "sasl_login_connect_timeout_ms": {
+      "type": "number"
+    },
+    "sasl_login_read_timeout_ms": {
+      "type": "number"
+    },
+    "sasl_login_retry_backoff_ms": {
+      "type": "number"
+    },
+    "sasl_login_retry_backoff_max_ms": {
+      "type": "number"
+    },
+    "sasl_mechanism": {
+      "type": "string"
+    },
+    "sasl_kerberos_service_name": {
+      "type": "string"
+    },
+    "jaas_path": {
+      "type": "other"
+    },
+    "sasl_jaas_config": {
+      "type": "other"
+    },
+    "kerberos_config": {
+      "type": "other"
+    },
+    "topic_id": {
+      "type": "string",
+      "required": true
+    },
+    "value_serializer": {
+      "type": "string"
+    }
+  },
+  "output/pipeline": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "send_to": {
+      "type": "string",
+      "list": true,
+      "required": true
+    },
+    "ensure_delivery": {
+      "type": "boolean"
+    }
+  },
+  "output/tcp": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "host": {
+      "type": "string",
+      "required": true
+    },
+    "port": {
+      "type": "number",
+      "required": true
+    },
+    "reconnect_interval": {
+      "type": "number"
+    },
+    "mode": {
+      "type": "enum",
+      "choices": [
+        "server",
+        "client"
+      ]
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_client_authentication": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "optional",
+        "required"
+      ]
+    },
+    "ssl_verification_mode": {
+      "type": "enum",
+      "choices": [
+        "full",
+        "none"
+      ]
+    },
+    "ssl_certificate_authorities": {
+      "type": "other",
+      "list": true
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_key_passphrase": {
+      "type": "other"
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "ssl_cipher_suites": {
+      "type": "string",
+      "list": true
+    },
+    "ssl_enable": {
+      "type": "other"
+    },
+    "ssl_verify": {
+      "type": "other"
+    },
+    "ssl_cacert": {
+      "type": "other"
+    },
+    "ssl_cert": {
+      "type": "other"
+    }
+  },
+  "output/udp": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "host": {
+      "type": "string",
+      "required": true
+    },
+    "port": {
+      "type": "string",
+      "required": true
+    },
+    "retry_count": {
+      "type": "number"
+    },
+    "retry_backoff_ms": {
+      "type": "number"
+    }
+  },
+  "output/s3": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "region": {
+      "type": "string"
+    },
+    "access_key_id": {
+      "type": "string"
+    },
+    "secret_access_key": {
+      "type": "other"
+    },
+    "session_token": {
+      "type": "other"
+    },
+    "proxy_uri": {
+      "type": "string"
+    },
+    "endpoint": {
+      "type": "string"
+    },
+    "role_arn": {
+      "type": "string"
+    },
+    "role_session_name": {
+      "type": "string"
+    },
+    "aws_credentials_file": {
+      "type": "string"
+    },
+    "use_aws_bundled_ca": {
+      "type": "boolean"
+    },
+    "web_identity_token_file": {
+      "type": "string"
+    },
+    "bucket": {
+      "type": "string",
+      "required": true
+    },
+    "additional_settings": {
+      "type": "hash"
+    },
+    "size_file": {
+      "type": "number"
+    },
+    "time_file": {
+      "type": "number"
+    },
+    "restore": {
+      "type": "boolean"
+    },
+    "canned_acl": {
+      "type": "enum",
+      "choices": [
+        "private",
+        "public-read",
+        "public-read-write",
+        "authenticated-read",
+        "aws-exec-read",
+        "bucket-owner-read",
+        "bucket-owner-full-control",
+        "log-delivery-write"
+      ]
+    },
+    "server_side_encryption": {
+      "type": "boolean"
+    },
+    "server_side_encryption_algorithm": {
+      "type": "enum",
+      "choices": [
+        "AES256",
+        "aws:kms"
+      ]
+    },
+    "ssekms_key_id": {
+      "type": "string"
+    },
+    "storage_class": {
+      "type": "enum",
+      "choices": [
+        "STANDARD",
+        "REDUCED_REDUNDANCY",
+        "STANDARD_IA",
+        "ONEZONE_IA",
+        "INTELLIGENT_TIERING",
+        "GLACIER",
+        "DEEP_ARCHIVE",
+        "OUTPOSTS",
+        "GLACIER_IR",
+        "SNOW",
+        "EXPRESS_ONEZONE"
+      ]
+    },
+    "temporary_directory": {
+      "type": "string"
+    },
+    "prefix": {
+      "type": "string"
+    },
+    "upload_workers_count": {
+      "type": "number"
+    },
+    "upload_queue_size": {
+      "type": "number"
+    },
+    "upload_multipart_threshold": {
+      "type": "number"
+    },
+    "signature_version": {
+      "type": "enum",
+      "choices": [
+        "v2",
+        "v4"
+      ]
+    },
+    "encoding": {
+      "type": "enum",
+      "choices": [
+        "none",
+        "gzip"
+      ]
+    },
+    "rotation_strategy": {
+      "type": "enum",
+      "choices": [
+        "size_and_time",
+        "size",
+        "time"
+      ]
+    },
+    "validate_credentials_on_root_bucket": {
+      "type": "boolean"
+    },
+    "retry_count": {
+      "type": "number"
+    },
+    "retry_delay": {
+      "type": "number"
+    }
+  },
+  "output/logstash": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "request_timeout": {
+      "type": "number"
+    },
+    "socket_timeout": {
+      "type": "number"
+    },
+    "connect_timeout": {
+      "type": "number"
+    },
+    "follow_redirects": {
+      "type": "boolean"
+    },
+    "pool_max": {
+      "type": "number"
+    },
+    "pool_max_per_route": {
+      "type": "number"
+    },
+    "keepalive": {
+      "type": "boolean"
+    },
+    "automatic_retries": {
+      "type": "number"
+    },
+    "retry_non_idempotent": {
+      "type": "boolean"
+    },
+    "validate_after_inactivity": {
+      "type": "number"
+    },
+    "ssl_enabled": {
+      "type": "boolean"
+    },
+    "ssl_certificate_authorities": {
+      "type": "other",
+      "list": true
+    },
+    "ssl_certificate": {
+      "type": "other"
+    },
+    "ssl_key": {
+      "type": "other"
+    },
+    "ssl_keystore_path": {
+      "type": "other"
+    },
+    "ssl_keystore_password": {
+      "type": "other"
+    },
+    "ssl_keystore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "ssl_verification_mode": {
+      "type": "enum",
+      "choices": [
+        "full",
+        "none"
+      ]
+    },
+    "ssl_cipher_suites": {
+      "type": "string",
+      "list": true
+    },
+    "ssl_supported_protocols": {
+      "type": "enum",
+      "choices": [
+        "TLSv1.1",
+        "TLSv1.2",
+        "TLSv1.3"
+      ],
+      "list": true
+    },
+    "ssl_truststore_path": {
+      "type": "other"
+    },
+    "ssl_truststore_password": {
+      "type": "other"
+    },
+    "ssl_truststore_type": {
+      "type": "enum",
+      "choices": [
+        "pkcs12",
+        "jks"
+      ]
+    },
+    "cookies": {
+      "type": "boolean"
+    },
+    "proxy": {
+      "type": "other"
+    },
+    "user": {
+      "type": "string"
+    },
+    "password": {
+      "type": "other"
+    },
+    "hosts": {
+      "type": "other",
+      "list": true,
+      "required": true
+    },
+    "username": {
+      "type": "string"
+    }
+  },
+  "output/csv": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "other"
+    },
+    "tags": {
+      "type": "other"
+    },
+    "exclude_tags": {
+      "type": "other"
+    },
+    "codec": {
+      "type": "other"
+    },
+    "workers": {
+      "type": "other"
+    },
+    "path": {
+      "type": "string",
+      "required": true
+    },
+    "flush_interval": {
+      "type": "number"
+    },
+    "gzip": {
+      "type": "boolean"
+    },
+    "filename_failure": {
+      "type": "string"
+    },
+    "create_if_deleted": {
+      "type": "boolean"
+    },
+    "dir_mode": {
+      "type": "number"
+    },
+    "file_mode": {
+      "type": "number"
+    },
+    "write_behavior": {
+      "type": "enum",
+      "choices": [
+        "overwrite",
+        "append"
+      ]
+    },
+    "stale_cleanup_interval": {
+      "type": "number"
+    },
+    "fields": {
+      "type": "other",
+      "required": true
+    },
+    "csv_options": {
+      "type": "hash"
+    },
+    "spreadsheet_safe": {
+      "type": "boolean"
+    }
+  },
+  "codec/plain": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "charset": {
+      "type": "enum",
+      "choices": [
+        "ASCII-8BIT",
+        "UTF-8",
+        "US-ASCII",
+        "Big5",
+        "Big5-HKSCS",
+        "Big5-UAO",
+        "CESU-8",
+        "CP949",
+        "Emacs-Mule",
+        "EUC-JP",
+        "EUC-KR",
+        "EUC-TW",
+        "GB18030",
+        "GBK",
+        "ISO-8859-1",
+        "ISO-8859-2",
+        "ISO-8859-3",
+        "ISO-8859-4",
+        "ISO-8859-5",
+        "ISO-8859-6",
+        "ISO-8859-7",
+        "ISO-8859-8",
+        "ISO-8859-9",
+        "ISO-8859-10",
+        "ISO-8859-11",
+        "ISO-8859-13",
+        "ISO-8859-14",
+        "ISO-8859-15",
+        "ISO-8859-16",
+        "KOI8-R",
+        "KOI8-U",
+        "Shift_JIS",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-32BE",
+        "UTF-32LE",
+        "Windows-31J",
+        "Windows-1250",
+        "Windows-1251",
+        "Windows-1252",
+        "Windows-1253",
+        "Windows-1254",
+        "Windows-1257",
+        "IBM437",
+        "IBM720",
+        "IBM737",
+        "IBM775",
+        "CP850",
+        "IBM852",
+        "CP852",
+        "IBM855",
+        "CP855",
+        "IBM857",
+        "IBM860",
+        "IBM861",
+        "IBM862",
+        "IBM863",
+        "IBM864",
+        "IBM865",
+        "IBM866",
+        "IBM869",
+        "Windows-1258",
+        "GB1988",
+        "macCentEuro",
+        "macCroatian",
+        "macCyrillic",
+        "macGreek",
+        "macIceland",
+        "macRoman",
+        "macRomania",
+        "macThai",
+        "macTurkish",
+        "macUkraine",
+        "CP950",
+        "CP951",
+        "IBM037",
+        "stateless-ISO-2022-JP",
+        "eucJP-ms",
+        "CP51932",
+        "EUC-JIS-2004",
+        "GB2312",
+        "GB12345",
+        "ISO-2022-JP",
+        "ISO-2022-JP-2",
+        "CP50220",
+        "CP50221",
+        "Windows-1256",
+        "Windows-1255",
+        "TIS-620",
+        "Windows-874",
+        "MacJapanese",
+        "UTF-7",
+        "UTF8-MAC",
+        "UTF-16",
+        "UTF-32",
+        "UTF8-DoCoMo",
+        "SJIS-DoCoMo",
+        "UTF8-KDDI",
+        "SJIS-KDDI",
+        "ISO-2022-JP-KDDI",
+        "stateless-ISO-2022-JP-KDDI",
+        "UTF8-SoftBank",
+        "SJIS-SoftBank",
+        "BINARY",
+        "CP437",
+        "CP720",
+        "CP737",
+        "CP775",
+        "IBM850",
+        "CP857",
+        "CP860",
+        "CP861",
+        "CP862",
+        "CP863",
+        "CP864",
+        "CP865",
+        "CP866",
+        "CP869",
+        "CP1258",
+        "Big5-HKSCS:2008",
+        "ebcdic-cp-us",
+        "eucJP",
+        "euc-jp-ms",
+        "EUC-JISX0213",
+        "eucKR",
+        "eucTW",
+        "EUC-CN",
+        "eucCN",
+        "CP936",
+        "ISO2022-JP",
+        "ISO2022-JP2",
+        "ISO8859-1",
+        "ISO8859-2",
+        "ISO8859-3",
+        "ISO8859-4",
+        "ISO8859-5",
+        "ISO8859-6",
+        "CP1256",
+        "ISO8859-7",
+        "ISO8859-8",
+        "CP1255",
+        "ISO8859-9",
+        "ISO8859-10",
+        "ISO8859-11",
+        "CP874",
+        "ISO8859-13",
+        "ISO8859-14",
+        "ISO8859-15",
+        "ISO8859-16",
+        "CP878",
+        "MacJapan",
+        "ASCII",
+        "ANSI_X3.4-1968",
+        "646",
+        "CP65000",
+        "CP65001",
+        "UTF-8-MAC",
+        "UTF-8-HFS",
+        "UCS-2BE",
+        "UCS-4BE",
+        "UCS-4LE",
+        "CP932",
+        "csWindows31J",
+        "SJIS",
+        "PCK",
+        "CP1250",
+        "CP1251",
+        "CP1252",
+        "CP1253",
+        "CP1254",
+        "CP1257",
+        "MS932",
+        "UTF8",
+        "external",
+        "filesystem",
+        "internal",
+        "locale"
+      ]
+    }
+  },
+  "codec/json": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "charset": {
+      "type": "enum",
+      "choices": [
+        "ASCII-8BIT",
+        "UTF-8",
+        "US-ASCII",
+        "Big5",
+        "Big5-HKSCS",
+        "Big5-UAO",
+        "CESU-8",
+        "CP949",
+        "Emacs-Mule",
+        "EUC-JP",
+        "EUC-KR",
+        "EUC-TW",
+        "GB18030",
+        "GBK",
+        "ISO-8859-1",
+        "ISO-8859-2",
+        "ISO-8859-3",
+        "ISO-8859-4",
+        "ISO-8859-5",
+        "ISO-8859-6",
+        "ISO-8859-7",
+        "ISO-8859-8",
+        "ISO-8859-9",
+        "ISO-8859-10",
+        "ISO-8859-11",
+        "ISO-8859-13",
+        "ISO-8859-14",
+        "ISO-8859-15",
+        "ISO-8859-16",
+        "KOI8-R",
+        "KOI8-U",
+        "Shift_JIS",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-32BE",
+        "UTF-32LE",
+        "Windows-31J",
+        "Windows-1250",
+        "Windows-1251",
+        "Windows-1252",
+        "Windows-1253",
+        "Windows-1254",
+        "Windows-1257",
+        "IBM437",
+        "IBM720",
+        "IBM737",
+        "IBM775",
+        "CP850",
+        "IBM852",
+        "CP852",
+        "IBM855",
+        "CP855",
+        "IBM857",
+        "IBM860",
+        "IBM861",
+        "IBM862",
+        "IBM863",
+        "IBM864",
+        "IBM865",
+        "IBM866",
+        "IBM869",
+        "Windows-1258",
+        "GB1988",
+        "macCentEuro",
+        "macCroatian",
+        "macCyrillic",
+        "macGreek",
+        "macIceland",
+        "macRoman",
+        "macRomania",
+        "macThai",
+        "macTurkish",
+        "macUkraine",
+        "CP950",
+        "CP951",
+        "IBM037",
+        "stateless-ISO-2022-JP",
+        "eucJP-ms",
+        "CP51932",
+        "EUC-JIS-2004",
+        "GB2312",
+        "GB12345",
+        "ISO-2022-JP",
+        "ISO-2022-JP-2",
+        "CP50220",
+        "CP50221",
+        "Windows-1256",
+        "Windows-1255",
+        "TIS-620",
+        "Windows-874",
+        "MacJapanese",
+        "UTF-7",
+        "UTF8-MAC",
+        "UTF-16",
+        "UTF-32",
+        "UTF8-DoCoMo",
+        "SJIS-DoCoMo",
+        "UTF8-KDDI",
+        "SJIS-KDDI",
+        "ISO-2022-JP-KDDI",
+        "stateless-ISO-2022-JP-KDDI",
+        "UTF8-SoftBank",
+        "SJIS-SoftBank",
+        "BINARY",
+        "CP437",
+        "CP720",
+        "CP737",
+        "CP775",
+        "IBM850",
+        "CP857",
+        "CP860",
+        "CP861",
+        "CP862",
+        "CP863",
+        "CP864",
+        "CP865",
+        "CP866",
+        "CP869",
+        "CP1258",
+        "Big5-HKSCS:2008",
+        "ebcdic-cp-us",
+        "eucJP",
+        "euc-jp-ms",
+        "EUC-JISX0213",
+        "eucKR",
+        "eucTW",
+        "EUC-CN",
+        "eucCN",
+        "CP936",
+        "ISO2022-JP",
+        "ISO2022-JP2",
+        "ISO8859-1",
+        "ISO8859-2",
+        "ISO8859-3",
+        "ISO8859-4",
+        "ISO8859-5",
+        "ISO8859-6",
+        "CP1256",
+        "ISO8859-7",
+        "ISO8859-8",
+        "CP1255",
+        "ISO8859-9",
+        "ISO8859-10",
+        "ISO8859-11",
+        "CP874",
+        "ISO8859-13",
+        "ISO8859-14",
+        "ISO8859-15",
+        "ISO8859-16",
+        "CP878",
+        "MacJapan",
+        "ASCII",
+        "ANSI_X3.4-1968",
+        "646",
+        "CP65000",
+        "CP65001",
+        "UTF-8-MAC",
+        "UTF-8-HFS",
+        "UCS-2BE",
+        "UCS-4BE",
+        "UCS-4LE",
+        "CP932",
+        "csWindows31J",
+        "SJIS",
+        "PCK",
+        "CP1250",
+        "CP1251",
+        "CP1252",
+        "CP1253",
+        "CP1254",
+        "CP1257",
+        "MS932",
+        "UTF8",
+        "external",
+        "filesystem",
+        "internal",
+        "locale"
+      ]
+    },
+    "target": {
+      "type": "other"
+    }
+  },
+  "codec/line": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "charset": {
+      "type": "enum",
+      "choices": [
+        "ASCII-8BIT",
+        "UTF-8",
+        "US-ASCII",
+        "Big5",
+        "Big5-HKSCS",
+        "Big5-UAO",
+        "CESU-8",
+        "CP949",
+        "Emacs-Mule",
+        "EUC-JP",
+        "EUC-KR",
+        "EUC-TW",
+        "GB18030",
+        "GBK",
+        "ISO-8859-1",
+        "ISO-8859-2",
+        "ISO-8859-3",
+        "ISO-8859-4",
+        "ISO-8859-5",
+        "ISO-8859-6",
+        "ISO-8859-7",
+        "ISO-8859-8",
+        "ISO-8859-9",
+        "ISO-8859-10",
+        "ISO-8859-11",
+        "ISO-8859-13",
+        "ISO-8859-14",
+        "ISO-8859-15",
+        "ISO-8859-16",
+        "KOI8-R",
+        "KOI8-U",
+        "Shift_JIS",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-32BE",
+        "UTF-32LE",
+        "Windows-31J",
+        "Windows-1250",
+        "Windows-1251",
+        "Windows-1252",
+        "Windows-1253",
+        "Windows-1254",
+        "Windows-1257",
+        "IBM437",
+        "IBM720",
+        "IBM737",
+        "IBM775",
+        "CP850",
+        "IBM852",
+        "CP852",
+        "IBM855",
+        "CP855",
+        "IBM857",
+        "IBM860",
+        "IBM861",
+        "IBM862",
+        "IBM863",
+        "IBM864",
+        "IBM865",
+        "IBM866",
+        "IBM869",
+        "Windows-1258",
+        "GB1988",
+        "macCentEuro",
+        "macCroatian",
+        "macCyrillic",
+        "macGreek",
+        "macIceland",
+        "macRoman",
+        "macRomania",
+        "macThai",
+        "macTurkish",
+        "macUkraine",
+        "CP950",
+        "CP951",
+        "IBM037",
+        "stateless-ISO-2022-JP",
+        "eucJP-ms",
+        "CP51932",
+        "EUC-JIS-2004",
+        "GB2312",
+        "GB12345",
+        "ISO-2022-JP",
+        "ISO-2022-JP-2",
+        "CP50220",
+        "CP50221",
+        "Windows-1256",
+        "Windows-1255",
+        "TIS-620",
+        "Windows-874",
+        "MacJapanese",
+        "UTF-7",
+        "UTF8-MAC",
+        "UTF-16",
+        "UTF-32",
+        "UTF8-DoCoMo",
+        "SJIS-DoCoMo",
+        "UTF8-KDDI",
+        "SJIS-KDDI",
+        "ISO-2022-JP-KDDI",
+        "stateless-ISO-2022-JP-KDDI",
+        "UTF8-SoftBank",
+        "SJIS-SoftBank",
+        "BINARY",
+        "CP437",
+        "CP720",
+        "CP737",
+        "CP775",
+        "IBM850",
+        "CP857",
+        "CP860",
+        "CP861",
+        "CP862",
+        "CP863",
+        "CP864",
+        "CP865",
+        "CP866",
+        "CP869",
+        "CP1258",
+        "Big5-HKSCS:2008",
+        "ebcdic-cp-us",
+        "eucJP",
+        "euc-jp-ms",
+        "EUC-JISX0213",
+        "eucKR",
+        "eucTW",
+        "EUC-CN",
+        "eucCN",
+        "CP936",
+        "ISO2022-JP",
+        "ISO2022-JP2",
+        "ISO8859-1",
+        "ISO8859-2",
+        "ISO8859-3",
+        "ISO8859-4",
+        "ISO8859-5",
+        "ISO8859-6",
+        "CP1256",
+        "ISO8859-7",
+        "ISO8859-8",
+        "CP1255",
+        "ISO8859-9",
+        "ISO8859-10",
+        "ISO8859-11",
+        "CP874",
+        "ISO8859-13",
+        "ISO8859-14",
+        "ISO8859-15",
+        "ISO8859-16",
+        "CP878",
+        "MacJapan",
+        "ASCII",
+        "ANSI_X3.4-1968",
+        "646",
+        "CP65000",
+        "CP65001",
+        "UTF-8-MAC",
+        "UTF-8-HFS",
+        "UCS-2BE",
+        "UCS-4BE",
+        "UCS-4LE",
+        "CP932",
+        "csWindows31J",
+        "SJIS",
+        "PCK",
+        "CP1250",
+        "CP1251",
+        "CP1252",
+        "CP1253",
+        "CP1254",
+        "CP1257",
+        "MS932",
+        "UTF8",
+        "external",
+        "filesystem",
+        "internal",
+        "locale"
+      ]
+    },
+    "delimiter": {
+      "type": "string"
+    }
+  },
+  "codec/json_lines": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "charset": {
+      "type": "enum",
+      "choices": [
+        "ASCII-8BIT",
+        "UTF-8",
+        "US-ASCII",
+        "Big5",
+        "Big5-HKSCS",
+        "Big5-UAO",
+        "CESU-8",
+        "CP949",
+        "Emacs-Mule",
+        "EUC-JP",
+        "EUC-KR",
+        "EUC-TW",
+        "GB18030",
+        "GBK",
+        "ISO-8859-1",
+        "ISO-8859-2",
+        "ISO-8859-3",
+        "ISO-8859-4",
+        "ISO-8859-5",
+        "ISO-8859-6",
+        "ISO-8859-7",
+        "ISO-8859-8",
+        "ISO-8859-9",
+        "ISO-8859-10",
+        "ISO-8859-11",
+        "ISO-8859-13",
+        "ISO-8859-14",
+        "ISO-8859-15",
+        "ISO-8859-16",
+        "KOI8-R",
+        "KOI8-U",
+        "Shift_JIS",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-32BE",
+        "UTF-32LE",
+        "Windows-31J",
+        "Windows-1250",
+        "Windows-1251",
+        "Windows-1252",
+        "Windows-1253",
+        "Windows-1254",
+        "Windows-1257",
+        "IBM437",
+        "IBM720",
+        "IBM737",
+        "IBM775",
+        "CP850",
+        "IBM852",
+        "CP852",
+        "IBM855",
+        "CP855",
+        "IBM857",
+        "IBM860",
+        "IBM861",
+        "IBM862",
+        "IBM863",
+        "IBM864",
+        "IBM865",
+        "IBM866",
+        "IBM869",
+        "Windows-1258",
+        "GB1988",
+        "macCentEuro",
+        "macCroatian",
+        "macCyrillic",
+        "macGreek",
+        "macIceland",
+        "macRoman",
+        "macRomania",
+        "macThai",
+        "macTurkish",
+        "macUkraine",
+        "CP950",
+        "CP951",
+        "IBM037",
+        "stateless-ISO-2022-JP",
+        "eucJP-ms",
+        "CP51932",
+        "EUC-JIS-2004",
+        "GB2312",
+        "GB12345",
+        "ISO-2022-JP",
+        "ISO-2022-JP-2",
+        "CP50220",
+        "CP50221",
+        "Windows-1256",
+        "Windows-1255",
+        "TIS-620",
+        "Windows-874",
+        "MacJapanese",
+        "UTF-7",
+        "UTF8-MAC",
+        "UTF-16",
+        "UTF-32",
+        "UTF8-DoCoMo",
+        "SJIS-DoCoMo",
+        "UTF8-KDDI",
+        "SJIS-KDDI",
+        "ISO-2022-JP-KDDI",
+        "stateless-ISO-2022-JP-KDDI",
+        "UTF8-SoftBank",
+        "SJIS-SoftBank",
+        "BINARY",
+        "CP437",
+        "CP720",
+        "CP737",
+        "CP775",
+        "IBM850",
+        "CP857",
+        "CP860",
+        "CP861",
+        "CP862",
+        "CP863",
+        "CP864",
+        "CP865",
+        "CP866",
+        "CP869",
+        "CP1258",
+        "Big5-HKSCS:2008",
+        "ebcdic-cp-us",
+        "eucJP",
+        "euc-jp-ms",
+        "EUC-JISX0213",
+        "eucKR",
+        "eucTW",
+        "EUC-CN",
+        "eucCN",
+        "CP936",
+        "ISO2022-JP",
+        "ISO2022-JP2",
+        "ISO8859-1",
+        "ISO8859-2",
+        "ISO8859-3",
+        "ISO8859-4",
+        "ISO8859-5",
+        "ISO8859-6",
+        "CP1256",
+        "ISO8859-7",
+        "ISO8859-8",
+        "CP1255",
+        "ISO8859-9",
+        "ISO8859-10",
+        "ISO8859-11",
+        "CP874",
+        "ISO8859-13",
+        "ISO8859-14",
+        "ISO8859-15",
+        "ISO8859-16",
+        "CP878",
+        "MacJapan",
+        "ASCII",
+        "ANSI_X3.4-1968",
+        "646",
+        "CP65000",
+        "CP65001",
+        "UTF-8-MAC",
+        "UTF-8-HFS",
+        "UCS-2BE",
+        "UCS-4BE",
+        "UCS-4LE",
+        "CP932",
+        "csWindows31J",
+        "SJIS",
+        "PCK",
+        "CP1250",
+        "CP1251",
+        "CP1252",
+        "CP1253",
+        "CP1254",
+        "CP1257",
+        "MS932",
+        "UTF8",
+        "external",
+        "filesystem",
+        "internal",
+        "locale"
+      ]
+    },
+    "delimiter": {
+      "type": "string"
+    },
+    "decode_size_limit_bytes": {
+      "type": "number"
+    },
+    "target": {
+      "type": "other"
+    }
+  },
+  "codec/multiline": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "pattern": {
+      "type": "string",
+      "required": true
+    },
+    "what": {
+      "type": "enum",
+      "choices": [
+        "previous",
+        "next"
+      ],
+      "required": true
+    },
+    "negate": {
+      "type": "boolean"
+    },
+    "patterns_dir": {
+      "type": "other"
+    },
+    "charset": {
+      "type": "enum",
+      "choices": [
+        "ASCII-8BIT",
+        "UTF-8",
+        "US-ASCII",
+        "Big5",
+        "Big5-HKSCS",
+        "Big5-UAO",
+        "CESU-8",
+        "CP949",
+        "Emacs-Mule",
+        "EUC-JP",
+        "EUC-KR",
+        "EUC-TW",
+        "GB18030",
+        "GBK",
+        "ISO-8859-1",
+        "ISO-8859-2",
+        "ISO-8859-3",
+        "ISO-8859-4",
+        "ISO-8859-5",
+        "ISO-8859-6",
+        "ISO-8859-7",
+        "ISO-8859-8",
+        "ISO-8859-9",
+        "ISO-8859-10",
+        "ISO-8859-11",
+        "ISO-8859-13",
+        "ISO-8859-14",
+        "ISO-8859-15",
+        "ISO-8859-16",
+        "KOI8-R",
+        "KOI8-U",
+        "Shift_JIS",
+        "UTF-16BE",
+        "UTF-16LE",
+        "UTF-32BE",
+        "UTF-32LE",
+        "Windows-31J",
+        "Windows-1250",
+        "Windows-1251",
+        "Windows-1252",
+        "Windows-1253",
+        "Windows-1254",
+        "Windows-1257",
+        "IBM437",
+        "IBM720",
+        "IBM737",
+        "IBM775",
+        "CP850",
+        "IBM852",
+        "CP852",
+        "IBM855",
+        "CP855",
+        "IBM857",
+        "IBM860",
+        "IBM861",
+        "IBM862",
+        "IBM863",
+        "IBM864",
+        "IBM865",
+        "IBM866",
+        "IBM869",
+        "Windows-1258",
+        "GB1988",
+        "macCentEuro",
+        "macCroatian",
+        "macCyrillic",
+        "macGreek",
+        "macIceland",
+        "macRoman",
+        "macRomania",
+        "macThai",
+        "macTurkish",
+        "macUkraine",
+        "CP950",
+        "CP951",
+        "IBM037",
+        "stateless-ISO-2022-JP",
+        "eucJP-ms",
+        "CP51932",
+        "EUC-JIS-2004",
+        "GB2312",
+        "GB12345",
+        "ISO-2022-JP",
+        "ISO-2022-JP-2",
+        "CP50220",
+        "CP50221",
+        "Windows-1256",
+        "Windows-1255",
+        "TIS-620",
+        "Windows-874",
+        "MacJapanese",
+        "UTF-7",
+        "UTF8-MAC",
+        "UTF-16",
+        "UTF-32",
+        "UTF8-DoCoMo",
+        "SJIS-DoCoMo",
+        "UTF8-KDDI",
+        "SJIS-KDDI",
+        "ISO-2022-JP-KDDI",
+        "stateless-ISO-2022-JP-KDDI",
+        "UTF8-SoftBank",
+        "SJIS-SoftBank",
+        "BINARY",
+        "CP437",
+        "CP720",
+        "CP737",
+        "CP775",
+        "IBM850",
+        "CP857",
+        "CP860",
+        "CP861",
+        "CP862",
+        "CP863",
+        "CP864",
+        "CP865",
+        "CP866",
+        "CP869",
+        "CP1258",
+        "Big5-HKSCS:2008",
+        "ebcdic-cp-us",
+        "eucJP",
+        "euc-jp-ms",
+        "EUC-JISX0213",
+        "eucKR",
+        "eucTW",
+        "EUC-CN",
+        "eucCN",
+        "CP936",
+        "ISO2022-JP",
+        "ISO2022-JP2",
+        "ISO8859-1",
+        "ISO8859-2",
+        "ISO8859-3",
+        "ISO8859-4",
+        "ISO8859-5",
+        "ISO8859-6",
+        "CP1256",
+        "ISO8859-7",
+        "ISO8859-8",
+        "CP1255",
+        "ISO8859-9",
+        "ISO8859-10",
+        "ISO8859-11",
+        "CP874",
+        "ISO8859-13",
+        "ISO8859-14",
+        "ISO8859-15",
+        "ISO8859-16",
+        "CP878",
+        "MacJapan",
+        "ASCII",
+        "ANSI_X3.4-1968",
+        "646",
+        "CP65000",
+        "CP65001",
+        "UTF-8-MAC",
+        "UTF-8-HFS",
+        "UCS-2BE",
+        "UCS-4BE",
+        "UCS-4LE",
+        "CP932",
+        "csWindows31J",
+        "SJIS",
+        "PCK",
+        "CP1250",
+        "CP1251",
+        "CP1252",
+        "CP1253",
+        "CP1254",
+        "CP1257",
+        "MS932",
+        "UTF8",
+        "external",
+        "filesystem",
+        "internal",
+        "locale"
+      ]
+    },
+    "multiline_tag": {
+      "type": "string"
+    },
+    "max_lines": {
+      "type": "number"
+    },
+    "max_bytes": {
+      "type": "other"
+    },
+    "auto_flush_interval": {
+      "type": "number"
+    }
+  },
+  "codec/rubydebug": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "metadata": {
+      "type": "boolean"
+    }
+  },
+  "codec/cef": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "vendor": {
+      "type": "string"
+    },
+    "product": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "signature": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "severity": {
+      "type": "string"
+    },
+    "fields": {
+      "type": "other"
+    },
+    "reverse_mapping": {
+      "type": "boolean"
+    },
+    "delimiter": {
+      "type": "string"
+    },
+    "default_timezone": {
+      "type": "string"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "raw_data_field": {
+      "type": "string"
+    },
+    "device": {
+      "type": "enum",
+      "choices": [
+        "observer",
+        "host"
+      ]
+    }
+  },
+  "codec/dots": {
+    "ecs_compatibility": {
+      "type": "other"
+    },
+    "enable_metric": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    }
+  }
+}

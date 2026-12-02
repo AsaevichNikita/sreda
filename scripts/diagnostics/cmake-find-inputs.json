@@ -1,0 +1,18 @@
+[
+  "scripts/diagnostics/cmake-find-cases.json",
+  "scripts/diagnostics/cmake-find-fixtures.ts",
+  "scripts/diagnostics/cmake-configure-fixtures.ts",
+  "src/shared/cmake-find-rules.json",
+  "src/shared/cmake-import-rules.json",
+  "src/shared/cmake-configure.ts",
+  "src/main/cmake-literals.ts",
+  "src/main/cmake-import-diagnostics.ts",
+  "src/main/cmake-configure-diagnostics.ts",
+  "src/main/cmake-find-diagnostics.ts",
+  "src/main/diagnostics.ts",
+  "src/main/project.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/DiagnosticExplanation.tsx",
+  "src/renderer/quick-fixes.ts",
+  "tests/e2e/cmake-find.spec.ts"
+]

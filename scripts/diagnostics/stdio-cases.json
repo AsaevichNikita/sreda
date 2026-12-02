@@ -1,0 +1,111 @@
+{
+  "signed-long-long": {
+    "check": "example()",
+    "action": "change '%d' to '%lld'"
+  },
+  "unsigned-size": {
+    "check": "example()",
+    "action": "change '%u' to '%zu'"
+  },
+  "floating-as-int": {
+    "check": "example()",
+    "action": "change '%d' to '%f'"
+  },
+  "string-as-number": {
+    "check": "example()",
+    "action": "change '%d' to '%s'"
+  },
+  "wide-string-as-narrow": {
+    "check": "example()",
+    "action": "change '%s' to '%ls'"
+  },
+  "missing-value": {
+    "check": "example()"
+  },
+  "suppressed-argument": {
+    "check": "example()"
+  },
+  "extra-value": {
+    "check": "example()"
+  },
+  "width-type": {
+    "check": "example()"
+  },
+  "precision-type": {
+    "check": "example()"
+  },
+  "incomplete-percent": {
+    "check": "example()",
+    "action": "Print a literal percent sign"
+  },
+  "unknown-conversion": {
+    "check": "example()"
+  },
+  "ignored-zero": {
+    "check": "example()",
+    "action": "remove '0'"
+  },
+  "ignored-space": {
+    "check": "example()",
+    "action": "remove ' '"
+  },
+  "string-flag": {
+    "check": "example()",
+    "action": "remove '+'"
+  },
+  "char-precision": {
+    "check": "example()",
+    "action": "remove '.2'"
+  },
+  "invalid-length": {
+    "check": "example()",
+    "action": "did you mean to use 'll'?"
+  },
+  "embedded-nul": {
+    "check": "example()"
+  },
+  "mixed-positional": {
+    "check": "example()"
+  },
+  "zero-position": {
+    "check": "example()"
+  },
+  "out-of-range-position": {
+    "check": "example()"
+  },
+  "nonliteral-no-values": {
+    "check": "example()",
+    "action": "treat the string as an argument to avoid this"
+  },
+  "double-destination": {
+    "check": "example()",
+    "action": "change '%f' to '%lf'"
+  },
+  "short-destination": {
+    "check": "example()",
+    "action": "change '%d' to '%hd'"
+  },
+  "address-of-array": {
+    "check": "example()",
+    "action": "Pass the first element address"
+  },
+  "missing-address": {
+    "check": "example()",
+    "action": "Pass the address of the integer"
+  },
+  "unclosed-scanset": {
+    "check": "example()"
+  },
+  "zero-width": {
+    "check": "example()",
+    "action": "remove '0'"
+  },
+  "array-width": {
+    "check": "example()",
+    "action": "Limit input to the destination buffer"
+  },
+  "char-buffer-width": {
+    "check": "example()",
+    "action": "Limit input to the destination buffer"
+  }
+}

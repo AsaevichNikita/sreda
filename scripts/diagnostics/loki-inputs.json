@@ -1,0 +1,12 @@
+[
+  "src/main/loki-diagnostics.ts",
+  "src/main/language.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/shared/infrastructure.ts",
+  "src/shared/loki-help.ts",
+  "src/shared/loki-options.json",
+  "scripts/diagnostics/check-loki.ts",
+  "scripts/diagnostics/loki-fixtures.ts",
+  "scripts/diagnostics/loki-inputs.json",
+  "tests/e2e/loki.spec.ts"
+]

@@ -1,0 +1,177 @@
+{
+  "decomp_decl_wrong_number_bindings": [
+    {
+      "id": "count-short",
+      "before": "struct Point { int x, y; };\nint total() {\n  auto [x] = Point{42,7};\n  return x;\n}",
+      "after": "struct Point { int x, y; };\nint total() {\n  auto [x, element2] = Point{42,7};\n  return x;\n}",
+      "ru": "Укажите имя для каждого элемента. Для двух координат нужны два имени, даже когда дальше используется только первая.",
+      "en": "Provide one name per element. Both coordinates require names even when only the first is used later.",
+      "message": "but only",
+      "section": "dcl.struct.bind"
+    },
+    {
+      "id": "count-long",
+      "before": "int total() {\n  int value[2]{20,22};\n  auto [x,y,z] = value;\n  return x+y;\n}",
+      "after": "int total() {\n  int value[2]{20,22};\n  auto [x,y] = value;\n  return x+y;\n}",
+      "ru": "В списке больше имён, чем элементов. Уберите лишнее имя или проверьте, что справа выбран нужный объект.",
+      "en": "The list has more names than the object has elements. Remove the extra name or check that the initializer is the intended object.",
+      "linePattern": "\\[[^\\]]*,[^\\]]*\\]",
+      "message": "names were provided",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_type": [
+    {
+      "id": "explicit-type",
+      "before": "struct Point { int x, y; };\nint total() {\n  int [x,y] = Point{20,22};\n  return x+y;\n}",
+      "after": "struct Point { int x, y; };\nint total() {\n  auto [x,y] = Point{20,22};\n  return x+y;\n}",
+      "ru": "Для структурированного связывания тип выводится через auto. Можно добавить const и выбрать ссылку с помощью & или &&.",
+      "en": "Use auto to deduce the type in a structured binding. Add const and choose a reference with & or && when needed.",
+      "linePattern": "\\b(?:bool|char|short|int|long|float|double)\\s+\\[",
+      "section": "dcl.struct.bind"
+    },
+    {
+      "id": "pointer-declarator",
+      "before": "struct Point { int x, y; };\nint total() {\n  auto *[x,y] = Point{20,22};\n  return x+y;\n}",
+      "after": "struct Point { int x, y; };\nint total() {\n  auto [x,y] = Point{20,22};\n  return x+y;\n}",
+      "ru": "Удалите звёздочку перед списком имён. Если исходное значение является указателем, проверьте его и разыменуйте в инициализаторе.",
+      "en": "Remove the pointer declarator before the name list. When the input is a pointer, check it and dereference it in the initializer.",
+      "message": "type 'auto *'",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_parens": [
+    {
+      "id": "parenthesized",
+      "before": "struct Point { int x, y; };\nint total() {\n  auto ([x,y]) = Point{20,22};\n  return x+y;\n}",
+      "after": "struct Point { int x, y; };\nint total() {\n  auto [x,y] = Point{20,22};\n  return x+y;\n}",
+      "ru": "Уберите круглые скобки вокруг списка [x,y]. Квадратные скобки идут непосредственно после auto или символа ссылки.",
+      "en": "Remove the parentheses around the name list. The square brackets follow auto or the reference qualifier directly.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_requires_init": [
+    {
+      "id": "no-initializer",
+      "before": "struct Point { int x, y; };\nint total() {\n  auto [x,y];\n  return x+y;\n}",
+      "after": "struct Point { int x, y; };\nint total() {\n  auto [x,y] = Point{20,22};\n  return x+y;\n}",
+      "ru": "Структурированному связыванию нужен исходный объект уже при объявлении. Передайте массив, объект с доступными полями или объект с поддержкой tuple_size.",
+      "en": "Initialize the structured binding at its declaration. Supply an array, an object with accessible data members, or a type that supports the tuple protocol.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_unbindable_type": [
+    {
+      "id": "scalar",
+      "message": "non-class, non-array type",
+      "before": "int total() {\n  auto [x] = 42;\n  return x;\n}",
+      "after": "int total() {\n  auto x = 42;\n  return x;\n}",
+      "ru": "Сохраните скалярное значение в обычную переменную. Список в квадратных скобках нужен, когда значение разбирается по элементам.",
+      "en": "Store a scalar value in an ordinary variable. Use a bracketed name list to decompose a value into elements.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_not_alone": [
+    {
+      "id": "two-declarators",
+      "before": "struct Point { int x, y; };\nint total() {\n  auto [x,y] = Point{20,22}, extra = 0;\n  return x+y+extra;\n}",
+      "after": "struct Point { int x, y; };\nint total() {\n  auto [x,y] = Point{20,22};\n  auto extra = 0;\n  return x+y+extra;\n}",
+      "ru": "Вынесите соседнее объявление в отдельную инструкцию. Для каждого структурированного связывания нужен собственный список имён и инициализатор.",
+      "en": "Move the adjacent declaration to its own statement. Give each structured binding its own name list and initializer.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_multiple_bases_with_members": [
+    {
+      "id": "base-plus-member",
+      "before": "struct Base { int x = 20; };\nstruct Pixel : Base { int y = 22; };\nint total() {\n  Pixel p;\n  auto [x,y] = p;\n  return x+y;\n}",
+      "after": "struct Base { int x = 20; };\nstruct Pixel : Base { int y = 22; };\nint total() {\n  Pixel p;\n  return p.x+p.y;\n}",
+      "ru": "При разборе по полям все поля должны принадлежать одному классу. Здесь часть объявлена в базовом классе. Обратитесь к полям по именам или определите для типа интерфейс tuple.",
+      "en": "Member decomposition requires the data members to come from a single class. Some fields here come from a base. Access them by name or provide a tuple interface.",
+      "discussion": "https://stackoverflow.com/questions/46003652/structure-binding-binding-to-public-data-members-inherited-base-class",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_ambiguous_base": [
+    {
+      "id": "ambiguous-base",
+      "before": "struct Base { int x = 21; };\nstruct L : Base {}; struct R : Base {};\nstruct Pair : L,R {};\nint total() {\n  Pair p;\n  auto [v] = p;\n  return v;\n}",
+      "after": "struct Base { int x = 21; };\nstruct L : Base {}; struct R : Base {};\nstruct Pair : L,R {};\nint total() {\n  Pair p;\n  return p.L::x+p.R::x;\n}",
+      "ru": "У объекта две копии базового класса. Укажите нужную ветвь наследования при обращении к полю. В примере суммируются обе копии.",
+      "en": "The object contains two base subobjects of the same type. Qualify each field with the intended base path. The example sums both copies.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_inaccessible_base": [
+    {
+      "id": "inaccessible-base",
+      "before": "struct Base { int x = 42; };\nclass Value : private Base { public: int read() const { return x; } };\nint total() {\n  Value v;\n  auto [x] = v;\n  return x;\n}",
+      "after": "struct Base { int x = 42; };\nclass Value : private Base { public: int read() const { return x; } };\nint total() {\n  Value v;\n  return v.read();\n}",
+      "ru": "Поля унаследованы через недоступный базовый класс. Используйте публичный метод объекта или выполняйте разбор в контексте с доступом к базе.",
+      "en": "The fields belong to an inaccessible base class. Use the public interface or perform decomposition in a context with access to the base.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_inaccessible_field": [
+    {
+      "id": "inaccessible-field",
+      "before": "class Value { int x = 42; public: int read() const { return x; } };\nint total() {\n  Value v;\n  auto [x] = v;\n  return x;\n}",
+      "after": "class Value { int x = 42; public: int read() const { return x; } };\nint total() {\n  Value v;\n  return v.read();\n}",
+      "ru": "Одно из полей недоступно в месте объявления связывания. Получите значение через публичный метод класса.",
+      "en": "One of the data members is inaccessible at the binding site. Obtain the value through the public class interface.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_anon_union_member": [
+    {
+      "id": "anonymous-union",
+      "before": "struct Value { union { int integer; float real; }; };\nint total() {\n  Value v{.integer=42};\n  auto [x] = v;\n  return x;\n}",
+      "after": "struct Value { union { int integer; float real; }; };\nint total() {\n  Value v{.integer=42};\n  return v.integer;\n}",
+      "ru": "Класс с анонимным объединением нельзя разложить по полям. Обратитесь к активному полю объединения. В примере инициализировано integer.",
+      "en": "An anonymous union member prevents member decomposition. Access the active union member. The example initializes integer.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_template": [
+    {
+      "id": "template",
+      "before": "struct Point { int x, y; };\ntemplate<class T> auto [x,y] = T{20,22};",
+      "after": "struct Point { int x, y; };\ntemplate<class T> int total() { auto [x,y] = T{20,22}; return x+y; }",
+      "ru": "Список связываний нельзя объявить шаблоном переменной. Поместите разбор в тело функции-шаблона или создайте шаблон для исходного объекта.",
+      "en": "A structured binding cannot itself be a variable template. Put the binding inside a function template or make the source object a variable template.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "decomp_decl_constraint": [
+    {
+      "id": "constraint",
+      "before": "struct Point { int x, y; };\ntemplate<class T> concept PointLike = requires(T p) { p.x; p.y; };\nint total() {\n  PointLike auto [x,y] = Point{20,22};\n  return x+y;\n}",
+      "after": "struct Point { int x, y; };\ntemplate<class T> concept PointLike = requires(T p) { p.x; p.y; };\nint total() {\n  auto [x,y] = Point{20,22};\n  return x+y;\n}",
+      "ru": "Ограничение концептом нельзя написать непосредственно перед auto [имена]. Проверьте ограничение у параметра шаблона или у исходной переменной.",
+      "en": "A concept constraint cannot precede auto in a structured binding. Constrain a template parameter or the source variable instead.",
+      "section": "dcl.struct.bind"
+    }
+  ],
+  "template_instantiate_undefined": [
+    {
+      "id": "tuple-missing-type",
+      "linePattern": "\\bauto\\s*(?:&&?)?\\s*\\[",
+      "before": "#include <tuple>\nstruct Box { int n = 42; template<unsigned I> int get() const { return n; } };\ntemplate<> struct std::tuple_size<Box> : std::integral_constant<unsigned,1> {};\nint total() { auto [x] = Box{}; return x; }",
+      "after": "#include <tuple>\nstruct Box { int n = 42; template<unsigned I> int get() const { return n; } };\ntemplate<> struct std::tuple_size<Box> : std::integral_constant<unsigned,1> {};\ntemplate<> struct std::tuple_element<0,Box> { using type = int; };\nint total() { auto [x] = Box{}; return x; }",
+      "ru": "Тип выбрал протокол tuple. Для каждого индекса специализируйте std::tuple_element для вашего типа и укажите type, согласованный с возвращаемым значением get.",
+      "en": "This type selects tuple-like binding. For each index specialize std::tuple_element for your type and give it a type consistent with the result of get.",
+      "message": "std::tuple_element<",
+      "section": "tuple.helper"
+    }
+  ],
+  "decomp_decl_std_tuple_size_not_constant": [
+    {
+      "id": "tuple-size-runtime",
+      "before": "#include <tuple>\nstruct Box { int n = 42; template<unsigned I> int get() const { return n; } };\ntemplate<> struct std::tuple_element<0,Box> { using type = int; };\ntemplate<> struct std::tuple_size<Box> { inline static int value = 1; };\nint total() { auto [x] = Box{}; return x; }",
+      "after": "#include <tuple>\nstruct Box { int n = 42; template<unsigned I> int get() const { return n; } };\ntemplate<> struct std::tuple_element<0,Box> { using type = int; };\ntemplate<> struct std::tuple_size<Box> { static constexpr int value = 1; };\nint total() { auto [x] = Box{}; return x; }",
+      "ru": "Количество элементов tuple_size должно быть целочисленной константой времени компиляции. Задайте его через constexpr или через std::integral_constant.",
+      "en": "The tuple_size value must be an integral constant expression. Define it with constexpr or derive from std::integral_constant.",
+      "section": "tuple.helper"
+    }
+  ]
+}

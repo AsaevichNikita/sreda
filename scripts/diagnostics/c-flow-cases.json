@@ -1,0 +1,174 @@
+{
+  "enum-forward-unscoped": {
+    "code": "forward_ref_enum",
+    "check": "blue == 42"
+  },
+  "enum-underlying-nonintegral": {
+    "code": "enum_invalid_underlying",
+    "check": "static_cast<int>(Level::high)==42"
+  },
+  "enum-underlying-changed": {
+    "code": "enum_redeclare_type_mismatch",
+    "check": "static_cast<unsigned>(Mode::live)==42",
+    "action": "Match the previous enum underlying type"
+  },
+  "enum-redecl-scoped": {
+    "code": "enum_redeclare_scoped_mismatch",
+    "check": "static_cast<int>(Mode::live)==42",
+    "action": "Restore scoped enum declaration"
+  },
+  "enum-redefined": {
+    "code": "redefinition",
+    "check": "b==42 && a==0"
+  },
+  "enum-duplicate-name": {
+    "code": "redefinition_of_enumerator",
+    "check": "on==42 && off==0"
+  },
+  "enum-name-conflicts": {
+    "code": "redefinition_of_enumerator",
+    "check": "static_cast<int>(Result::ok)==42",
+    "cCheck": "result_ok==42 && mode_ok==1"
+  },
+  "enum-out-of-range": {
+    "code": "-Wc++11-narrowing",
+    "check": "static_cast<unsigned>(Status::done)==256"
+  },
+  "enum-overflow-next": {
+    "code": "enumerator_wrapped",
+    "check": "static_cast<unsigned>(Code::next)==256"
+  },
+  "enum-runtime-initializer": {
+    "code": "expr_not_ice",
+    "check": "result==42"
+  },
+  "enum-floating-initializer": {
+    "code": "ice_not_integral",
+    "check": "answer==42",
+    "action": "Use an integer literal"
+  },
+  "enum-forward-reference": {
+    "code": "undeclared_var_use",
+    "check": "derived==42"
+  },
+  "enum-scope-qualification": {
+    "code": "undeclared_var_use",
+    "check": "m==Mode::live",
+    "action": "Qualify the enumerator"
+  },
+  "enum-to-int": {
+    "code": "init_conversion_failed",
+    "check": "n==42",
+    "action": "Convert the enumerator to int"
+  },
+  "enum-int-to-enum": {
+    "code": "init_conversion_failed",
+    "check": "m==Mode::live",
+    "action": "Use the matching scoped enumerator"
+  },
+  "enum-incomplete-definition": {
+    "code": "incomplete_nested_name_spec",
+    "check": "static_cast<int>(n)==42"
+  },
+  "using-enum-nonenum": {
+    "code": "using_enum_not_enum",
+    "check": "static_cast<int>(answer)==42"
+  },
+  "using-enum-before-definition": {
+    "code": "incomplete_enum",
+    "check": "static_cast<int>(live)==42"
+  },
+  "using-enum-conflict": {
+    "code": "using_decl_conflict",
+    "check": "static_cast<int>(Left::same)+static_cast<int>(Right::same)==42"
+  },
+  "switch-nonintegral": {
+    "code": "typecheck_statement_requires_integer",
+    "check": "f(42)==42 && f(42.5)==0"
+  },
+  "case-outside-switch": {
+    "code": "case_not_in_switch",
+    "check": "f(1)==42 && f(2)==0"
+  },
+  "default-outside-switch": {
+    "code": "default_not_in_switch",
+    "check": "f(1)==42 && f(2)==0"
+  },
+  "duplicate-case": {
+    "code": "duplicate_case",
+    "check": "f(42)==42 && f(2)==2 && f(0)==0"
+  },
+  "double-default": {
+    "code": "multiple_default_labels_defined",
+    "check": "f(42)==42 && f(1)==0"
+  },
+  "runtime-case": {
+    "code": "expr_not_cce",
+    "check": "f(42)==42 && f(0)==0"
+  },
+  "switch-jumps-initializer": {
+    "code": "switch_into_protected_scope",
+    "check": "f(1)==42 && f(2)==2"
+  },
+  "break-outside": {
+    "code": "break_not_in_loop_or_switch",
+    "check": "f(0)==0 && f(1)==42"
+  },
+  "continue-outside": {
+    "code": "continue_not_in_loop",
+    "check": "f(0)==0 && f(1)==42"
+  },
+  "goto-undefined": {
+    "code": "undeclared_label_use",
+    "check": "f(0)==0 && f(2)==42"
+  },
+  "label-redefined": {
+    "code": "redefinition_of_label",
+    "check": "f(1)==42 && f(0)==0"
+  },
+  "goto-initializer": {
+    "code": "goto_into_protected_scope",
+    "check": "f(1)==42 && f(0)==0"
+  },
+  "fallthrough-outside": {
+    "code": "fallthrough_attr_outside_switch",
+    "check": "f()==42",
+    "action": "Remove the misplaced fallthrough statement"
+  },
+  "fallthrough-before-statement": {
+    "code": "fallthrough_attr_invalid_placement",
+    "check": "f(0)==42 && f(1)==1"
+  },
+  "fallthrough-as-attribute": {
+    "code": "attribute_wrong_decl_type_str",
+    "check": "f(0)==42 && f(1)==1"
+  },
+  "if-constexpr-runtime": {
+    "code": "constexpr_if_condition_expression_is_not_constant",
+    "check": "f(1)==42 && f(0)==0",
+    "action": "Evaluate the condition at runtime"
+  },
+  "range-for-missing-end": {
+    "code": "for_range_invalid",
+    "check": "f()==42"
+  },
+  "range-for-undereferenceable": {
+    "code": "typecheck_indirection_requires_pointer",
+    "check": "f()==42"
+  },
+  "switch-missing-colon": {
+    "code": "expected_after",
+    "check": "f(42)==42 && f(0)==0",
+    "action": "insert ':'"
+  },
+  "loop-missing-semicolon": {
+    "code": "expected_semi_after_stmt",
+    "check": "f()==42",
+    "action": "insert ';'"
+  },
+  "case-comparison-scoped": {
+    "code": "typecheck_converted_constant_expression",
+    "check": "f(Mode::live)==42",
+    "action": "Use the matching scoped enumerator"
+  }
+}

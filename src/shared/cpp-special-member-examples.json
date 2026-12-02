@@ -1,0 +1,423 @@
+{
+  "ovl_deleted_special_init": [
+    {
+      "id": "move-from-const",
+      "before": "#include <memory>\n#include <utility>\nint test(){const auto p=std::make_unique<int>(42); auto q=std::move(p);return *q;}",
+      "after": "#include <memory>\n#include <utility>\nint test(){auto p=std::make_unique<int>(42); auto q=std::move(p);return !p?*q:0;}",
+      "section": "class.copy.ctor",
+      "ru": "std::move сохраняет const. Для передачи владения unique_ptr исходный владелец должен быть изменяемым. Если объект обязан оставаться const, передавайте доступ к значению без передачи владения.",
+      "en": "std::move preserves const. Transferring unique_ptr ownership requires a mutable source. If the owner must stay const, borrow the pointee instead.",
+      "notePattern": "unique_ptr<.*has a user-declared move constructor",
+      "message": "copy constructor of 'std::",
+      "linePattern": "\\b(?:std\\s*::\\s*)?move\\s*\\("
+    },
+    {
+      "id": "copy-unique-member",
+      "before": "#include <memory>\nstruct Owner { std::unique_ptr<int> value; };\nint test() { Owner a{std::make_unique<int>(42)}; Owner b=a; return *b.value; }",
+      "after": "#include <memory>\n#include <utility>\nstruct Owner { std::unique_ptr<int> value; };\nint test() { Owner a{std::make_unique<int>(42)}; Owner b=std::move(a); return !a.value ? *b.value : 0; }",
+      "section": "class.copy.ctor",
+      "ru": "Один из членов класса запрещает копирование, поэтому скопировать весь объект нельзя. В примере unique_ptr передаётся другому владельцу через std::move. Если исходный объект ещё нужен, выберите заимствование или явное глубокое копирование.",
+      "en": "A noncopyable member prevents copying the containing object. The example transfers unique_ptr ownership with std::move. Borrow the object or implement a deep copy if the original must remain usable.",
+      "notePattern": "field '.+' has a deleted copy constructor"
+    },
+    {
+      "id": "copy-suppressed-move",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(Value&&) = default;\n};\nint test() { Value a; Value b(a); return b.n; }",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&) = default;\n  Value(Value&&) = default;\n};\nint test() { Value a; Value b(a); return b.n; }",
+      "section": "class.copy.ctor",
+      "ru": "Класс объявил перемещение, поэтому неявный конструктор копирования удалён. Если поля допускают независимую копию, объявите её явно. Для типа с единственным владельцем передавайте ссылку или перемещайте объект.",
+      "en": "Declaring a move operation deletes the implicit copy constructor. Explicitly default copying if the members support independent copies. For unique ownership, pass a reference or transfer the object.",
+      "discussion": "https://stackoverflow.com/questions/4943958/conditions-for-automatic-generation-of-default-copy-move-ctor-and-copy-move-assi",
+      "notePattern": "^Copy constructor is implicitly deleted because .+ has a user-declared move (constructor|assignment operator)",
+      "message": "copy constructor"
+    },
+    {
+      "id": "copy-rvalue-field",
+      "before": "struct Entry { int&& ref; };\nint test() { int x=42; Entry a{static_cast<int&&>(x)}; Entry b=a; return b.ref; }",
+      "after": "struct Entry { int&& ref; };\nint test() { int x=42; Entry a{static_cast<int&&>(x)}; Entry b=static_cast<Entry&&>(a); return b.ref; }",
+      "section": "class.copy.ctor",
+      "ru": "Поле типа T&& удаляет неявное копирование содержащего объекта. Можно переместить объект, если исходное значение больше не используется. Срок жизни объекта по ссылке всё равно должен покрывать использование поля.",
+      "en": "An rvalue-reference member deletes implicit copying of its owner. Move the object when the source is no longer needed. The referenced object must still outlive uses of that member.",
+      "notePattern": "field '.+' is of rvalue reference type"
+    },
+    {
+      "id": "default-reference",
+      "before": "struct Ref { int& n; };\nint test(){ Ref r; return r.n; }",
+      "after": "struct Ref { int& n; };\nint test(){ int value=42; Ref r{value}; return r.n; }",
+      "section": "class.default.ctor",
+      "ru": "Ссылке нужно назначить существующий объект при создании. Укажите его в инициализаторе и проверьте, что он живёт дольше использующей его ссылки.",
+      "en": "A reference member must bind to an existing object during construction. Provide its referent in the initializer and ensure that it outlives use of the reference.",
+      "notePattern": "field '.+' of reference type .+ would not be initialized"
+    },
+    {
+      "id": "default-const",
+      "before": "struct Key { const int n; };\nint test(){ Key k; return k.n; }",
+      "after": "struct Key { const int n; };\nint test(){ Key k{42}; return k.n; }",
+      "section": "class.default.ctor",
+      "ru": "Встроенному константному полю нужно начальное значение. Передайте его при создании объекта или задайте подходящий инициализатор у поля.",
+      "en": "A const scalar member needs an initial value. Supply it during construction or provide a suitable default member initializer.",
+      "notePattern": "field '.+' of const-qualified type .+ would not be initialized"
+    },
+    {
+      "id": "default-field-no-ctor",
+      "before": "struct Port { explicit Port(int p):n(p){} int n; };\nstruct Server { Port port; };\nint test(){Server s; return s.port.n;}",
+      "after": "struct Port { explicit Port(int p):n(p){} int n; };\nstruct Server { Port port; };\nint test(){Server s{Port{42}}; return s.port.n;}",
+      "section": "class.default.ctor",
+      "ru": "Полю нужен аргумент конструктора. При создании внешнего объекта инициализируйте поле явно или добавьте конструктор, который передаст аргументы члену.",
+      "en": "A member type requires a constructor argument. Initialize that member explicitly when creating the containing object, or forward arguments from its constructor.",
+      "notePattern": "field '.+' has no default constructor"
+    },
+    {
+      "id": "default-base-no-ctor",
+      "before": "struct Base { explicit Base(int v):n(v){} int n; };\nstruct Child : Base {};\nint test(){Child c;return c.n;}",
+      "after": "struct Base { explicit Base(int v):n(v){} int n; };\nstruct Child : Base { explicit Child(int v):Base(v){} };\nint test(){Child c{42};return c.n;}",
+      "section": "class.default.ctor",
+      "ru": "У базового класса нет доступного конструктора без аргументов. Передайте ему аргументы в списке инициализации конструктора производного класса.",
+      "en": "The base has no usable default constructor. Forward its required arguments from the derived constructor’s member initializer list.",
+      "notePattern": "base class '.+' has no default constructor"
+    },
+    {
+      "id": "private-base-destructor",
+      "before": "class Base { ~Base()=default; };\nstruct Child : Base { int n=42; };\nint test(){Child c;return c.n;}",
+      "after": "class Base { protected: ~Base()=default; };\nstruct Child : Base { int n=42; };\nint test(){Child c;return c.n;}",
+      "section": "class.dtor",
+      "ru": "Производный класс должен иметь доступ к деструктору базы. Для базы, предназначенной для наследования, protected даёт такой доступ без публичного удаления через указатель на базу.",
+      "en": "The derived class needs access to the base destructor. For an inheritance-only base, protected grants that access without allowing public destruction through a base pointer.",
+      "notePattern": "base class '.+' has an inaccessible destructor"
+    }
+  ],
+  "defaulted_comparison_param": [
+    {
+      "id": "eq-distinct-type",
+      "before": "struct Value {\n  int n = 42;\n  bool operator==(int) const = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  bool operator==(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Сгенерированное сравнение предназначено для двух объектов одного класса. Для сравнения Value с int реализуйте тело вручную или определите сравнение двух Value.",
+      "en": "Defaulted comparison operates on two objects of the same class. Implement a mixed Value/int comparison yourself or declare a comparison between two Values.",
+      "message": "found 'int'"
+    },
+    {
+      "id": "eq-value-parameter",
+      "before": "struct Value {\n  int n = 42;\n  bool operator==(Value) const = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  bool operator==(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Объявите правый операнд такого метода как const Value&. Тогда оба операнда сгенерированного сравнения имеют требуемую форму.",
+      "en": "Declare the right operand of this member function as const Value& to match the required operands of the generated comparison."
+    }
+  ],
+  "constructor_byvalue_arg": [
+    {
+      "id": "copy-by-value",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(Value v) : n(v.n) {}\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(Value const &v) : n(v.n) {}\n};",
+      "section": "class.copy.ctor",
+      "ru": "При передаче объекта этого же класса по значению понадобился бы ещё один вызов конструктора копирования. Принимайте источник по ссылке. Для чтения подходит const Value&.",
+      "en": "Passing the same class by value would require another copy before entering the constructor. Take the source by reference. A const reference suffices for reading."
+    }
+  ],
+  "defaulted_special_member_return_type": [
+    {
+      "id": "assign-default-return",
+      "before": "struct Value {\n  int n = 42;\n  void operator=(const Value&) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value& operator=(const Value&) = default;\n};",
+      "section": "class.copy.assign",
+      "ru": "Возвращаемый тип явно заданного по умолчанию оператора присваивания должен быть ссылкой на изменяемый объект своего класса. Для Value укажите Value&.",
+      "en": "An explicitly defaulted assignment operator must return a non-const reference to its class. Use Value& for Value."
+    }
+  ],
+  "defaulted_copy_assign_not_ref": [
+    {
+      "id": "assign-default-value",
+      "before": "struct Value {\n  int n = 42;\n  Value& operator=(Value) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value& operator=(const Value&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "Оператор присваивания с параметром по значению требует собственного тела. Для автоматически сгенерированного копирующего присваивания примите источник по ссылке.",
+      "en": "A by-value assignment operator needs a user-provided body. Use a reference parameter for compiler-generated copy assignment."
+    }
+  ],
+  "-Wdefaulted-function-deleted": [
+    {
+      "id": "move-default-const",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&&) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(Value&&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "Сгенерированный перемещающий конструктор принимает Value&&. Снимите const с исходного объекта в объявлении параметра, если конструктор должен перемещать его поля.",
+      "en": "A generated move constructor takes Value&&. Remove const from the source parameter if the constructor is meant to move its members.",
+      "message": "move constructor",
+      "linePattern": "\\(\\s*const\\s+[^()]+&&"
+    },
+    {
+      "id": "move-assign-const",
+      "before": "struct Value {\n  int n = 42;\n  Value& operator=(const Value&&) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value& operator=(Value&&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "Автоматически сгенерированному перемещающему присваиванию нужен изменяемый источник Value&&. Для копирования из const-объекта предусмотрите отдельный оператор с const Value&.",
+      "en": "Generated move assignment needs a mutable Value&& source. Provide a separate const Value& overload if const objects should be copied.",
+      "message": "move assignment operator",
+      "linePattern": "\\(\\s*const\\s+[^()]+&&"
+    },
+    {
+      "id": "copy-volatile",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const volatile Value&) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "Квалификатор volatile у источника меняет сигнатуру копирования. Для обычного сгенерированного конструктора используйте const Value&. Обработку volatile-объекта опишите отдельно, если она нужна.",
+      "en": "A volatile source changes the copy signature. Use const Value& for ordinary generated copying. Define volatile access separately if the type needs it.",
+      "message": "copy constructor",
+      "linePattern": "\\bvolatile\\b"
+    },
+    {
+      "id": "variadic-special",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&, ...) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "У автоматически сгенерированного копирующего конструктора нет списка дополнительных аргументов. Уберите многоточие или реализуйте конструктор самостоятельно.",
+      "en": "The generated copy constructor has no variadic tail. Remove the ellipsis or implement the constructor yourself.",
+      "message": "copy constructor",
+      "linePattern": "\\.\\.\\."
+    },
+    {
+      "id": "defaulted-qualified-assignment",
+      "before": "struct Value {\n  int n = 42;\n  Value& operator=(const Value&) const = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value& operator=(const Value&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "Копирующее присваивание изменяет получателя. Уберите const после списка параметров, чтобы получить обычный автоматически сгенерированный оператор.",
+      "en": "Copy assignment modifies its destination. Drop const after the parameter list to request the ordinary generated operator.",
+      "message": "copy assignment operator",
+      "linePattern": "\\)\\s*const\\s*=\\s*default"
+    }
+  ],
+  "defaulted_special_member_params": [
+    {
+      "id": "defaulted-extra-param",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&, int mode = 0) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&) = default;\n};",
+      "section": "dcl.fct.def.default",
+      "ru": "Копирующий конструктор с дополнительным параметром требует реализации. Оставьте один параметр-источник, чтобы использовать = default.",
+      "en": "A copy constructor with an extra parameter requires an implementation. Keep just the source parameter to use = default."
+    }
+  ],
+  "operator_overload_must_be": [
+    {
+      "id": "bad-assignment-arity",
+      "before": "struct Value {\n  int n = 42;\n  Value& operator=(int a,int b) { n=a+b; return *this; }\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value& operator=(int a) { n=a; return *this; }\n};",
+      "section": "class.copy.assign",
+      "ru": "У оператора присваивания один правый операнд. Если нужны два независимых аргумента, используйте именованный метод или передавайте их одним объектом.",
+      "en": "Assignment has one right-hand operand. Use a named method for two independent arguments, or package them into one value.",
+      "message": "'operator='"
+    }
+  ],
+  "operator_overload_default_arg": [
+    {
+      "id": "assignment-default-arg",
+      "before": "struct Value {\n  int n = 42;\n  Value& operator=(int v = 42) { n=v; return *this; }\n};",
+      "after": "struct Value {\n  int n = 42;\n  Value& operator=(int v) { n=v; return *this; }\n};",
+      "section": "over.oper",
+      "ru": "Правый операнд присваивания задаётся в самом выражении. Уберите значение параметра по умолчанию из объявления operator=.",
+      "en": "The assignment expression supplies its right operand. Remove the parameter default from operator=.",
+      "message": "'operator='"
+    }
+  ],
+  "ovl_deleted_init": [
+    {
+      "id": "copy-ctor-deleted-explicit",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&) = delete;\n};\nint read(Value v) { return v.n; }\nint test() { Value v; return read(v); }",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(const Value&) = delete;\n};\nint read(const Value& v) { return v.n; }\nint test() { Value v; return read(v); }",
+      "section": "dcl.fct.def.delete",
+      "ru": "Передача по значению пытается вызвать явно удалённый конструктор копирования. Если вызываемая функция лишь читает объект, примите его по const-ссылке.",
+      "en": "Passing by value calls a copy constructor explicitly marked = delete. A function that only reads the object can accept a const reference.",
+      "notePattern": "passing argument to parameter"
+    }
+  ],
+  "ovl_deleted_special_oper": [
+    {
+      "id": "assign-suppressed-move",
+      "before": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value(Value&&) = default;\n};\nint test() { Value a,b; b=a; return b.n; }",
+      "after": "struct Value {\n  int n = 42;\n  Value() = default;\n  Value& operator=(const Value&) = default;\n  Value(Value&&) = default;\n};\nint test() { Value a,b; b=a; return b.n; }",
+      "section": "class.copy.assign",
+      "ru": "После объявления перемещения неявное копирующее присваивание удалено. Если тип должен поддерживать копию, явно объявите operator=(const Value&) и проверьте, допускают ли присваивание его поля.",
+      "en": "Declaring a move operation deletes implicit copy assignment. If copying is part of this type’s interface, explicitly declare operator=(const Value&) and check that its members are assignable.",
+      "notePattern": "^Copy assignment operator is implicitly deleted because .+ has a user-declared move (constructor|assignment operator)"
+    },
+    {
+      "id": "assign-reference-member",
+      "before": "struct Entry { int& ref; };\nint test() { int x=1,y=42; Entry a{x},b{y}; a=b; return a.ref; }",
+      "after": "struct Entry { int& ref; };\nint test() { int x=1,y=42; Entry a{x},b{y}; a.ref=b.ref; return x; }",
+      "section": "class.copy.assign",
+      "ru": "Ссылочное поле нельзя перепривязать при присваивании всего объекта. Чтобы скопировать значение в уже связанный объект, присвойте его через поле-ссылку.",
+      "en": "A reference member cannot be rebound by assigning the containing object. To update the current referent, assign the value through the reference member.",
+      "notePattern": "field '.+' is of reference type"
+    },
+    {
+      "id": "assign-const-member",
+      "before": "struct Entry { const int id; int value; };\nint test() { Entry a{1,0}, b{2,42}; a=b; return a.value; }",
+      "after": "struct Entry { const int id; int value; };\nint test() { Entry a{1,0}, b{2,42}; a.value=b.value; return a.id==1 ? a.value : 0; }",
+      "section": "class.copy.assign",
+      "ru": "Поле const нельзя заменить в существующем объекте. Обновите только изменяемые поля или создайте новый объект, если нужна отдельная копия с другим идентификатором.",
+      "en": "A const member cannot be replaced in an existing object. Update only mutable state or construct a separate object for a different identity.",
+      "notePattern": "field '.+' is of const-qualified type"
+    }
+  ],
+  "typecheck_assign_const": [
+    {
+      "id": "const-destination",
+      "before": "int test(){ const int n=0; n=42; return n; }",
+      "after": "int test(){ int n=0; n=42; return n; }",
+      "section": "dcl.type.cv",
+      "ru": "Присваивание пытается изменить переменную, объявленную const. Если значение должно меняться, объявите переменную изменяемой. Для постоянного значения вычислите результат в инициализаторе.",
+      "en": "The assignment writes to a variable declared const. Make it mutable if its value has to change. For an immutable value, compute the result in its initializer.",
+      "message": "Cannot assign to variable"
+    }
+  ],
+  "typecheck_assign_const_method": [
+    {
+      "id": "const-method",
+      "before": "struct Meter { int n=0; void set(int v) const { n=v; } };\nint test(){Meter m; m.set(42);return m.n;}",
+      "after": "struct Meter { int n=0; void set(int v) { n=v; } };\nint test(){Meter m; m.set(42);return m.n;}",
+      "section": "class.this",
+      "ru": "Метод с const получает доступ к обычным полям через константный объект. У метода, назначение которого менять состояние, уберите const в объявлении и определении.",
+      "en": "A const member function accesses ordinary fields through a const object. For an operation intended to modify state, remove const from its declaration and definition."
+    }
+  ],
+  "defaulted_comparison_return_type_not_bool": [
+    {
+      "id": "eq-return-int",
+      "before": "struct Value {\n  int n = 42;\n  int operator==(const Value&) const = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  bool operator==(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Для сгенерированного сравнения на равенство задайте возвращаемый тип bool. Компилятор сравнит базовые объекты и поля по порядку.",
+      "en": "Use bool as the return type of a defaulted equality operator. The compiler compares bases and members in order."
+    }
+  ],
+  "defaulted_comparison_non_const": [
+    {
+      "id": "eq-nonconst",
+      "before": "struct Value {\n  int n = 42;\n  bool operator==(const Value&) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  bool operator==(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Добавьте const после списка параметров. Для поэлементного сравнения в форме метода левый операнд должен быть доступен как const Value&.",
+      "en": "Add const after the parameter list. Member-wise comparison declared as a member function must be callable on a const left operand."
+    }
+  ],
+  "defaulted_comparison_template": [
+    {
+      "id": "eq-template",
+      "before": "struct Value {\n  int n = 42;\n  template<class T> bool operator==(const T&) const = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  bool operator==(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Компилятор синтезирует сравнение для конкретного класса. Объявите обычный оператор для двух Value или реализуйте шаблонное сравнение вручную.",
+      "en": "Generated comparisons are for a particular class. Declare a non-template operator for two Values or implement the generic comparison yourself."
+    }
+  ],
+  "defaulted_comparison_param_mismatch": [
+    {
+      "id": "eq-friend-mixed",
+      "before": "struct Value {\n  int n = 42;\n  friend bool operator==(Value, const Value&) = default;\n};",
+      "after": "struct Value {\n  int n = 42;\n  friend bool operator==(const Value&, const Value&) = default;\n};",
+      "section": "class.compare.default",
+      "ru": "У дружественного сгенерированного оператора оба операнда должны иметь одинаковую форму. Принимайте оба по const-ссылке или оба по значению.",
+      "en": "Both operands of a defaulted friend comparison must have matching parameter types. Take both by const reference or both by value."
+    }
+  ],
+  "ovl_no_viable_conversion_in_cast": [
+    {
+      "id": "compare-order-return",
+      "before": "#include <compare>\nstruct Value {\n  int n = 42;\n  int operator<=>(const Value&) const = default;\n};",
+      "after": "#include <compare>\nstruct Value {\n  int n = 42;\n  auto operator<=>(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Тип результата должен поддерживать преобразование результатов сравнений полей. Укажите auto, чтобы компилятор вывел общую категорию сравнения. Для стандартных категорий подключите <compare>.",
+      "en": "The return type must accept the comparison results of the fields. Use auto to infer a common comparison category. Include <compare> for the standard categories.",
+      "notePattern": "in defaulted three-way comparison operator"
+    }
+  ],
+  "defaulted_comparison_deduced_return_type_not_auto": [
+    {
+      "id": "compare-deduced-decltype",
+      "before": "#include <compare>\nstruct Value {\n  int n = 42;\n  decltype(auto) operator<=>(const Value&) const = default;\n};",
+      "after": "#include <compare>\nstruct Value {\n  int n = 42;\n  auto operator<=>(const Value&) const = default;\n};",
+      "section": "class.compare.default",
+      "ru": "Для вывода категории сгенерированного operator<=> нужен тип auto. Его можно заменить явной подходящей категорией сравнения, например std::strong_ordering для целых полей.",
+      "en": "Use plain auto to deduce the return category of a defaulted operator<=>. An appropriate explicit category, such as std::strong_ordering for integer fields, also works."
+    }
+  ],
+  "ovl_deleted_comparison": [
+    {
+      "id": "eq-uncomparable-field",
+      "before": "struct Tag { int id; };\nstruct Rec { Tag tag; bool operator==(const Rec&) const = default; };\nint test(){return Rec{{42}}==Rec{{42}};}",
+      "after": "struct Tag { int id; bool operator==(const Tag&) const = default; };\nstruct Rec { Tag tag; bool operator==(const Rec&) const = default; };\nint test(){return Rec{{42}}==Rec{{42}};}",
+      "section": "class.eq",
+      "ru": "Чтобы сгенерировать равенство внешнего объекта, компилятор должен сравнить каждое поле. Определите подходящий operator== для типа поля или опишите значимые поля вручную.",
+      "en": "Defaulted equality requires a usable comparison for each member. Provide operator== on the member type or implement equality for the relevant fields yourself.",
+      "notePattern": "no viable 'operator==' for member"
+    },
+    {
+      "id": "spaceship-unordered-field",
+      "before": "#include <compare>\nstruct Tag { int n; };\nstruct Record { Tag tag; auto operator<=>(const Record&) const = default; };\nint test(){return Record{{1}}<Record{{42}};}",
+      "after": "#include <compare>\nstruct Tag { int n; auto operator<=>(const Tag&) const = default; };\nstruct Record { Tag tag; auto operator<=>(const Record&) const = default; };\nint test(){return Record{{1}}<Record{{42}};}",
+      "section": "class.spaceship",
+      "ru": "При выводе результата <=> необходима операция сравнения для каждого подобъекта. Добавьте порядок для типа поля или явно задайте семантику порядка внешнего объекта.",
+      "en": "Deducing the result of <=> requires a usable comparison for each subobject. Define the member type’s ordering or explicitly implement ordering for the containing class.",
+      "notePattern": "no viable three-way comparison function for member"
+    },
+    {
+      "id": "equality-ref-field",
+      "before": "struct Record { int& n; bool operator==(const Record&) const = default; };\nint test(){int a=42,b=42;return Record{a}==Record{b};}",
+      "after": "struct Record { int& n; bool operator==(const Record& rhs) const {return n==rhs.n;} };\nint test(){int a=42,b=42;return Record{a}==Record{b};}",
+      "section": "class.eq",
+      "ru": "При наличии ссылочного поля задайте равенство явно. Решите, должны ли совпадать значения по ссылкам или адреса объектов. В примере сравниваются значения.",
+      "en": "A reference member requires an explicit equality definition. Decide whether the referents must have equal values or be the same object. The example compares their values.",
+      "notePattern": "class '.+' has a reference member"
+    },
+    {
+      "id": "equality-union",
+      "before": "union Data { int n; float f; bool operator==(const Data&) const = default; };\nint test(){return Data{42}==Data{42};}",
+      "after": "struct Data { int n; bool operator==(const Data&) const = default; };\nint test(){return Data{42}==Data{42};}",
+      "section": "class.compare.default",
+      "ru": "Для объединения компилятор не определяет активный вариант для сравнения. Храните признак варианта и сравнивайте активные поля. Если нужен лишь один тип, достаточно обычной структуры.",
+      "en": "An ordinary union does not tell the compiler which member is active. Track the active alternative and compare that member. A structure suffices for a single representation.",
+      "notePattern": "is a union with variant members"
+    },
+    {
+      "id": "secondary-no-spaceship",
+      "before": "#include <compare>\nstruct Value { int n; bool operator<(const Value&) const = default; };\nint test(){return Value{1}<Value{42};}",
+      "after": "#include <compare>\nstruct Value { int n; auto operator<=>(const Value&) const = default; };\nint test(){return Value{1}<Value{42};}",
+      "section": "class.compare.secondary",
+      "ru": "Сгенерированный operator< должен опираться на подходящее переписанное сравнение. Определите operator<=> для класса или реализуйте operator< вручную.",
+      "en": "A defaulted operator< needs a usable rewritten comparison. Define operator<=> for the class or implement operator< yourself.",
+      "notePattern": "no viable three-way comparison function for '",
+      "message": "'operator<'"
+    }
+  ],
+  "deleted_override": [
+    {
+      "id": "deleted-override",
+      "before": "struct Base { virtual int read() const { return 42; } };\nstruct Item:Base { int read() const override = delete; };",
+      "after": "struct Base { virtual int read() const { return 42; } };\nstruct Item:Base {};",
+      "section": "dcl.fct.def.delete",
+      "ru": "Переопределение виртуального метода должно согласовываться с базой по признаку удаления. Унаследуйте имеющуюся реализацию или предоставьте вызываемое переопределение.",
+      "en": "An override must agree with its base function about deletion. Inherit the existing implementation or supply a callable override."
+    }
+  ],
+  "non_deleted_override": [
+    {
+      "id": "deleted-base-override",
+      "before": "struct Base { virtual int read() const = delete; };\nstruct Item:Base { int read() const override {return 42;} };",
+      "after": "struct Base { virtual int read() const = 0; };\nstruct Item:Base { int read() const override {return 42;} };",
+      "section": "dcl.fct.def.delete",
+      "ru": "Удалённый виртуальный метод нельзя восстановить переопределением. Если базовый класс задаёт интерфейс для реализации в наследниках, объявите метод чисто виртуальным.",
+      "en": "An override cannot restore a deleted virtual function. Use a pure virtual declaration in the base when derived classes are expected to implement the operation."
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "named-rvalue-argument",
+      "before": "struct Buffer {int n;};\nint read(Buffer&& b){return b.n;}\nint forward_buffer(Buffer&& b){return read(b);}",
+      "after": "#include <utility>\nstruct Buffer {int n;};\nint read(Buffer&& b){return b.n;}\nint forward_buffer(Buffer&& b){return read(std::move(b));}",
+      "section": "expr.prim.id",
+      "ru": "Функция ожидает rvalue, а ей передан lvalue. Именованный параметр T&& тоже является lvalue-выражением. Чтобы передать его дальше с перемещением, используйте std::move. Для выводимой forwarding-ссылки используйте std::forward<T>.",
+      "en": "This function expects an rvalue but received an lvalue. A named T&& parameter is itself an lvalue expression. Use std::move when transferring it onward, or std::forward<T> for a deduced forwarding reference.",
+      "notePattern": "expects an rvalue for [\\w-]+ argument"
+    }
+  ]
+}

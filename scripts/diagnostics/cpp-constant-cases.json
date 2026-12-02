@@ -1,0 +1,91 @@
+{
+  "divide-zero": {
+    "check": "answer==42"
+  },
+  "signed-overflow": {
+    "check": "answer==2500000000"
+  },
+  "shift-width": {
+    "check": "answer==32"
+  },
+  "shift-negative": {
+    "check": "answer==42"
+  },
+  "one-past-read": {
+    "check": "answer==42",
+    "action": "Read the last element instead"
+  },
+  "pointer-beyond-array": {
+    "check": "answer==42"
+  },
+  "pointer-null": {
+    "check": "answer==42"
+  },
+  "uninitialized-read": {
+    "check": "answer==42"
+  },
+  "inactive-union": {
+    "check": "answer==42",
+    "action": "Read the active union member"
+  },
+  "mutable-read": {
+    "check": "answer==42"
+  },
+  "volatile-read": {
+    "check": "answer==42",
+    "action": "Evaluate the initializer at runtime"
+  },
+  "runtime-global": {
+    "check": "answer==42",
+    "action": "Evaluate the initializer at runtime"
+  },
+  "nonconstexpr-function": {
+    "check": "answer==42"
+  },
+  "definition-unavailable": {
+    "check": "answer==42"
+  },
+  "unreleased-new": {
+    "check": "answer==42"
+  },
+  "expired-object": {
+    "check": "answer==42"
+  },
+  "unrelated-pointer-difference": {
+    "check": "answer==1"
+  },
+  "external-state-write": {
+    "check": "answer==42"
+  },
+  "reinterpret-cast": {
+    "check": "answer==42"
+  },
+  "constexpr-no-initializer": {
+    "check": "answer==0",
+    "action": "insert ' = 0'"
+  },
+  "constexpr-nonliteral": {
+    "check": "answer.n==42"
+  },
+  "constexpr-qualified-parameter": {
+    "check": "double_it(21)==42",
+    "action": "Remove constexpr from the parameter"
+  },
+  "assert-comparison": {
+    "check": "rows*cols==42"
+  },
+  "assert-nonconstant": {
+    "check": "limit==42"
+  },
+  "immediate-if-language": {
+    "check": "f(21)==42"
+  },
+  "constexpr-virtual-base": {
+    "check": "f()==42",
+    "action": "Use a runtime constructor"
+  },
+  "consteval-and-constexpr": {
+    "check": "twice(21)==42",
+    "action": "Keep the immediate function consteval"
+  }
+}

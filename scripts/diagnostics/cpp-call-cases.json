@@ -1,0 +1,215 @@
+{
+  "capture-local": {
+    "check": "calc()==3",
+    "action": "capture 'x' by value"
+  },
+  "capture-duplicate": {
+    "check": "calc()==3",
+    "action": "remove ', x'"
+  },
+  "capture-default-copy": {
+    "check": "calc()==3",
+    "action": "remove ', x'"
+  },
+  "capture-default-ref": {
+    "check": "calc()==3",
+    "action": "remove ', &x'"
+  },
+  "capture-default-order": {
+    "check": "calc()==3"
+  },
+  "capture-default-nonlocal": {
+    "check": "f()==3",
+    "action": "Remove the invalid capture"
+  },
+  "capture-static-local": {
+    "check": "calc()==3",
+    "action": "Remove the invalid capture"
+  },
+  "capture-this-free": {
+    "check": "calc()==3",
+    "action": "Remove the invalid capture"
+  },
+  "capture-this-member": {
+    "check": "C{}.calc()==3",
+    "action": "explicitly capture 'this'"
+  },
+  "modify-by-value": {
+    "check": "calc()==4"
+  },
+  "return-type-lambda": {
+    "check": "f(false)==2.0"
+  },
+  "capture-param-same": {
+    "check": "calc()==4"
+  },
+  "pack-capture-without-pack": {
+    "check": "f(3)==3"
+  },
+  "init-capture-empty": {
+    "check": "f()==1"
+  },
+  "capture-reference-rvalue": {
+    "check": "f()==3",
+    "action": "Store the captured value"
+  },
+  "lambda-fn-ptr": {
+    "check": "f()==1"
+  },
+  "recursive-auto-lambda": {
+    "check": "f()==6"
+  },
+  "operator-needs-class": {
+    "check": "(C{2}+3)==5"
+  },
+  "operator-plus-arity": {
+    "definitions": "int C::operator+(int n) const{return n+1;}",
+    "check": "C{}+2==3"
+  },
+  "operator-unary-arity": {
+    "definitions": "bool C::operator!() const{return true;}",
+    "check": "!C{}"
+  },
+  "operator-binary-arity": {
+    "definitions": "int C::operator/(int n) const{return 12/n;}",
+    "check": "C{}/3==4"
+  },
+  "operator-arrow-arity": {
+    "definitions": "int* C::operator->(){static int x=3;return &x;}",
+    "check": "*C{}.operator->()==3"
+  },
+  "postfix-param": {
+    "definitions": "C C::operator++(int){return *this;}",
+    "check": "(C{}++,true)",
+    "action": "Use int for the postfix parameter"
+  },
+  "operator-default": {
+    "definitions": "C C::operator+(int){return *this;}",
+    "check": "((C{}+1),true)",
+    "action": "Remove the default operand"
+  },
+  "operator-variadic": {
+    "definitions": "C C::operator+(int){return *this;}",
+    "check": "((C{}+1),true)"
+  },
+  "operator-call-member": {
+    "definitions": "int C::operator()(int n){return 2*n;}",
+    "check": "C{}(3)==6"
+  },
+  "operator-index-member": {
+    "definitions": "int C::operator[](int n){return 2*n;}",
+    "check": "C{}[3]==6"
+  },
+  "operator-assignment-member": {
+    "definitions": "C& C::operator=(int){return *this;}",
+    "check": "[] {C c;return &(c=3)==&c;}()"
+  },
+  "operator-tilde-static": {
+    "definitions": "C C::operator~() const{return *this;}",
+    "check": "((~C{}),true)"
+  },
+  "operator-new-return": {
+    "definitions": "void* C::operator new(decltype(sizeof(0)) size) { return ::operator new(size); }",
+    "check": "[] { auto p = new C; delete p; return true; }()",
+    "action": "Return a storage pointer"
+  },
+  "operator-new-size": {
+    "definitions": "void* C::operator new(decltype(sizeof(0)) size) { return ::operator new(size); }",
+    "check": "[] { auto p = new C; delete p; return true; }()"
+  },
+  "operator-delete-return": {
+    "definitions": "void C::operator delete(void* storage) { ::operator delete(storage); }",
+    "check": "[] { auto p = new C; delete p; return true; }()",
+    "action": "Return void from deallocation"
+  },
+  "operator-delete-pointer": {
+    "definitions": "void C::operator delete(void* storage) { ::operator delete(storage); }",
+    "check": "[] { auto p = new C; delete p; return true; }()"
+  },
+  "conversion-return": {
+    "definitions": "C::operator bool() const{return true;}",
+    "check": "static_cast<bool>(C{})",
+    "action": "Remove the separate return type"
+  },
+  "conversion-parameter": {
+    "definitions": "C::operator int() const{return 3;}",
+    "check": "int(C{})==3"
+  },
+  "conversion-static": {
+    "definitions": "C::operator int() const{return 3;}",
+    "check": "int(C{})==3"
+  },
+  "virtual-static": {
+    "definitions": "int B::f(){return 3;}",
+    "check": "B{}.f()==3"
+  },
+  "virtual-nonmember": {
+    "definitions": "int f(){return 3;}",
+    "check": "f()==3"
+  },
+  "override-return": {
+    "definitions": "int B::f(){return 1;} int D::f(){return 3;}",
+    "check": "D{}.f()==3"
+  },
+  "override-noexcept": {
+    "definitions": "int B::f() noexcept{return 1;} int D::f() noexcept{return 3;}",
+    "check": "D{}.f()==3"
+  },
+  "override-final": {
+    "definitions": "int B::f(){return 1;} int D::f(){return 3;}",
+    "check": "D{}.f()==3"
+  },
+  "derive-final": {
+    "definitions": "B& base(D& value) { return value; }",
+    "check": "[] { D d; return &base(d) == static_cast<B*>(&d); }()"
+  },
+  "ref-qualified-overload": {
+    "definitions": "void B::f() &{} void B::f() &&{}",
+    "check": "[] { B b; b.f(); B{}.f(); return true; }()"
+  },
+  "static-nonstatic-overload": {
+    "definitions": "void B::f(int){} void B::f(double){}",
+    "check": "(B::f(3),B{}.f(3.0),true)"
+  },
+  "return-only-overload": {
+    "definitions": "int f(int n){return n;}double f(double n){return n;}",
+    "check": "f(3)==3 && f(4.5)==4.5"
+  },
+  "overload-call-ambiguous": {
+    "definitions": "int f(long){return 3;}int f(double){return 1;}",
+    "check": "calc()==3"
+  },
+  "const-member-object": {
+    "definitions": "int C::f() const{return 3;}",
+    "check": "g(C{})==3"
+  },
+  "access-private-base": {
+    "check": "[] {D d;return f(&d)!=nullptr;}()"
+  },
+  "base-ambiguous": {
+    "check": "[] {Z z;return f(&z)!=nullptr;}()"
+  },
+  "duplicate-base": {
+    "definitions": "B& base(D& value) { return value; }",
+    "check": "[] { D d; return &base(d) == static_cast<B*>(&d); }()"
+  },
+  "base-incomplete": {
+    "definitions": "B& base(D& value) { return value; }",
+    "check": "[] { D d; return &base(d) == static_cast<B*>(&d); }()"
+  },
+  "friend-outside": {
+    "definitions": "int f(){return 3;}",
+    "check": "f()==3",
+    "action": "Remove friend from the free declaration"
+  },
+  "mutable-static": {
+    "check": "[] {const C c{};c.n=3;return c.n==3;}()"
+  },
+  "mutable-reference": {
+    "check": "[] {int x=1;const C c{x};c.n=3;return x==3;}()",
+    "action": "Remove mutable from the reference"
+  },
+  "mutable-const": {
+    "check": "[] {const C c{};c.n=4;return c.n==4;}()"
+  }
+}

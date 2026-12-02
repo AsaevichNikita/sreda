@@ -1,0 +1,132 @@
+{
+  "ticks-from-duration": {
+    "check": "ok()",
+    "action": "Read the duration's tick count"
+  },
+  "duration-from-ticks": {
+    "check": "ok()",
+    "action": "Construct the duration from ticks"
+  },
+  "duration-coarsening": {
+    "check": "ok()",
+    "action": "Convert to the declared duration, truncating partial ticks"
+  },
+  "duration-fraction": {
+    "check": "ok()"
+  },
+  "duration-float-to-integer": {
+    "check": "ok()",
+    "action": "Convert to the declared duration, truncating partial ticks"
+  },
+  "add-duration-number": {
+    "check": "ok()",
+    "action": "Add ticks in the left operand's unit"
+  },
+  "add-assign-duration": {
+    "check": "ok()"
+  },
+  "compare-zero": {
+    "check": "ok()",
+    "action": "Compare with zero duration"
+  },
+  "duration-product": {
+    "check": "ok()"
+  },
+  "duration-ratio-count": {
+    "check": "ok()"
+  },
+  "point-ticks": {
+    "check": "ok()",
+    "action": "Read ticks since the clock epoch"
+  },
+  "duration-epoch": {
+    "check": "ok()",
+    "action": "Read the duration directly"
+  },
+  "duration-cast-point": {
+    "check": "ok()",
+    "action": "Keep the clock with time_point_cast"
+  },
+  "point-cast-duration": {
+    "check": "ok()",
+    "action": "Convert the interval with duration_cast"
+  },
+  "cast-count-type": {
+    "check": "ok()"
+  },
+  "round-float-type": {
+    "check": "ok()"
+  },
+  "abs-unsigned": {
+    "check": "ok()",
+    "action": "Use the unsigned duration directly"
+  },
+  "two-time-points": {
+    "check": "ok()",
+    "action": "Measure the difference between the time points"
+  },
+  "cross-clock-difference": {
+    "check": "ok()"
+  },
+  "point-number": {
+    "check": "ok()",
+    "action": "Construct seconds since the clock epoch"
+  },
+  "point-coarsening": {
+    "check": "ok()",
+    "action": "Convert to whole seconds, preserving the clock"
+  },
+  "point-plus-ticks": {
+    "check": "ok()"
+  },
+  "point-to-time-t": {
+    "check": "ok()",
+    "action": "Call system_clock::to_time_t"
+  },
+  "steady-to-time-t": {
+    "check": "ok()"
+  },
+  "duration-literal": {
+    "check": "ok()",
+    "action": "Spell out the duration unit"
+  },
+  "calendar-days": {
+    "check": "ok()"
+  },
+  "calendar-day-number": {
+    "check": "ok()",
+    "action": "Read the calendar day number"
+  },
+  "weekday-number": {
+    "check": "ok()",
+    "action": "Read the ISO weekday number (Monday = 1)"
+  },
+  "hhmmss-duration": {
+    "check": "ok()",
+    "action": "Read ticks from the recomposed duration"
+  },
+  "time-point-initializer": {
+    "check": "ok()",
+    "action": "Construct the time point from its epoch offset"
+  },
+  "clock-zero": {
+    "check": "ok()",
+    "action": "Construct the clock epoch"
+  },
+  "duration-now": {
+    "check": "ok()",
+    "action": "Read the steady clock for interval timing"
+  },
+  "calendar-month-number": {
+    "check": "ok()",
+    "action": "Read the calendar month number"
+  },
+  "calendar-year-number": {
+    "check": "ok()",
+    "action": "Read the calendar year number"
+  },
+  "calendar-invalid-bool": {
+    "check": "ok()",
+    "action": "Check whether the calendar date exists"
+  }
+}

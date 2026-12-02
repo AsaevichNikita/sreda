@@ -1,0 +1,165 @@
+{
+  "optional-presence": {
+    "check": "ok()",
+    "action": "Test whether the optional contains a value"
+  },
+  "optional-extract": {
+    "check": "ok()",
+    "action": "Read the integer, using zero when empty"
+  },
+  "variant-bool": {
+    "check": "ok()",
+    "action": "Test whether any alternative is active"
+  },
+  "variant-unwrapped": {
+    "check": "ok()"
+  },
+  "optional-empty-method": {
+    "check": "ok()",
+    "action": "Test whether the optional is empty"
+  },
+  "optional-clear": {
+    "check": "ok()",
+    "action": "Clear the optional with reset()"
+  },
+  "variant-has-value": {
+    "check": "ok()",
+    "action": "Test whether any alternative is active"
+  },
+  "variant-member-get": {
+    "check": "ok()",
+    "action": "Call the free function std::get"
+  },
+  "variant-size": {
+    "check": "ok()"
+  },
+  "variant-reset": {
+    "check": "ok()",
+    "action": "Activate the std::monostate alternative"
+  },
+  "optional-set": {
+    "check": "ok()",
+    "action": "Construct a replacement with emplace()"
+  },
+  "optional-value-default": {
+    "check": "ok()",
+    "action": "Use the argument as a fallback"
+  },
+  "optional-emplace-args": {
+    "check": "ok()"
+  },
+  "optional-pointer": {
+    "check": "ok()",
+    "action": "Disengage the optional with std::nullopt"
+  },
+  "variant-assign-ambiguous": {
+    "check": "ok()"
+  },
+  "optional-member": {
+    "check": "ok()",
+    "action": "Read size, using zero when empty"
+  },
+  "optional-const": {
+    "check": "ok()"
+  },
+  "optional-void": {
+    "check": "ok()",
+    "action": "Use std::monostate for the empty payload",
+    "editCount": 2
+  },
+  "optional-array": {
+    "check": "ok()",
+    "action": "Store the fixed-size array as std::array",
+    "editCount": 2
+  },
+  "optional-tag": {
+    "check": "ok()",
+    "action": "Use std::monostate as the payload",
+    "editCount": 2
+  },
+  "optional-inplace-tag": {
+    "check": "ok()",
+    "action": "Use std::monostate as the payload",
+    "editCount": 2
+  },
+  "optional-ref": {
+    "check": "ok()"
+  },
+  "optional-fallback-optional": {
+    "check": "ok()"
+  },
+  "optional-bad-fallback": {
+    "check": "ok()"
+  },
+  "optional-copy-fallback": {
+    "check": "ok()",
+    "action": "Move the stored value into the result",
+    "editCount": 2
+  },
+  "variant-missing-type": {
+    "check": "ok()",
+    "action": "Read alternative 0 (int)"
+  },
+  "variant-double-type": {
+    "check": "ok()",
+    "action": "Read alternative 1 (int)"
+  },
+  "variant-index-range": {
+    "check": "ok()",
+    "action": "Read alternative 0 (int)"
+  },
+  "variant-void": {
+    "check": "ok()",
+    "action": "Use a std::monostate alternative"
+  },
+  "variant-array": {
+    "check": "ok()",
+    "action": "Store the array as a std::array alternative",
+    "editCount": 2
+  },
+  "variant-ref": {
+    "check": "ok()"
+  },
+  "variant-none": {
+    "check": "ok()",
+    "action": "Add a std::monostate alternative"
+  },
+  "variant-visit-return": {
+    "check": "ok()"
+  },
+  "optional-nullopt-construct": {
+    "check": "ok()",
+    "action": "Use the std::nullopt object"
+  },
+  "variant-ambiguous": {
+    "check": "ok()"
+  },
+  "variant-narrow": {
+    "check": "ok()",
+    "action": "Use a float literal for the float alternative"
+  },
+  "variant-default": {
+    "check": "ok()"
+  },
+  "optional-factory-type": {
+    "check": "ok()"
+  },
+  "variant-get-pointer": {
+    "check": "ok()",
+    "action": "Pass the address to std::get_if"
+  },
+  "variant-get-address": {
+    "check": "ok()",
+    "action": "Pass the variant itself to std::get"
+  },
+  "variant-holds-pointer": {
+    "check": "ok()",
+    "action": "Pass the variant itself to std::holds_alternative"
+  },
+  "variant-visit-incomplete": {
+    "check": "ok()"
+  },
+  "variant-visitor-pointer": {
+    "check": "ok()"
+  }
+}

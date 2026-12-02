@@ -1,0 +1,485 @@
+{
+  "unknown-key": {
+    "chapter": "format",
+    "ru": [
+      "Неизвестное поле в файле пресетов",
+      "Проверьте написание ключа и его положение в объекте. Alt+Enter предлагает ближайшее допустимое имя для этой версии схемы, если вариант один."
+    ],
+    "en": [
+      "Unknown preset property",
+      "Check the key and its enclosing object. Alt+Enter suggests a nearby property supported by this schema version when the choice is unambiguous."
+    ]
+  },
+  "version-type": {
+    "chapter": "format",
+    "ru": [
+      "Версия схемы должна быть целым числом",
+      "Запишите version числом без кавычек. Это номер формата файла пресетов. Версию программы CMake задаёт cmakeMinimumRequired."
+    ],
+    "en": [
+      "Schema version must be an integer",
+      "Write version as an unquoted integer. It identifies the preset file format. cmakeMinimumRequired describes the CMake program version."
+    ]
+  },
+  "version-range": {
+    "chapter": "format",
+    "ru": [
+      "Установленная CMake не поддерживает эту версию схемы",
+      "Сверьте version с диапазоном в сообщении CMake. Для нового формата обновите CMake или перенесите настройки в поддерживаемую версию схемы."
+    ],
+    "en": [
+      "Unsupported preset schema version",
+      "Compare version with the range printed by CMake. Upgrade CMake for a newer format or migrate the fields to a supported schema."
+    ]
+  },
+  "minimum": {
+    "chapter": "format",
+    "ru": [
+      "Проект требует более новую CMake",
+      "Проверьте версию CMake в настройках инструментов. Снижать cmakeMinimumRequired имеет смысл после проверки совместимости проекта."
+    ],
+    "en": [
+      "Project requires a newer CMake",
+      "Check which CMake executable is selected. Lower cmakeMinimumRequired only after confirming project compatibility."
+    ]
+  },
+  "collection": {
+    "chapter": "format",
+    "ru": [
+      "Группа пресетов должна быть массивом",
+      "Поля configurePresets, buildPresets, testPresets, packagePresets и workflowPresets содержат массивы объектов, в том числе для одного пресета."
+    ],
+    "en": [
+      "Preset collection must be an array",
+      "Use an array of objects for a preset collection, including when it contains a single preset."
+    ]
+  },
+  "preset-object": {
+    "chapter": "format",
+    "ru": [
+      "Запись пресета должна быть объектом",
+      "Внутри массива укажите объект с ключом name и настройками пресета. Строковые ссылки на имена используются в полях inherits и configurePreset."
+    ],
+    "en": [
+      "Preset entry must be an object",
+      "Put an object with a name and preset settings in the array. Name references belong in fields such as inherits and configurePreset."
+    ]
+  },
+  "name": {
+    "chapter": "format",
+    "ru": [
+      "У пресета отсутствует допустимое имя",
+      "Укажите непустую строку name. По ней другие пресеты ссылаются на эту конфигурацию. displayName отвечает за отображение."
+    ],
+    "en": [
+      "Preset needs a valid name",
+      "Supply a nonempty string in name. Other presets use this identifier for references. displayName is a presentation label."
+    ]
+  },
+  "duplicate-name": {
+    "chapter": "includes",
+    "ru": [
+      "Имя повторяется в группе пресетов",
+      "Найдите записи с таким именем в одной группе, включая подключённые файлы и CMakeUserPresets.json. Переименуйте нужную запись и проверьте ссылки на неё."
+    ],
+    "en": [
+      "Duplicate name in a preset group",
+      "Find same-name entries of the same kind, including included files and CMakeUserPresets.json. Rename the intended entry and update its references."
+    ]
+  },
+  "string": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Полю нужна строка JSON",
+      "Сверьте назначение поля и запишите его значение строкой. Например, generator содержит имя установленного генератора CMake, а binaryDir содержит путь каталога сборки."
+    ],
+    "en": [
+      "Preset field expects a JSON string",
+      "Use a text value appropriate for the field. For example, generator names an installed CMake generator and binaryDir specifies the build directory."
+    ]
+  },
+  "bool": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Полю нужен логический тип JSON",
+      "Запишите true или false без кавычек. Строковые варианты этих слов имеют другой тип."
+    ],
+    "en": [
+      "Preset field expects a JSON boolean",
+      "Use the unquoted JSON literals true or false. Quoted forms have the string type."
+    ]
+  },
+  "integer": {
+    "chapter": "test-preset",
+    "ru": [
+      "Полю нужно целое число JSON",
+      "Количество повторов и числовые границы фильтра записываются целыми числами без кавычек. Проверьте единицы и смысл выбранного значения."
+    ],
+    "en": [
+      "Preset field expects a JSON integer",
+      "Use unquoted integers for repeat counts and numeric filter bounds. Check the field units and the intended value."
+    ]
+  },
+  "unsigned": {
+    "chapter": "build-preset",
+    "ru": [
+      "Число заданий должно быть неотрицательным целым",
+      "Укажите целое jobs без кавычек. Значение 1 выбирает последовательную сборку. Для штатного параллелизма можно убрать это поле."
+    ],
+    "en": [
+      "Job count must be an unsigned integer",
+      "Give jobs an unquoted nonnegative integer. Use 1 for a serial build, or omit the field to use the build tool’s default parallelism."
+    ]
+  },
+  "cache-map": {
+    "chapter": "configure-preset",
+    "ru": [
+      "cacheVariables должен быть объектом",
+      "Используйте имена переменных CMake в качестве ключей объекта cacheVariables. Каждому ключу соответствует значение или объект с полями type и value."
+    ],
+    "en": [
+      "cacheVariables must be an object",
+      "Put CMake variable names in the keys of cacheVariables. Map each to its value or to an object containing type and value."
+    ]
+  },
+  "cache-value": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Недопустимое значение переменной кеша",
+      "Укажите строку, логическое значение или объект с полем value. Для передачи числа в кеш CMake используйте строковое представление числа."
+    ],
+    "en": [
+      "Invalid cache variable value",
+      "Supply a string, a boolean or an object with a value field. Use the string representation for a numeric CMake cache value."
+    ]
+  },
+  "env-value": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Недопустимое значение переменной окружения",
+      "В environment значения передаются строками. Значение null отменяет переменную из родительского пресета."
+    ],
+    "en": [
+      "Invalid preset environment value",
+      "Use strings for values in environment. A null value unsets a variable inherited from a parent preset."
+    ]
+  },
+  "macro": {
+    "chapter": "macro-expansion",
+    "ru": [
+      "CMake не может раскрыть макрос пресета",
+      "Проверьте имя и скобки макроса. Для исходного каталога используется ${sourceDir}. При расширении PATH значением родительского процесса используйте $penv{PATH}. Взаимные ссылки переменных environment образуют цикл."
+    ],
+    "en": [
+      "Cannot expand a preset macro",
+      "Check macro names and braces. Use ${sourceDir} for the source directory and $penv{PATH} to access the parent process path. Mutually dependent environment variables form a cycle."
+    ]
+  },
+  "environment-cycle": {
+    "chapter": "macro-expansion",
+    "ru": ["Цикл переменных окружения пресета","Переменные environment зависят друг от друга через $env. Чтобы дополнить значение из процесса, запустившего CMake, используйте $penv. Для взаимной зависимости разорвите одну ссылку в указанной цепочке."],
+    "en": ["Preset environment variables form a cycle","The environment values depend on each other through $env. Use $penv to extend a value from the process that launched CMake. For a mutual dependency, break one reference in the reported chain."]
+  },
+  "inherit-visibility": {
+    "chapter": "includes",
+    "ru": ["Пресет определён в недоступном файле","Файл дочернего пресета должен подключать файл родителя напрямую или через цепочку include. Если главный файл подключает оба файла рядом, пресеты в них всё ещё не видят друг друга."],
+    "en": ["Inherited preset belongs to an unreachable file","The child preset’s file must include the parent’s file, directly or transitively. Including both as siblings from the root does not make the parent visible to the child."]
+  },
+  "inherit-missing": {
+    "chapter": "includes",
+    "ru": [
+      "Родительский пресет не найден",
+      "Проверьте имя в inherits и видимость родительского файла через include. Родитель должен относиться к тому же виду пресетов."
+    ],
+    "en": [
+      "Inherited preset was not found",
+      "Check the name in inherits and whether its file is reachable through include. The parent must be of the same preset kind."
+    ]
+  },
+  "inherit-cycle": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Цикл наследования пресетов",
+      "Проследите цепочку inherits. Уберите ссылку, ведущую к текущему пресету, или выделите общие настройки в отдельный базовый пресет."
+    ],
+    "en": [
+      "Preset inheritance cycle",
+      "Follow the inherits chain. Remove the edge back to the current preset or move the shared settings to a separate base preset."
+    ]
+  },
+  "configure-ref": {
+    "chapter": "build-preset",
+    "ru": [
+      "Ссылка на неизвестный configure-пресет",
+      "В configurePreset укажите name доступной записи из configurePresets. Проверьте также файлы include и направление связи между проектными и пользовательскими пресетами."
+    ],
+    "en": [
+      "Unknown configure preset reference",
+      "Set configurePreset to the name of a reachable configurePresets entry. Check includes and the direction of project and user preset dependencies."
+    ]
+  },
+  "configure-required": {
+    "chapter": "build-preset",
+    "ru": [
+      "У пресета отсутствует конфигурация сборки",
+      "Укажите configurePreset прямо или через наследование. Скрытый базовый пресет может обходиться без этой ссылки."
+    ],
+    "en": [
+      "Associated configure preset is missing",
+      "Set configurePreset directly or inherit it. A hidden base preset can omit the reference."
+    ]
+  },
+  "warnings": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Диагностика повышена до ошибки при отключённых предупреждениях",
+      "Если errors.dev или errors.deprecated включено, соответствующий параметр warnings должен разрешать сообщения. Согласуйте два значения с политикой проекта."
+    ],
+    "en": [
+      "Warnings promoted to errors are disabled",
+      "When errors.dev or errors.deprecated is enabled, the corresponding warnings setting must permit those messages. Align both settings with project policy."
+    ]
+  },
+  "condition": {
+    "chapter": "condition",
+    "ru": [
+      "Недопустимое условие доступности пресета",
+      "Проверьте тип условия и его аргументы. Для equals нужны lhs и rhs, для allOf и anyOf поле conditions содержит массив условий."
+    ],
+    "en": [
+      "Invalid preset condition",
+      "Check the condition type and operands. equals takes lhs and rhs, while allOf and anyOf take an array in conditions."
+    ]
+  },
+  "architecture-strategy": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Неизвестная стратегия задания платформы",
+      "Значение set передаёт платформу или набор инструментов генератору. external оставляет настройку внешней среде разработки."
+    ],
+    "en": [
+      "Unknown platform selection strategy",
+      "Use set to pass the architecture or toolset to the generator. Use external when an external tool supplies that setting."
+    ]
+  },
+  "trace-mode": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Неизвестный режим трассировки CMake",
+      "Проверьте значение mode в trace. Режим expand выводит команды после подстановки переменных."
+    ],
+    "en": [
+      "Unknown CMake trace mode",
+      "Check mode in trace. The expand mode prints commands after variable expansion."
+    ]
+  },
+  "trace-format": {
+    "chapter": "configure-preset",
+    "ru": [
+      "Неизвестный формат трассировки CMake",
+      "Для читаемого вывода выберите human, для структурированных событий — json-v1."
+    ],
+    "en": [
+      "Unknown CMake trace format",
+      "Use human for readable output or json-v1 for structured trace events."
+    ]
+  },
+  "include-file": {
+    "chapter": "includes",
+    "ru": [
+      "Подключаемый файл пресетов не найден",
+      "Путь include вычисляется относительно файла, в котором он записан. Проверьте путь и наличие файла в проекте."
+    ],
+    "en": [
+      "Included presets file not found",
+      "The include path is relative to the file declaring it. Check the path and whether the file exists in the project."
+    ]
+  },
+  "include-cycle": {
+    "chapter": "includes",
+    "ru": [
+      "Цикл подключений между файлами пресетов",
+      "Проследите пути include и разорвите обратную ссылку. CMakeUserPresets.json автоматически подключает проектный CMakePresets.json."
+    ],
+    "en": [
+      "Preset include cycle",
+      "Follow include paths and remove the edge that closes the cycle. CMakeUserPresets.json implicitly includes the project’s CMakePresets.json."
+    ]
+  },
+  "list": {
+    "chapter": "format",
+    "ru": [
+      "Полю нужен массив значений",
+      "Проверьте тип элементов по схеме. Например, nativeToolOptions и generators содержат массив строк. Каждый отдельный аргумент занимает один элемент."
+    ],
+    "en": [
+      "Preset field requires an array",
+      "Check the element type against the schema. For example, nativeToolOptions and generators take string arrays. Put each argument in its own element."
+    ]
+  },
+  "targets": {
+    "chapter": "build-preset",
+    "ru": [
+      "Недопустимый список целей сборки",
+      "В поле targets укажите имя цели строкой или перечислите несколько имён в массиве строк. Имена должны существовать в выбранной конфигурации проекта."
+    ],
+    "en": [
+      "Invalid build target list",
+      "Give targets a target name string or an array of target names available in the selected configuration."
+    ]
+  },
+  "verbosity": {
+    "chapter": "test-preset",
+    "ru": [
+      "Неизвестная подробность вывода CTest",
+      "В output.verbosity укажите default, verbose или extra. Эти режимы задают подробность журнала запуска тестов."
+    ],
+    "en": [
+      "Unknown CTest verbosity",
+      "Set output.verbosity to default, verbose or extra to select the amount of test output."
+    ]
+  },
+  "truncation": {
+    "chapter": "test-preset",
+    "ru": [
+      "Неизвестный способ сокращения вывода теста",
+      "Укажите head, middle или tail в testOutputTruncation. Значение определяет, какую часть слишком длинного вывода обрезает CTest."
+    ],
+    "en": [
+      "Unknown test output truncation mode",
+      "Use head, middle or tail in testOutputTruncation to select which part of long test output CTest removes."
+    ]
+  },
+  "repeat": {
+    "chapter": "test-preset",
+    "ru": [
+      "Неизвестное условие повтора тестов",
+      "В repeat.mode укажите until-fail, until-pass или after-timeout, а число запусков задайте полем count."
+    ],
+    "en": [
+      "Unknown CTest repeat mode",
+      "Set repeat.mode to until-fail, until-pass or after-timeout and choose the repeat count in count."
+    ]
+  },
+  "no-tests": {
+    "chapter": "test-preset",
+    "ru": [
+      "Неизвестное действие при отсутствии тестов",
+      "Выберите error, ignore или default для execution.noTestsAction. Для CI значение error позволяет заметить пустой набор тестов."
+    ],
+    "en": [
+      "Unknown action when no tests are found",
+      "Set execution.noTestsAction to error, ignore or default. In CI, error makes an empty test set visible."
+    ]
+  },
+  "package-variable": {
+    "chapter": "package-preset",
+    "ru": [
+      "Переменная CPack ожидает строковое значение",
+      "Задайте значение переменной CPack в variables строкой, как для аргумента -D при запуске cpack."
+    ],
+    "en": [
+      "CPack variable expects a string value",
+      "Supply a string in variables as you would for a cpack -D argument."
+    ]
+  },
+  "workflow-empty": {
+    "chapter": "workflow-preset",
+    "ru": [
+      "У процесса CMake отсутствуют шаги",
+      "Заполните массив steps. Сначала укажите configure-пресет, затем нужные шаги сборки, тестирования или упаковки."
+    ],
+    "en": [
+      "Workflow has no steps",
+      "Populate steps starting with a configure preset, followed by the desired build, test or package steps."
+    ]
+  },
+  "workflow-order": {
+    "chapter": "workflow-preset",
+    "ru": [
+      "Шаг конфигурации находится не в начале процесса",
+      "Ровно один шаг configure должен быть первым. Проверьте порядок шагов и тип первой записи."
+    ],
+    "en": [
+      "Workflow configure step is out of order",
+      "Put exactly one configure step in the first position. Check the order and the type of the first entry."
+    ]
+  },
+  "workflow-ref": {
+    "chapter": "workflow-preset",
+    "ru": [
+      "В процессе указан неизвестный шаг",
+      "Поле name должно совпадать с именем пресета той группы, которая указана в type. Проверьте доступность этого пресета в подключённых файлах."
+    ],
+    "en": [
+      "Workflow references an unknown step",
+      "Match name to an existing preset in the group selected by type. Verify that the preset is reachable from the workflow’s file."
+    ]
+  },
+  "workflow-type": {
+    "chapter": "workflow-preset",
+    "ru": [
+      "Неизвестный тип шага процесса",
+      "У шага допустимы типы configure, build, test и package. Сверьте type с группой указанного пресета."
+    ],
+    "en": [
+      "Unknown workflow step type",
+      "Use configure, build, test or package. Match type to the group containing the named preset."
+    ]
+  },
+  "workflow-config": {
+    "chapter": "workflow-preset",
+    "ru": [
+      "Шаги используют разные configure-пресеты",
+      "Шаги build, test и package должны ссылаться на ту же конфигурацию, что и первый шаг workflow. Проверьте configurePreset у указанного шага."
+    ],
+    "en": [
+      "Workflow steps use different configure presets",
+      "The build, test and package steps must use the same configure preset as the first workflow step. Check the referenced step’s configurePreset."
+    ]
+  },
+  "version-feature": {
+    "chapter": "format",
+    "ru": [
+      "Возможность недоступна в версии формата пресетов",
+      "Сообщение CMake указывает минимальную версию формата для этой возможности. Перед повышением version проверьте версию CMake у остальных участников и на CI."
+    ],
+    "en": [
+      "Feature is unavailable in this preset format version",
+      "CMake reports the minimum format version for this feature. Check the CMake versions used by contributors and CI before raising version."
+    ]
+  },
+  "duplicate-key": {
+    "chapter": "format",
+    "ru": [
+      "Ключ JSON указан дважды",
+      "Оставьте одно значение ключа в этом объекте. Сопоставьте оба значения перед удалением дубликата."
+    ],
+    "en": [
+      "Duplicate JSON object key",
+      "Keep one value for the key in this object. Compare both values before removing the duplicate."
+    ]
+  },
+  "json-syntax": {
+    "chapter": "format",
+    "ru": [
+      "CMake не может прочитать JSON",
+      "Проверьте запятые, парные скобки и кавычки около отмеченного места. Для комментариев используйте поддерживаемое версией поле $comment."
+    ],
+    "en": [
+      "CMake cannot parse the JSON",
+      "Check commas, matching delimiters and double quotes near the reported location. Use the version-supported $comment field for comments."
+    ]
+  },
+  "field": {
+    "chapter": "format",
+    "ru": [
+      "Значение не соответствует формату пресета",
+      "Сверьте указанное поле с документацией для версии файла, видом пресета и соседними настройками."
+    ],
+    "en": [
+      "Value does not match the preset format",
+      "Check the field against the documented file version, preset kind and adjacent settings."
+    ]
+  }
+}

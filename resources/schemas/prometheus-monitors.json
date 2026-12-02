@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Prometheus monitors",
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "ServiceMonitor"
+      },
+      "apiVersion": {
+        "const": "monitoring.coreos.com/v1"
+      }
+    },
+    "required": [
+      "kind",
+      "apiVersion"
+    ]
+  },
+  "then": {
+    "type": "object",
+    "properties": {
+      "kind": {
+        "const": "ServiceMonitor"
+      },
+      "apiVersion": {
+        "const": "monitoring.coreos.com/v1"
+      },
+      "metadata": {
+        "$ref": "kubernetes.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+      },
+      "spec": {
+        "$ref": "servicemonitors-spec.json"
+      }
+    },
+    "required": [
+      "spec"
+    ]
+  },
+  "else": {
+    "if": {
+      "properties": {
+        "kind": {
+          "const": "PodMonitor"
+        },
+        "apiVersion": {
+          "const": "monitoring.coreos.com/v1"
+        }
+      },
+      "required": [
+        "kind",
+        "apiVersion"
+      ]
+    },
+    "then": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "PodMonitor"
+        },
+        "apiVersion": {
+          "const": "monitoring.coreos.com/v1"
+        },
+        "metadata": {
+          "$ref": "kubernetes.json#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta"
+        },
+        "spec": {
+          "$ref": "podmonitors-spec.json"
+        }
+      },
+      "required": [
+        "spec"
+      ]
+    },
+    "else": {
+      "$ref": "prometheus-operator.json"
+    }
+  }
+}

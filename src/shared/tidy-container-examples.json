@@ -1,0 +1,318 @@
+{
+  "bugprone-inaccurate-erase": {
+    "ru": "std::remove уплотняет элементы и возвращает начало лишнего хвоста. Передайте erase оба итератора, чтобы удалить весь хвост. Если совпадений нет, диапазон будет пустым.",
+    "en": "std::remove compacts the surviving elements and returns the start of the leftover tail. Pass both iterators to erase to remove that tail. With no matches the range is empty.",
+    "before": "#include <vector>\n#include <algorithm>\nint remaining(std::vector<int> v) { v.erase(std::remove(v.begin(), v.end(), 2)); return v.size(); }",
+    "after": "#include <vector>\n#include <algorithm>\nint remaining(std::vector<int> v) { v.erase(std::remove(v.begin(), v.end(), 2), v.end()); return v.size(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/inaccurate-erase.html",
+    "discussion": "https://stackoverflow.com/questions/39019806/using-erase-remove-if-idiom"
+  },
+  "bugprone-missing-end-comparison": {
+    "ru": "Когда поиск не нашёл элемент, std::find возвращает конец диапазона. Для диапазона указателей этот адрес может быть ненулевым. Сравните результат с концом того же диапазона.",
+    "en": "A failed std::find returns the end iterator. In a pointer range that address can be non-null. Compare the result with the end of the same range.",
+    "before": "#include <algorithm>\nbool has(const int* begin, const int* end) { if (std::find(begin, end, 7)) return true; return false; }\nbool trial() { int a[]{1,2}; return has(a,a+2); }",
+    "after": "#include <algorithm>\nbool has(const int* begin, const int* end) { if ((std::find(begin, end, 7) != end)) return true; return false; }\nbool trial() { int a[]{1,2}; return has(a,a+2); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/missing-end-comparison.html"
+  },
+  "bugprone-dangling-handle": {
+    "ru": "string_view хранит адрес и длину. Временная строка уничтожается в конце инструкции. Сохраните строку во владеющем объекте на всё время чтения.",
+    "en": "A string_view stores an address and a length. The temporary string is destroyed at the end of the statement. Keep the owning string alive for as long as the view is read.",
+    "before": "#include <string>\n#include <string_view>\nstd::string label() { return \"temporary label\"; }\nint length() {\n  std::string_view v = label();\n  return v.size();\n}",
+    "after": "#include <string>\n#include <string_view>\nstd::string label() { return \"temporary label\"; }\nint length() {\n  auto v_owner = label();\n  std::string_view v = v_owner;\n  return v.size();\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/dangling-handle.html"
+  },
+  "bugprone-return-const-ref-from-parameter": {
+    "ru": "Ссылка, возвращённая из функции, не продлевает жизнь временного аргумента. Для результата, которым вызывающий код будет владеть, верните объект по значению.",
+    "en": "Returning the parameter by reference does not extend the lifetime of a temporary argument. Return by value when the caller needs to own the result.",
+    "before": "#include <string>\nconst std::string& echo(const std::string& v) { return v; }",
+    "after": "#include <string>\nstd::string echo(const std::string& v) { return v; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/return-const-ref-from-parameter.html"
+  },
+  "bugprone-incorrect-enable-shared-from-this": {
+    "ru": "При закрытом наследовании shared_ptr не может связать enable_shared_from_this с владельцем. Сделайте базу общедоступной и вызывайте shared_from_this() после создания владельца.",
+    "en": "Private inheritance prevents shared_ptr from initializing the enable_shared_from_this base. Make the base public and call shared_from_this() after a shared owner exists.",
+    "before": "#include <memory>\nclass Node : std::enable_shared_from_this<Node> { public: auto self() { return shared_from_this(); } };\nbool owns() { auto n = std::make_shared<Node>(); return n == n->self(); }",
+    "after": "#include <memory>\nclass Node : public std::enable_shared_from_this<Node> { public: auto self() { return shared_from_this(); } };\nbool owns() { auto n = std::make_shared<Node>(); return n == n->self(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/incorrect-enable-shared-from-this.html"
+  },
+  "bugprone-bool-pointer-implicit-conversion": {
+    "ru": "Условие проверяет адрес флага. Чтобы прочитать значение через указатель, который может быть нулевым, используйте flag && *flag. Если важен только факт передачи адреса, укажите flag != nullptr.",
+    "en": "The condition tests the flag's address. Use flag && *flag to read a possibly null flag. If only presence matters, write flag != nullptr.",
+    "before": "bool enabled(bool* flag) { if (flag) return true; return false; }\nbool trial() { bool b=false; return enabled(&b); }",
+    "after": "bool enabled(bool* flag) { if (flag && *flag) return true; return false; }\nbool trial() { bool b=false; return enabled(&b); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/bool-pointer-implicit-conversion.html"
+  },
+  "bugprone-stringview-nullptr": {
+    "ru": "Конструктор string_view из C-строки ищет её длину. Для пустого представления используйте конструктор по умолчанию, которому не нужен указатель.",
+    "en": "The C-string constructor measures the string length. Construct an empty string_view directly so no pointer has to be read.",
+    "before": "#include <string_view>\nstd::string_view blank() { return nullptr; }",
+    "after": "#include <string_view>\nstd::string_view blank() { return {}; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/stringview-nullptr.html"
+  },
+  "bugprone-suspicious-stringview-data-usage": {
+    "ru": "Срез string_view может заканчиваться раньше нулевого символа. При копировании передайте длину вместе с data() или создайте std::string из самого представления.",
+    "en": "A string_view slice can end before the next null terminator. Supply its length together with data(), or construct a string directly from the view.",
+    "before": "#include <string>\n#include <string_view>\nstd::string own(std::string_view text) { return std::string(text.data()); }",
+    "after": "#include <string>\n#include <string_view>\nstd::string own(std::string_view text) { return std::string(text.data(), text.size()); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/suspicious-stringview-data-usage.html"
+  },
+  "bugprone-unintended-char-ostream-output": {
+    "ru": "Перегрузка оператора вывода для unsigned char печатает символ. Чтобы вывести число, приведите его к целому типу большего размера.",
+    "en": "The stream overload for unsigned char prints a character. Convert to a wider integer to print its numeric value.",
+    "before": "#include <cstdint>\n#include <sstream>\n#include <string>\nvoid write(std::ostream& s, std::uint8_t n) { s << n; }\nstd::string number(unsigned char n) { std::ostringstream s; write(s,n); return s.str(); }",
+    "after": "#include <cstdint>\n#include <sstream>\n#include <string>\nvoid write(std::ostream& s, std::uint8_t n) { s << static_cast<unsigned int>(n); }\nstd::string number(unsigned char n) { std::ostringstream s; write(s,n); return s.str(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/unintended-char-ostream-output.html"
+  },
+  "bugprone-unique-ptr-array-mismatch": {
+    "ru": "Массив из new[] должен освобождаться через delete[]. Используйте unique_ptr<T[]> и обращайтесь к элементам по индексу.",
+    "en": "An array created with new[] must be released with delete[]. Use unique_ptr<T[]> and access its elements by index.",
+    "before": "#include <memory>\nint first() {\n  std::unique_ptr<int> p(new int[3]{7,8,9});\n  return *p;\n}",
+    "after": "#include <memory>\nint first() {\n  std::unique_ptr<int[]> p(new int[3]{7,8,9});\n  return p[0];\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/unique-ptr-array-mismatch.html"
+  },
+  "bugprone-shared-ptr-array-mismatch": {
+    "ru": "Для массива, созданного через new[], выберите shared_ptr<T[]> с удалением массива. При копировании указателя все владельцы сохранят этот способ освобождения.",
+    "en": "Use shared_ptr<T[]> for an array created with new[]. Copies of the shared pointer keep the array deleter.",
+    "before": "#include <memory>\nint first() { std::shared_ptr<int> p(new int[2]{7,8}); return p.get()[0]; }",
+    "after": "#include <memory>\nint first() { std::shared_ptr<int[]> p(new int[2]{7,8}); return p.get()[0]; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/shared-ptr-array-mismatch.html"
+  },
+  "bugprone-move-forwarding-reference": {
+    "ru": "В выводимом параметре T&& аргумент может быть lvalue. std::move превращает и его в rvalue. std::forward<T> сохраняет категорию исходного аргумента.",
+    "en": "A deduced T&& parameter can bind to an lvalue. std::move turns even that argument into an rvalue. Use std::forward<T> to preserve the caller's value category.",
+    "before": "#include <utility>\ntemplate<class T> decltype(auto) pass(T&& x) { return std::move(x); }\nbool lvalue(int&) { return true; } bool lvalue(int&&) { return false; }\nbool trial() { int x=7; return lvalue(pass(x)); }",
+    "after": "#include <utility>\ntemplate<class T> decltype(auto) pass(T&& x) { return std::forward<T>(x); }\nbool lvalue(int&) { return true; } bool lvalue(int&&) { return false; }\nbool trial() { int x=7; return lvalue(pass(x)); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/move-forwarding-reference.html"
+  },
+  "bugprone-copy-constructor-init": {
+    "ru": "Пользовательский конструктор копирования без инициализатора базы создаёт базовую часть заново. Вызовите конструктор копирования базы или используйте = default, если подходит почленное копирование.",
+    "en": "A user-written copy constructor default-initializes an omitted base. Copy the base explicitly, or default the copy constructor when memberwise copying is appropriate.",
+    "before": "struct Base { int n=0; }; struct D : Base { D() = default; D(const D& other) {} };\nint trial() { D d; d.n=9; return D(d).n; }",
+    "after": "struct Base { int n=0; }; struct D : Base { D() = default; D(const D& other) : Base(other) {} };\nint trial() { D d; d.n=9; return D(d).n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/copy-constructor-init.html"
+  },
+  "performance-inefficient-algorithm": {
+    "ru": "std::find перебирает элементы set. Метод find() использует структуру контейнера и его правило сравнения. Проверьте, что такая семантика поиска подходит.",
+    "en": "std::find scans the set linearly. The member find uses the container's search structure and key comparison. Check that those comparison semantics are intended.",
+    "before": "#include <set>\n#include <algorithm>\nbool has(const std::set<int>& keys, int k) { return std::find(keys.begin(), keys.end(), k) != keys.end(); }",
+    "after": "#include <set>\n#include <algorithm>\nbool has(const std::set<int>& keys, int k) { return keys.find(k) != keys.end(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/inefficient-algorithm.html"
+  },
+  "performance-string-view-conversions": {
+    "ru": "Функция принимает string_view, а временная std::string копирует те же символы. Передайте представление напрямую, если данные живут до завершения вызова.",
+    "en": "The callee takes a string_view, so constructing a temporary string copies the same characters. Pass the view directly when its data lives through the call.",
+    "before": "#include <string>\n#include <string_view>\nint count(std::string_view s) { return s.size(); }\nint run(std::string_view v) { return count(std::string(v)); }",
+    "after": "#include <string>\n#include <string_view>\nint count(std::string_view s) { return s.size(); }\nint run(std::string_view v) { return count(v); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/string-view-conversions.html"
+  },
+  "performance-avoid-endl": {
+    "ru": "std::endl добавляет перевод строки и немедленно сбрасывает буфер потока. Когда нужен только перевод строки, запишите '\\n'. Оставьте явный flush там, где данные должны появиться сразу.",
+    "en": "std::endl inserts a newline and flushes the stream. Write '\\n' when only a line break is needed. Keep an explicit flush where immediate output matters.",
+    "before": "#include <sstream>\n#include <string>\nstd::string line() { std::ostringstream s; s << 7 << std::endl; return s.str(); }",
+    "after": "#include <sstream>\n#include <string>\nstd::string line() { std::ostringstream s; s << 7 << '\\n'; return s.str(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/avoid-endl.html"
+  },
+  "performance-move-const-arg": {
+    "ru": "Перемещение из const std::string вызывает копирование, поскольку конструктору перемещения нужна изменяемая строка. Уберите std::move или измените контракт владения параметром.",
+    "en": "Moving from a const string selects the copy constructor. Remove std::move, or change how the parameter transfers ownership.",
+    "before": "#include <string>\n#include <utility>\nstd::string own(const std::pair<int,std::string>& item) { return std::move(item.second); }",
+    "after": "#include <string>\n#include <utility>\nstd::string own(const std::pair<int,std::string>& item) { return item.second; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/move-const-arg.html"
+  },
+  "performance-prefer-single-char-overloads": {
+    "ru": "При поиске одного символа передайте символьный литерал. Так выбирается перегрузка find(char) без обработки отдельной C-строки.",
+    "en": "Use a character literal to search for one character. This selects find(char) without processing a separate C string.",
+    "before": "#include <string>\nstd::string::size_type spot(const std::string& s) { return s.find(\"x\"); }",
+    "after": "#include <string>\nstd::string::size_type spot(const std::string& s) { return s.find('x'); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/prefer-single-char-overloads.html"
+  },
+  "performance-unnecessary-copy-initialization": {
+    "ru": "Локальная копия строки используется только для чтения. Если исходный объект живёт дольше локальной переменной и вам не нужен снимок его состояния, используйте const-ссылку.",
+    "en": "The local string copy is only read. Use a const reference when the source outlives the local and an independent snapshot is unnecessary.",
+    "before": "#include <string>\nint length(const std::string& input) { const auto local = input; return local.size(); }",
+    "after": "#include <string>\nint length(const std::string& input) { const auto& local = input; return local.size(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/unnecessary-copy-initialization.html"
+  },
+  "performance-unnecessary-value-param": {
+    "ru": "Параметр по значению копирует строку при вызове с lvalue. Если функция только читает данные, передайте const-ссылку и обновите соответствующее объявление.",
+    "en": "Passing an lvalue string by value makes a copy. When the function only reads the argument, take a const reference and update the matching declaration.",
+    "before": "#include <string>\nint width(const std::string input) { return input.size(); }",
+    "after": "#include <string>\nint width(const std::string& input) { return input.size(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/unnecessary-value-param.html"
+  },
+  "performance-for-range-copy": {
+    "ru": "Переменная цикла копирует каждую строку. Если в теле нужен только доступ на чтение, свяжите переменную с элементом через const auto&.",
+    "en": "The loop variable copies each string. Bind it to the element with const auto& for read-only access.",
+    "before": "#include <vector>\n#include <string>\nint count(const std::vector<std::string>& words) { int n=0; for (const auto w : words) n += w.size(); return n; }",
+    "after": "#include <vector>\n#include <string>\nint count(const std::vector<std::string>& words) { int n=0; for (const auto& w : words) n += w.size(); return n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/for-range-copy.html"
+  },
+  "readability-container-contains": {
+    "ru": "Если нужен только ответ о наличии ключа, в C++20 у ассоциативного контейнера есть contains(). Для дальнейшей работы с элементом сохраните итератор из find().",
+    "en": "Use contains() in C++20 when only key presence matters. Keep the iterator from find() when you also need the element.",
+    "before": "#include <set>\nbool has(const std::set<int>& v, int n) { return v.find(n) != v.end(); }",
+    "after": "#include <set>\nbool has(const std::set<int>& v, int n) { return v.contains(n); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/container-contains.html"
+  },
+  "readability-container-data-pointer": {
+    "ru": "Выражение &v[0] обращается к первому элементу даже у пустого контейнера. data() возвращает адрес хранилища и для пустого вектора. Разыменовывать его можно только при наличии элемента.",
+    "en": "Taking &v[0] indexes the first element even when the vector is empty. data() obtains the storage pointer for an empty vector too. Dereference it only when an element exists.",
+    "before": "#include <vector>\nconst int* raw(const std::vector<int>& v) { return &v[0]; }",
+    "after": "#include <vector>\nconst int* raw(const std::vector<int>& v) { return v.data(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/container-data-pointer.html"
+  },
+  "readability-container-size-empty": {
+    "ru": "Проверку на отсутствие элементов можно записать через empty(). Такой вызов выражает условие напрямую и подходит для контейнеров с дорогим вычислением размера.",
+    "en": "Use empty() to test for the absence of elements. It states the condition directly and also suits containers with expensive size computation.",
+    "before": "#include <vector>\nbool blank(const std::vector<int>& v) { return v.size() == 0; }",
+    "after": "#include <vector>\nbool blank(const std::vector<int>& v) { return v.empty(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/container-size-empty.html"
+  },
+  "readability-delete-null-pointer": {
+    "ru": "Обычный delete допускает нулевой указатель. Если ветка нужна только для удаления, можно убрать условие. Сохраните проверку, когда от неё зависят другие действия.",
+    "en": "A delete expression accepts a null pointer. Remove the condition when deletion is the branch's only operation. Keep it when other actions depend on the check.",
+    "before": "void clear(int* p) { if (p) delete p; }\nbool trial() { clear(nullptr); clear(new int(3)); return true; }",
+    "after": "void clear(int* p) { delete p; }\nbool trial() { clear(nullptr); clear(new int(3)); return true; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/delete-null-pointer.html"
+  },
+  "readability-redundant-smartptr-get": {
+    "ru": "У unique_ptr уже есть оператор разыменования. Используйте *p для доступа к объекту. get() нужен там, где интерфейс действительно принимает обычный указатель.",
+    "en": "unique_ptr provides a dereference operator. Use *p to access the object. Use get() when an interface actually needs a raw pointer.",
+    "before": "#include <memory>\nint read(const std::unique_ptr<int>& p) { return *p.get(); }",
+    "after": "#include <memory>\nint read(const std::unique_ptr<int>& p) { return *p; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/redundant-smartptr-get.html"
+  },
+  "modernize-make-unique": {
+    "ru": "make_unique создаёт объект и сразу возвращает его единственного владельца. Передайте в функцию аргументы конструктора объекта.",
+    "en": "make_unique constructs the object and immediately returns its sole owner. Pass the object's constructor arguments to the function.",
+    "before": "#include <memory>\nstd::unique_ptr<int> number() { return std::unique_ptr<int>(new int(7)); }",
+    "after": "#include <memory>\nstd::unique_ptr<int> number() { return std::make_unique<int>(7); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-unique.html"
+  },
+  "modernize-make-shared": {
+    "ru": "make_shared создаёт объект вместе с механизмом совместного владения. Такой способ обычно объединяет выделение памяти для объекта и счётчиков владельцев.",
+    "en": "make_shared constructs the object together with its shared ownership state. Implementations typically allocate the object and control block together.",
+    "before": "#include <memory>\nstd::shared_ptr<int> number() { return std::shared_ptr<int>(new int(7)); }",
+    "after": "#include <memory>\nstd::shared_ptr<int> number() { return std::make_shared<int>(7); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-shared.html"
+  },
+  "modernize-use-emplace": {
+    "ru": "push_back здесь получает специально созданную временную строку. Передайте её аргументы конструктора в emplace_back, чтобы построить строку в векторе.",
+    "en": "push_back receives a newly constructed temporary string here. Pass its constructor arguments to emplace_back to construct the string in the vector.",
+    "before": "#include <vector>\n#include <string>\nint width() { std::vector<std::string> v; v.push_back(std::string(4, 'x')); return v.front().size(); }",
+    "after": "#include <vector>\n#include <string>\nint width() { std::vector<std::string> v; v.emplace_back(4, 'x'); return v.front().size(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-emplace.html"
+  },
+  "readability-ambiguous-smartptr-reset-call": {
+    "ru": "У владельца и самого объекта есть метод reset(). Вызов p.reset() освобождает владение. Запишите (*p).reset(), если требуется сбросить состояние объекта, или p = nullptr, если нужно освободить владельца.",
+    "en": "The owner and its pointee both have a reset method. p.reset() releases ownership. Use (*p).reset() to reset the object, or p = nullptr to explicitly release it.",
+    "before": "#include <memory>\nstruct Counter { int n=7; void reset() { n=0; } };\nbool run() { auto p=std::make_unique<Counter>(); p.reset(); return p && p->n==0; }",
+    "after": "#include <memory>\nstruct Counter { int n=7; void reset() { n=0; } };\nbool run() { auto p=std::make_unique<Counter>(); if (p) { (*p).reset(); } return p && p->n==0; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/ambiguous-smartptr-reset-call.html"
+  },
+  "bugprone-pointer-arithmetic-on-polymorphic-object": {
+    "ru": "Шаг указателя определяется статическим типом. При обходе массива производных объектов через указатель на базу размер элемента может отличаться. Сохраните тип элементов массива либо обходите коллекцию указателей.",
+    "en": "Pointer arithmetic uses the static element type. A base pointer cannot traverse an array of derived objects whose stride can differ. Preserve the array element type or iterate a collection of pointers.",
+    "before": "struct Item { virtual int value() const { return 1; } }; struct Entry : Item { int payload=7; int value() const override { return payload; } };\nint second(Item* items) { return (items+1)->value(); }\nint trial() { Entry items[2]; return second(items); }",
+    "after": "struct Item { virtual int value() const { return 1; } }; struct Entry : Item { int payload=7; int value() const override { return payload; } };\nint second(Item* const* items) { return items[1]->value(); }\nint trial() { Entry a,b; Item* items[]{&a,&b}; return second(items); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/pointer-arithmetic-on-polymorphic-object.html"
+  },
+  "bugprone-casting-through-void": {
+    "ru": "Промежуточный void* стирает сведения о наследовании. При прямом приведении к базовому типу компилятор учитывает смещение подобъекта, в том числе при множественном наследовании.",
+    "en": "An intermediate void* erases the inheritance relationship. Cast the derived pointer directly to the base so the compiler accounts for the base subobject offset, including with multiple inheritance.",
+    "before": "struct Left { int a=1; }; struct Right { int b=7; }; struct Both : Left, Right {};\nRight* right(Both* p) { return static_cast<Right*>(static_cast<void*>(p)); }",
+    "after": "struct Left { int a=1; }; struct Right { int b=7; }; struct Both : Left, Right {};\nRight* right(Both* p) { return static_cast<Right*>(p); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/casting-through-void.html"
+  },
+  "bugprone-multi-level-implicit-pointer-conversion": {
+    "ru": "Адрес переменной-указателя и адрес объекта, на который она указывает, различаются. Если параметр void* принимает адрес данных, передайте p. Для изменения самого указателя уместен типизированный выходной параметр.",
+    "en": "The address of a pointer variable differs from the address of the object it points to. Pass p when a void* parameter expects the data address. Use a typed output parameter to change the pointer itself.",
+    "before": "bool same(void* address, int* value) { return address == value; }\nbool trial() { int n=7; int* p=&n; return same(&p,p); }",
+    "after": "bool same(void* address, int* value) { return address == value; }\nbool trial() { int n=7; int* p=&n; return same(p,p); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/multi-level-implicit-pointer-conversion.html"
+  },
+  "bugprone-copy-constructor-mutates-argument": {
+    "ru": "Копирующий конструктор изменяет исходный объект. Оставьте источник в прежнем состоянии. Если операция должна передавать владение, оформите её как перемещение.",
+    "en": "The copy constructor modifies its source. Preserve the original when copying. If the operation should transfer ownership, express it with a move constructor.",
+    "before": "struct Box { int n=7; Box()=default; Box(Box& other) : n(other.n) { other.n=0; } };\nbool trial() { Box a; Box b(a); return a.n==7 && b.n==7; }",
+    "after": "struct Box { int n=7; Box()=default; Box(const Box& other) : n(other.n) {} };\nbool trial() { Box a; Box b(a); return a.n==7 && b.n==7; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/copy-constructor-mutates-argument.html"
+  },
+  "bugprone-capturing-this-in-member-variable": {
+    "ru": "При копировании поля с лямбдой копируется захваченный this исходного объекта. Для чтения состояния текущего экземпляра используйте метод или явно перепривяжите обработчик при копировании и перемещении.",
+    "en": "Copying the stored lambda copies the original object's this pointer. Use a member function to read the current instance, or explicitly rebind the callback during copy and move.",
+    "before": "#include <functional>\nstruct Item { int n=3; std::function<int()> read; Item() : read([this] { return n; }) {} };\nint trial() { Item a; Item b=a; b.n=7; return b.read(); }",
+    "after": "#include <functional>\nstruct Item { int n=3; int read() const { return n; } };\nint trial() { Item a; Item b=a; b.n=7; return b.read(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/capturing-this-in-member-variable.html"
+  },
+  "performance-move-constructor-init": {
+    "ru": "Именованный параметр конструктора перемещения является lvalue. В инициализаторе поля используйте std::move(other.text), если поле должно принять ресурс исходного объекта.",
+    "en": "A named move-constructor parameter is an lvalue. Use std::move(other.text) in the initializer when the member should take over the source's resource.",
+    "before": "#include <string>\n#include <utility>\nstruct Name { std::string text; explicit Name(std::string s):text(std::move(s)) {} Name(Name&& other) : text(other.text) {} };\nbool trial() { Name a(\"seven\"); Name b(std::move(a)); return b.text==\"seven\"; }",
+    "after": "#include <string>\n#include <utility>\nstruct Name { std::string text; explicit Name(std::string s):text(std::move(s)) {} Name(Name&& other) : text(std::move(other.text)) {} };\nbool trial() { Name a(\"seven\"); Name b(std::move(a)); return b.text==\"seven\"; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/performance/move-constructor-init.html"
+  },
+  "bugprone-bitwise-pointer-cast": {
+    "ru": "bit_cast для указателей копирует представление адреса. Чтобы получить биты числа, примените bit_cast к самому значению, выбрав тривиально копируемый тип того же размера.",
+    "en": "bit_cast on pointers copies the bits of an address. To inspect a numeric representation, bit_cast the value itself to a trivially copyable type of the same size.",
+    "before": "#include <bit>\n#include <cstdint>\nstd::uint32_t bits(float x) { return *std::bit_cast<std::uint32_t*>(&x); }",
+    "after": "#include <bit>\n#include <cstdint>\nstd::uint32_t bits(float x) { return std::bit_cast<std::uint32_t>(x); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/bitwise-pointer-cast.html"
+  },
+  "bugprone-suspicious-memory-comparison": {
+    "ru": "memcmp сопоставляет все байты, включая заполнение между полями. Для сравнения значений структуры сравните значимые поля или определите оператор равенства.",
+    "en": "memcmp compares every byte, including padding between members. Compare the meaningful fields or define an equality operator for value comparisons.",
+    "before": "#include <cstring>\nstruct Pair { char tag; int value; };\nbool same(const Pair& a,const Pair& b) { return std::memcmp(&a,&b,sizeof(Pair))==0; }",
+    "after": "#include <cstring>\nstruct Pair { char tag; int value; };\nbool same(const Pair& a,const Pair& b) { return a.tag==b.tag && a.value==b.value; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/suspicious-memory-comparison.html"
+  },
+  "bugprone-too-small-loop-variable": {
+    "ru": "Индекс short не представляет все размеры вектора. Переберите элементы циклом по диапазону, либо выберите тип индекса, который охватывает весь диапазон size().",
+    "en": "A short index cannot represent all vector sizes. Use a range-based loop for element access, or choose an index type that covers the full size() range.",
+    "before": "#include <vector>\nint count(const std::vector<int>& v) { int n=0; for (short i=0;i<v.size();++i) n+=v[i]; return n; }",
+    "after": "#include <vector>\nint count(const std::vector<int>& v) { int n=0; for (decltype(v.size()) i=0;i<v.size();++i) n+=v[i]; return n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/too-small-loop-variable.html"
+  },
+  "bugprone-derived-method-shadowing-base-method": {
+    "ru": "Одноимённый метод производного класса скрывает невиртуальный метод базы. Если вызов через базовую ссылку должен выбрать реализацию потомка, объявите метод базы virtual и отметьте переопределение override.",
+    "en": "The derived method hides a nonvirtual base method. If a call through a base reference should dispatch to the derived implementation, declare the base method virtual and mark the override.",
+    "before": "struct Base { int read() const { return 1; } }; struct Derived : Base { int read() const { return 7; } };\nint value(const Base& b) { return b.read(); }",
+    "after": "struct Base { virtual int read() const { return 1; } }; struct Derived : Base { int read() const override { return 7; } };\nint value(const Base& b) { return b.read(); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/derived-method-shadowing-base-method.html"
+  },
+  "bugprone-forwarding-reference-overload": {
+    "ru": "Конструктор с выводимым T&& может выиграть у конструктора копирования при передаче изменяемого объекта того же класса. Ограничьте шаблон типами, для которых он задуман.",
+    "en": "A constructor taking deduced T&& can win over the copy constructor for a mutable object of the same class. Constrain the template to its intended input types.",
+    "before": "#include <type_traits>\nstruct Key { int n=7; Key()=default; Key(const Key&)=default; template<class T> explicit Key(T&&) : n(0) {} };",
+    "after": "#include <type_traits>\nstruct Key { int n=7; Key()=default; Key(const Key&)=default; template<class T> requires (!std::is_same_v<std::remove_cvref_t<T>,Key>) explicit Key(T&&) : n(0) {} };",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/forwarding-reference-overload.html"
+  },
+  "bugprone-signed-char-misuse": {
+    "ru": "При расширении signed char старший бит распространяется как знак. Если аргумент представляет байт, сначала преобразуйте его в unsigned char. Для знаковой арифметики сохраните исходный смысл.",
+    "en": "Promoting signed char sign-extends its high bit. Convert to unsigned char first when interpreting a byte. Preserve the signed value for signed arithmetic.",
+    "before": "#include <cstddef>\nint index(signed char byte) { int i = byte; return i; }",
+    "after": "#include <cstddef>\nint index(signed char byte) { int i = static_cast<unsigned char>(byte); return i; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/signed-char-misuse.html"
+  },
+  "bugprone-compare-pointer-to-member-virtual-function": {
+    "ru": "Сравнение указателей на виртуальные методы не даёт переносимой проверки идентичности. Если важно наличие обработчика, сравните его с nullptr. Для выбора конкретной операции храните отдельный идентификатор.",
+    "en": "Comparing pointers to virtual members is not a portable identity test. Compare with nullptr to test presence. Store a separate identifier when dispatch depends on which operation was selected.",
+    "before": "struct Base { virtual int read() { return 7; } };\nbool is_reader(int (Base::*f)()) { return f==&Base::read; }",
+    "after": "struct Base { virtual int read() { return 7; } };\nbool is_reader(int (Base::*f)()) { return f!=nullptr; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/compare-pointer-to-member-virtual-function.html"
+  },
+  "bugprone-multiple-statement-macro": {
+    "ru": "После раскрытия макроса условие без фигурных скобок охватывает только первую инструкцию. Оформите тело макроса как одну инструкцию или замените его функцией.",
+    "en": "After macro expansion an unbraced condition controls only the first statement. Make the macro expand to a single statement or replace it with a function.",
+    "before": "#define PLUS_TWO(x) ++(x); ++(x)\nint total(bool enabled) { int n=0; if(enabled) PLUS_TWO(n); return n; }",
+    "after": "#define PLUS_TWO(x) do { ++(x); ++(x); } while (false)\nint total(bool enabled) { int n=0; if(enabled) PLUS_TWO(n); return n; }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/multiple-statement-macro.html"
+  },
+  "bugprone-macro-repeated-side-effects": {
+    "ru": "Аргумент макроса содержит побочное действие и подставляется несколько раз. Вычислите его заранее либо передайте результат в функцию, которая принимает значение один раз.",
+    "en": "The macro substitutes an argument with side effects more than once. Evaluate it first or pass it to a function so the argument is evaluated once.",
+    "before": "#define DOUBLE_VALUE(x) ((x)+(x))\nint total(int n) { return DOUBLE_VALUE(++n); }",
+    "after": "inline int twice(int x) { return x+x; }\nint total(int n) { return twice(++n); }",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/macro-repeated-side-effects.html"
+  }
+}

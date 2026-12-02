@@ -1,0 +1,439 @@
+{
+  "forward_ref_enum": [
+    {
+      "id": "enum-forward-unscoped",
+      "ru": "Для предварительного объявления обычного enum в C++ требуется фиксированный базовый тип. Укажите его и при объявлении, и при определении, либо перенесите полное определение выше.",
+      "en": "An opaque declaration of an unscoped enum in C++ needs a fixed underlying type. Specify it consistently in the declaration and definition, or move the definition earlier.",
+      "before": "enum Colour;\nenum Colour { blue = 42 };",
+      "after": "enum Colour : int;\nenum Colour : int { blue = 42 };",
+      "section": "dcl.enum"
+    }
+  ],
+  "enum_invalid_underlying": [
+    {
+      "id": "enum-underlying-nonintegral",
+      "ru": "Базовый тип перечисления должен быть целочисленным. Выберите тип, в который помещаются все значения. Дробные измерения храните отдельно.",
+      "en": "An enumeration requires an integral underlying type. Choose one that can represent all enumerators. Store fractional measurements separately.",
+      "before": "enum class Level : double { high = 42 };",
+      "after": "enum class Level : int { high = 42 };",
+      "section": "dcl.enum"
+    }
+  ],
+  "enum_redeclare_type_mismatch": [
+    {
+      "id": "enum-underlying-changed",
+      "ru": "Предыдущее объявление этого перечисления задаёт другой базовый тип. Сверьте оба места, в том числе объявления в заголовках, и выберите единый тип.",
+      "en": "The earlier declaration gave this enumeration a different underlying type. Check both declarations, including headers, and use the same type in each.",
+      "before": "enum class Mode : unsigned;\nenum class Mode : int { live = 42 };",
+      "after": "enum class Mode : unsigned;\nenum class Mode : unsigned int { live = 42 };",
+      "section": "dcl.enum"
+    }
+  ],
+  "enum_redeclare_scoped_mismatch": [
+    {
+      "id": "enum-redecl-scoped",
+      "ru": "Одно объявление использует enum class, а другое использует enum. Согласуйте форму перечисления во всех объявлениях и проверьте, как квалифицированы имена его элементов.",
+      "en": "The declarations disagree about whether this enum is scoped. Use a consistent enum form and check how its enumerators are qualified at use sites.",
+      "before": "enum class Mode;\nenum Mode { live = 42 };",
+      "after": "enum class Mode;\nenum class Mode { live = 42 };",
+      "section": "dcl.enum"
+    }
+  ],
+  "redefinition": [
+    {
+      "id": "enum-redefined",
+      "ru": "В этой области уже есть определение перечисления с таким именем. Объедините значения в одном определении. Если оно попадает сюда из заголовка дважды, проверьте защиту от повторного включения.",
+      "en": "This scope already contains a definition of the enum. Put its enumerators in one definition. If the same header is included twice, check its include guard.",
+      "before": "enum Mode { a = 0 };\nenum Mode { b = 42 };",
+      "after": "enum Mode { a = 0, b = 42 };",
+      "section": "basic.def.odr",
+      "context": "enum-name",
+      "cPage": 136
+    }
+  ],
+  "redefinition_of_enumerator": [
+    {
+      "id": "enum-duplicate-name",
+      "ru": "Имя элемента перечисления уже объявлено в этой области. Если элементы обозначают разные состояния, дайте им разные имена и обновите обращения к ним.",
+      "en": "An enumerator with this name is already declared in this scope. Give distinct states distinct names and update their uses.",
+      "before": "enum Mode { off = 0, off = 42 };",
+      "after": "enum Mode { off = 0, on = 42 };",
+      "section": "dcl.enum",
+      "context": "duplicate-member",
+      "cPage": 136
+    },
+    {
+      "id": "enum-name-conflicts",
+      "ru": "Обычные перечисления в одной области могут объявить одно и то же имя элемента. Разведите имена, например добавьте префиксы. В C++ также можно использовать enum class.",
+      "en": "Unscoped enums in the same scope can introduce the same enumerator name. Give the names distinct prefixes. In C++, scoped enums also keep their enumerators separate.",
+      "before": "enum Mode { ok = 1 };\nenum Result { ok = 42 };",
+      "after": "enum class Mode { ok = 1 };\nenum class Result { ok = 42 };",
+      "section": "dcl.enum",
+      "context": "other-member",
+      "cPage": 136,
+      "cAfter": "enum Mode { mode_ok = 1 };\nenum Result { result_ok = 42 };"
+    }
+  ],
+  "-Wc++11-narrowing": [
+    {
+      "id": "enum-out-of-range",
+      "ru": "Значение элемента выходит за диапазон заданного базового типа. Проверьте само число, затем исправьте его или выберите более широкий тип с учётом формата хранения данных.",
+      "en": "The enumerator value is outside the underlying type's range. Check the intended number, then correct it or choose a wider type compatible with the storage format.",
+      "before": "enum class Status : unsigned char { done = 256 };",
+      "after": "enum class Status : unsigned short { done = 256 };",
+      "section": "dcl.enum",
+      "message": "Enumerator value"
+    }
+  ],
+  "enumerator_wrapped": [
+    {
+      "id": "enum-overflow-next",
+      "ru": "После элемента без явно заданного следующего значения счёт продолжается с предыдущего значения плюс один. Здесь результат выходит за границу типа. Укажите допустимое значение или расширьте тип.",
+      "en": "An enumerator without an initializer takes the preceding value plus one. That result exceeds the underlying type. Give it a representable value or widen the type.",
+      "before": "enum class Code : unsigned char { end = 255, next };",
+      "after": "enum class Code : unsigned short { end = 255, next };",
+      "section": "dcl.enum"
+    }
+  ],
+  "expr_not_ice": [
+    {
+      "id": "enum-runtime-initializer",
+      "ru": "Значение элемента перечисления должно вычисляться при компиляции. В C++ сделайте вычисление константным, если входные данные это позволяют. Динамическое значение храните в обычной переменной.",
+      "en": "An enumerator's value must be known at compile time. In C++ use a constant-evaluable computation when the inputs permit it. Keep runtime data in an ordinary variable.",
+      "before": "int number() {\n    return 42;\n}\nenum Mode { result = number() };",
+      "after": "constexpr int number() {\n    return 42;\n}\nenum Mode { result = number() };",
+      "section": "dcl.enum",
+      "context": "enum-body"
+    }
+  ],
+  "ice_not_integral": [
+    {
+      "id": "enum-floating-initializer",
+      "ru": "У этого элемента перечисления дробная константа. Для целого значения запишите целочисленный литерал. Если нужна дробь, используйте отдельную константу подходящего типа.",
+      "en": "This enumerator has a floating-point initializer. Use an integer literal for a whole-number value. Use a separate floating-point constant if the fraction is meaningful.",
+      "before": "enum Value { answer = 42.0 };",
+      "after": "enum Value { answer = 42 };",
+      "section": "dcl.enum",
+      "context": "enum-body",
+      "cPage": 136
+    }
+  ],
+  "undeclared_var_use": [
+    {
+      "id": "enum-forward-reference",
+      "ru": "Имя в инициализаторе объявлено ниже по списку элементов. Объявите исходное значение раньше зависимого и проверьте числовые значения элементов без явной инициализации.",
+      "en": "The initializer refers to an enumerator declared later in the list. Declare its prerequisite first and recheck the values of implicitly numbered enumerators.",
+      "before": "enum Mode { derived = base + 2, base = 40 };",
+      "after": "enum Mode { base = 40, derived = base + 2 };",
+      "section": "dcl.enum",
+      "context": "later-member",
+      "cPage": 136
+    },
+    {
+      "id": "enum-scope-qualification",
+      "ru": "Элемент enum class доступен через имя своего перечисления. Укажите его как Mode::live или в подходящей области импортируйте требуемое имя.",
+      "en": "A scoped enumerator is available through its enclosing enum. Qualify it as in Mode::live, or introduce the name in the intended scope.",
+      "before": "enum class Mode { live = 42 };\nauto m = live;",
+      "after": "enum class Mode { live = 42 };\nauto m = Mode::live;",
+      "section": "dcl.enum",
+      "context": "scoped-member"
+    }
+  ],
+  "init_conversion_failed": [
+    {
+      "id": "enum-to-int",
+      "ru": "Значение enum class не преобразуется в число автоматически. Для числового представления выполните явное преобразование, а для выбора состояния сравнивайте элементы перечисления.",
+      "en": "A scoped enum does not convert implicitly to an integer. Use an explicit conversion when a numeric representation is needed, or compare enumerators when testing a state.",
+      "before": "enum class Mode { live = 42 };\nint n = Mode::live;",
+      "after": "enum class Mode { live = 42 };\nint n = static_cast<int>(Mode::live);",
+      "section": "conv.prom",
+      "context": "from-enum"
+    },
+    {
+      "id": "enum-int-to-enum",
+      "ru": "Число нельзя присвоить этому перечислению неявно. Укажите нужный именованный элемент. Для перечисления с фиксированным базовым типом возможна прямая инициализация в фигурных скобках без сужения.",
+      "en": "An integer cannot initialize this enum implicitly. Use its named enumerator. A fixed-underlying-type enum can also be direct-list-initialized where the conversion is non-narrowing.",
+      "before": "enum class Mode : int { live = 42 };\nMode m = 42;",
+      "after": "enum class Mode : int { live = 42 };\nMode m = Mode::live;",
+      "section": "dcl.init.list",
+      "context": "to-enum"
+    }
+  ],
+  "incomplete_nested_name_spec": [
+    {
+      "id": "enum-incomplete-definition",
+      "ru": "Объявление перечисления ещё не содержит его элементов. Включите заголовок с определением или перенесите обращение к элементу ниже определения.",
+      "en": "Only a declaration of the enum is visible here. Include its definition or move the use of the enumerator after that definition.",
+      "before": "enum class Level : int;\nauto n = Level::high;",
+      "after": "enum class Level : int { high = 42 };\nauto n = Level::high;",
+      "section": "dcl.enum",
+      "context": "opaque-enum"
+    }
+  ],
+  "using_enum_not_enum": [
+    {
+      "id": "using-enum-nonenum",
+      "ru": "После using enum требуется имя перечисления. Для статического члена обычного класса укажите имя класса перед ::, а перечислите состояния через enum class, если именно это требуется модели.",
+      "en": "A using enum declaration requires an enumeration. Qualify an ordinary static class member through its class, or model the named alternatives as an enum if appropriate.",
+      "before": "struct Values {\n    static constexpr int answer = 42;\n};\nusing enum Values;",
+      "after": "enum class Values { answer = 42 };\nusing enum Values;",
+      "section": "enum.udecl"
+    }
+  ],
+  "incomplete_enum": [
+    {
+      "id": "using-enum-before-definition",
+      "ru": "Чтобы ввести имена элементов через using enum, компилятору необходимо определение перечисления. Подключите его до объявления using enum.",
+      "en": "A using enum declaration needs the full enum definition to introduce its enumerators. Make that definition visible before the declaration.",
+      "before": "enum class Mode;\nusing enum Mode;\nenum class Mode { live = 42 };",
+      "after": "enum class Mode { live = 42 };\nusing enum Mode;",
+      "section": "enum.udecl",
+      "context": "using-enum"
+    }
+  ],
+  "using_decl_conflict": [
+    {
+      "id": "using-enum-conflict",
+      "ru": "Два объявления using ввели одно имя для разных элементов перечислений. Оставьте квалифицированные обращения через имена соответствующих перечислений.",
+      "en": "Two using declarations introduce distinct enumerators with the same name. Refer to them through the names of their respective enums.",
+      "before": "enum class Left { same = 40 };\nenum class Right { same = 2 };\nusing enum Left;\nusing enum Right;",
+      "after": "enum class Left { same = 40 };\nenum class Right { same = 2 };",
+      "section": "enum.udecl",
+      "context": "using-enum"
+    }
+  ],
+  "typecheck_statement_requires_integer": [
+    {
+      "id": "switch-nonintegral",
+      "ru": "Выражение switch должно иметь целочисленное значение или подходящий тип перечисления. Для дробных значений запишите нужные сравнения через if. Простое приведение к int отбросит дробную часть.",
+      "en": "A switch requires an integer or suitable enumeration value. For a floating-point input, express the intended comparisons with if. Casting directly to int discards the fractional part.",
+      "before": "int f(double v) {\n    switch (v) {\n    case 42:\n        return 42;\n    default:\n        return 0;\n    }\n}",
+      "after": "int f(double v) {\n    if (v == 42.0)\n        return 42;\n    return 0;\n}",
+      "section": "stmt.switch",
+      "context": "switch",
+      "cPage": 167
+    }
+  ],
+  "case_not_in_switch": [
+    {
+      "id": "case-outside-switch",
+      "ru": "Эта метка case находится вне тела switch. Проверьте закрывающие скобки и поместите метку в нужный switch. Для одиночного условия подойдёт if.",
+      "en": "This case label is outside a switch body. Check the braces and place it inside its intended switch, or use an if for a single condition.",
+      "before": "int f(int n) {\ncase 1:\n    return 42;\n    return 0;\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 1:\n        return 42;\n    default:\n        return 0;\n    }\n}",
+      "section": "stmt.switch",
+      "cPage": 167
+    }
+  ],
+  "default_not_in_switch": [
+    {
+      "id": "default-outside-switch",
+      "ru": "Метка default должна находиться внутри switch. Проверьте границы блока. Для запасного пути после if можно записать обычный return.",
+      "en": "A default label belongs inside a switch. Check the block boundaries. For a fallback after an if, an ordinary return may be sufficient.",
+      "before": "int f(int n) {\n    if (n == 1)\n        return 42;\ndefault:\n    return 0;\n}",
+      "after": "int f(int n) {\n    if (n == 1)\n        return 42;\n    return 0;\n}",
+      "section": "stmt.switch",
+      "cPage": 167
+    }
+  ],
+  "duplicate_case": [
+    {
+      "id": "duplicate-case",
+      "ru": "Две метки одного switch дают одно значение после вычисления констант и преобразования типов. Проверьте выражения и псевдонимы перечисления. Для одного значения оставьте одну ветвь.",
+      "en": "Two case labels have the same value after constant evaluation and conversion. Check the expressions and enum aliases. Retain one branch for each distinct value.",
+      "before": "int f(int n) {\n    switch (n) {\n    case 40 + 2:\n        return 42;\n    case 42:\n        return 2;\n    default:\n        return 0;\n    }\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 42:\n        return 42;\n    case 2:\n        return 2;\n    default:\n        return 0;\n    }\n}",
+      "section": "stmt.switch",
+      "cPage": 167
+    }
+  ],
+  "multiple_default_labels_defined": [
+    {
+      "id": "double-default",
+      "ru": "В одном switch может быть только одна ветвь default. Проверьте, должна ли вторая обрабатывать конкретное значение через case или её код входит в общий запасной путь.",
+      "en": "A switch can have one default branch. Check whether the second branch should handle a specific case value or belongs in the same fallback path.",
+      "before": "int f(int n) {\n    switch (n) {\n    case 42:\n        return n;\n    default:\n        return 0;\n    default:\n        return 1;\n    }\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 42:\n        return n;\n    default:\n        return 0;\n    }\n}",
+      "section": "stmt.switch",
+      "cPage": 167
+    }
+  ],
+  "expr_not_cce": [
+    {
+      "id": "runtime-case",
+      "ru": "Метка case должна вычисляться при компиляции. Для фиксированного ключа используйте допустимую константу. Для сравнения с переменной, задаваемой во время выполнения, используйте if.",
+      "en": "A case value must be known at compile time. Use an allowed constant for a fixed key. Use an if when comparing with a runtime value.",
+      "before": "int key = 42;\nint f(int n) {\n    switch (n) {\n    case key:\n        return 42;\n    default:\n        return 0;\n    }\n}",
+      "after": "constexpr int key = 42;\nint f(int n) {\n    switch (n) {\n    case key:\n        return 42;\n    default:\n        return 0;\n    }\n}",
+      "section": "stmt.switch",
+      "message": "Case value is not a constant expression"
+    }
+  ],
+  "switch_into_protected_scope": [
+    {
+      "id": "switch-jumps-initializer",
+      "ru": "Переход к следующей метке может пропустить инициализацию переменной, пока её имя остаётся в области видимости. Ограничьте локальную переменную фигурными скобками внутри нужной ветви.",
+      "en": "Dispatch to a later label can bypass initialization while the variable is still in scope. Put the local declaration and its uses in a braced block within that case.",
+      "before": "int f(int n) {\n    switch (n) {\n    case 1:\n        int v = 42;\n        return v;\n    case 2:\n        return 2;\n    }\n    return 0;\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 1: {\n        int v = 42;\n        return v;\n    }\n    case 2:\n        return 2;\n    }\n    return 0;\n}",
+      "section": "stmt.dcl",
+      "note": "bypasses variable initialization",
+      "discussion": "https://stackoverflow.com/questions/11578936/getting-a-bunch-of-crosses-initialization-error"
+    }
+  ],
+  "break_not_in_loop_or_switch": [
+    {
+      "id": "break-outside",
+      "ru": "Оператор break выходит из ближайшего цикла или switch. Проверьте вложенность. Если нужно выйти из самой функции, используйте return с подходящим результатом.",
+      "en": "A break exits the nearest loop or switch. Check the nesting. Use a return with the appropriate value if the intention is to leave the function.",
+      "before": "int f(int n) {\n    if (n == 0)\n        break;\n    return 42;\n}",
+      "after": "int f(int n) {\n    if (n == 0)\n        return 0;\n    return 42;\n}",
+      "section": "stmt.break",
+      "cPage": 171
+    }
+  ],
+  "continue_not_in_loop": [
+    {
+      "id": "continue-outside",
+      "ru": "Оператор continue переходит к следующей итерации цикла. Проверьте расположение скобок. Если требуется пропустить действие вне цикла, выразите условие через if или ранний return.",
+      "en": "A continue starts the next iteration of an enclosing loop. Check the braces. Outside a loop, use a conditional or early return to skip work.",
+      "before": "int f(int n) {\n    if (n == 0)\n        continue;\n    return 42;\n}",
+      "after": "int f(int n) {\n    if (n == 0)\n        return 0;\n    return 42;\n}",
+      "section": "stmt.cont",
+      "cPage": 171
+    }
+  ],
+  "undeclared_label_use": [
+    {
+      "id": "goto-undefined",
+      "ru": "В этой функции нет метки с указанным именем. Сверьте написание метки и перехода, затем проверьте, что попадание в это место разрешено.",
+      "en": "This function has no label with the requested name. Match the spelling at the jump and its destination, then verify that control may enter that scope.",
+      "before": "int f(int n) {\n    if (n == 0)\n        goto finish;\n    return 42;\ndone:\n    return 0;\n}",
+      "after": "int f(int n) {\n    if (n == 0)\n        goto done;\n    return 42;\ndone:\n    return 0;\n}",
+      "section": "stmt.goto",
+      "cPage": 170
+    }
+  ],
+  "redefinition_of_label": [
+    {
+      "id": "label-redefined",
+      "ru": "Имена обычных меток должны быть уникальны во всей функции, включая вложенные блоки. Разведите имена и проверьте назначение каждого goto.",
+      "en": "Ordinary labels must have distinct names throughout a function, including nested blocks. Give the destinations distinct names and review each goto.",
+      "before": "int f(int n) {\n    if (n)\n        goto done;\ndone:\n    return 42;\ndone:\n    return 0;\n}",
+      "after": "int f(int n) {\n    if (n)\n        goto done;\n    return 0;\ndone:\n    return 42;\n}",
+      "section": "stmt.label",
+      "cPage": 165
+    }
+  ],
+  "goto_into_protected_scope": [
+    {
+      "id": "goto-initializer",
+      "ru": "Переход входит в область локальной переменной, обходя её инициализацию. Инициализируйте её до перехода или перестройте блоки так, чтобы каждый путь корректно создавал объект.",
+      "en": "This jump enters the scope of a local variable without initializing it. Initialize before the jump or reorganize the blocks so each path constructs the object.",
+      "before": "int f(int n) {\n    if (n)\n        goto done;\n    int v = 42;\ndone:\n    return v;\n}",
+      "after": "int f(int n) {\n    int v = 42;\n    if (n)\n        goto done;\n    v = 0;\ndone:\n    return v;\n}",
+      "section": "stmt.dcl",
+      "note": "bypasses variable initialization"
+    }
+  ],
+  "fallthrough_attr_outside_switch": [
+    {
+      "id": "fallthrough-outside",
+      "ru": "Атрибут [[fallthrough]] отмечает переход между ветвями switch. Удалите его здесь или поставьте в конце ветви перед следующей меткой.",
+      "en": "The fallthrough attribute marks an intentional transition between switch branches. Remove it here or place it at the end of a case before the next label.",
+      "before": "int f() {\n    [[fallthrough]];\n    return 42;\n}",
+      "after": "int f() {\n    return 42;\n}",
+      "section": "dcl.attr.fallthrough"
+    }
+  ],
+  "fallthrough_attr_invalid_placement": [
+    {
+      "id": "fallthrough-before-statement",
+      "ru": "После [[fallthrough]] следующим выполняемым оператором должна стать метка следующей ветви того же switch. Завершите работу текущей ветви до атрибута.",
+      "en": "After a fallthrough statement, execution must next reach a label of the same switch. Finish the current branch's work before the annotation.",
+      "before": "int f(int n) {\n    switch (n) {\n    case 0:\n        [[fallthrough]];\n        n = 42;\n    case 1:\n        return n;\n    default:\n        return 0;\n    }\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 0:\n        n = 42;\n        [[fallthrough]];\n    case 1:\n        return n;\n    default:\n        return 0;\n    }\n}",
+      "section": "dcl.attr.fallthrough"
+    }
+  ],
+  "attribute_wrong_decl_type_str": [
+    {
+      "id": "fallthrough-as-attribute",
+      "ru": "Атрибут [[fallthrough]] относится к отдельному пустому оператору. После последней нужной команды ветви запишите [[fallthrough]]; перед следующей меткой.",
+      "en": "Apply the fallthrough attribute to a null statement. After the last operation in the branch, place [[fallthrough]]; immediately before the next label.",
+      "before": "int f(int n) {\n    switch (n) {\n    case 0:\n        [[fallthrough]] n = 42;\n    case 1:\n        return n;\n    default:\n        return 0;\n    }\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 0:\n        n = 42;\n        [[fallthrough]];\n    case 1:\n        return n;\n    default:\n        return 0;\n    }\n}",
+      "section": "dcl.attr.fallthrough",
+      "message": "'fallthrough' attribute only applies to empty statements"
+    }
+  ],
+  "constexpr_if_condition_expression_is_not_constant": [
+    {
+      "id": "if-constexpr-runtime",
+      "ru": "Условие if constexpr должно вычисляться при компиляции. Если результат зависит от аргумента обычной функции, используйте if, чтобы условие проверялось при вызове.",
+      "en": "An if constexpr condition must be constant-evaluable. Use an ordinary if when the result depends on a runtime function argument.",
+      "before": "int f(int n) {\n    if constexpr (n > 0)\n        return 42;\n    else\n        return 0;\n}",
+      "after": "int f(int n) {\n    if (n > 0)\n        return 42;\n    else\n        return 0;\n}",
+      "section": "stmt.if"
+    }
+  ],
+  "for_range_invalid": [
+    {
+      "id": "range-for-missing-end",
+      "ru": "Циклу по диапазону нужны начало и конец. Проверьте согласованную пару begin и end у типа или свободных функций и доступность объявлений в месте цикла.",
+      "en": "Range-based for needs both endpoints. Supply a matching begin and end using the supported member or free functions and make their declarations visible.",
+      "before": "struct Values {\n    int data[1] = {42};\n    int *begin() {\n        return data;\n    }\n};\nint f() {\n    Values r;\n    for (auto n : r)\n        return n;\n    return 0;\n}",
+      "after": "struct Values {\n    int data[1] = {42};\n    int *begin() {\n        return data;\n    }\n    int *end() {\n        return data + 1;\n    }\n};\nint f() {\n    Values r;\n    for (auto n : r)\n        return n;\n    return 0;\n}",
+      "section": "stmt.ranged",
+      "message": "no viable 'end' function"
+    }
+  ],
+  "typecheck_indirection_requires_pointer": [
+    {
+      "id": "range-for-undereferenceable",
+      "ru": "Итератор диапазона должен поддерживать разыменование. Если begin возвращает числовой индекс, верните подходящий итератор либо перебирайте индексы обычным циклом.",
+      "en": "The range iterator must support dereference. If begin returns a numeric index, return a suitable iterator or use an ordinary index loop.",
+      "before": "struct Values {\n    int begin() {\n        return 0;\n    }\n    int end() {\n        return 1;\n    }\n};\nint f() {\n    Values r;\n    for (int n : r)\n        return n;\n    return 0;\n}",
+      "after": "struct Values {\n    int data[1] = {42};\n    int *begin() {\n        return data;\n    }\n    int *end() {\n        return data + 1;\n    }\n};\nint f() {\n    Values r;\n    for (int n : r)\n        return n;\n    return 0;\n}",
+      "section": "stmt.ranged",
+      "note": "for iterator of type"
+    }
+  ],
+  "expected_after": [
+    {
+      "id": "switch-missing-colon",
+      "ru": "После значения метки case требуется двоеточие. Поставьте его перед первым оператором ветви.",
+      "en": "End the case label with a colon before the branch's first statement.",
+      "before": "int f(int n) {\n    switch (n) {\n    case 42 return 42; default:\n        return 0;\n    }\n}",
+      "after": "int f(int n) {\n    switch (n) {\n    case 42:\n        return 42;\n    default:\n        return 0;\n    }\n}",
+      "section": "stmt.switch",
+      "message": "Expected ':' after 'case'",
+      "cPage": 167
+    }
+  ],
+  "expected_semi_after_stmt": [
+    {
+      "id": "loop-missing-semicolon",
+      "ru": "У цикла do … while после закрывающей скобки условия требуется точка с запятой. Следующий оператор начинается после неё.",
+      "en": "A do … while loop ends with a semicolon after the condition's closing parenthesis. The next statement starts after that terminator.",
+      "before": "int f() {\n    int n = 0;\n    do {\n        n += 21;\n    } while (n < 42) return n;\n}",
+      "after": "int f() {\n    int n = 0;\n    do {\n        n += 21;\n    } while (n < 42);\n    return n;\n}",
+      "section": "stmt.do",
+      "message": "after do/while statement",
+      "cPage": 169,
+      "cBefore": "int f(void) {\n    int n = 0;\n    do {\n        n += 21;\n    } while (n < 42) return n;\n}",
+      "cAfter": "int f(void) {\n    int n = 0;\n    do {\n        n += 21;\n    } while (n < 42);\n    return n;\n}"
+    }
+  ],
+  "typecheck_converted_constant_expression": [
+    {
+      "id": "case-comparison-scoped",
+      "ru": "Если switch получает значение enum class, используйте в case элемент этого перечисления. Проверьте, какое состояние соответствует исходному числу.",
+      "en": "When switching on a scoped enum, use a named enumerator of that type as the case value. Check which state the numeric value represents.",
+      "before": "enum class Mode { live = 42 };\nint f(Mode m) {\n    switch (m) {\n    case 42:\n        return 42;\n    }\n    return 0;\n}",
+      "after": "enum class Mode { live = 42 };\nint f(Mode m) {\n    switch (m) {\n    case Mode::live:\n        return 42;\n    }\n    return 0;\n}",
+      "section": "stmt.switch",
+      "context": "enum-case"
+    }
+  ]
+}

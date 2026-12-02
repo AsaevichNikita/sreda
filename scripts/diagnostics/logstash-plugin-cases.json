@@ -1,0 +1,3637 @@
+{
+  "boolean/input/stdin/enable_metric": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/enable_metric"
+  },
+  "string/input/stdin/type": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/type"
+  },
+  "hash/input/stdin/add_field": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/add_field"
+  },
+  "number/input/generator/threads": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/threads"
+  },
+  "string/input/generator/message": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/message"
+  },
+  "number/input/generator/count": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/count"
+  },
+  "unknown/input/generator/threadsx": {
+    "bad": 42,
+    "good": 42,
+    "base": {},
+    "fix": "threads",
+    "cause": "unknown/threads"
+  },
+  "required/input/file/path": {
+    "good": "example",
+    "base": {},
+    "cause": "required/path"
+  },
+  "number/input/file/discover_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/discover_interval"
+  },
+  "string/input/file/sincedb_path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "string/sincedb_path"
+  },
+  "enum/input/file/start_position": {
+    "bad": "endx",
+    "good": "end",
+    "base": {
+      "path": "example"
+    },
+    "fix": "end",
+    "cause": "enum/start_position/beginning,end"
+  },
+  "string/input/file/delimiter": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "string/delimiter"
+  },
+  "number/input/file/max_open_files": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/max_open_files"
+  },
+  "enum/input/file/mode": {
+    "bad": "readx",
+    "good": "read",
+    "base": {
+      "path": "example"
+    },
+    "fix": "read",
+    "cause": "enum/mode/read,tail"
+  },
+  "enum/input/file/file_completed_action": {
+    "bad": "log_and_deletex",
+    "good": "log_and_delete",
+    "base": {
+      "path": "example"
+    },
+    "fix": "log_and_delete",
+    "cause": "enum/file_completed_action/delete,log,log_and_delete"
+  },
+  "string/input/file/file_completed_log_path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "string/file_completed_log_path"
+  },
+  "number/input/file/file_chunk_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/file_chunk_size"
+  },
+  "number/input/file/file_chunk_count": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/file_chunk_count"
+  },
+  "enum/input/file/file_sort_by": {
+    "bad": "pathx",
+    "good": "path",
+    "base": {
+      "path": "example"
+    },
+    "fix": "path",
+    "cause": "enum/file_sort_by/last_modified,path"
+  },
+  "enum/input/file/file_sort_direction": {
+    "bad": "descx",
+    "good": "desc",
+    "base": {
+      "path": "example"
+    },
+    "fix": "desc",
+    "cause": "enum/file_sort_direction/asc,desc"
+  },
+  "boolean/input/file/exit_after_read": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "path": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/exit_after_read"
+  },
+  "boolean/input/file/check_archive_validity": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "path": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/check_archive_validity"
+  },
+  "unknown/input/file/discover_intervalx": {
+    "bad": 42,
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": "discover_interval",
+    "cause": "unknown/discover_interval"
+  },
+  "string/input/beats/host": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "string/host"
+  },
+  "number/input/beats/port": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/port"
+  },
+  "required/input/beats/port": {
+    "good": 42,
+    "base": {},
+    "cause": "required/port"
+  },
+  "boolean/input/beats/ssl_enabled": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "false",
+    "cause": "boolean/ssl_enabled"
+  },
+  "enum/input/beats/ssl_client_authentication": {
+    "bad": "requiredx",
+    "good": "required",
+    "base": {
+      "port": 42
+    },
+    "fix": "required",
+    "cause": "enum/ssl_client_authentication/none,optional,required"
+  },
+  "boolean/input/beats/include_codec_tag": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "false",
+    "cause": "boolean/include_codec_tag"
+  },
+  "number/input/beats/ssl_handshake_timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/ssl_handshake_timeout"
+  },
+  "enum/input/beats/ssl_cipher_suites": {
+    "bad": "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256x",
+    "good": "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+    "base": {
+      "port": 42
+    },
+    "fix": "TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256",
+    "cause": "enum/ssl_cipher_suites/TLS_AES_128_GCM_SHA256,TLS_AES_256_GCM_SHA384,TLS_CHACHA20_POLY1305_SHA256,TLS_DHE_DSS_WITH_AES_128_CBC_SHA,TLS_DHE_DSS_WITH_AES_128_CBC_SHA256,TLS_DHE_DSS_WITH_AES_128_GCM_SHA256,TLS_DHE_DSS_WITH_AES_256_CBC_SHA,TLS_DHE_DSS_WITH_AES_256_CBC_SHA256,TLS_DHE_DSS_WITH_AES_256_GCM_SHA384,TLS_DHE_RSA_WITH_AES_128_CBC_SHA,TLS_DHE_RSA_WITH_AES_128_CBC_SHA256,TLS_DHE_RSA_WITH_AES_128_GCM_SHA256,TLS_DHE_RSA_WITH_AES_256_CBC_SHA,TLS_DHE_RSA_WITH_AES_256_CBC_SHA256,TLS_DHE_RSA_WITH_AES_256_GCM_SHA384,TLS_DHE_RSA_WITH_CHACHA20_POLY1305_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA,TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA,TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA384,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA,TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA,TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA384,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,TLS_EMPTY_RENEGOTIATION_INFO_SCSV"
+  },
+  "enum/input/beats/ssl_supported_protocols": {
+    "bad": "TLSv1.3x",
+    "good": "TLSv1.3",
+    "base": {
+      "port": 42
+    },
+    "fix": "TLSv1.3",
+    "cause": "enum/ssl_supported_protocols/TLSv1.1,TLSv1.2,TLSv1.3"
+  },
+  "number/input/beats/client_inactivity_timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/client_inactivity_timeout"
+  },
+  "number/input/beats/executor_threads": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/executor_threads"
+  },
+  "number/input/beats/event_loop_threads": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/event_loop_threads"
+  },
+  "boolean/input/beats/add_hostname": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "false",
+    "cause": "boolean/add_hostname"
+  },
+  "enum/input/beats/enrich": {
+    "bad": "allx",
+    "good": "all",
+    "base": {
+      "port": 42
+    },
+    "fix": "all",
+    "cause": "enum/enrich/all,codec_metadata,none,source_metadata,ssl_peer_metadata"
+  },
+  "unknown/input/beats/ssl_enabledx": {
+    "bad": "false",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "ssl_enabled",
+    "cause": "unknown/ssl_enabled"
+  },
+  "enum/input/tcp/mode": {
+    "bad": "clientx",
+    "good": "client",
+    "base": {
+      "port": 42
+    },
+    "fix": "client",
+    "cause": "enum/mode/client,server"
+  },
+  "boolean/input/tcp/proxy_protocol": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "false",
+    "cause": "boolean/proxy_protocol"
+  },
+  "enum/input/tcp/ssl_verification_mode": {
+    "bad": "nonex",
+    "good": "none",
+    "base": {
+      "port": 42
+    },
+    "fix": "none",
+    "cause": "enum/ssl_verification_mode/full,none"
+  },
+  "boolean/input/tcp/tcp_keep_alive": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "false",
+    "cause": "boolean/tcp_keep_alive"
+  },
+  "boolean/input/tcp/dns_reverse_lookup_enabled": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "false",
+    "cause": "boolean/dns_reverse_lookup_enabled"
+  },
+  "unknown/input/tcp/proxy_protocolx": {
+    "bad": "false",
+    "good": "false",
+    "base": {
+      "port": 42
+    },
+    "fix": "proxy_protocol",
+    "cause": "unknown/proxy_protocol"
+  },
+  "number/input/udp/buffer_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/buffer_size"
+  },
+  "number/input/udp/receive_buffer_bytes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/receive_buffer_bytes"
+  },
+  "number/input/udp/workers": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/workers"
+  },
+  "number/input/udp/queue_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/queue_size"
+  },
+  "string/input/udp/source_ip_fieldname": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "port": 42
+    },
+    "fix": null,
+    "cause": "string/source_ip_fieldname"
+  },
+  "unknown/input/udp/buffer_sizex": {
+    "bad": 42,
+    "good": 42,
+    "base": {
+      "port": 42
+    },
+    "fix": "buffer_size",
+    "cause": "unknown/buffer_size"
+  },
+  "string/input/http/user": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/user"
+  },
+  "enum/input/http/ssl_keystore_type": {
+    "bad": "jksx",
+    "good": "jks",
+    "base": {},
+    "fix": "jks",
+    "cause": "enum/ssl_keystore_type/jks,pkcs12"
+  },
+  "enum/input/http/ssl_truststore_type": {
+    "bad": "jksx",
+    "good": "jks",
+    "base": {},
+    "fix": "jks",
+    "cause": "enum/ssl_truststore_type/jks,pkcs12"
+  },
+  "hash/input/http/additional_codecs": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/additional_codecs"
+  },
+  "hash/input/http/response_headers": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/response_headers"
+  },
+  "string/input/http/remote_host_target_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/remote_host_target_field"
+  },
+  "string/input/http/request_headers_target_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/request_headers_target_field"
+  },
+  "number/input/http/max_pending_requests": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/max_pending_requests"
+  },
+  "number/input/http/max_content_length": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/max_content_length"
+  },
+  "enum/input/http/response_code": {
+    "bad": "200x",
+    "good": 200,
+    "base": {},
+    "fix": null,
+    "cause": "enum/response_code/200,201,202,204"
+  },
+  "string/input/syslog/syslog_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/syslog_field"
+  },
+  "string/input/syslog/grok_pattern": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/grok_pattern"
+  },
+  "boolean/input/syslog/use_labels": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/use_labels"
+  },
+  "string/input/syslog/timezone": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/timezone"
+  },
+  "string/input/syslog/locale": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/locale"
+  },
+  "string/input/syslog/service_type": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/service_type"
+  },
+  "unknown/input/syslog/syslog_fieldx": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "syslog_field",
+    "cause": "unknown/syslog_field"
+  },
+  "number/input/kafka/connections_max_idle_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/connections_max_idle_ms"
+  },
+  "number/input/kafka/metadata_max_age_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/metadata_max_age_ms"
+  },
+  "number/input/kafka/request_timeout_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/request_timeout_ms"
+  },
+  "string/input/kafka/schema_registry_key": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/schema_registry_key"
+  },
+  "string/input/kafka/schema_registry_ssl_keystore_location": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/schema_registry_ssl_keystore_location"
+  },
+  "enum/input/kafka/schema_registry_ssl_keystore_type": {
+    "bad": "PKCS12x",
+    "good": "PKCS12",
+    "base": {},
+    "fix": "PKCS12",
+    "cause": "enum/schema_registry_ssl_keystore_type/PKCS12,jks"
+  },
+  "string/input/kafka/schema_registry_ssl_truststore_location": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/schema_registry_ssl_truststore_location"
+  },
+  "enum/input/kafka/schema_registry_ssl_truststore_type": {
+    "bad": "PKCS12x",
+    "good": "PKCS12",
+    "base": {},
+    "fix": "PKCS12",
+    "cause": "enum/schema_registry_ssl_truststore_type/PKCS12,jks"
+  },
+  "enum/input/kafka/schema_registry_validation": {
+    "bad": "skipx",
+    "good": "skip",
+    "base": {},
+    "fix": "skip",
+    "cause": "enum/schema_registry_validation/auto,skip"
+  },
+  "number/input/kafka/auto_commit_interval_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/auto_commit_interval_ms"
+  },
+  "string/input/kafka/auto_offset_reset": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/auto_offset_reset"
+  },
+  "string/input/kafka/bootstrap_servers": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/bootstrap_servers"
+  },
+  "boolean/input/kafka/check_crcs": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/check_crcs"
+  },
+  "enum/input/kafka/client_dns_lookup": {
+    "bad": "resolve_canonical_bootstrap_servers_onlyx",
+    "good": "resolve_canonical_bootstrap_servers_only",
+    "base": {},
+    "fix": "resolve_canonical_bootstrap_servers_only",
+    "cause": "enum/client_dns_lookup/default,resolve_canonical_bootstrap_servers_only,use_all_dns_ips"
+  },
+  "string/input/kafka/client_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/client_id"
+  },
+  "number/input/kafka/consumer_threads": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/consumer_threads"
+  },
+  "boolean/input/kafka/enable_auto_commit": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/enable_auto_commit"
+  },
+  "string/input/kafka/exclude_internal_topics": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/exclude_internal_topics"
+  },
+  "number/input/kafka/fetch_max_bytes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/fetch_max_bytes"
+  },
+  "number/input/kafka/fetch_max_wait_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/fetch_max_wait_ms"
+  },
+  "number/input/kafka/fetch_min_bytes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/fetch_min_bytes"
+  },
+  "string/input/kafka/group_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/group_id"
+  },
+  "string/input/kafka/group_instance_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/group_instance_id"
+  },
+  "enum/input/kafka/group_protocol": {
+    "bad": "consumerx",
+    "good": "consumer",
+    "base": {},
+    "fix": "consumer",
+    "cause": "enum/group_protocol/classic,consumer"
+  },
+  "number/input/kafka/heartbeat_interval_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/heartbeat_interval_ms"
+  },
+  "enum/input/kafka/isolation_level": {
+    "bad": "read_committedx",
+    "good": "read_committed",
+    "base": {},
+    "fix": "read_committed",
+    "cause": "enum/isolation_level/read_committed,read_uncommitted"
+  },
+  "string/input/kafka/key_deserializer_class": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/key_deserializer_class"
+  },
+  "number/input/kafka/max_poll_interval_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/max_poll_interval_ms"
+  },
+  "number/input/kafka/max_partition_fetch_bytes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/max_partition_fetch_bytes"
+  },
+  "number/input/kafka/max_poll_records": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/max_poll_records"
+  },
+  "string/input/kafka/partition_assignment_strategy": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/partition_assignment_strategy"
+  },
+  "number/input/kafka/reconnect_backoff_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/reconnect_backoff_ms"
+  },
+  "number/input/kafka/reconnect_backoff_max_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/reconnect_backoff_max_ms"
+  },
+  "number/input/kafka/retry_backoff_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/retry_backoff_ms"
+  },
+  "number/input/kafka/send_buffer_bytes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/send_buffer_bytes"
+  },
+  "number/input/kafka/session_timeout_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/session_timeout_ms"
+  },
+  "string/input/kafka/value_deserializer_class": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/value_deserializer_class"
+  },
+  "string/input/kafka/topics_pattern": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/topics_pattern"
+  },
+  "number/input/kafka/poll_timeout_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/poll_timeout_ms"
+  },
+  "string/input/kafka/client_rack": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/client_rack"
+  },
+  "string/input/kafka/ssl_truststore_type": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/ssl_truststore_type"
+  },
+  "string/input/kafka/ssl_keystore_type": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/ssl_keystore_type"
+  },
+  "string/input/kafka/ssl_endpoint_identification_algorithm": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/ssl_endpoint_identification_algorithm"
+  },
+  "enum/input/kafka/security_protocol": {
+    "bad": "SASL_SSLx",
+    "good": "SASL_SSL",
+    "base": {},
+    "fix": "SASL_SSL",
+    "cause": "enum/security_protocol/PLAINTEXT,SASL_PLAINTEXT,SASL_SSL,SSL"
+  },
+  "string/input/kafka/sasl_client_callback_handler_class": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sasl_client_callback_handler_class"
+  },
+  "string/input/kafka/sasl_oauthbearer_token_endpoint_url": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sasl_oauthbearer_token_endpoint_url"
+  },
+  "string/input/kafka/sasl_oauthbearer_scope_claim_name": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sasl_oauthbearer_scope_claim_name"
+  },
+  "string/input/kafka/sasl_login_callback_handler_class": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sasl_login_callback_handler_class"
+  },
+  "number/input/kafka/sasl_login_connect_timeout_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/sasl_login_connect_timeout_ms"
+  },
+  "number/input/kafka/sasl_login_read_timeout_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/sasl_login_read_timeout_ms"
+  },
+  "number/input/kafka/sasl_login_retry_backoff_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/sasl_login_retry_backoff_ms"
+  },
+  "number/input/kafka/sasl_login_retry_backoff_max_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/sasl_login_retry_backoff_max_ms"
+  },
+  "string/input/kafka/sasl_mechanism": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sasl_mechanism"
+  },
+  "string/input/kafka/sasl_kerberos_service_name": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sasl_kerberos_service_name"
+  },
+  "boolean/input/kafka/auto_create_topics": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/auto_create_topics"
+  },
+  "enum/input/kafka/consumer_mode": {
+    "bad": "share_groupx",
+    "good": "share_group",
+    "base": {},
+    "fix": "share_group",
+    "cause": "enum/consumer_mode/consumer_group,share_group"
+  },
+  "enum/input/kafka/share_group_acknowledgement_on_error": {
+    "bad": "rejectx",
+    "good": "reject",
+    "base": {},
+    "fix": "reject",
+    "cause": "enum/share_group_acknowledgement_on_error/reject,release"
+  },
+  "enum/input/kafka/decorate_events": {
+    "bad": "truex",
+    "good": "true",
+    "base": {},
+    "fix": "true",
+    "cause": "enum/decorate_events/basic,extended,false,none,true"
+  },
+  "unknown/input/kafka/connections_max_idle_msx": {
+    "bad": 42,
+    "good": 42,
+    "base": {},
+    "fix": "connections_max_idle_ms",
+    "cause": "unknown/connections_max_idle_ms"
+  },
+  "number/input/heartbeat/interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/interval"
+  },
+  "enum/input/heartbeat/sequence": {
+    "bad": "sequencex",
+    "good": "sequence",
+    "base": {},
+    "fix": "sequence",
+    "cause": "enum/sequence/epoch,none,sequence"
+  },
+  "string/input/logstash/username": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/username"
+  },
+  "unknown/input/logstash/usernamex": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "username",
+    "cause": "unknown/username"
+  },
+  "string/input/pipeline/address": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/address"
+  },
+  "required/input/pipeline/address": {
+    "good": "example",
+    "base": {},
+    "cause": "required/address"
+  },
+  "boolean/filter/mutate/periodic_flush": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/periodic_flush"
+  },
+  "hash/filter/mutate/coerce": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/coerce"
+  },
+  "hash/filter/mutate/rename": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/rename"
+  },
+  "hash/filter/mutate/replace": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/replace"
+  },
+  "hash/filter/mutate/update": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/update"
+  },
+  "hash/filter/mutate/convert": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/convert"
+  },
+  "hash/filter/mutate/split": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/split"
+  },
+  "hash/filter/mutate/join": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/join"
+  },
+  "hash/filter/mutate/merge": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/merge"
+  },
+  "hash/filter/mutate/copy": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/copy"
+  },
+  "string/filter/mutate/tag_on_failure": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/tag_on_failure"
+  },
+  "unknown/filter/mutate/tag_on_failurex": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "tag_on_failure",
+    "cause": "unknown/tag_on_failure"
+  },
+  "hash/filter/grok/match": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/match"
+  },
+  "hash/filter/grok/pattern_definitions": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/pattern_definitions"
+  },
+  "string/filter/grok/patterns_files_glob": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/patterns_files_glob"
+  },
+  "boolean/filter/grok/break_on_match": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/break_on_match"
+  },
+  "boolean/filter/grok/named_captures_only": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/named_captures_only"
+  },
+  "boolean/filter/grok/keep_empty_captures": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/keep_empty_captures"
+  },
+  "string/filter/grok/target": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/target"
+  },
+  "number/filter/grok/timeout_millis": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/timeout_millis"
+  },
+  "enum/filter/grok/timeout_scope": {
+    "bad": "eventx",
+    "good": "event",
+    "base": {},
+    "fix": "event",
+    "cause": "enum/timeout_scope/event,pattern"
+  },
+  "string/filter/grok/tag_on_timeout": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/tag_on_timeout"
+  },
+  "unknown/filter/grok/patterns_files_globx": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "patterns_files_glob",
+    "cause": "unknown/patterns_files_glob"
+  },
+  "enum/filter/date/precision": {
+    "bad": "nsx",
+    "good": "ns",
+    "base": {},
+    "fix": "ns",
+    "cause": "enum/precision/ms,ns"
+  },
+  "unknown/filter/date/timezonex": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "timezone",
+    "cause": "unknown/timezone"
+  },
+  "hash/filter/dissect/mapping": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/mapping"
+  },
+  "hash/filter/dissect/convert_datatype": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/convert_datatype"
+  },
+  "string/filter/json/source": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/source"
+  },
+  "required/filter/json/source": {
+    "good": "example",
+    "base": {},
+    "cause": "required/source"
+  },
+  "boolean/filter/json/skip_on_invalid_json": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/skip_on_invalid_json"
+  },
+  "unknown/filter/json/skip_on_invalid_jsonx": {
+    "bad": "false",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "skip_on_invalid_json",
+    "cause": "unknown/skip_on_invalid_json"
+  },
+  "string/filter/csv/separator": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/separator"
+  },
+  "string/filter/csv/quote_char": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/quote_char"
+  },
+  "boolean/filter/csv/autogenerate_column_names": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/autogenerate_column_names"
+  },
+  "boolean/filter/csv/skip_header": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/skip_header"
+  },
+  "boolean/filter/csv/skip_empty_columns": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/skip_empty_columns"
+  },
+  "boolean/filter/csv/skip_empty_rows": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/skip_empty_rows"
+  },
+  "boolean/filter/csv/autodetect_column_names": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/autodetect_column_names"
+  },
+  "unknown/filter/csv/sourcex": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "source",
+    "cause": "unknown/source"
+  },
+  "string/filter/kv/trim_value": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/trim_value"
+  },
+  "string/filter/kv/trim_key": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/trim_key"
+  },
+  "string/filter/kv/remove_char_value": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/remove_char_value"
+  },
+  "string/filter/kv/remove_char_key": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/remove_char_key"
+  },
+  "enum/filter/kv/transform_value": {
+    "bad": "capitalizex",
+    "good": "capitalize",
+    "base": {},
+    "fix": "capitalize",
+    "cause": "enum/transform_value/capitalize,lowercase,uppercase"
+  },
+  "enum/filter/kv/transform_key": {
+    "bad": "capitalizex",
+    "good": "capitalize",
+    "base": {},
+    "fix": "capitalize",
+    "cause": "enum/transform_key/capitalize,lowercase,uppercase"
+  },
+  "string/filter/kv/field_split": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/field_split"
+  },
+  "string/filter/kv/field_split_pattern": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/field_split_pattern"
+  },
+  "string/filter/kv/value_split": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/value_split"
+  },
+  "string/filter/kv/value_split_pattern": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/value_split_pattern"
+  },
+  "string/filter/kv/prefix": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/prefix"
+  },
+  "hash/filter/kv/default_keys": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/default_keys"
+  },
+  "boolean/filter/kv/allow_duplicate_values": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/allow_duplicate_values"
+  },
+  "boolean/filter/kv/allow_empty_values": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/allow_empty_values"
+  },
+  "boolean/filter/kv/include_brackets": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/include_brackets"
+  },
+  "boolean/filter/kv/recursive": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/recursive"
+  },
+  "enum/filter/kv/whitespace": {
+    "bad": "lenientx",
+    "good": "lenient",
+    "base": {},
+    "fix": "lenient",
+    "cause": "enum/whitespace/lenient,strict"
+  },
+  "unknown/filter/kv/trim_valuex": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "trim_value",
+    "cause": "unknown/trim_value"
+  },
+  "number/filter/drop/percentage": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/percentage"
+  },
+  "unknown/filter/drop/percentagex": {
+    "bad": 42,
+    "good": 42,
+    "base": {},
+    "fix": "percentage",
+    "cause": "unknown/percentage"
+  },
+  "required/filter/clone/clones": {
+    "good": "example",
+    "base": {},
+    "cause": "required/clones"
+  },
+  "string/filter/useragent/regexes": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "source": "example"
+    },
+    "fix": null,
+    "cause": "string/regexes"
+  },
+  "number/filter/useragent/lru_cache_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "source": "example"
+    },
+    "fix": null,
+    "cause": "number/lru_cache_size"
+  },
+  "unknown/filter/useragent/targetx": {
+    "bad": "example",
+    "good": "example",
+    "base": {
+      "source": "example"
+    },
+    "fix": "target",
+    "cause": "unknown/target"
+  },
+  "enum/filter/dns/action": {
+    "bad": "replacex",
+    "good": "replace",
+    "base": {},
+    "fix": "replace",
+    "cause": "enum/action/append,replace"
+  },
+  "number/filter/dns/timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/timeout"
+  },
+  "number/filter/dns/max_retries": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/max_retries"
+  },
+  "number/filter/dns/hit_cache_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/hit_cache_size"
+  },
+  "number/filter/dns/hit_cache_ttl": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/hit_cache_ttl"
+  },
+  "number/filter/dns/failed_cache_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/failed_cache_size"
+  },
+  "number/filter/dns/failed_cache_ttl": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/failed_cache_ttl"
+  },
+  "unknown/filter/dns/actionx": {
+    "bad": "append",
+    "good": "append",
+    "base": {},
+    "fix": "action",
+    "cause": "unknown/action"
+  },
+  "boolean/filter/fingerprint/base64encode": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/base64encode"
+  },
+  "enum/filter/fingerprint/method": {
+    "bad": "PUNCTUATIONx",
+    "good": "PUNCTUATION",
+    "base": {},
+    "fix": "PUNCTUATION",
+    "cause": "enum/method/IPV4_NETWORK,MD5,MURMUR3,MURMUR3_128,PUNCTUATION,SHA1,SHA256,SHA384,SHA512,UUID"
+  },
+  "boolean/filter/fingerprint/concatenate_sources": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/concatenate_sources"
+  },
+  "boolean/filter/fingerprint/concatenate_all_fields": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/concatenate_all_fields"
+  },
+  "enum/filter/geoip/default_database_type": {
+    "bad": "ASNx",
+    "good": "ASN",
+    "base": {
+      "source": "example"
+    },
+    "fix": "ASN",
+    "cause": "enum/default_database_type/ASN,City"
+  },
+  "number/filter/geoip/cache_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "source": "example"
+    },
+    "fix": null,
+    "cause": "number/cache_size"
+  },
+  "unknown/filter/geoip/default_database_typex": {
+    "bad": "City",
+    "good": "City",
+    "base": {
+      "source": "example"
+    },
+    "fix": "default_database_type",
+    "cause": "unknown/default_database_type"
+  },
+  "string/filter/urldecode/field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/field"
+  },
+  "boolean/filter/urldecode/all_fields": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/all_fields"
+  },
+  "enum/filter/urldecode/charset": {
+    "bad": "localex",
+    "good": "locale",
+    "base": {},
+    "fix": "locale",
+    "cause": "enum/charset/646,ANSI_X3.4-1968,ASCII,ASCII-8BIT,BINARY,Big5,Big5-HKSCS,Big5-HKSCS:2008,Big5-UAO,CESU-8,CP1250,CP1251,CP1252,CP1253,CP1254,CP1255,CP1256,CP1257,CP1258,CP437,CP50220,CP50221,CP51932,CP65000,CP65001,CP720,CP737,CP775,CP850,CP852,CP855,CP857,CP860,CP861,CP862,CP863,CP864,CP865,CP866,CP869,CP874,CP878,CP932,CP936,CP949,CP950,CP951,EUC-CN,EUC-JIS-2004,EUC-JISX0213,EUC-JP,EUC-KR,EUC-TW,Emacs-Mule,GB12345,GB18030,GB1988,GB2312,GBK,IBM037,IBM437,IBM720,IBM737,IBM775,IBM850,IBM852,IBM855,IBM857,IBM860,IBM861,IBM862,IBM863,IBM864,IBM865,IBM866,IBM869,ISO-2022-JP,ISO-2022-JP-2,ISO-2022-JP-KDDI,ISO-8859-1,ISO-8859-10,ISO-8859-11,ISO-8859-13,ISO-8859-14,ISO-8859-15,ISO-8859-16,ISO-8859-2,ISO-8859-3,ISO-8859-4,ISO-8859-5,ISO-8859-6,ISO-8859-7,ISO-8859-8,ISO-8859-9,ISO2022-JP,ISO2022-JP2,ISO8859-1,ISO8859-10,ISO8859-11,ISO8859-13,ISO8859-14,ISO8859-15,ISO8859-16,ISO8859-2,ISO8859-3,ISO8859-4,ISO8859-5,ISO8859-6,ISO8859-7,ISO8859-8,ISO8859-9,KOI8-R,KOI8-U,MS932,MacJapan,MacJapanese,PCK,SJIS,SJIS-DoCoMo,SJIS-KDDI,SJIS-SoftBank,Shift_JIS,TIS-620,UCS-2BE,UCS-4BE,UCS-4LE,US-ASCII,UTF-16,UTF-16BE,UTF-16LE,UTF-32,UTF-32BE,UTF-32LE,UTF-7,UTF-8,UTF-8-HFS,UTF-8-MAC,UTF8,UTF8-DoCoMo,UTF8-KDDI,UTF8-MAC,UTF8-SoftBank,Windows-1250,Windows-1251,Windows-1252,Windows-1253,Windows-1254,Windows-1255,Windows-1256,Windows-1257,Windows-1258,Windows-31J,Windows-874,csWindows31J,ebcdic-cp-us,euc-jp-ms,eucCN,eucJP,eucJP-ms,eucKR,eucTW,external,filesystem,internal,locale,macCentEuro,macCroatian,macCyrillic,macGreek,macIceland,macRoman,macRomania,macThai,macTurkish,macUkraine,stateless-ISO-2022-JP,stateless-ISO-2022-JP-KDDI"
+  },
+  "unknown/filter/urldecode/all_fieldsx": {
+    "bad": "false",
+    "good": "false",
+    "base": {},
+    "fix": "all_fields",
+    "cause": "unknown/all_fields"
+  },
+  "string/filter/ruby/init": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/init"
+  },
+  "string/filter/ruby/code": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/code"
+  },
+  "hash/filter/xml/xpath": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {
+      "source": "example"
+    },
+    "fix": null,
+    "cause": "hash/xpath"
+  },
+  "string/filter/xml/parse_options": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "source": "example"
+    },
+    "fix": null,
+    "cause": "string/parse_options"
+  },
+  "boolean/filter/xml/store_xml": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/store_xml"
+  },
+  "boolean/filter/xml/force_array": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/force_array"
+  },
+  "boolean/filter/xml/force_content": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/force_content"
+  },
+  "hash/filter/xml/namespaces": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {
+      "source": "example"
+    },
+    "fix": null,
+    "cause": "hash/namespaces"
+  },
+  "boolean/filter/xml/remove_namespaces": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/remove_namespaces"
+  },
+  "boolean/filter/xml/suppress_empty": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "source": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/suppress_empty"
+  },
+  "string/filter/split/terminator": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/terminator"
+  },
+  "unknown/filter/split/terminatorx": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "terminator",
+    "cause": "unknown/terminator"
+  },
+  "string/filter/aggregate/task_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "string/task_id"
+  },
+  "required/filter/aggregate/task_id": {
+    "good": "example",
+    "base": {
+      "code": "example"
+    },
+    "cause": "required/task_id"
+  },
+  "required/filter/aggregate/code": {
+    "good": "example",
+    "base": {
+      "task_id": "example"
+    },
+    "cause": "required/code"
+  },
+  "enum/filter/aggregate/map_action": {
+    "bad": "create_or_updatex",
+    "good": "create_or_update",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": "create_or_update",
+    "cause": "enum/map_action/create,create_or_update,update"
+  },
+  "boolean/filter/aggregate/end_of_task": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/end_of_task"
+  },
+  "string/filter/aggregate/aggregate_maps_path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "string/aggregate_maps_path"
+  },
+  "number/filter/aggregate/inactivity_timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "number/inactivity_timeout"
+  },
+  "string/filter/aggregate/timeout_code": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "string/timeout_code"
+  },
+  "boolean/filter/aggregate/push_map_as_event_on_timeout": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/push_map_as_event_on_timeout"
+  },
+  "boolean/filter/aggregate/push_previous_map_as_event": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/push_previous_map_as_event"
+  },
+  "string/filter/aggregate/timeout_timestamp_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "string/timeout_timestamp_field"
+  },
+  "string/filter/aggregate/timeout_task_id_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "string/timeout_task_id_field"
+  },
+  "number/filter/aggregate/map_count_warning_threshold": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": null,
+    "cause": "number/map_count_warning_threshold"
+  },
+  "unknown/filter/aggregate/map_actionx": {
+    "bad": "create",
+    "good": "create",
+    "base": {
+      "task_id": "example",
+      "code": "example"
+    },
+    "fix": "map_action",
+    "cause": "unknown/map_action"
+  },
+  "number/filter/cidr/refresh_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/refresh_interval"
+  },
+  "unknown/filter/cidr/refresh_intervalx": {
+    "bad": 42,
+    "good": 42,
+    "base": {},
+    "fix": "refresh_interval",
+    "cause": "unknown/refresh_interval"
+  },
+  "boolean/filter/prune/interpolate": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/interpolate"
+  },
+  "hash/filter/prune/whitelist_values": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/whitelist_values"
+  },
+  "hash/filter/prune/blacklist_values": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/blacklist_values"
+  },
+  "unknown/filter/prune/interpolatex": {
+    "bad": "false",
+    "good": "false",
+    "base": {},
+    "fix": "interpolate",
+    "cause": "unknown/interpolate"
+  },
+  "string/output/file/path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/path"
+  },
+  "number/output/file/flush_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/flush_interval"
+  },
+  "boolean/output/file/gzip": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "path": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/gzip"
+  },
+  "string/output/file/filename_failure": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "string/filename_failure"
+  },
+  "boolean/output/file/create_if_deleted": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "path": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/create_if_deleted"
+  },
+  "number/output/file/dir_mode": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/dir_mode"
+  },
+  "number/output/file/file_mode": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/file_mode"
+  },
+  "enum/output/file/write_behavior": {
+    "bad": "appendx",
+    "good": "append",
+    "base": {
+      "path": "example"
+    },
+    "fix": "append",
+    "cause": "enum/write_behavior/append,overwrite"
+  },
+  "number/output/file/stale_cleanup_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": null,
+    "cause": "number/stale_cleanup_interval"
+  },
+  "unknown/output/file/flush_intervalx": {
+    "bad": 42,
+    "good": 42,
+    "base": {
+      "path": "example"
+    },
+    "fix": "flush_interval",
+    "cause": "unknown/flush_interval"
+  },
+  "string/output/elasticsearch/document_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/document_id"
+  },
+  "string/output/elasticsearch/bulk_path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/bulk_path"
+  },
+  "hash/output/elasticsearch/parameters": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/parameters"
+  },
+  "boolean/output/elasticsearch/sniffing": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/sniffing"
+  },
+  "number/output/elasticsearch/sniffing_delay": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/sniffing_delay"
+  },
+  "string/output/elasticsearch/sniffing_path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/sniffing_path"
+  },
+  "number/output/elasticsearch/pool_max": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/pool_max"
+  },
+  "number/output/elasticsearch/pool_max_per_route": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/pool_max_per_route"
+  },
+  "string/output/elasticsearch/healthcheck_path": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/healthcheck_path"
+  },
+  "number/output/elasticsearch/resurrect_delay": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/resurrect_delay"
+  },
+  "number/output/elasticsearch/validate_after_inactivity": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/validate_after_inactivity"
+  },
+  "boolean/output/elasticsearch/http_compression": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/http_compression"
+  },
+  "enum/output/elasticsearch/compression_level": {
+    "bad": "0x",
+    "good": 0,
+    "base": {},
+    "fix": null,
+    "cause": "enum/compression_level/0,1,2,3,4,5,6,7,8,9"
+  },
+  "hash/output/elasticsearch/custom_headers": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {},
+    "fix": null,
+    "cause": "hash/custom_headers"
+  },
+  "string/output/elasticsearch/cloud_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/cloud_id"
+  },
+  "number/output/elasticsearch/retry_initial_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/retry_initial_interval"
+  },
+  "number/output/elasticsearch/retry_max_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/retry_max_interval"
+  },
+  "number/output/elasticsearch/dlq_custom_codes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/dlq_custom_codes"
+  },
+  "boolean/output/elasticsearch/dlq_on_failed_indexname_interpolation": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/dlq_on_failed_indexname_interpolation"
+  },
+  "enum/output/elasticsearch/data_stream": {
+    "bad": "autox",
+    "good": "auto",
+    "base": {},
+    "fix": "auto",
+    "cause": "enum/data_stream/auto,false,true"
+  },
+  "enum/output/elasticsearch/data_stream_type": {
+    "bad": "tracesx",
+    "good": "traces",
+    "base": {},
+    "fix": "traces",
+    "cause": "enum/data_stream_type/logs,metrics,synthetics,traces"
+  },
+  "boolean/output/elasticsearch/data_stream_sync_fields": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/data_stream_sync_fields"
+  },
+  "boolean/output/elasticsearch/data_stream_auto_routing": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/data_stream_auto_routing"
+  },
+  "string/output/elasticsearch/action": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/action"
+  },
+  "string/output/elasticsearch/index": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/index"
+  },
+  "string/output/elasticsearch/document_type": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/document_type"
+  },
+  "boolean/output/elasticsearch/manage_template": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/manage_template"
+  },
+  "string/output/elasticsearch/template_name": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/template_name"
+  },
+  "boolean/output/elasticsearch/template_overwrite": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/template_overwrite"
+  },
+  "enum/output/elasticsearch/template_api": {
+    "bad": "composablex",
+    "good": "composable",
+    "base": {},
+    "fix": "composable",
+    "cause": "enum/template_api/auto,composable,legacy"
+  },
+  "string/output/elasticsearch/version": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/version"
+  },
+  "enum/output/elasticsearch/version_type": {
+    "bad": "forcex",
+    "good": "force",
+    "base": {},
+    "fix": "force",
+    "cause": "enum/version_type/external,external_gt,external_gte,force,internal"
+  },
+  "string/output/elasticsearch/routing": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/routing"
+  },
+  "string/output/elasticsearch/parent": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/parent"
+  },
+  "string/output/elasticsearch/join_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/join_field"
+  },
+  "string/output/elasticsearch/upsert": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/upsert"
+  },
+  "boolean/output/elasticsearch/doc_as_upsert": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/doc_as_upsert"
+  },
+  "string/output/elasticsearch/script": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/script"
+  },
+  "enum/output/elasticsearch/script_type": {
+    "bad": "filex",
+    "good": "file",
+    "base": {},
+    "fix": "file",
+    "cause": "enum/script_type/file,indexed,inline"
+  },
+  "string/output/elasticsearch/script_lang": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/script_lang"
+  },
+  "string/output/elasticsearch/script_var_name": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/script_var_name"
+  },
+  "boolean/output/elasticsearch/scripted_upsert": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/scripted_upsert"
+  },
+  "number/output/elasticsearch/retry_on_conflict": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/retry_on_conflict"
+  },
+  "string/output/elasticsearch/pipeline": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/pipeline"
+  },
+  "enum/output/elasticsearch/ilm_enabled": {
+    "bad": "autox",
+    "good": "auto",
+    "base": {},
+    "fix": "auto",
+    "cause": "enum/ilm_enabled/auto,false,false,true,true"
+  },
+  "string/output/elasticsearch/ilm_rollover_alias": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/ilm_rollover_alias"
+  },
+  "string/output/elasticsearch/ilm_pattern": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/ilm_pattern"
+  },
+  "string/output/elasticsearch/ilm_policy": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/ilm_policy"
+  },
+  "unknown/output/elasticsearch/document_idx": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "document_id",
+    "cause": "unknown/document_id"
+  },
+  "number/output/http/request_timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "number/request_timeout"
+  },
+  "number/output/http/socket_timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "number/socket_timeout"
+  },
+  "number/output/http/connect_timeout": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "number/connect_timeout"
+  },
+  "boolean/output/http/follow_redirects": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "false",
+    "cause": "boolean/follow_redirects"
+  },
+  "boolean/output/http/keepalive": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "false",
+    "cause": "boolean/keepalive"
+  },
+  "number/output/http/automatic_retries": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "number/automatic_retries"
+  },
+  "boolean/output/http/retry_non_idempotent": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "false",
+    "cause": "boolean/retry_non_idempotent"
+  },
+  "boolean/output/http/cookies": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "false",
+    "cause": "boolean/cookies"
+  },
+  "string/output/http/url": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "string/url"
+  },
+  "required/output/http/url": {
+    "good": "example",
+    "base": {
+      "http_method": "put"
+    },
+    "cause": "required/url"
+  },
+  "enum/output/http/http_method": {
+    "bad": "headx",
+    "good": "head",
+    "base": {
+      "url": "example"
+    },
+    "fix": "head",
+    "cause": "enum/http_method/delete,get,head,patch,post,put"
+  },
+  "required/output/http/http_method": {
+    "good": "head",
+    "base": {
+      "url": "example"
+    },
+    "cause": "required/http_method"
+  },
+  "hash/output/http/headers": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "hash/headers"
+  },
+  "string/output/http/content_type": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "string/content_type"
+  },
+  "boolean/output/http/retry_failed": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "false",
+    "cause": "boolean/retry_failed"
+  },
+  "number/output/http/retryable_codes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "number/retryable_codes"
+  },
+  "number/output/http/ignorable_codes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": null,
+    "cause": "number/ignorable_codes"
+  },
+  "enum/output/http/format": {
+    "bad": "messagex",
+    "good": "message",
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "message",
+    "cause": "enum/format/form,json,json_batch,message"
+  },
+  "unknown/output/http/request_timeoutx": {
+    "bad": 42,
+    "good": 42,
+    "base": {
+      "url": "example",
+      "http_method": "put"
+    },
+    "fix": "request_timeout",
+    "cause": "unknown/request_timeout"
+  },
+  "enum/output/kafka/acks": {
+    "bad": "allx",
+    "good": "all",
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": "all",
+    "cause": "enum/acks/0,1,all"
+  },
+  "number/output/kafka/batch_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "number/batch_size"
+  },
+  "number/output/kafka/buffer_memory": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "number/buffer_memory"
+  },
+  "enum/output/kafka/compression_type": {
+    "bad": "zstdx",
+    "good": "zstd",
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": "zstd",
+    "cause": "enum/compression_type/gzip,lz4,none,snappy,zstd"
+  },
+  "string/output/kafka/key_serializer": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "string/key_serializer"
+  },
+  "number/output/kafka/linger_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "number/linger_ms"
+  },
+  "number/output/kafka/max_request_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "number/max_request_size"
+  },
+  "string/output/kafka/message_key": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "string/message_key"
+  },
+  "hash/output/kafka/message_headers": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "hash/message_headers"
+  },
+  "number/output/kafka/metadata_fetch_timeout_ms": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "number/metadata_fetch_timeout_ms"
+  },
+  "string/output/kafka/partitioner": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "string/partitioner"
+  },
+  "number/output/kafka/retries": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "number/retries"
+  },
+  "string/output/kafka/topic_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/topic_id"
+  },
+  "required/output/kafka/topic_id": {
+    "good": "example",
+    "base": {},
+    "cause": "required/topic_id"
+  },
+  "string/output/kafka/value_serializer": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "topic_id": "example"
+    },
+    "fix": null,
+    "cause": "string/value_serializer"
+  },
+  "required/output/pipeline/send_to": {
+    "good": "example",
+    "base": {},
+    "cause": "required/send_to"
+  },
+  "boolean/output/pipeline/ensure_delivery": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "send_to": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/ensure_delivery"
+  },
+  "unknown/output/pipeline/ensure_deliveryx": {
+    "bad": "false",
+    "good": "false",
+    "base": {
+      "send_to": "example"
+    },
+    "fix": "ensure_delivery",
+    "cause": "unknown/ensure_delivery"
+  },
+  "required/output/tcp/host": {
+    "good": "example",
+    "base": {
+      "port": 42
+    },
+    "cause": "required/host"
+  },
+  "number/output/tcp/reconnect_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "host": "example",
+      "port": 42
+    },
+    "fix": null,
+    "cause": "number/reconnect_interval"
+  },
+  "unknown/output/tcp/reconnect_intervalx": {
+    "bad": 42,
+    "good": 42,
+    "base": {
+      "host": "example",
+      "port": 42
+    },
+    "fix": "reconnect_interval",
+    "cause": "unknown/reconnect_interval"
+  },
+  "string/output/udp/port": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "host": "example"
+    },
+    "fix": null,
+    "cause": "string/port"
+  },
+  "number/output/udp/retry_count": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "host": "example",
+      "port": "example"
+    },
+    "fix": null,
+    "cause": "number/retry_count"
+  },
+  "unknown/output/udp/retry_countx": {
+    "bad": 42,
+    "good": 42,
+    "base": {
+      "host": "example",
+      "port": "example"
+    },
+    "fix": "retry_count",
+    "cause": "unknown/retry_count"
+  },
+  "string/output/s3/region": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/region"
+  },
+  "string/output/s3/access_key_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/access_key_id"
+  },
+  "string/output/s3/proxy_uri": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/proxy_uri"
+  },
+  "string/output/s3/endpoint": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/endpoint"
+  },
+  "string/output/s3/role_arn": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/role_arn"
+  },
+  "string/output/s3/role_session_name": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/role_session_name"
+  },
+  "string/output/s3/aws_credentials_file": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/aws_credentials_file"
+  },
+  "boolean/output/s3/use_aws_bundled_ca": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/use_aws_bundled_ca"
+  },
+  "string/output/s3/web_identity_token_file": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/web_identity_token_file"
+  },
+  "string/output/s3/bucket": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/bucket"
+  },
+  "required/output/s3/bucket": {
+    "good": "example",
+    "base": {},
+    "cause": "required/bucket"
+  },
+  "hash/output/s3/additional_settings": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "hash/additional_settings"
+  },
+  "number/output/s3/size_file": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "number/size_file"
+  },
+  "number/output/s3/time_file": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "number/time_file"
+  },
+  "boolean/output/s3/restore": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/restore"
+  },
+  "enum/output/s3/canned_acl": {
+    "bad": "log-delivery-writex",
+    "good": "log-delivery-write",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "log-delivery-write",
+    "cause": "enum/canned_acl/authenticated-read,aws-exec-read,bucket-owner-full-control,bucket-owner-read,log-delivery-write,private,public-read,public-read-write"
+  },
+  "boolean/output/s3/server_side_encryption": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/server_side_encryption"
+  },
+  "enum/output/s3/server_side_encryption_algorithm": {
+    "bad": "AES256x",
+    "good": "AES256",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "AES256",
+    "cause": "enum/server_side_encryption_algorithm/AES256,aws:kms"
+  },
+  "string/output/s3/ssekms_key_id": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/ssekms_key_id"
+  },
+  "enum/output/s3/storage_class": {
+    "bad": "EXPRESS_ONEZONEx",
+    "good": "EXPRESS_ONEZONE",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "EXPRESS_ONEZONE",
+    "cause": "enum/storage_class/DEEP_ARCHIVE,EXPRESS_ONEZONE,GLACIER,GLACIER_IR,INTELLIGENT_TIERING,ONEZONE_IA,OUTPOSTS,REDUCED_REDUNDANCY,SNOW,STANDARD,STANDARD_IA"
+  },
+  "string/output/s3/temporary_directory": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "string/temporary_directory"
+  },
+  "number/output/s3/upload_workers_count": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "number/upload_workers_count"
+  },
+  "number/output/s3/upload_queue_size": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "number/upload_queue_size"
+  },
+  "number/output/s3/upload_multipart_threshold": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "number/upload_multipart_threshold"
+  },
+  "enum/output/s3/signature_version": {
+    "bad": "v4x",
+    "good": "v4",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "v4",
+    "cause": "enum/signature_version/v2,v4"
+  },
+  "enum/output/s3/encoding": {
+    "bad": "gzipx",
+    "good": "gzip",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "gzip",
+    "cause": "enum/encoding/gzip,none"
+  },
+  "enum/output/s3/rotation_strategy": {
+    "bad": "timex",
+    "good": "time",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "time",
+    "cause": "enum/rotation_strategy/size,size_and_time,time"
+  },
+  "boolean/output/s3/validate_credentials_on_root_bucket": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/validate_credentials_on_root_bucket"
+  },
+  "number/output/s3/retry_delay": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "bucket": "example"
+    },
+    "fix": null,
+    "cause": "number/retry_delay"
+  },
+  "unknown/output/s3/regionx": {
+    "bad": "example",
+    "good": "example",
+    "base": {
+      "bucket": "example"
+    },
+    "fix": "region",
+    "cause": "unknown/region"
+  },
+  "required/output/logstash/hosts": {
+    "good": "example",
+    "base": {},
+    "cause": "required/hosts"
+  },
+  "required/output/csv/fields": {
+    "good": "example",
+    "base": {
+      "path": "example"
+    },
+    "cause": "required/fields"
+  },
+  "hash/output/csv/csv_options": {
+    "bad": [
+      "unpaired_key"
+    ],
+    "good": {
+      "field": "value"
+    },
+    "base": {
+      "path": "example",
+      "fields": "example"
+    },
+    "fix": null,
+    "cause": "hash/csv_options"
+  },
+  "boolean/output/csv/spreadsheet_safe": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "path": "example",
+      "fields": "example"
+    },
+    "fix": "false",
+    "cause": "boolean/spreadsheet_safe"
+  },
+  "string/codec/plain/format": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/format"
+  },
+  "unknown/codec/plain/formatx": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "format",
+    "cause": "unknown/format"
+  },
+  "unknown/codec/json/charsetx": {
+    "bad": "ASCII-8BIT",
+    "good": "ASCII-8BIT",
+    "base": {},
+    "fix": "charset",
+    "cause": "unknown/charset"
+  },
+  "number/codec/json_lines/decode_size_limit_bytes": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {},
+    "fix": null,
+    "cause": "number/decode_size_limit_bytes"
+  },
+  "string/codec/multiline/pattern": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "what": "previous"
+    },
+    "fix": null,
+    "cause": "string/pattern"
+  },
+  "required/codec/multiline/pattern": {
+    "good": "example",
+    "base": {
+      "what": "previous"
+    },
+    "cause": "required/pattern"
+  },
+  "enum/codec/multiline/what": {
+    "bad": "nextx",
+    "good": "next",
+    "base": {
+      "pattern": "example"
+    },
+    "fix": "next",
+    "cause": "enum/what/next,previous"
+  },
+  "required/codec/multiline/what": {
+    "good": "next",
+    "base": {
+      "pattern": "example"
+    },
+    "cause": "required/what"
+  },
+  "boolean/codec/multiline/negate": {
+    "bad": "flase",
+    "good": "false",
+    "base": {
+      "pattern": "example",
+      "what": "previous"
+    },
+    "fix": "false",
+    "cause": "boolean/negate"
+  },
+  "string/codec/multiline/multiline_tag": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {
+      "pattern": "example",
+      "what": "previous"
+    },
+    "fix": null,
+    "cause": "string/multiline_tag"
+  },
+  "number/codec/multiline/max_lines": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "pattern": "example",
+      "what": "previous"
+    },
+    "fix": null,
+    "cause": "number/max_lines"
+  },
+  "number/codec/multiline/auto_flush_interval": {
+    "bad": "not_a_number",
+    "good": 42,
+    "base": {
+      "pattern": "example",
+      "what": "previous"
+    },
+    "fix": null,
+    "cause": "number/auto_flush_interval"
+  },
+  "unknown/codec/multiline/negatex": {
+    "bad": "false",
+    "good": "false",
+    "base": {
+      "pattern": "example",
+      "what": "previous"
+    },
+    "fix": "negate",
+    "cause": "unknown/negate"
+  },
+  "boolean/codec/rubydebug/metadata": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/metadata"
+  },
+  "unknown/codec/rubydebug/metadatax": {
+    "bad": "false",
+    "good": "false",
+    "base": {},
+    "fix": "metadata",
+    "cause": "unknown/metadata"
+  },
+  "string/codec/cef/vendor": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/vendor"
+  },
+  "string/codec/cef/product": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/product"
+  },
+  "string/codec/cef/signature": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/signature"
+  },
+  "string/codec/cef/name": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/name"
+  },
+  "string/codec/cef/severity": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/severity"
+  },
+  "boolean/codec/cef/reverse_mapping": {
+    "bad": "flase",
+    "good": "false",
+    "base": {},
+    "fix": "false",
+    "cause": "boolean/reverse_mapping"
+  },
+  "string/codec/cef/default_timezone": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/default_timezone"
+  },
+  "string/codec/cef/raw_data_field": {
+    "bad": [
+      "first",
+      "second"
+    ],
+    "good": "example",
+    "base": {},
+    "fix": null,
+    "cause": "string/raw_data_field"
+  },
+  "enum/codec/cef/device": {
+    "bad": "hostx",
+    "good": "host",
+    "base": {},
+    "fix": "host",
+    "cause": "enum/device/host,observer"
+  },
+  "unknown/codec/cef/vendorx": {
+    "bad": "example",
+    "good": "example",
+    "base": {},
+    "fix": "vendor",
+    "cause": "unknown/vendor"
+  }
+}

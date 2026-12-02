@@ -1,0 +1,5100 @@
+{
+  "apt": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "build-dep",
+          "fixed",
+          "latest",
+          "present"
+        ]
+      },
+      "update_cache": {
+        "type": "bool",
+        "aliases": [
+          "update-cache"
+        ]
+      },
+      "update_cache_retries": {
+        "type": "int"
+      },
+      "update_cache_retry_max_delay": {
+        "type": "int"
+      },
+      "cache_valid_time": {
+        "type": "int"
+      },
+      "purge": {
+        "type": "bool"
+      },
+      "name": {
+        "type": "list",
+        "aliases": [
+          "package",
+          "pkg"
+        ],
+        "elements": "str"
+      },
+      "deb": {
+        "type": "path"
+      },
+      "default_release": {
+        "type": "str",
+        "aliases": [
+          "default-release"
+        ]
+      },
+      "install_recommends": {
+        "type": "bool",
+        "aliases": [
+          "install-recommends"
+        ]
+      },
+      "force": {
+        "type": "bool"
+      },
+      "upgrade": {
+        "type": "str",
+        "choices": [
+          "dist",
+          "full",
+          "no",
+          "safe",
+          "yes"
+        ]
+      },
+      "dpkg_options": {
+        "type": "str"
+      },
+      "autoremove": {
+        "type": "bool"
+      },
+      "autoclean": {
+        "type": "bool"
+      },
+      "fail_on_autoremove": {
+        "type": "bool"
+      },
+      "policy_rc_d": {
+        "type": "int"
+      },
+      "only_upgrade": {
+        "type": "bool"
+      },
+      "force_apt_get": {
+        "type": "bool"
+      },
+      "clean": {
+        "type": "bool"
+      },
+      "allow_unauthenticated": {
+        "type": "bool",
+        "aliases": [
+          "allow-unauthenticated"
+        ]
+      },
+      "allow_downgrade": {
+        "type": "bool",
+        "aliases": [
+          "allow-downgrade",
+          "allow_downgrades",
+          "allow-downgrades"
+        ]
+      },
+      "allow_change_held_packages": {
+        "type": "bool"
+      },
+      "lock_timeout": {
+        "type": "int"
+      },
+      "auto_install_module_deps": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "update_cache"
+        ],
+        "before": {
+          "update_cache": "maybe"
+        },
+        "after": {
+          "update_cache": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "update_cache_retries"
+        ],
+        "before": {
+          "update_cache_retries": "three"
+        },
+        "after": {
+          "update_cache_retries": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "update_cache_retry_max_delay"
+        ],
+        "before": {
+          "update_cache_retry_max_delay": "three"
+        },
+        "after": {
+          "update_cache_retry_max_delay": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "cache_valid_time"
+        ],
+        "before": {
+          "cache_valid_time": "three"
+        },
+        "after": {
+          "cache_valid_time": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "purge"
+        ],
+        "before": {
+          "purge": "maybe"
+        },
+        "after": {
+          "purge": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "install_recommends"
+        ],
+        "before": {
+          "install_recommends": "maybe"
+        },
+        "after": {
+          "install_recommends": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "upgrade"
+        ],
+        "before": {
+          "upgrade": "distx"
+        },
+        "after": {
+          "upgrade": "dist"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "autoremove"
+        ],
+        "before": {
+          "autoremove": "maybe"
+        },
+        "after": {
+          "autoremove": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "autoclean"
+        ],
+        "before": {
+          "autoclean": "maybe"
+        },
+        "after": {
+          "autoclean": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "fail_on_autoremove"
+        ],
+        "before": {
+          "fail_on_autoremove": "maybe"
+        },
+        "after": {
+          "fail_on_autoremove": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "policy_rc_d"
+        ],
+        "before": {
+          "policy_rc_d": "three"
+        },
+        "after": {
+          "policy_rc_d": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "only_upgrade"
+        ],
+        "before": {
+          "only_upgrade": "maybe"
+        },
+        "after": {
+          "only_upgrade": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_apt_get"
+        ],
+        "before": {
+          "force_apt_get": "maybe"
+        },
+        "after": {
+          "force_apt_get": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "clean"
+        ],
+        "before": {
+          "clean": "maybe"
+        },
+        "after": {
+          "clean": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_unauthenticated"
+        ],
+        "before": {
+          "allow_unauthenticated": "maybe"
+        },
+        "after": {
+          "allow_unauthenticated": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_downgrade"
+        ],
+        "before": {
+          "allow_downgrade": "maybe"
+        },
+        "after": {
+          "allow_downgrade": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_change_held_packages"
+        ],
+        "before": {
+          "allow_change_held_packages": "maybe"
+        },
+        "after": {
+          "allow_change_held_packages": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "lock_timeout"
+        ],
+        "before": {
+          "lock_timeout": "three"
+        },
+        "after": {
+          "lock_timeout": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "auto_install_module_deps"
+        ],
+        "before": {
+          "auto_install_module_deps": "maybe"
+        },
+        "after": {
+          "auto_install_module_deps": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "deb",
+          "name"
+        ],
+        "before": {
+          "deb": "sample",
+          "name": [
+            "sample"
+          ]
+        },
+        "after": {
+          "deb": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "deb",
+          "upgrade"
+        ],
+        "before": {
+          "deb": "sample",
+          "upgrade": "dist"
+        },
+        "after": {
+          "deb": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "name",
+          "upgrade"
+        ],
+        "before": {
+          "name": [
+            "sample"
+          ],
+          "upgrade": "dist"
+        },
+        "after": {
+          "name": [
+            "sample"
+          ]
+        }
+      }
+    ]
+  },
+  "apt_key": {
+    "options": {
+      "id": {
+        "type": "str"
+      },
+      "url": {
+        "type": "str"
+      },
+      "data": {
+        "type": "str"
+      },
+      "file": {
+        "type": "path"
+      },
+      "keyring": {
+        "type": "path"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "keyserver": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "data",
+          "file"
+        ],
+        "before": {
+          "data": "sample",
+          "file": "sample"
+        },
+        "after": {
+          "data": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "data",
+          "keyserver"
+        ],
+        "before": {
+          "data": "sample",
+          "keyserver": "sample"
+        },
+        "after": {
+          "data": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "data",
+          "url"
+        ],
+        "before": {
+          "data": "sample",
+          "url": "sample"
+        },
+        "after": {
+          "data": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "file",
+          "keyserver"
+        ],
+        "before": {
+          "file": "sample",
+          "keyserver": "sample"
+        },
+        "after": {
+          "file": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "file",
+          "url"
+        ],
+        "before": {
+          "file": "sample",
+          "url": "sample"
+        },
+        "after": {
+          "file": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "keyserver",
+          "url"
+        ],
+        "before": {
+          "keyserver": "sample",
+          "url": "sample"
+        },
+        "after": {
+          "keyserver": "sample"
+        }
+      }
+    ]
+  },
+  "apt_repository": {
+    "options": {
+      "repo": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "mode": {
+        "type": "raw"
+      },
+      "update_cache": {
+        "type": "bool",
+        "aliases": [
+          "update-cache"
+        ]
+      },
+      "update_cache_retries": {
+        "type": "int"
+      },
+      "update_cache_retry_max_delay": {
+        "type": "int"
+      },
+      "filename": {
+        "type": "str"
+      },
+      "install_python_apt": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "codename": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "update_cache"
+        ],
+        "before": {
+          "update_cache": "maybe"
+        },
+        "after": {
+          "update_cache": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "update_cache_retries"
+        ],
+        "before": {
+          "update_cache_retries": "three"
+        },
+        "after": {
+          "update_cache_retries": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "update_cache_retry_max_delay"
+        ],
+        "before": {
+          "update_cache_retry_max_delay": "three"
+        },
+        "after": {
+          "update_cache_retry_max_delay": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "install_python_apt"
+        ],
+        "before": {
+          "install_python_apt": "maybe"
+        },
+        "after": {
+          "install_python_apt": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "repo"
+        ],
+        "before": {},
+        "after": {
+          "repo": "sample"
+        }
+      }
+    ]
+  },
+  "assemble": {
+    "options": {
+      "src": {
+        "type": "path"
+      },
+      "delimiter": {
+        "type": "str"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "remote_src": {
+        "type": "bool"
+      },
+      "regexp": {
+        "type": "str"
+      },
+      "ignore_hidden": {
+        "type": "bool"
+      },
+      "validate": {
+        "type": "str"
+      },
+      "decrypt": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "remote_src"
+        ],
+        "before": {
+          "remote_src": "maybe"
+        },
+        "after": {
+          "remote_src": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignore_hidden"
+        ],
+        "before": {
+          "ignore_hidden": "maybe"
+        },
+        "after": {
+          "ignore_hidden": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "decrypt"
+        ],
+        "before": {
+          "decrypt": "maybe"
+        },
+        "after": {
+          "decrypt": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "src"
+        ],
+        "before": {},
+        "after": {
+          "src": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {},
+        "after": {
+          "dest": "sample"
+        }
+      }
+    ]
+  },
+  "async_status": {
+    "options": {
+      "jid": {
+        "type": "str"
+      },
+      "mode": {
+        "type": "str",
+        "choices": [
+          "cleanup",
+          "status"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "mode"
+        ],
+        "before": {
+          "mode": "cleanupx"
+        },
+        "after": {
+          "mode": "cleanup"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "jid"
+        ],
+        "before": {},
+        "after": {
+          "jid": "sample"
+        }
+      }
+    ]
+  },
+  "blockinfile": {
+    "options": {
+      "path": {
+        "type": "path",
+        "aliases": [
+          "dest",
+          "destfile",
+          "name"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "marker": {
+        "type": "str"
+      },
+      "block": {
+        "type": "str",
+        "aliases": [
+          "content"
+        ]
+      },
+      "insertafter": {
+        "type": "str"
+      },
+      "insertbefore": {
+        "type": "str"
+      },
+      "create": {
+        "type": "bool"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "validate": {
+        "type": "str"
+      },
+      "marker_begin": {
+        "type": "str"
+      },
+      "marker_end": {
+        "type": "str"
+      },
+      "append_newline": {
+        "type": "bool"
+      },
+      "prepend_newline": {
+        "type": "bool"
+      },
+      "encoding": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "create"
+        ],
+        "before": {
+          "create": "maybe"
+        },
+        "after": {
+          "create": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "append_newline"
+        ],
+        "before": {
+          "append_newline": "maybe"
+        },
+        "after": {
+          "append_newline": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "prepend_newline"
+        ],
+        "before": {
+          "prepend_newline": "maybe"
+        },
+        "after": {
+          "prepend_newline": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "insertbefore",
+          "insertafter"
+        ],
+        "before": {
+          "insertbefore": "sample",
+          "insertafter": "sample"
+        },
+        "after": {
+          "insertbefore": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {},
+        "after": {
+          "path": "sample"
+        }
+      }
+    ]
+  },
+  "command": {
+    "options": {
+      "cmd": {
+        "type": "str"
+      },
+      "argv": {
+        "type": "list",
+        "elements": "str"
+      },
+      "chdir": {
+        "type": "path"
+      },
+      "expand_argument_vars": {
+        "type": "bool"
+      },
+      "creates": {
+        "type": "path"
+      },
+      "removes": {
+        "type": "path"
+      },
+      "stdin": {
+        "type": "str"
+      },
+      "stdin_add_newline": {
+        "type": "bool"
+      },
+      "strip_empty_ends": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "expand_argument_vars"
+        ],
+        "before": {
+          "expand_argument_vars": "maybe"
+        },
+        "after": {
+          "expand_argument_vars": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "stdin_add_newline"
+        ],
+        "before": {
+          "stdin_add_newline": "maybe"
+        },
+        "after": {
+          "stdin_add_newline": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "strip_empty_ends"
+        ],
+        "before": {
+          "strip_empty_ends": "maybe"
+        },
+        "after": {
+          "strip_empty_ends": false
+        }
+      }
+    ]
+  },
+  "copy": {
+    "options": {
+      "src": {
+        "type": "path"
+      },
+      "content": {
+        "type": "str"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "validate": {
+        "type": "str"
+      },
+      "directory_mode": {
+        "type": "raw"
+      },
+      "remote_src": {
+        "type": "bool"
+      },
+      "local_follow": {
+        "type": "bool"
+      },
+      "checksum": {
+        "type": "str"
+      },
+      "follow": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "remote_src"
+        ],
+        "before": {
+          "remote_src": "maybe"
+        },
+        "after": {
+          "remote_src": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "local_follow"
+        ],
+        "before": {
+          "local_follow": "maybe"
+        },
+        "after": {
+          "local_follow": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "follow": "maybe"
+        },
+        "after": {
+          "follow": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {},
+        "after": {
+          "dest": "sample"
+        }
+      }
+    ]
+  },
+  "cron": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "user": {
+        "type": "str"
+      },
+      "job": {
+        "type": "str",
+        "aliases": [
+          "value"
+        ]
+      },
+      "cron_file": {
+        "type": "path"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "minute": {
+        "type": "str"
+      },
+      "hour": {
+        "type": "str"
+      },
+      "day": {
+        "type": "str",
+        "aliases": [
+          "dom"
+        ]
+      },
+      "month": {
+        "type": "str"
+      },
+      "weekday": {
+        "type": "str",
+        "aliases": [
+          "dow"
+        ]
+      },
+      "special_time": {
+        "type": "str",
+        "choices": [
+          "reboot",
+          "yearly",
+          "annually",
+          "monthly",
+          "weekly",
+          "daily",
+          "hourly"
+        ]
+      },
+      "disabled": {
+        "type": "bool"
+      },
+      "env": {
+        "type": "bool"
+      },
+      "insertafter": {
+        "type": "str"
+      },
+      "insertbefore": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "presentx"
+        },
+        "after": {
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "special_time"
+        ],
+        "before": {
+          "special_time": "rebootx"
+        },
+        "after": {
+          "special_time": "reboot"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "disabled"
+        ],
+        "before": {
+          "disabled": "maybe"
+        },
+        "after": {
+          "disabled": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "env"
+        ],
+        "before": {
+          "env": "maybe"
+        },
+        "after": {
+          "env": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "insertafter",
+          "insertbefore"
+        ],
+        "before": {
+          "insertafter": "sample",
+          "insertbefore": "sample"
+        },
+        "after": {
+          "insertafter": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      }
+    ]
+  },
+  "deb822_repository": {
+    "options": {
+      "allow_downgrade_to_insecure": {
+        "type": "bool"
+      },
+      "allow_insecure": {
+        "type": "bool"
+      },
+      "allow_weak": {
+        "type": "bool"
+      },
+      "architectures": {
+        "type": "list",
+        "elements": "str"
+      },
+      "by_hash": {
+        "type": "bool"
+      },
+      "check_date": {
+        "type": "bool"
+      },
+      "check_valid_until": {
+        "type": "bool"
+      },
+      "components": {
+        "type": "list",
+        "elements": "str"
+      },
+      "date_max_future": {
+        "type": "int"
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "inrelease_path": {
+        "type": "str"
+      },
+      "install_python_debian": {
+        "type": "bool"
+      },
+      "languages": {
+        "type": "list",
+        "elements": "str"
+      },
+      "name": {
+        "type": "str"
+      },
+      "pdiffs": {
+        "type": "bool"
+      },
+      "signed_by": {
+        "type": "str"
+      },
+      "suites": {
+        "type": "list",
+        "elements": "str"
+      },
+      "targets": {
+        "type": "list",
+        "elements": "str"
+      },
+      "trusted": {
+        "type": "bool"
+      },
+      "types": {
+        "type": "list",
+        "choices": [
+          "deb",
+          "deb-src"
+        ],
+        "elements": "str"
+      },
+      "uris": {
+        "type": "list",
+        "elements": "str"
+      },
+      "mode": {
+        "type": "raw"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_downgrade_to_insecure"
+        ],
+        "before": {
+          "allow_downgrade_to_insecure": "maybe"
+        },
+        "after": {
+          "allow_downgrade_to_insecure": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_insecure"
+        ],
+        "before": {
+          "allow_insecure": "maybe"
+        },
+        "after": {
+          "allow_insecure": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "allow_weak"
+        ],
+        "before": {
+          "allow_weak": "maybe"
+        },
+        "after": {
+          "allow_weak": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "by_hash"
+        ],
+        "before": {
+          "by_hash": "maybe"
+        },
+        "after": {
+          "by_hash": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "check_date"
+        ],
+        "before": {
+          "check_date": "maybe"
+        },
+        "after": {
+          "check_date": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "check_valid_until"
+        ],
+        "before": {
+          "check_valid_until": "maybe"
+        },
+        "after": {
+          "check_valid_until": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "date_max_future"
+        ],
+        "before": {
+          "date_max_future": "three"
+        },
+        "after": {
+          "date_max_future": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "enabled"
+        ],
+        "before": {
+          "enabled": "maybe"
+        },
+        "after": {
+          "enabled": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "install_python_debian"
+        ],
+        "before": {
+          "install_python_debian": "maybe"
+        },
+        "after": {
+          "install_python_debian": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "pdiffs"
+        ],
+        "before": {
+          "pdiffs": "maybe"
+        },
+        "after": {
+          "pdiffs": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "trusted"
+        ],
+        "before": {
+          "trusted": "maybe"
+        },
+        "after": {
+          "trusted": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "presentx"
+        },
+        "after": {
+          "state": "present"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      }
+    ]
+  },
+  "debconf": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "pkg"
+        ]
+      },
+      "question": {
+        "type": "str",
+        "aliases": [
+          "selection",
+          "setting"
+        ]
+      },
+      "vtype": {
+        "type": "str",
+        "choices": [
+          "boolean",
+          "error",
+          "multiselect",
+          "note",
+          "password",
+          "seen",
+          "select",
+          "string",
+          "text",
+          "title"
+        ]
+      },
+      "value": {
+        "type": "raw",
+        "aliases": [
+          "answer"
+        ]
+      },
+      "unseen": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "unseen"
+        ],
+        "before": {
+          "unseen": "maybe"
+        },
+        "after": {
+          "unseen": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      },
+      {
+        "kind": "together",
+        "keys": [
+          "question",
+          "vtype",
+          "value"
+        ],
+        "before": {
+          "question": "sample",
+          "vtype": "boolean"
+        },
+        "after": {
+          "question": "sample",
+          "vtype": "boolean",
+          "value": "sample"
+        }
+      }
+    ]
+  },
+  "dpkg_selections": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "selection": {
+        "type": "str",
+        "choices": [
+          "install",
+          "hold",
+          "deinstall",
+          "purge"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "selection"
+        ],
+        "before": {
+          "selection": "installx"
+        },
+        "after": {
+          "selection": "install"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "selection"
+        ],
+        "before": {},
+        "after": {
+          "selection": "install"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "options": {
+      "command": {
+        "type": "str"
+      },
+      "chdir": {
+        "type": "path"
+      },
+      "creates": {
+        "type": "path"
+      },
+      "removes": {
+        "type": "path"
+      },
+      "responses": {
+        "type": "dict"
+      },
+      "timeout": {
+        "type": "raw"
+      },
+      "echo": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "dict",
+        "keys": [
+          "responses"
+        ],
+        "before": {
+          "responses": [
+            "invalid"
+          ]
+        },
+        "after": {
+          "responses": {}
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "echo"
+        ],
+        "before": {
+          "echo": "maybe"
+        },
+        "after": {
+          "echo": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "command"
+        ],
+        "before": {},
+        "after": {
+          "command": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "responses"
+        ],
+        "before": {},
+        "after": {
+          "responses": {}
+        }
+      }
+    ]
+  },
+  "file": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "directory",
+          "file",
+          "hard",
+          "link",
+          "touch"
+        ]
+      },
+      "path": {
+        "type": "path",
+        "aliases": [
+          "dest",
+          "name"
+        ]
+      },
+      "recurse": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "follow": {
+        "type": "bool"
+      },
+      "src": {
+        "type": "path"
+      },
+      "modification_time": {
+        "type": "str"
+      },
+      "modification_time_format": {
+        "type": "str"
+      },
+      "access_time": {
+        "type": "str"
+      },
+      "access_time_format": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "recurse"
+        ],
+        "before": {
+          "recurse": "maybe"
+        },
+        "after": {
+          "recurse": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "follow": "maybe"
+        },
+        "after": {
+          "follow": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {},
+        "after": {
+          "path": "sample"
+        }
+      }
+    ]
+  },
+  "find": {
+    "options": {
+      "paths": {
+        "type": "list",
+        "aliases": [
+          "name",
+          "path"
+        ],
+        "elements": "path"
+      },
+      "patterns": {
+        "type": "list",
+        "aliases": [
+          "pattern"
+        ],
+        "elements": "str"
+      },
+      "excludes": {
+        "type": "list",
+        "aliases": [
+          "exclude"
+        ],
+        "elements": "str"
+      },
+      "contains": {
+        "type": "str"
+      },
+      "read_whole_file": {
+        "type": "bool"
+      },
+      "file_type": {
+        "type": "str",
+        "choices": [
+          "any",
+          "directory",
+          "file",
+          "link"
+        ]
+      },
+      "age": {
+        "type": "str"
+      },
+      "age_stamp": {
+        "type": "str",
+        "choices": [
+          "atime",
+          "ctime",
+          "mtime"
+        ]
+      },
+      "size": {
+        "type": "str"
+      },
+      "recurse": {
+        "type": "bool"
+      },
+      "hidden": {
+        "type": "bool"
+      },
+      "follow": {
+        "type": "bool"
+      },
+      "get_checksum": {
+        "type": "bool"
+      },
+      "checksum_algorithm": {
+        "type": "str",
+        "aliases": [
+          "checksum",
+          "checksum_algo"
+        ]
+      },
+      "use_regex": {
+        "type": "bool"
+      },
+      "depth": {
+        "type": "int"
+      },
+      "mode": {
+        "type": "raw"
+      },
+      "exact_mode": {
+        "type": "bool"
+      },
+      "encoding": {
+        "type": "str"
+      },
+      "limit": {
+        "type": "int"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "read_whole_file"
+        ],
+        "before": {
+          "read_whole_file": "maybe"
+        },
+        "after": {
+          "read_whole_file": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "file_type"
+        ],
+        "before": {
+          "file_type": "anyx"
+        },
+        "after": {
+          "file_type": "any"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "age_stamp"
+        ],
+        "before": {
+          "age_stamp": "atimex"
+        },
+        "after": {
+          "age_stamp": "atime"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "recurse"
+        ],
+        "before": {
+          "recurse": "maybe"
+        },
+        "after": {
+          "recurse": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "hidden"
+        ],
+        "before": {
+          "hidden": "maybe"
+        },
+        "after": {
+          "hidden": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "follow": "maybe"
+        },
+        "after": {
+          "follow": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "get_checksum"
+        ],
+        "before": {
+          "get_checksum": "maybe"
+        },
+        "after": {
+          "get_checksum": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_regex"
+        ],
+        "before": {
+          "use_regex": "maybe"
+        },
+        "after": {
+          "use_regex": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "depth"
+        ],
+        "before": {
+          "depth": "three"
+        },
+        "after": {
+          "depth": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "exact_mode"
+        ],
+        "before": {
+          "exact_mode": "maybe"
+        },
+        "after": {
+          "exact_mode": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "limit"
+        ],
+        "before": {
+          "limit": "three"
+        },
+        "after": {
+          "limit": 3
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "paths"
+        ],
+        "before": {},
+        "after": {
+          "paths": [
+            "sample"
+          ]
+        }
+      }
+    ]
+  },
+  "get_url": {
+    "options": {
+      "url": {
+        "type": "str"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "http_agent": {
+        "type": "str"
+      },
+      "use_proxy": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "url_username": {
+        "type": "str",
+        "aliases": [
+          "username"
+        ]
+      },
+      "url_password": {
+        "type": "str",
+        "aliases": [
+          "password"
+        ]
+      },
+      "force_basic_auth": {
+        "type": "bool"
+      },
+      "client_cert": {
+        "type": "path"
+      },
+      "client_key": {
+        "type": "path"
+      },
+      "use_gssapi": {
+        "type": "bool"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "checksum": {
+        "type": "str"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "headers": {
+        "type": "dict"
+      },
+      "tmp_dest": {
+        "type": "path"
+      },
+      "unredirected_headers": {
+        "type": "list",
+        "elements": "str"
+      },
+      "decompress": {
+        "type": "bool"
+      },
+      "ciphers": {
+        "type": "list",
+        "elements": "str"
+      },
+      "use_netrc": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_proxy"
+        ],
+        "before": {
+          "use_proxy": "maybe"
+        },
+        "after": {
+          "use_proxy": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_basic_auth"
+        ],
+        "before": {
+          "force_basic_auth": "maybe"
+        },
+        "after": {
+          "force_basic_auth": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_gssapi"
+        ],
+        "before": {
+          "use_gssapi": "maybe"
+        },
+        "after": {
+          "use_gssapi": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "timeout": "three"
+        },
+        "after": {
+          "timeout": 3
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "headers"
+        ],
+        "before": {
+          "headers": [
+            "invalid"
+          ]
+        },
+        "after": {
+          "headers": {}
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "decompress"
+        ],
+        "before": {
+          "decompress": "maybe"
+        },
+        "after": {
+          "decompress": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_netrc"
+        ],
+        "before": {
+          "use_netrc": "maybe"
+        },
+        "after": {
+          "use_netrc": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "url"
+        ],
+        "before": {},
+        "after": {
+          "url": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {},
+        "after": {
+          "dest": "sample"
+        }
+      }
+    ]
+  },
+  "getent": {
+    "options": {
+      "database": {
+        "type": "str"
+      },
+      "key": {
+        "type": "str"
+      },
+      "service": {
+        "type": "str"
+      },
+      "split": {
+        "type": "str"
+      },
+      "fail_key": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "fail_key"
+        ],
+        "before": {
+          "fail_key": "maybe"
+        },
+        "after": {
+          "fail_key": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "database"
+        ],
+        "before": {},
+        "after": {
+          "database": "sample"
+        }
+      }
+    ]
+  },
+  "git": {
+    "options": {
+      "dest": {
+        "type": "path"
+      },
+      "repo": {
+        "type": "str",
+        "aliases": [
+          "name"
+        ]
+      },
+      "version": {
+        "type": "str"
+      },
+      "remote": {
+        "type": "str"
+      },
+      "refspec": {
+        "type": "str"
+      },
+      "reference": {
+        "type": "str"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "depth": {
+        "type": "int"
+      },
+      "clone": {
+        "type": "bool"
+      },
+      "update": {
+        "type": "bool"
+      },
+      "verify_commit": {
+        "type": "bool"
+      },
+      "gpg_allowlist": {
+        "type": "list",
+        "aliases": [
+          "gpg_whitelist"
+        ],
+        "elements": "str"
+      },
+      "accept_hostkey": {
+        "type": "bool"
+      },
+      "accept_newhostkey": {
+        "type": "bool"
+      },
+      "key_file": {
+        "type": "path"
+      },
+      "ssh_opts": {
+        "type": "str"
+      },
+      "executable": {
+        "type": "path"
+      },
+      "bare": {
+        "type": "bool"
+      },
+      "recursive": {
+        "type": "bool"
+      },
+      "single_branch": {
+        "type": "bool"
+      },
+      "track_submodules": {
+        "type": "bool"
+      },
+      "umask": {
+        "type": "raw"
+      },
+      "archive": {
+        "type": "path"
+      },
+      "archive_prefix": {
+        "type": "str"
+      },
+      "separate_git_dir": {
+        "type": "path"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "depth"
+        ],
+        "before": {
+          "depth": "three"
+        },
+        "after": {
+          "depth": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "clone"
+        ],
+        "before": {
+          "clone": "maybe"
+        },
+        "after": {
+          "clone": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "update"
+        ],
+        "before": {
+          "update": "maybe"
+        },
+        "after": {
+          "update": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "verify_commit"
+        ],
+        "before": {
+          "verify_commit": "maybe"
+        },
+        "after": {
+          "verify_commit": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "accept_hostkey"
+        ],
+        "before": {
+          "accept_hostkey": "maybe"
+        },
+        "after": {
+          "accept_hostkey": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "accept_newhostkey"
+        ],
+        "before": {
+          "accept_newhostkey": "maybe"
+        },
+        "after": {
+          "accept_newhostkey": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "bare"
+        ],
+        "before": {
+          "bare": "maybe"
+        },
+        "after": {
+          "bare": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "recursive"
+        ],
+        "before": {
+          "recursive": "maybe"
+        },
+        "after": {
+          "recursive": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "single_branch"
+        ],
+        "before": {
+          "single_branch": "maybe"
+        },
+        "after": {
+          "single_branch": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "track_submodules"
+        ],
+        "before": {
+          "track_submodules": "maybe"
+        },
+        "after": {
+          "track_submodules": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "separate_git_dir",
+          "bare"
+        ],
+        "before": {
+          "separate_git_dir": "sample",
+          "bare": true
+        },
+        "after": {
+          "separate_git_dir": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "accept_hostkey",
+          "accept_newhostkey"
+        ],
+        "before": {
+          "accept_hostkey": true,
+          "accept_newhostkey": true
+        },
+        "after": {
+          "accept_hostkey": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "repo"
+        ],
+        "before": {},
+        "after": {
+          "repo": "sample"
+        }
+      }
+    ]
+  },
+  "group": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "name": {
+        "type": "str"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "gid": {
+        "type": "int"
+      },
+      "system": {
+        "type": "bool"
+      },
+      "local": {
+        "type": "bool"
+      },
+      "non_unique": {
+        "type": "bool"
+      },
+      "gid_min": {
+        "type": "int"
+      },
+      "gid_max": {
+        "type": "int"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "gid"
+        ],
+        "before": {
+          "gid": "three"
+        },
+        "after": {
+          "gid": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "system"
+        ],
+        "before": {
+          "system": "maybe"
+        },
+        "after": {
+          "system": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "local"
+        ],
+        "before": {
+          "local": "maybe"
+        },
+        "after": {
+          "local": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "non_unique"
+        ],
+        "before": {
+          "non_unique": "maybe"
+        },
+        "after": {
+          "non_unique": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "gid_min"
+        ],
+        "before": {
+          "gid_min": "three"
+        },
+        "after": {
+          "gid_min": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "gid_max"
+        ],
+        "before": {
+          "gid_max": "three"
+        },
+        "after": {
+          "gid_max": 3
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "non_unique",
+          "gid"
+        ],
+        "before": {
+          "non_unique": true
+        },
+        "after": {
+          "non_unique": true,
+          "gid": 1
+        }
+      }
+    ]
+  },
+  "hostname": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "use": {
+        "type": "str",
+        "choices": [
+          "alpine",
+          "debian",
+          "freebsd",
+          "generic",
+          "macos",
+          "macosx",
+          "darwin",
+          "openbsd",
+          "openrc",
+          "redhat",
+          "sles",
+          "solaris",
+          "systemd"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "use"
+        ],
+        "before": {
+          "use": "alpinex"
+        },
+        "after": {
+          "use": "alpine"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      }
+    ]
+  },
+  "iptables": {
+    "options": {
+      "table": {
+        "type": "str",
+        "choices": [
+          "filter",
+          "nat",
+          "mangle",
+          "raw",
+          "security"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "action": {
+        "type": "str",
+        "choices": [
+          "append",
+          "insert"
+        ]
+      },
+      "ip_version": {
+        "type": "str",
+        "choices": [
+          "ipv4",
+          "ipv6",
+          "both"
+        ]
+      },
+      "chain": {
+        "type": "str"
+      },
+      "rule_num": {
+        "type": "str"
+      },
+      "protocol": {
+        "type": "str"
+      },
+      "wait": {
+        "type": "str"
+      },
+      "source": {
+        "type": "str"
+      },
+      "to_source": {
+        "type": "str"
+      },
+      "destination": {
+        "type": "str"
+      },
+      "to_destination": {
+        "type": "str"
+      },
+      "match": {
+        "type": "list",
+        "elements": "str"
+      },
+      "tcp_flags": {
+        "type": "dict"
+      },
+      "jump": {
+        "type": "str"
+      },
+      "gateway": {
+        "type": "str"
+      },
+      "log_prefix": {
+        "type": "str"
+      },
+      "log_level": {
+        "type": "str",
+        "choices": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "emerg",
+          "alert",
+          "crit",
+          "error",
+          "warning",
+          "notice",
+          "info",
+          "debug"
+        ]
+      },
+      "goto": {
+        "type": "str"
+      },
+      "in_interface": {
+        "type": "str"
+      },
+      "out_interface": {
+        "type": "str"
+      },
+      "fragment": {
+        "type": "str"
+      },
+      "set_counters": {
+        "type": "str"
+      },
+      "source_port": {
+        "type": "str"
+      },
+      "destination_port": {
+        "type": "str"
+      },
+      "destination_ports": {
+        "type": "list",
+        "elements": "str"
+      },
+      "to_ports": {
+        "type": "str"
+      },
+      "set_dscp_mark": {
+        "type": "str"
+      },
+      "set_dscp_mark_class": {
+        "type": "str"
+      },
+      "comment": {
+        "type": "str"
+      },
+      "ctstate": {
+        "type": "list",
+        "elements": "str"
+      },
+      "src_range": {
+        "type": "str"
+      },
+      "dst_range": {
+        "type": "str"
+      },
+      "match_set": {
+        "type": "str"
+      },
+      "match_set_flags": {
+        "type": "str",
+        "choices": [
+          "src",
+          "dst",
+          "src,dst",
+          "dst,src",
+          "src,src",
+          "dst,dst"
+        ]
+      },
+      "limit": {
+        "type": "str"
+      },
+      "limit_burst": {
+        "type": "str"
+      },
+      "uid_owner": {
+        "type": "str"
+      },
+      "gid_owner": {
+        "type": "str"
+      },
+      "reject_with": {
+        "type": "str"
+      },
+      "icmp_type": {
+        "type": "str"
+      },
+      "syn": {
+        "type": "str",
+        "choices": [
+          "ignore",
+          "match",
+          "negate"
+        ]
+      },
+      "flush": {
+        "type": "bool"
+      },
+      "policy": {
+        "type": "str",
+        "choices": [
+          "ACCEPT",
+          "DROP",
+          "QUEUE",
+          "RETURN"
+        ]
+      },
+      "chain_management": {
+        "type": "bool"
+      },
+      "numeric": {
+        "type": "bool"
+      }
+    },
+    "rules": []
+  },
+  "known_hosts": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "host"
+        ]
+      },
+      "key": {
+        "type": "str"
+      },
+      "path": {
+        "type": "path"
+      },
+      "hash_host": {
+        "type": "bool"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "hash_host"
+        ],
+        "before": {
+          "hash_host": "maybe"
+        },
+        "after": {
+          "hash_host": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      }
+    ]
+  },
+  "lineinfile": {
+    "options": {
+      "path": {
+        "type": "path",
+        "aliases": [
+          "dest",
+          "destfile",
+          "name"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "regexp": {
+        "type": "str",
+        "aliases": [
+          "regex"
+        ]
+      },
+      "search_string": {
+        "type": "str"
+      },
+      "line": {
+        "type": "str",
+        "aliases": [
+          "value"
+        ]
+      },
+      "encoding": {
+        "type": "str"
+      },
+      "insertafter": {
+        "type": "str"
+      },
+      "insertbefore": {
+        "type": "str"
+      },
+      "backrefs": {
+        "type": "bool"
+      },
+      "create": {
+        "type": "bool"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "firstmatch": {
+        "type": "bool"
+      },
+      "validate": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "backrefs"
+        ],
+        "before": {
+          "backrefs": "maybe"
+        },
+        "after": {
+          "backrefs": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "create"
+        ],
+        "before": {
+          "create": "maybe"
+        },
+        "after": {
+          "create": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "firstmatch"
+        ],
+        "before": {
+          "firstmatch": "maybe"
+        },
+        "after": {
+          "firstmatch": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "insertbefore",
+          "insertafter"
+        ],
+        "before": {
+          "insertbefore": "sample",
+          "insertafter": "sample"
+        },
+        "after": {
+          "insertbefore": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "regexp",
+          "search_string"
+        ],
+        "before": {
+          "regexp": "sample",
+          "search_string": "sample"
+        },
+        "after": {
+          "regexp": "sample"
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "backrefs",
+          "search_string"
+        ],
+        "before": {
+          "backrefs": true,
+          "search_string": "sample"
+        },
+        "after": {
+          "backrefs": true
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {},
+        "after": {
+          "path": "sample"
+        }
+      }
+    ]
+  },
+  "mount_facts": {
+    "options": {
+      "sources": {
+        "type": "list",
+        "elements": "str"
+      },
+      "mount_binary": {
+        "type": "raw"
+      },
+      "devices": {
+        "type": "list",
+        "elements": "str"
+      },
+      "fstypes": {
+        "type": "list",
+        "elements": "str"
+      },
+      "timeout": {
+        "type": "float"
+      },
+      "on_timeout": {
+        "type": "str",
+        "choices": [
+          "error",
+          "warn",
+          "ignore"
+        ]
+      },
+      "include_aggregate_mounts": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "float",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "timeout": "several"
+        },
+        "after": {
+          "timeout": 2.5
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "on_timeout"
+        ],
+        "before": {
+          "on_timeout": "errorx"
+        },
+        "after": {
+          "on_timeout": "error"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "include_aggregate_mounts"
+        ],
+        "before": {
+          "include_aggregate_mounts": "maybe"
+        },
+        "after": {
+          "include_aggregate_mounts": false
+        }
+      }
+    ]
+  },
+  "package_facts": {
+    "options": {
+      "manager": {
+        "type": "list",
+        "elements": "str"
+      },
+      "strategy": {
+        "type": "str"
+      }
+    },
+    "rules": []
+  },
+  "ping": {
+    "options": {
+      "data": {
+        "type": "str"
+      }
+    },
+    "rules": []
+  },
+  "pip": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent",
+          "latest",
+          "forcereinstall"
+        ]
+      },
+      "name": {
+        "type": "list",
+        "elements": "str"
+      },
+      "version": {
+        "type": "str"
+      },
+      "requirements": {
+        "type": "str"
+      },
+      "virtualenv": {
+        "type": "path"
+      },
+      "virtualenv_site_packages": {
+        "type": "bool"
+      },
+      "virtualenv_command": {
+        "type": "path"
+      },
+      "virtualenv_python": {
+        "type": "str"
+      },
+      "extra_args": {
+        "type": "str"
+      },
+      "editable": {
+        "type": "bool"
+      },
+      "chdir": {
+        "type": "path"
+      },
+      "executable": {
+        "type": "path"
+      },
+      "umask": {
+        "type": "str"
+      },
+      "break_system_packages": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "presentx"
+        },
+        "after": {
+          "state": "present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "virtualenv_site_packages"
+        ],
+        "before": {
+          "virtualenv_site_packages": "maybe"
+        },
+        "after": {
+          "virtualenv_site_packages": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "editable"
+        ],
+        "before": {
+          "editable": "maybe"
+        },
+        "after": {
+          "editable": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "break_system_packages"
+        ],
+        "before": {
+          "break_system_packages": "maybe"
+        },
+        "after": {
+          "break_system_packages": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "name",
+          "requirements"
+        ],
+        "before": {
+          "name": [
+            "sample"
+          ],
+          "requirements": "sample"
+        },
+        "after": {
+          "name": [
+            "sample"
+          ]
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "executable",
+          "virtualenv"
+        ],
+        "before": {
+          "executable": "sample",
+          "virtualenv": "sample"
+        },
+        "after": {
+          "executable": "sample"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "name",
+          "requirements"
+        ],
+        "before": {},
+        "after": {
+          "name": [
+            "sample"
+          ]
+        }
+      }
+    ]
+  },
+  "replace": {
+    "options": {
+      "path": {
+        "type": "path",
+        "aliases": [
+          "dest",
+          "destfile",
+          "name"
+        ]
+      },
+      "regexp": {
+        "type": "str"
+      },
+      "replace": {
+        "type": "str"
+      },
+      "after": {
+        "type": "str"
+      },
+      "before": {
+        "type": "str"
+      },
+      "backup": {
+        "type": "bool"
+      },
+      "validate": {
+        "type": "str"
+      },
+      "encoding": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "backup"
+        ],
+        "before": {
+          "backup": "maybe"
+        },
+        "after": {
+          "backup": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {},
+        "after": {
+          "path": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "regexp"
+        ],
+        "before": {},
+        "after": {
+          "regexp": "sample"
+        }
+      }
+    ]
+  },
+  "rpm_key": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "key": {
+        "type": "str"
+      },
+      "fingerprint": {
+        "type": "list",
+        "elements": "str"
+      },
+      "validate_certs": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "key"
+        ],
+        "before": {},
+        "after": {
+          "key": "sample"
+        }
+      }
+    ]
+  },
+  "service": {
+    "options": {
+      "name": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "started",
+          "stopped",
+          "reloaded",
+          "restarted"
+        ]
+      },
+      "sleep": {
+        "type": "int"
+      },
+      "pattern": {
+        "type": "str"
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "runlevel": {
+        "type": "str"
+      },
+      "arguments": {
+        "type": "str",
+        "aliases": [
+          "args"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "startedx"
+        },
+        "after": {
+          "state": "started"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "sleep"
+        ],
+        "before": {
+          "sleep": "three"
+        },
+        "after": {
+          "sleep": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "enabled"
+        ],
+        "before": {
+          "enabled": "maybe"
+        },
+        "after": {
+          "enabled": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "state",
+          "enabled"
+        ],
+        "before": {},
+        "after": {
+          "state": "started"
+        }
+      }
+    ]
+  },
+  "service_facts": {
+    "options": {},
+    "rules": []
+  },
+  "setup": {
+    "options": {
+      "gather_subset": {
+        "type": "list",
+        "elements": "str"
+      },
+      "gather_timeout": {
+        "type": "int"
+      },
+      "filter": {
+        "type": "list",
+        "elements": "str"
+      },
+      "fact_path": {
+        "type": "path"
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "gather_timeout"
+        ],
+        "before": {
+          "gather_timeout": "three"
+        },
+        "after": {
+          "gather_timeout": 3
+        }
+      }
+    ]
+  },
+  "slurp": {
+    "options": {
+      "src": {
+        "type": "path",
+        "aliases": [
+          "path"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "required",
+        "keys": [
+          "src"
+        ],
+        "before": {},
+        "after": {
+          "src": "sample"
+        }
+      }
+    ]
+  },
+  "stat": {
+    "options": {
+      "path": {
+        "type": "path",
+        "aliases": [
+          "dest",
+          "name"
+        ]
+      },
+      "follow": {
+        "type": "bool"
+      },
+      "get_checksum": {
+        "type": "bool"
+      },
+      "get_mime": {
+        "type": "bool",
+        "aliases": [
+          "mime",
+          "mime_type",
+          "mime-type"
+        ]
+      },
+      "get_attributes": {
+        "type": "bool",
+        "aliases": [
+          "attr",
+          "attributes"
+        ]
+      },
+      "get_selinux_context": {
+        "type": "bool"
+      },
+      "checksum_algorithm": {
+        "type": "str",
+        "aliases": [
+          "checksum",
+          "checksum_algo"
+        ],
+        "choices": [
+          "md5",
+          "sha1",
+          "sha224",
+          "sha256",
+          "sha384",
+          "sha512"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "follow"
+        ],
+        "before": {
+          "follow": "maybe"
+        },
+        "after": {
+          "follow": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "get_checksum"
+        ],
+        "before": {
+          "get_checksum": "maybe"
+        },
+        "after": {
+          "get_checksum": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "get_mime"
+        ],
+        "before": {
+          "get_mime": "maybe"
+        },
+        "after": {
+          "get_mime": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "get_attributes"
+        ],
+        "before": {
+          "get_attributes": "maybe"
+        },
+        "after": {
+          "get_attributes": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "get_selinux_context"
+        ],
+        "before": {
+          "get_selinux_context": "maybe"
+        },
+        "after": {
+          "get_selinux_context": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "checksum_algorithm"
+        ],
+        "before": {
+          "checksum_algorithm": "md5x"
+        },
+        "after": {
+          "checksum_algorithm": "md5"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {},
+        "after": {
+          "path": "sample"
+        }
+      }
+    ]
+  },
+  "subversion": {
+    "options": {
+      "dest": {
+        "type": "path"
+      },
+      "repo": {
+        "type": "str",
+        "aliases": [
+          "name",
+          "repository"
+        ]
+      },
+      "revision": {
+        "type": "str",
+        "aliases": [
+          "rev",
+          "version"
+        ]
+      },
+      "force": {
+        "type": "bool"
+      },
+      "username": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "executable": {
+        "type": "path"
+      },
+      "export": {
+        "type": "bool"
+      },
+      "checkout": {
+        "type": "bool"
+      },
+      "update": {
+        "type": "bool"
+      },
+      "switch": {
+        "type": "bool"
+      },
+      "in_place": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "export"
+        ],
+        "before": {
+          "export": "maybe"
+        },
+        "after": {
+          "export": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "checkout"
+        ],
+        "before": {
+          "checkout": "maybe"
+        },
+        "after": {
+          "checkout": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "update"
+        ],
+        "before": {
+          "update": "maybe"
+        },
+        "after": {
+          "update": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "switch"
+        ],
+        "before": {
+          "switch": "maybe"
+        },
+        "after": {
+          "switch": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "in_place"
+        ],
+        "before": {
+          "in_place": "maybe"
+        },
+        "after": {
+          "in_place": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "repo"
+        ],
+        "before": {},
+        "after": {
+          "repo": "sample"
+        }
+      }
+    ]
+  },
+  "systemd": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "service",
+          "unit"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "reloaded",
+          "restarted",
+          "started",
+          "stopped"
+        ]
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "masked": {
+        "type": "bool"
+      },
+      "daemon_reload": {
+        "type": "bool",
+        "aliases": [
+          "daemon-reload"
+        ]
+      },
+      "daemon_reexec": {
+        "type": "bool",
+        "aliases": [
+          "daemon-reexec"
+        ]
+      },
+      "scope": {
+        "type": "str",
+        "choices": [
+          "system",
+          "user",
+          "global"
+        ]
+      },
+      "no_block": {
+        "type": "bool"
+      }
+    },
+    "rules": []
+  },
+  "systemd_service": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "service",
+          "unit"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "reloaded",
+          "restarted",
+          "started",
+          "stopped"
+        ]
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "masked": {
+        "type": "bool"
+      },
+      "daemon_reload": {
+        "type": "bool",
+        "aliases": [
+          "daemon-reload"
+        ]
+      },
+      "daemon_reexec": {
+        "type": "bool",
+        "aliases": [
+          "daemon-reexec"
+        ]
+      },
+      "scope": {
+        "type": "str",
+        "choices": [
+          "system",
+          "user",
+          "global"
+        ]
+      },
+      "no_block": {
+        "type": "bool"
+      }
+    },
+    "rules": []
+  },
+  "sysvinit": {
+    "options": {
+      "name": {
+        "type": "str",
+        "aliases": [
+          "service"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "started",
+          "stopped",
+          "restarted",
+          "reloaded"
+        ]
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "sleep": {
+        "type": "int"
+      },
+      "pattern": {
+        "type": "str"
+      },
+      "arguments": {
+        "type": "str",
+        "aliases": [
+          "args"
+        ]
+      },
+      "runlevels": {
+        "type": "list",
+        "elements": "str"
+      },
+      "daemonize": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "startedx"
+        },
+        "after": {
+          "state": "started"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "enabled"
+        ],
+        "before": {
+          "enabled": "maybe"
+        },
+        "after": {
+          "enabled": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "sleep"
+        ],
+        "before": {
+          "sleep": "three"
+        },
+        "after": {
+          "sleep": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "daemonize"
+        ],
+        "before": {
+          "daemonize": "maybe"
+        },
+        "after": {
+          "daemonize": false
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {},
+        "after": {
+          "name": "sample"
+        }
+      },
+      {
+        "kind": "one-of",
+        "keys": [
+          "state",
+          "enabled"
+        ],
+        "before": {},
+        "after": {
+          "state": "started"
+        }
+      }
+    ]
+  },
+  "tempfile": {
+    "options": {
+      "state": {
+        "type": "str",
+        "choices": [
+          "file",
+          "directory"
+        ]
+      },
+      "path": {
+        "type": "path"
+      },
+      "prefix": {
+        "type": "str"
+      },
+      "suffix": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "filex"
+        },
+        "after": {
+          "state": "file"
+        }
+      }
+    ]
+  },
+  "unarchive": {
+    "options": {
+      "src": {
+        "type": "path"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "remote_src": {
+        "type": "bool"
+      },
+      "creates": {
+        "type": "path"
+      },
+      "list_files": {
+        "type": "bool"
+      },
+      "keep_newer": {
+        "type": "bool"
+      },
+      "exclude": {
+        "type": "list",
+        "elements": "str"
+      },
+      "include": {
+        "type": "list",
+        "elements": "str"
+      },
+      "extra_opts": {
+        "type": "list",
+        "elements": "str"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "io_buffer_size": {
+        "type": "int"
+      },
+      "copy": {
+        "type": "bool"
+      },
+      "decrypt": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "remote_src"
+        ],
+        "before": {
+          "remote_src": "maybe"
+        },
+        "after": {
+          "remote_src": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "list_files"
+        ],
+        "before": {
+          "list_files": "maybe"
+        },
+        "after": {
+          "list_files": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "keep_newer"
+        ],
+        "before": {
+          "keep_newer": "maybe"
+        },
+        "after": {
+          "keep_newer": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "io_buffer_size"
+        ],
+        "before": {
+          "io_buffer_size": "three"
+        },
+        "after": {
+          "io_buffer_size": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "copy"
+        ],
+        "before": {
+          "copy": "maybe"
+        },
+        "after": {
+          "copy": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "decrypt"
+        ],
+        "before": {
+          "decrypt": "maybe"
+        },
+        "after": {
+          "decrypt": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "include",
+          "exclude"
+        ],
+        "before": {
+          "include": [
+            "sample"
+          ],
+          "exclude": [
+            "sample"
+          ]
+        },
+        "after": {
+          "include": [
+            "sample"
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "src"
+        ],
+        "before": {},
+        "after": {
+          "src": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "dest"
+        ],
+        "before": {},
+        "after": {
+          "dest": "sample"
+        }
+      }
+    ]
+  },
+  "uri": {
+    "options": {
+      "url": {
+        "type": "str"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "http_agent": {
+        "type": "str"
+      },
+      "use_proxy": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool"
+      },
+      "url_username": {
+        "type": "str",
+        "aliases": [
+          "user"
+        ]
+      },
+      "url_password": {
+        "type": "str",
+        "aliases": [
+          "password"
+        ]
+      },
+      "force_basic_auth": {
+        "type": "bool"
+      },
+      "client_cert": {
+        "type": "path"
+      },
+      "client_key": {
+        "type": "path"
+      },
+      "use_gssapi": {
+        "type": "bool"
+      },
+      "follow_redirects": {
+        "type": "str"
+      },
+      "dest": {
+        "type": "path"
+      },
+      "body": {
+        "type": "raw"
+      },
+      "body_format": {
+        "type": "str",
+        "choices": [
+          "form-urlencoded",
+          "json",
+          "raw",
+          "form-multipart"
+        ]
+      },
+      "src": {
+        "type": "path"
+      },
+      "method": {
+        "type": "str"
+      },
+      "return_content": {
+        "type": "bool"
+      },
+      "creates": {
+        "type": "path"
+      },
+      "removes": {
+        "type": "path"
+      },
+      "status_code": {
+        "type": "list",
+        "elements": "int"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "headers": {
+        "type": "dict"
+      },
+      "unix_socket": {
+        "type": "path"
+      },
+      "remote_src": {
+        "type": "bool"
+      },
+      "ca_path": {
+        "type": "path"
+      },
+      "unredirected_headers": {
+        "type": "list",
+        "elements": "str"
+      },
+      "decompress": {
+        "type": "bool"
+      },
+      "ciphers": {
+        "type": "list",
+        "elements": "str"
+      },
+      "use_netrc": {
+        "type": "bool"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "force": "maybe"
+        },
+        "after": {
+          "force": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_proxy"
+        ],
+        "before": {
+          "use_proxy": "maybe"
+        },
+        "after": {
+          "use_proxy": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_basic_auth"
+        ],
+        "before": {
+          "force_basic_auth": "maybe"
+        },
+        "after": {
+          "force_basic_auth": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_gssapi"
+        ],
+        "before": {
+          "use_gssapi": "maybe"
+        },
+        "after": {
+          "use_gssapi": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "body_format"
+        ],
+        "before": {
+          "body_format": "form-urlencodedx"
+        },
+        "after": {
+          "body_format": "form-urlencoded"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "return_content"
+        ],
+        "before": {
+          "return_content": "maybe"
+        },
+        "after": {
+          "return_content": false
+        }
+      },
+      {
+        "kind": "list-int",
+        "keys": [
+          "status_code"
+        ],
+        "before": {
+          "status_code": [
+            "three"
+          ]
+        },
+        "after": {
+          "status_code": [
+            3
+          ]
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "timeout": "three"
+        },
+        "after": {
+          "timeout": 3
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "headers"
+        ],
+        "before": {
+          "headers": [
+            "invalid"
+          ]
+        },
+        "after": {
+          "headers": {}
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "remote_src"
+        ],
+        "before": {
+          "remote_src": "maybe"
+        },
+        "after": {
+          "remote_src": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "decompress"
+        ],
+        "before": {
+          "decompress": "maybe"
+        },
+        "after": {
+          "decompress": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_netrc"
+        ],
+        "before": {
+          "use_netrc": "maybe"
+        },
+        "after": {
+          "use_netrc": false
+        }
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "body",
+          "src"
+        ],
+        "before": {
+          "body": "sample",
+          "src": "sample"
+        },
+        "after": {
+          "body": "sample"
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "url"
+        ],
+        "before": {},
+        "after": {
+          "url": "sample"
+        }
+      }
+    ]
+  },
+  "wait_for": {
+    "options": {
+      "host": {
+        "type": "str"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "connect_timeout": {
+        "type": "int"
+      },
+      "delay": {
+        "type": "int"
+      },
+      "port": {
+        "type": "int"
+      },
+      "active_connection_states": {
+        "type": "list",
+        "elements": "str"
+      },
+      "path": {
+        "type": "path"
+      },
+      "search_regex": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "drained",
+          "present",
+          "started",
+          "stopped"
+        ]
+      },
+      "exclude_hosts": {
+        "type": "list",
+        "elements": "str"
+      },
+      "sleep": {
+        "type": "int"
+      },
+      "msg": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "timeout": "three"
+        },
+        "after": {
+          "timeout": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "connect_timeout"
+        ],
+        "before": {
+          "connect_timeout": "three"
+        },
+        "after": {
+          "connect_timeout": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "delay"
+        ],
+        "before": {
+          "delay": "three"
+        },
+        "after": {
+          "delay": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "port"
+        ],
+        "before": {
+          "port": "three"
+        },
+        "after": {
+          "port": 3
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "state": "absentx"
+        },
+        "after": {
+          "state": "absent"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "sleep"
+        ],
+        "before": {
+          "sleep": "three"
+        },
+        "after": {
+          "sleep": 3
+        }
+      }
+    ]
+  },
+  "yum_repository": {
+    "options": {
+      "bandwidth": {
+        "type": "str"
+      },
+      "baseurl": {
+        "type": "list",
+        "elements": "str"
+      },
+      "cost": {
+        "type": "str"
+      },
+      "countme": {
+        "type": "bool"
+      },
+      "deltarpm_metadata_percentage": {
+        "type": "str"
+      },
+      "deltarpm_percentage": {
+        "type": "str"
+      },
+      "description": {
+        "type": "str"
+      },
+      "enabled": {
+        "type": "bool"
+      },
+      "enablegroups": {
+        "type": "bool"
+      },
+      "exclude": {
+        "type": "list",
+        "aliases": [
+          "excludepkgs"
+        ],
+        "elements": "str"
+      },
+      "failovermethod": {
+        "type": "str",
+        "choices": [
+          "roundrobin",
+          "priority"
+        ]
+      },
+      "file": {
+        "type": "str"
+      },
+      "gpgcakey": {
+        "type": "str"
+      },
+      "gpgcheck": {
+        "type": "bool"
+      },
+      "gpgkey": {
+        "type": "list",
+        "elements": "str"
+      },
+      "module_hotfixes": {
+        "type": "bool"
+      },
+      "http_caching": {
+        "type": "str",
+        "choices": [
+          "all",
+          "packages",
+          "none"
+        ]
+      },
+      "include": {
+        "type": "str"
+      },
+      "includepkgs": {
+        "type": "list",
+        "elements": "str"
+      },
+      "ip_resolve": {
+        "type": "str",
+        "choices": [
+          "4",
+          "6",
+          "IPv4",
+          "IPv6",
+          "whatever"
+        ]
+      },
+      "keepalive": {
+        "type": "bool"
+      },
+      "metadata_expire": {
+        "type": "str"
+      },
+      "metadata_expire_filter": {
+        "type": "str",
+        "choices": [
+          "never",
+          "read-only:past",
+          "read-only:present",
+          "read-only:future"
+        ]
+      },
+      "metalink": {
+        "type": "str"
+      },
+      "mirrorlist": {
+        "type": "str"
+      },
+      "mirrorlist_expire": {
+        "type": "str"
+      },
+      "name": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "priority": {
+        "type": "str"
+      },
+      "protect": {
+        "type": "bool"
+      },
+      "proxy": {
+        "type": "str"
+      },
+      "proxy_password": {
+        "type": "str"
+      },
+      "proxy_username": {
+        "type": "str"
+      },
+      "repo_gpgcheck": {
+        "type": "bool"
+      },
+      "reposdir": {
+        "type": "path"
+      },
+      "retries": {
+        "type": "str"
+      },
+      "s3_enabled": {
+        "type": "bool"
+      },
+      "skip_if_unavailable": {
+        "type": "bool"
+      },
+      "sslcacert": {
+        "type": "str",
+        "aliases": [
+          "ca_cert"
+        ]
+      },
+      "ssl_check_cert_permissions": {
+        "type": "bool"
+      },
+      "sslclientcert": {
+        "type": "str",
+        "aliases": [
+          "client_cert"
+        ]
+      },
+      "sslclientkey": {
+        "type": "str",
+        "aliases": [
+          "client_key"
+        ]
+      },
+      "sslverify": {
+        "type": "bool",
+        "aliases": [
+          "validate_certs"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "throttle": {
+        "type": "str"
+      },
+      "timeout": {
+        "type": "str"
+      },
+      "ui_repoid_vars": {
+        "type": "str"
+      },
+      "username": {
+        "type": "str"
+      },
+      "async": {
+        "type": "bool"
+      }
+    },
+    "rules": []
+  }
+}

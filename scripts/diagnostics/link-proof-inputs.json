@@ -1,0 +1,11 @@
+[
+  "scripts/diagnostics/link-proof-inputs.json",
+  "scripts/diagnostics/link-project-cases.ts",
+  "scripts/diagnostics/check-link-projects.ts",
+  "src/main/diagnostics.ts", "src/main/linker-diagnostics.ts",
+  "src/main/cmake-link-diagnostics.ts", "src/main/project.ts", "src/main/workspace.ts",
+  "src/shared/linker-diagnostics.ts", "src/shared/diagnostic-help.ts",
+  "src/shared/cmake-link-fix.ts", "src/shared/manifest-edit.ts",
+  "src/renderer/quick-fixes.ts", "src/renderer/Editor.tsx", "src/renderer/DiagnosticExplanation.tsx",
+  "tests/e2e/link-projects.spec.ts"
+]

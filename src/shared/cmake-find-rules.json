@@ -1,0 +1,101 @@
+{
+  "find-module-required-input": {
+    "caller": "find_package",
+    "match": "Could NOT find .+?\\s*\\(missing:",
+    "title": [
+      "Поиск обязательного пакета не завершён",
+      "Required package inputs are missing"
+    ],
+    "ru": "Посмотрите имена после missing в выводе CMake. Модуль поиска перечисляет ненайденные заголовки, библиотеки, программы или компоненты. Проверьте установку файлов для разработки и переданный префикс. Для поиска конкретного пакета запустите конфигурацию с --debug-find-pkg=<имя>.",
+    "en": "Read the names after missing in the CMake output. The find module lists missing headers, libraries, programs or components. Check the development files and the installation prefix. Configure with --debug-find-pkg=<name> to trace this package search.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_handle_standard_args"
+  },
+  "find-module-version": {
+    "caller": "find_package",
+    "match": "Could NOT find .+?: Found unsuitable version",
+    "title": [
+      "Модуль нашёл неподходящую версию пакета",
+      "The find module found an incompatible version"
+    ],
+    "ru": "Сравните найденную версию с требованием в find_package и флагом EXACT. Укажите установку с подходящей версией или измените требование, если проект поддерживает установленную версию.",
+    "en": "Compare the installed version with the version and EXACT flag in find_package. Point the search to a compatible installation, or revise the requirement if the project supports the installed version.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_handle_standard_args"
+  },
+  "find-module-no-required-vars": {
+    "caller": "find_package_handle_standard_args",
+    "match": "No REQUIRED_VARS specified",
+    "title": [
+      "Модуль не указал, как проверить наличие пакета",
+      "The find module has no package availability check"
+    ],
+    "ru": "Передайте после REQUIRED_VARS имена переменных с результатами find_path, find_library или find_program. Для пакета, который определяется только по компонентам, используйте HANDLE_COMPONENTS и задайте признаки найденных компонентов.",
+    "en": "Pass the names of the result variables from find_path, find_library or find_program after REQUIRED_VARS. For a component-only package, use HANDLE_COMPONENTS and set the discovery result for each component.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_handle_standard_args"
+  },
+  "find-module-found-name": {
+    "caller": "find_package_handle_standard_args",
+    "match": "The argument for FOUND_VAR is",
+    "title": [
+      "Неверное имя переменной результата FOUND_VAR",
+      "Invalid FOUND_VAR result name"
+    ],
+    "ru": "Уберите устаревший параметр FOUND_VAR. CMake сам устанавливает <ИмяПакета>_FOUND и вариант имени в верхнем регистре. Используйте одну из этих переменных в вызывающем коде.",
+    "en": "Remove the deprecated FOUND_VAR option. CMake sets both <PackageName>_FOUND and its uppercase equivalent. Read one of these variables in the caller.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_handle_standard_args"
+  },
+  "find-module-unknown-keyword": {
+    "caller": "find_package_handle_standard_args",
+    "match": "Unknown keywords given to find_package_handle_standard_args",
+    "title": [
+      "Неизвестный параметр проверки пакета",
+      "Unknown package check keyword"
+    ],
+    "ru": "Сверьте имя параметра с сигнатурой find_package_handle_standard_args. VERSION_VAR принимает имя переменной с версией, HANDLE_COMPONENTS включает проверку компонентов, а REQUIRED_VARS перечисляет переменные с результатами поиска.",
+    "en": "Check the keyword against the find_package_handle_standard_args signature. VERSION_VAR names the version variable, HANDLE_COMPONENTS enables component checks, and REQUIRED_VARS lists result variables from the search.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_handle_standard_args"
+  },
+  "find-module-name-mismatch-override": {
+    "caller": "find_package_handle_standard_args",
+    "match": "NAME_MISMATCHED argument may only be specified",
+    "title": [
+      "Дважды задано разрешение несовпадающих имён",
+      "Package name mismatch override was specified twice"
+    ],
+    "ru": "Для модуля, который намеренно проверяет пакет под другим именем, выберите один способ передать это разрешение. При использовании параметра NAME_MISMATCHED уберите старую переменную FPHSA_NAME_MISMATCHED.",
+    "en": "For a module intentionally checking a differently named package, choose one override. When passing NAME_MISMATCHED, remove the legacy FPHSA_NAME_MISMATCHED variable.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_handle_standard_args"
+  },
+  "find-version-unknown-keyword": {
+    "caller": "find_package_check_version",
+    "match": "find_package_check_version\\(\\): .*unexpected arguments",
+    "title": [
+      "Неизвестный параметр проверки версии",
+      "Unknown version check argument"
+    ],
+    "ru": "После версии и имени выходной переменной проверьте параметры find_package_check_version. Для проверки всего диапазона используйте HANDLE_VERSION_RANGE, для текста результата укажите RESULT_MESSAGE_VARIABLE и имя переменной.",
+    "en": "Check the options following the version and result variable in find_package_check_version. Use HANDLE_VERSION_RANGE for a full version range, or RESULT_MESSAGE_VARIABLE followed by a variable name for the result message.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_check_version"
+  },
+  "find-version-message-variable": {
+    "caller": "find_package_check_version",
+    "match": "RESULT_MESSAGE_VARIABLE expects an argument",
+    "title": [
+      "Не задана переменная для результата проверки версии",
+      "Missing result message variable"
+    ],
+    "ru": "Укажите имя переменной сразу после RESULT_MESSAGE_VARIABLE. Если нужен только логический результат проверки версии, уберите весь этот необязательный параметр.",
+    "en": "Supply a variable name directly after RESULT_MESSAGE_VARIABLE. Omit this optional keyword if the boolean result is sufficient.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_check_version"
+  },
+  "find-version-outside-module": {
+    "caller": "find_package_check_version",
+    "match": "Cannot be used outside a 'Find Module'",
+    "title": [
+      "Проверка версии вызвана вне модуля поиска",
+      "Version check was called outside a find module"
+    ],
+    "ru": "find_package_check_version использует требование текущего вызова find_package. Перенесите проверку в Find<Имя>.cmake. Для сравнения двух версий в обычном скрипте используйте VERSION_LESS, VERSION_EQUAL или VERSION_GREATER.",
+    "en": "find_package_check_version uses the active find_package request. Move it into Find<Name>.cmake. To compare two versions in an ordinary script, use VERSION_LESS, VERSION_EQUAL or VERSION_GREATER.",
+    "url": "https://cmake.org/cmake/help/latest/module/FindPackageHandleStandardArgs.html#command:find_package_check_version"
+  }
+}

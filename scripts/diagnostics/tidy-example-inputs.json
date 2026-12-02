@@ -1,0 +1,22 @@
+[
+  "scripts/diagnostics/tidy-example-fixtures.ts",
+  "scripts/diagnostics/tidy-example-inputs.json",
+  "scripts/diagnostics/tidy-example-cases.json",
+  "scripts/diagnostics/tidy-config.ts",
+  "scripts/diagnostics/check-tidy-examples.ts",
+  "scripts/diagnostics/check-native-examples.ts",
+  "scripts/diagnostics/native-example.ts",
+  "scripts/diagnostics/editor-probe.ts",
+  "tests/e2e/tidy-examples.spec.ts",
+  "tests/e2e/native-example-ui.ts",
+  "resources/diagnostics/clang-tidy.json",
+  "src/main/tidy-fix.ts",
+  "src/main/language.ts",
+  "src/main/diagnostic-catalog.ts",
+  "src/shared/tidy-examples.json",
+  "src/shared/diagnostic-example.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/DiagnosticExplanation.tsx",
+  "src/renderer/quick-fixes.ts"
+]

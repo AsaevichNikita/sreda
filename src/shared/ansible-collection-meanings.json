@@ -1,0 +1,214 @@
+{
+  "dnf.use_backend": [
+    "Выберите реализацию DNF на управляемом узле. auto определяет подходящий backend автоматически.",
+    "Select the DNF implementation on the managed host. auto detects the appropriate backend."
+  ],
+  "dnf.cacheonly": [
+    "При true DNF использует локальные метаданные без их обновления.",
+    "With true, DNF uses local metadata without refreshing it."
+  ],
+  "dnf.download_only": [
+    "При true DNF загружает пакеты для транзакции без установки.",
+    "With true, DNF downloads transaction packages without installing them."
+  ],
+  "dnf.install_weak_deps": [
+    "Настройка управляет установкой слабых зависимостей RPM.",
+    "This setting controls installation of RPM weak dependencies."
+  ],
+  "dnf.lock_timeout": [
+    "Укажите время ожидания блокировки менеджера пакетов в секундах.",
+    "Set the package manager lock wait in seconds."
+  ],
+  "dnf5.auto_install_module_deps": [
+    "Настройка разрешает Ansible установить зависимости самого модуля, включая библиотеку для DNF5.",
+    "This allows Ansible to install the module’s own prerequisites, including the DNF5 library."
+  ],
+  "ansible.posix.acl.etype": [
+    "Укажите тип записи ACL: пользователь, группа, маска или другие пользователи.",
+    "Select an ACL entry type for a user, group, mask or other users."
+  ],
+  "ansible.posix.acl.recalculate_mask": [
+    "Выберите, как пересчитать маску эффективных прав ACL после изменения записи.",
+    "Choose how the ACL’s effective permissions mask is recalculated after changing an entry."
+  ],
+  "ansible.posix.at.count": [
+    "Задайте число единиц времени до запуска. Единицу определяет units.",
+    "Set the delay before execution. The units argument selects the time unit."
+  ],
+  "ansible.posix.at.unique": [
+    "True исключает повторное планирование одинаковой команды, если она уже находится в очереди at.",
+    "True avoids scheduling the same command again while it is already queued by at."
+  ],
+  "ansible.posix.authorized_key.manage_dir": [
+    "Настройка управляет созданием каталога authorized_keys и правами на него.",
+    "This controls whether the module creates the authorized_keys directory and manages its permissions."
+  ],
+  "ansible.posix.authorized_key.exclusive": [
+    "При true останутся только перечисленные ключи. Передайте все нужные ключи одному вызову задачи.",
+    "With true, only the supplied keys remain. Pass all intended keys in a single task invocation."
+  ],
+  "ansible.posix.firewalld.timeout": [
+    "Задайте срок действия временного правила в секундах.",
+    "Set the lifetime of a temporary rule in seconds."
+  ],
+  "ansible.posix.firewalld.permanent": [
+    "True сохраняет изменение в постоянной конфигурации. Для работающей службы отдельно проверьте immediate.",
+    "True persists the change. Check immediate separately for a running firewall."
+  ],
+  "ansible.posix.firewalld.immediate": [
+    "True применяет изменение к работающему firewall сразу.",
+    "True applies the change to the running firewall immediately."
+  ],
+  "ansible.posix.firewalld_info.active_zones": [
+    "True ограничивает результат активными зонами.",
+    "True limits results to active zones."
+  ],
+  "ansible.posix.mount.state": [
+    "mounted монтирует файловую систему и обновляет fstab. present только записывает конфигурацию. ephemeral монтирует без записи в fstab.",
+    "mounted mounts the filesystem and updates fstab. present only records the configuration. ephemeral mounts without writing to fstab."
+  ],
+  "ansible.posix.mount.boot": [
+    "Настройка управляет автоматическим монтированием при загрузке на поддерживаемых системах.",
+    "This controls automatic mounting at boot on supported systems."
+  ],
+  "ansible.posix.mount.opts_no_log": [
+    "True скрывает параметры монтирования из полей результата задачи.",
+    "True hides the mount options from task result output."
+  ],
+  "ansible.posix.seboolean.persistent": [
+    "True сохраняет значение SELinux boolean после перезагрузки.",
+    "True preserves the SELinux boolean across reboots."
+  ],
+  "ansible.posix.synchronize.mode": [
+    "push передаёт файлы от контроллера или делегата к целевому узлу. pull меняет направление передачи.",
+    "push copies files from the controller or delegate to the target host. pull reverses the transfer direction."
+  ],
+  "ansible.posix.synchronize.dest_port": [
+    "Укажите числовой порт SSH для подключения к целевой стороне.",
+    "Specify the numeric SSH port for the destination connection."
+  ],
+  "ansible.posix.synchronize.existing_only": [
+    "True обновляет только файлы, которые уже есть в назначении.",
+    "True only updates files already present at the destination."
+  ],
+  "ansible.posix.synchronize.rsync_timeout": [
+    "Укажите ограничение ожидания ввода-вывода rsync в секундах.",
+    "Set the rsync I/O timeout in seconds."
+  ],
+  "ansible.posix.synchronize.delay_updates": [
+    "True откладывает перемещение обновлённых файлов на их постоянные места до конца передачи.",
+    "True delays moving updated files into place until the end of the transfer."
+  ],
+  "ansible.posix.sysctl.sysctl_set": [
+    "True сверяет текущее значение через sysctl и при необходимости меняет его на работающем узле.",
+    "True checks and, when needed, updates the live setting through sysctl."
+  ],
+  "ansible.posix.sysctl.reload": [
+    "True перечитывает файл sysctl после изменения его содержимого.",
+    "True reloads the sysctl file after its contents change."
+  ],
+  "community.general.archive.force_archive": [
+    "True создаёт архив даже для одного файла.",
+    "True creates an archive even for a single file."
+  ],
+  "community.general.archive.format": [
+    "Формат задаёт способ упаковки или сжатия. Проверьте, что он подходит для инструмента распаковки.",
+    "The format controls archiving or compression. Check that the extraction tool supports it."
+  ],
+  "community.general.composer.classmap_authoritative": [
+    "True ограничивает автозагрузку классами из classmap.",
+    "True limits autoloading to classes listed in the class map."
+  ],
+  "community.general.composer.no_dev": [
+    "True исключает зависимости из require-dev при установке.",
+    "True skips require-dev dependencies during installation."
+  ],
+  "community.general.flatpak.method": [
+    "Укажите, устанавливать приложение для текущего пользователя или для всей системы.",
+    "Choose installation for the current user or the whole system."
+  ],
+  "community.general.flatpak_remote.method": [
+    "Укажите область настройки репозитория Flatpak: пользовательскую или системную.",
+    "Choose whether the Flatpak repository is configured per user or system-wide."
+  ],
+  "community.general.ini_file.exclusive": [
+    "True заменяет другие значения параметра. При false можно добавить или удалить конкретное значение.",
+    "True replaces other values of the option. With false you can add or remove a specific value."
+  ],
+  "community.general.ini_file.ignore_spaces": [
+    "Настройка разрешает при сравнении значения игнорировать пробелы в существующей строке.",
+    "This setting allows whitespace to be ignored when matching an existing value."
+  ],
+  "community.general.java_keystore.keystore_type": [
+    "Выберите формат хранилища, который поддерживает Java-приложение.",
+    "Select a keystore format supported by the Java application."
+  ],
+  "community.general.java_keystore.ssl_backend": [
+    "Выберите утилиту OpenSSL или библиотеку cryptography для обработки сертификата и ключа.",
+    "Choose OpenSSL or the cryptography library to process the certificate and key."
+  ],
+  "community.general.make.jobs": [
+    "Задайте число параллельных задач make. Параметр передаётся как -j.",
+    "Set the number of parallel make jobs. This is passed as -j."
+  ],
+  "community.general.make.params": [
+    "Укажите соответствия имён переменных make и их значений.",
+    "Map make variable names to their values."
+  ],
+  "community.general.maven_artifact.verify_checksum": [
+    "Выберите, когда сверять контрольную сумму артефакта. download проверяет её при скачивании, always требует проверки каждый раз.",
+    "Choose when to verify the artifact checksum. download checks it on download, and always requires verification each time."
+  ],
+  "community.general.maven_artifact.checksum_alg": [
+    "Выберите алгоритм контрольной суммы, доступный в используемом Maven-репозитории.",
+    "Choose a checksum algorithm available from the Maven repository."
+  ],
+  "community.general.nmcli.route_metric4": [
+    "Укажите числовой приоритет маршрута IPv4. Меньшая метрика обычно предпочтительнее.",
+    "Set the numeric IPv4 route metric. A smaller metric is normally preferred."
+  ],
+  "community.general.nmcli.route_metric6": [
+    "Укажите числовой приоритет маршрута IPv6. Меньшая метрика обычно предпочтительнее.",
+    "Set the numeric IPv6 route metric. A smaller metric is normally preferred."
+  ],
+  "community.general.nmcli.autoconnect_retries": [
+    "Задайте число попыток автоподключения профиля NetworkManager.",
+    "Set the number of automatic connection attempts for the NetworkManager profile."
+  ],
+  "community.general.nmcli.addr_gen_mode6": [
+    "Выберите режим формирования локальной части IPv6-адреса.",
+    "Choose how the interface identifier is generated for IPv6 addresses."
+  ],
+  "community.general.npm.ci": [
+    "True выбирает npm ci. Для него нужен lock-файл, согласованный с package.json.",
+    "True selects npm ci. It needs a lockfile consistent with package.json."
+  ],
+  "community.general.npm.ignore_scripts": [
+    "True отключает выполнение скриптов жизненного цикла npm.",
+    "True disables npm lifecycle scripts."
+  ],
+  "community.general.pacman.reason": [
+    "Выберите, считать пакет установленным явно или как зависимость.",
+    "Choose whether to mark the package as explicitly installed or installed as a dependency."
+  ],
+  "community.general.supervisorctl.wait": [
+    "True ожидает достижения требуемого состояния процесса перед завершением задачи.",
+    "True waits for the process to reach the requested state before completing the task."
+  ],
+  "community.general.timezone.hwclock": [
+    "Укажите, хранит ли аппаратный таймер локальное время или UTC.",
+    "Specify whether the hardware clock uses local time or UTC."
+  ],
+  "community.general.ufw.insert_relative_to": [
+    "Выберите, от какой границы списка правил IPv4 или IPv6 считать номер insert.",
+    "Choose the IPv4 or IPv6 rule boundary used as the base for the insert position."
+  ],
+  "community.general.zfs.create_only_mismatch": [
+    "Выберите реакцию на расхождение свойства, которое можно задать только при создании набора данных.",
+    "Choose how to handle a mismatch in a property that can only be set at dataset creation."
+  ],
+  "community.general.zypper.allow_vendor_change": [
+    "True разрешает транзакции перейти на пакет другого поставщика.",
+    "True allows the transaction to switch to a package from a different vendor."
+  ]
+}

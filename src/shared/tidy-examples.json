@@ -1,0 +1,237 @@
+{
+  "bugprone-integer-division": {
+    "ru": "Оба операнда деления целые, поэтому дробная часть теряется до присваивания. Например, 5 / 2 даёт 2 даже при возврате double. Приведите один операнд к вещественному типу до деления.",
+    "en": "Both operands are integers, so division discards the fractional part before assignment. For example, 5 / 2 returns 2 even in a function returning double. Convert one operand before dividing.",
+    "before": "double mean(int sum, int count) {\n  return sum / count;\n}",
+    "after": "double mean(int sum, int count) {\n  return static_cast<double>(sum) / count;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/integer-division.html",
+    "discussion": "https://stackoverflow.com/questions/1568337/why-does-this-division-result-in-zero",
+    "c": {
+      "before": "double mean(int sum, int count) {\n  return sum / count;\n}",
+      "after": "double mean(int sum, int count) {\n  return (double)sum / count;\n}"
+    }
+  },
+  "bugprone-fold-init-type": {
+    "ru": "Тип начального значения задаёт тип накопителя std::accumulate. При начальном 0 сумма дробных чисел округляется к целому на каждом шаге. Для суммы типа double начните с 0.0.",
+    "en": "The initial value determines the accumulator type. Starting with 0 converts each intermediate sum to int. Start with 0.0 to accumulate double values.",
+    "before": "#include <numeric>\ndouble sum() {\n  double a[] = {1.5, 2.5};\n  return std::accumulate(a, a + 2, 0);\n}",
+    "after": "#include <numeric>\ndouble sum() {\n  double a[] = {1.5, 2.5};\n  return std::accumulate(a, a + 2, 0.0);\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/fold-init-type.html",
+    "discussion": "https://stackoverflow.com/questions/8227610/c-vector-accumulates"
+  },
+  "bugprone-incorrect-roundings": {
+    "ru": "Прибавление 0.5 с последующим приведением к целому неверно округляет отрицательные числа. Например, для −1.6 получится −1. Если нужно ближайшее целое с округлением половин от нуля, используйте round или lround.",
+    "en": "Adding 0.5 and converting to an integer gives the wrong nearest integer for negative values. For −1.6 it produces −1. Use round or lround if halfway values should round away from zero.",
+    "before": "int nearest(double n) {\n  return static_cast<int>(n + 0.5);\n}",
+    "after": "#include <cmath>\nint nearest(double n) {\n  return static_cast<int>(std::round(n));\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/incorrect-roundings.html"
+  },
+  "bugprone-chained-comparison": {
+    "ru": "Цепочка 0 < n < 4 сначала вычисляет 0 < n, а затем сравнивает результат 0 или 1 с 4. Для проверки диапазона соедините два сравнения через &&. Выражение с побочным действием в середине сначала сохраните в переменную.",
+    "en": "A chain such as 0 < n < 4 compares the 0 or 1 result of the first comparison with 4. Join the two bounds with &&. Evaluate a middle expression with side effects once into a variable.",
+    "before": "bool inside(int n) {\n  return 0 < n < 4;\n}",
+    "after": "bool inside(int n) {\n  return 0 < n && n < 4;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/chained-comparison.html",
+    "c": {
+      "before": "int inside(int n) {\n  return 0 < n < 4;\n}",
+      "after": "int inside(int n) {\n  return 0 < n && n < 4;\n}"
+    }
+  },
+  "bugprone-implicit-widening-of-multiplication-result": {
+    "ru": "Произведение вычисляется в типе операндов. При 32-битном int вычисление 50000 × 50000 выходит за его диапазон до присваивания в long long. Приведите один множитель к широкому типу перед умножением.",
+    "en": "Multiplication takes place in the operand type. With a 32-bit int, 50000 × 50000 exceeds its range before assignment to long long. Widen an operand before multiplication.",
+    "before": "long long area(int a, int b) {\n  return a * b;\n}",
+    "after": "long long area(int a, int b) {\n  return static_cast<long long>(a) * b;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/implicit-widening-of-multiplication-result.html"
+  },
+  "bugprone-misplaced-widening-cast": {
+    "ru": "Приведение охватывает уже вычисленное выражение. Если узкий тип переполнится внутри выражения, преобразование результата не поможет. Перенесите приведение к операнду.",
+    "en": "This cast widens an already computed result. Overflow may have occurred in the narrower type. Move the conversion to an operand before the arithmetic.",
+    "before": "long long area(int a, int b) {\n  return static_cast<long long>(a * b);\n}",
+    "after": "long long area(int a, int b) {\n  return static_cast<long long>(a) * b;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/misplaced-widening-cast.html"
+  },
+  "bugprone-float-loop-counter": {
+    "ru": "Дробный шаг счётчика может накапливать погрешность и менять число итераций. Считайте итерации целым числом и вычисляйте координату или время из номера шага.",
+    "en": "Rounding errors in a floating-point induction variable can change the iteration count. Count iterations with an integer and derive coordinates or time from the index.",
+    "before": "int twice() {\n  int sum = 0;\n  for (float i = 0; i < 2; ++i)\n    ++sum;\n  return sum;\n}",
+    "after": "int twice() {\n  int sum = 0;\n  for (int i = 0; i < 2; ++i)\n    ++sum;\n  return sum;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/float-loop-counter.html",
+    "c": {
+      "before": "int twice(void) {\n  int sum = 0;\n  for (float i = 0; i < 2; ++i)\n    ++sum;\n  return sum;\n}",
+      "after": "int twice(void) {\n  int sum = 0;\n  for (int i = 0; i < 2; ++i)\n    ++sum;\n  return sum;\n}"
+    }
+  },
+  "bugprone-branch-clone": {
+    "ru": "У двух ветвей совпадает тело. Проверьте входы, которые ведут в каждую ветвь. Если результат должен отличаться, исправьте соответствующую ветвь. Если действие общее, вынесите его из условия.",
+    "en": "These branches have identical bodies. Check an input for each branch. Correct the branch that should behave differently, or move shared work outside the conditional.",
+    "before": "int sign(int n) {\n  if (n < 0)\n    return 1;\n  else\n    return 1;\n}",
+    "after": "int sign(int n) {\n  if (n < 0)\n    return -1;\n  else\n    return 1;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/branch-clone.html",
+    "c": {
+      "before": "int sign(int n) {\n  if (n < 0)\n    return 1;\n  else\n    return 1;\n}",
+      "after": "int sign(int n) {\n  if (n < 0)\n    return -1;\n  else\n    return 1;\n}"
+    }
+  },
+  "bugprone-assert-side-effect": {
+    "ru": "При определённом NDEBUG выражение внутри assert не вычисляется. Инкремент, присваивание или вызов с побочным действием исчезнет из сборки. Выполните действие перед assert и проверяйте результат.",
+    "en": "Defining NDEBUG skips evaluation of the assert expression. An increment, assignment or other side effect disappears from that build. Perform the operation before assert and test the result.",
+    "before": "#include <cassert>\nint step(int n) {\n  assert(++n > 0);\n  return n;\n}",
+    "after": "#include <cassert>\nint step(int n) {\n  ++n;\n  assert(n > 0);\n  return n;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/assert-side-effect.html",
+    "c": {
+      "before": "#include <assert.h>\nint step(int n) {\n  assert(++n > 0);\n  return n;\n}",
+      "after": "#include <assert.h>\nint step(int n) {\n  ++n;\n  assert(n > 0);\n  return n;\n}"
+    }
+  },
+  "bugprone-assignment-in-if-condition": {
+    "ru": "Оператор = записывает значение и проверяет результат записи. Если условие должно проверять равенство, замените = на ==. Если запись нужна, вынесите её отдельно и явно проверьте значение.",
+    "en": "The assignment stores a value and tests the stored result. For an equality test use ==. If the assignment is intentional, perform it separately and test the value explicitly.",
+    "before": "bool same(int a, int b) {\n  if ((a = b))\n    return true;\n  return false;\n}",
+    "after": "bool same(int a, int b) {\n  if (a == b)\n    return true;\n  return false;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/assignment-in-if-condition.html",
+    "c": {
+      "before": "int same(int a, int b) {\n  if ((a = b))\n    return 1;\n  return 0;\n}",
+      "after": "int same(int a, int b) {\n  if (a == b)\n    return 1;\n  return 0;\n}"
+    }
+  },
+  "bugprone-sizeof-container": {
+    "ru": "sizeof контейнера измеряет размер самого объекта в байтах. Буфер с элементами может быть выделен отдельно. Чтобы получить число элементов, вызовите size().",
+    "en": "Applying sizeof to a container gives the size of the container object in bytes. Its element buffer may be allocated separately. Call size() for the element count.",
+    "before": "#include <vector>\nauto count(const std::vector<int> &items) {\n  return sizeof(items);\n}",
+    "after": "#include <vector>\nauto count(const std::vector<int> &items) {\n  return items.size();\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/sizeof-container.html"
+  },
+  "bugprone-sizeof-expression": {
+    "ru": "Проверьте операнд sizeof. Во вложенном sizeof(sizeof(T)) внешний оператор измеряет размер типа результата sizeof. Для размера T достаточно одного sizeof.",
+    "en": "Check the operand of sizeof. In sizeof(sizeof(T)), the outer operation measures the type returned by sizeof. To measure T, use a single sizeof.",
+    "before": "int bytes() {\n  return sizeof(sizeof(long));\n}",
+    "after": "int bytes() {\n  return sizeof(long);\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/sizeof-expression.html",
+    "c": {
+      "before": "int bytes(void) {\n  return sizeof(sizeof(long));\n}",
+      "after": "int bytes(void) {\n  return sizeof(long);\n}"
+    }
+  },
+  "bugprone-non-zero-enum-to-bool-conversion": {
+    "ru": "Все именованные значения этого перечисления ненулевые, поэтому каждое из них превращается в true. Сравните значение с конкретным элементом, который означает успех.",
+    "en": "All named enumerators have nonzero values, so each converts to true. Compare with the enumerator that actually means success.",
+    "before": "enum Result { ok = 1, fail = 2 };\nbool success(Result code) {\n  return code;\n}",
+    "after": "enum Result { ok = 1, fail = 2 };\nbool success(Result code) {\n  return code == ok;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/non-zero-enum-to-bool-conversion.html"
+  },
+  "bugprone-invalid-enum-default-initialization": {
+    "ru": "Инициализация пустыми скобками даёт ноль, а среди именованных элементов перечисления нуля нет. Укажите нужное именованное начальное состояние.",
+    "en": "Value-initialization produces zero, which is not one of the named enumerators. Specify the intended initial enumerator explicitly.",
+    "before": "enum class Level { low = 1, high = 2 };\nLevel choose() {\n  return Level{};\n}",
+    "after": "enum class Level { low = 1, high = 2 };\nLevel choose() {\n  return Level::low;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/invalid-enum-default-initialization.html"
+  },
+  "bugprone-switch-missing-default-case": {
+    "ru": "Значение целочисленного условия switch может не совпасть ни с одним case. Определите поведение для остальных значений и добавьте default, если их нужно обрабатывать здесь.",
+    "en": "An integral switch value may match none of its cases. Decide how other values should behave and implement that path in default when appropriate.",
+    "before": "int state(int n) {\n  switch (n) {\n  case 1:\n    return 42;\n  }\n  return 0;\n}",
+    "after": "int state(int n) {\n  switch (n) {\n  case 1:\n    return 42;\n  default:\n    return 0;\n  }\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/switch-missing-default-case.html",
+    "c": {
+      "before": "int state(int n) {\n  switch (n) {\n  case 1:\n    return 42;\n  }\n  return 0;\n}",
+      "after": "int state(int n) {\n  switch (n) {\n  case 1:\n    return 42;\n  default:\n    return 0;\n  }\n}"
+    }
+  },
+  "readability-avoid-nested-conditional-operator": {
+    "ru": "В одном условном выражении вложено другое. Выделите отдельную ветвь через if, сохранив порядок вычислений и результат для каждого входа.",
+    "en": "One conditional expression is nested inside another. Use a separate if branch and preserve evaluation order and the result for each input.",
+    "before": "int classify(int n) {\n  return n < 0 ? -1 : n == 0 ? 0 : 1;\n}",
+    "after": "int classify(int n) {\n  if (n < 0)\n    return -1;\n  return n == 0 ? 0 : 1;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/avoid-nested-conditional-operator.html",
+    "c": {
+      "before": "int classify(int n) {\n  return n < 0 ? -1 : n == 0 ? 0 : 1;\n}",
+      "after": "int classify(int n) {\n  if (n < 0)\n    return -1;\n  return n == 0 ? 0 : 1;\n}"
+    }
+  },
+  "readability-misleading-indentation": {
+    "ru": "Отступ создаёт впечатление, что строка относится к условию или циклу. Проверьте границу тела. Добавьте скобки для блока либо выровняйте строку, если она должна выполняться отдельно.",
+    "en": "Indentation makes this statement look controlled by a conditional or loop. Check the actual body. Add braces for a block or realign the statement if it should execute independently.",
+    "before": "int score(bool win) {\n  int n = 0;\n  if (win)\n    n += 2;\n    n += 40;\n  return n;\n}",
+    "after": "int score(bool win) {\n  int n = 0;\n  if (win) {\n    n += 2;\n    n += 40;\n  }\n  return n;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/misleading-indentation.html",
+    "c": {
+      "before": "int score(int win) {\n  int n = 0;\n  if (win)\n    n += 2;\n    n += 40;\n  return n;\n}",
+      "after": "int score(int win) {\n  int n = 0;\n  if (win) {\n    n += 2;\n    n += 40;\n  }\n  return n;\n}"
+    }
+  },
+  "readability-redundant-nested-if": {
+    "ru": "Внешняя и вложенная проверки допускают объединение. Если обе проверяют неизменившееся значение, одной достаточно. Для двух разных условий сохраните порядок проверки через &&.",
+    "en": "These nested tests can be combined. One test suffices when both read the same unchanged value. For separate conditions, preserve short-circuit order with &&.",
+    "before": "int step(bool ready) {\n  if (ready) {\n    if (ready)\n      return 42;\n  }\n  return 0;\n}",
+    "after": "int step(bool ready) {\n  if (ready)\n    return 42;\n  return 0;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/redundant-nested-if.html"
+  },
+  "readability-static-accessed-through-instance": {
+    "ru": "Статический член принадлежит классу. Укажите имя класса перед ::. Если выражение экземпляра вызывает функцию или имеет побочный эффект, решите отдельно, нужно ли сохранить его вычисление.",
+    "en": "A static member belongs to its class. Qualify it with the class name and ::. If the object expression has side effects, decide separately whether they must still run.",
+    "before": "struct Scale {\n  int offset = 0;\n  static int value() {\n    return 42;\n  }\n};\nint total(Scale s) {\n  return s.offset + s.value();\n}",
+    "after": "struct Scale {\n  int offset = 0;\n  static int value() {\n    return 42;\n  }\n};\nint total(Scale s) {\n  return s.offset + Scale::value();\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/static-accessed-through-instance.html"
+  },
+  "readability-inconsistent-declaration-parameter-name": {
+    "ru": "Имена параметров в объявлении и определении различаются. Сверьте назначение и порядок аргументов, затем согласуйте имена. Внешний вызов передаёт аргументы по позиции.",
+    "en": "Parameter names differ between declaration and definition. Verify each parameter's purpose and position, then make the names consistent. Calls pass arguments by position.",
+    "before": "int sub(int start, int end);\nint sub(int left, int right) {\n  return right - left;\n}",
+    "after": "int sub(int left, int right);\nint sub(int left, int right) {\n  return right - left;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/readability/inconsistent-declaration-parameter-name.html"
+  },
+  "cppcoreguidelines-avoid-non-const-global-variables": {
+    "ru": "Доступную извне глобальную переменную можно изменить из нескольких частей программы. Если значение постоянно, объявите его const или constexpr. Изменяемое состояние можно передать явно.",
+    "en": "Externally visible mutable state can change from multiple parts of the program. Make a fixed value const or constexpr, or pass mutable state explicitly.",
+    "before": "int answer = 42;\nint value() {\n  return answer;\n}",
+    "after": "constexpr int answer = 42;\nint value() {\n  return answer;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/avoid-non-const-global-variables.html"
+  },
+  "cppcoreguidelines-avoid-goto": {
+    "ru": "Проверьте, можно ли выразить переход обычным возвратом, выходом из цикла или условием. Сохраните действия по очистке, которые раньше выполнялись после метки.",
+    "en": "Check whether a return, loop exit or conditional expresses this jump. Preserve any cleanup that originally occurred after the label.",
+    "before": "int run(bool active) {\n  if (!active)\n    goto end;\n  return 42;\nend:\n  return 0;\n}",
+    "after": "int run(bool active) {\n  if (!active)\n    return 0;\n  return 42;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/avoid-goto.html"
+  },
+  "cppcoreguidelines-avoid-do-while": {
+    "ru": "В do-while первая итерация обязательна. При переходе к циклу с проверкой на входе сохраните это свойство для входов, при которых условие изначально ложно.",
+    "en": "A do-while loop always runs once. When moving the condition to the top, preserve the required first iteration even for inputs where the initial condition is false.",
+    "before": "int total() {\n  int n = 0;\n  do {\n    ++n;\n  } while (n < 42);\n  return n;\n}",
+    "after": "int total() {\n  int n = 0;\n  while (n < 42) {\n    ++n;\n  }\n  return n;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/avoid-do-while.html"
+  },
+  "bugprone-standalone-empty": {
+    "ru": "Метод empty() возвращает признак пустоты. В этой строке результат потерян. Используйте его в условии либо вызовите clear(), если требуется удалить все элементы изменяемого контейнера.",
+    "en": "The empty() method returns a Boolean and its result is discarded here. Use it in a condition, or call clear() if the intention is to remove the mutable container's elements.",
+    "before": "#include <vector>\nvoid reset(std::vector<int> &v) {\n  v.empty();\n}",
+    "after": "#include <vector>\nvoid reset(std::vector<int> &v) {\n  v.clear();\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/standalone-empty.html"
+  },
+  "bugprone-string-integer-assignment": {
+    "ru": "Присваивание целого значения строке может выбрать перегрузку для одного символа. Для десятичной записи числа используйте std::to_string. Для кода символа явно укажите символьный тип.",
+    "en": "Integer assignment to a string can select its single-character overload. Use std::to_string for decimal digits. Cast explicitly to the character type if a character code is intended.",
+    "before": "#include <string>\nstd::string label(int n) {\n  std::string s;\n  s = n;\n  return s;\n}",
+    "after": "#include <string>\nstd::string label(int n) {\n  std::string s;\n  s = std::to_string(n);\n  return s;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/string-integer-assignment.html"
+  },
+  "bugprone-string-constructor": {
+    "ru": "Конструктор повторяющейся строки принимает сначала число копий, затем символ. Например, три буквы x создаются выражением std::string(3, 'x').",
+    "en": "The fill constructor takes the repetition count first and the character second. For example, std::string(3, 'x') constructs three copies of x.",
+    "before": "#include <string>\nstd::string repeat() {\n  return std::string('x', 3);\n}",
+    "after": "#include <string>\nstd::string repeat() {\n  return std::string(3, 'x');\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/string-constructor.html"
+  },
+  "bugprone-macro-parentheses": {
+    "ru": "Текст макроса подставляется в выражение вызывающего кода. Скобки вокруг всего выражения и простых параметров сохраняют приоритет операций. Повторное вычисление аргумента со скобками всё ещё возможно.",
+    "en": "The macro's replacement text becomes part of the caller's expression. Parenthesize the expression and its simple parameters to preserve precedence. An argument may still be evaluated more than once.",
+    "before": "#define DOUBLE(x) x + x\nint total() {\n  return 2 * DOUBLE(10) + 2;\n}",
+    "after": "#define DOUBLE(x) ((x) + (x))\nint total() {\n  return 2 * DOUBLE(10) + 2;\n}",
+    "documentation": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/macro-parentheses.html",
+    "c": {
+      "before": "#define DOUBLE(x) x + x\nint total(void) {\n  return 2 * DOUBLE(10) + 2;\n}",
+      "after": "#define DOUBLE(x) ((x) + (x))\nint total(void) {\n  return 2 * DOUBLE(10) + 2;\n}"
+    }
+  }
+}

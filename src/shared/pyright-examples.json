@@ -1,0 +1,434 @@
+{
+  "reportAbstractUsage": {
+    "ru": "Вызов создаёт экземпляр абстрактного класса. Выберите реализацию, в которой определены все абстрактные методы.",
+    "en": "This call instantiates an abstract class. Construct a concrete implementation that defines every abstract method.",
+    "before": "from abc import ABC, abstractmethod\nclass Base(ABC):\n    @abstractmethod\n    def label(self) -> str: ...\nclass Item(Base):\n    def label(self) -> str: return 'ok'\nvalue = Base()",
+    "after": "from abc import ABC, abstractmethod\nclass Base(ABC):\n    @abstractmethod\n    def label(self) -> str: ...\nclass Item(Base):\n    def label(self) -> str: return 'ok'\nvalue = Item()"
+  },
+  "reportArgumentType": {
+    "ru": "Параметр функции ожидает другой тип. Сверьте значение с подписью функции и при необходимости явно преобразуйте его.",
+    "en": "The argument has a different type from the parameter. Check the signature and convert the value when appropriate.",
+    "before": "def double(n: int) -> int:\n    return n * 2\nvalue = double('3')",
+    "after": "def double(n: int) -> int:\n    return n * 2\nvalue = double(3)"
+  },
+  "reportAssertAlwaysTrue": {
+    "ru": "Круглые скобки превратили условие и сообщение в непустой кортеж. Запишите условие и сообщение через запятую после assert.",
+    "en": "The parentheses turn the condition and message into a nonempty tuple, which always tests true. Write the condition and message directly after assert.",
+    "before": "def check(value: int) -> None:\n    assert (value > 0, 'positive')",
+    "after": "def check(value: int) -> None:\n    assert value > 0, 'positive'"
+  },
+  "reportAssertTypeFailure": {
+    "ru": "assert_type сверяет выведенный статический тип с указанным. Проверьте тип выражения в этой ветке, включая возможное сужение до Literal.",
+    "en": "assert_type compares the inferred static type with the expected type. Check the expression in this branch, including narrowing to a Literal.",
+    "before": "from typing import assert_type\nvalue = int('3')\nassert_type(value, str)",
+    "after": "from typing import assert_type\nvalue = int('3')\nassert_type(value, int)"
+  },
+  "reportAssignmentType": {
+    "ru": "Значение справа несовместимо с объявленным типом переменной. Проверьте тип исходных данных и аннотацию назначения.",
+    "en": "The value is incompatible with the variable’s declared type. Check the input value and the destination annotation.",
+    "before": "value: int = '3'",
+    "after": "value: int = 3"
+  },
+  "reportAttributeAccessIssue": {
+    "ru": "У типа объекта нет указанного атрибута или он недоступен для этой операции. Сверьте имя и тип объекта в месте обращения.",
+    "en": "The type does not provide this attribute for the requested operation. Check the spelling and the receiver’s type at the access site.",
+    "before": "class Item:\n    label = 'ok'\nvalue = Item().lable",
+    "after": "class Item:\n    label = 'ok'\nvalue = Item().label"
+  },
+  "reportCallInDefaultInitializer": {
+    "ru": "Значение аргумента по умолчанию вычисляется при объявлении функции. Создавайте изменяемую коллекцию внутри функции, если каждому вызову нужна своя.",
+    "en": "Default arguments are evaluated when the function is defined. Create mutable defaults inside the function when each call needs its own collection.",
+    "before": "def append(n: int, data: list[int] = list()) -> list[int]:\n    data.append(n)\n    return data",
+    "after": "def append(n: int, data: list[int] | None = None) -> list[int]:\n    if data is None:\n        data = []\n    data.append(n)\n    return data"
+  },
+  "reportCallIssue": {
+    "ru": "Переданные аргументы не соответствуют подписи. Проверьте обязательные аргументы, их имена и допустимость позиционной передачи.",
+    "en": "The supplied arguments do not match the signature. Check required arguments, keyword names and positional restrictions.",
+    "before": "def add(a: int, b: int) -> int: return a + b\nvalue = add(2)",
+    "after": "def add(a: int, b: int) -> int: return a + b\nvalue = add(2, 3)"
+  },
+  "reportConstantRedefinition": {
+    "ru": "Имя в верхнем регистре уже использовано как константа. Для изменяемого значения выделите отдельную переменную.",
+    "en": "The uppercase name already denotes a constant. Give a changing value its own variable.",
+    "before": "MAX_ROWS = 10\nMAX_ROWS = 20",
+    "after": "MAX_ROWS = 10\nvisible_rows = 20"
+  },
+  "reportDeprecated": {
+    "ru": "Автор API пометил вызов устаревшим. В сообщении декоратора может быть указана замена. Проверьте её результат и параметры.",
+    "en": "The API author marked this call as deprecated. Check the deprecation message for a replacement and compare its arguments and result.",
+    "before": "from warnings import deprecated\n@deprecated('Use fresh instead')\ndef old() -> int: return 1\ndef fresh() -> int: return 2\nvalue = old()",
+    "after": "from warnings import deprecated\n@deprecated('Use fresh instead')\ndef old() -> int: return 1\ndef fresh() -> int: return 2\nvalue = fresh()"
+  },
+  "reportDuplicateImport": {
+    "ru": "Модуль или имя импортированы несколько раз. Оставьте импорт, доступный во всех нужных ветках.",
+    "en": "A module or name was imported more than once. Keep an import in scope on every path where it is needed.",
+    "before": "import math\nimport math\nvalue = math.isqrt(4)",
+    "after": "import math\nvalue = math.isqrt(4)"
+  },
+  "reportFunctionMemberAccess": {
+    "ru": "Тип функции не объявляет такой атрибут. Метаданные можно хранить отдельно либо описать тип вызываемого объекта с этим полем.",
+    "en": "The function type does not declare this attribute. Store the metadata separately or type a callable object that exposes it.",
+    "before": "def value() -> int: return 2\nvalue.note = 'ok'",
+    "after": "def value() -> int: return 2\nnote = 'ok'"
+  },
+  "reportGeneralTypeIssues": {
+    "ru": "Этот код нарушает ограничение типов, указанное в сообщении Pyright. В примере имя слота занято атрибутом класса. Начальное значение можно присвоить экземпляру в __init__.",
+    "en": "Read the specific type constraint in Pyright’s message. In this example a class attribute conflicts with a slot of the same name. Initialize the instance attribute in __init__.",
+    "before": "class Entry:\n    __slots__ = ('item',)\n    item: int = 2",
+    "after": "class Entry:\n    __slots__ = ('item',)\n    def __init__(self): self.item = 2"
+  },
+  "reportImplicitOverride": {
+    "ru": "Метод переопределяет унаследованный метод. Добавьте декоратор override, если хотите, чтобы анализатор проверял эту связь.",
+    "en": "This method overrides an inherited method. Add the override decorator to have the checker verify that relationship.",
+    "before": "from typing import override\nclass A:\n    def label(self) -> str: return 'a'\nclass B(A):\n    def label(self) -> str: return 'b'",
+    "after": "from typing import override\nclass A:\n    def label(self) -> str: return 'a'\nclass B(A):\n    @override\n    def label(self) -> str: return 'b'"
+  },
+  "reportImplicitStringConcatenation": {
+    "ru": "Соседние строковые литералы объединяются при разборе файла. Если нужны отдельные элементы коллекции, поставьте между ними запятую.",
+    "en": "Adjacent string literals are joined during parsing. Insert a comma if they represent separate collection items.",
+    "before": "names = ['a' 'b']",
+    "after": "names = ['a', 'b']"
+  },
+  "reportIncompatibleMethodOverride": {
+    "ru": "Метод потомка должен принимать вызовы, допустимые для родительского метода, и возвращать совместимый результат. Сверьте обе подписи.",
+    "en": "An override must accept calls supported by the base method and return a compatible result. Compare both signatures.",
+    "before": "class A:\n    def size(self, value: str) -> int: return len(value)\nclass B(A):\n    def size(self, value: int) -> int: return value",
+    "after": "class A:\n    def size(self, value: str) -> int: return len(value)\nclass B(A):\n    def size(self, value: str) -> int: return len(value)"
+  },
+  "reportIncompatibleVariableOverride": {
+    "ru": "Тип переопределённого поля несовместим с его объявлением в базовом классе. Учитывайте, что доступное для записи поле могут изменять через базовый тип.",
+    "en": "The overriding field disagrees with its base declaration. A writable field can also be assigned through a base-class reference.",
+    "before": "class A:\n    size: int = 1\nclass B(A):\n    size: str = '2'",
+    "after": "class A:\n    size: int = 1\nclass B(A):\n    size: int = 2"
+  },
+  "reportInconsistentConstructor": {
+    "ru": "Параметры __new__ и __init__ описывают разные способы вызова конструктора. Согласуйте те аргументы, которые принимает создание объекта.",
+    "en": "__new__ and __init__ disagree on constructor calls. Align the arguments accepted when creating an instance.",
+    "before": "class Unit:\n    def __new__(cls, n: int): return super().__new__(cls)\n    def __init__(self, n: str): self.n = n",
+    "after": "class Unit:\n    def __new__(cls, n: int): return super().__new__(cls)\n    def __init__(self, n: int): self.n = n"
+  },
+  "reportInconsistentOverload": {
+    "ru": "Реализация функции должна обрабатывать аргументы и результаты каждой перегрузки. Проверьте её подпись и тело для каждого варианта.",
+    "en": "The implementation must support the arguments and results of each overload. Check the signature and body against every variant.",
+    "before": "from typing import overload\n@overload\ndef fmt(v: int) -> int: ...\n@overload\ndef fmt(v: str) -> str: ...\ndef fmt(v: int) -> int: return v",
+    "after": "from typing import overload\n@overload\ndef fmt(v: int) -> int: ...\n@overload\ndef fmt(v: str) -> str: ...\ndef fmt(v: int | str) -> int | str: return v"
+  },
+  "reportIndexIssue": {
+    "ru": "Объект не поддерживает индексацию в этом выражении. Проверьте, нужен ли здесь атрибут, элемент коллекции или реализация __getitem__.",
+    "en": "The object does not support this subscription. Check whether the operation needs an attribute, a collection item or an implementation of __getitem__.",
+    "before": "class Item:\n    size = 5\nentry = Item()\nvalue = entry[0]",
+    "after": "class Item:\n    size = 5\nentry = Item()\nvalue = entry.size"
+  },
+  "reportInvalidStringEscapeSequence": {
+    "ru": "После обратной косой черты стоит неизвестная escape-последовательность. Если обратная черта должна остаться частью данных, используйте сырую строку или экранируйте её.",
+    "en": "The backslash introduces an unrecognized escape. Use a raw string or escape the backslash if it belongs in the value.",
+    "before": "pattern = '\\q'",
+    "after": "pattern = r'\\q'"
+  },
+  "reportInvalidTypeArguments": {
+    "ru": "У обобщённого типа неверное число или сочетание аргументов. Например, list принимает один тип элемента, которым может быть объединение типов.",
+    "en": "A generic type has an invalid number or combination of arguments. For example, list takes one item type, which can itself be a union.",
+    "before": "from typing import ClassVar\nclass Entry:\n    items: list[int, str] = []",
+    "after": "from typing import ClassVar\nclass Entry:\n    items: list[int | str] = []"
+  },
+  "reportInvalidTypeForm": {
+    "ru": "В аннотации записано выражение, которое анализатор не может использовать как тип. Выберите допустимую запись аннотации.",
+    "en": "The annotation contains an expression that is not a valid type form. Use a supported type expression.",
+    "before": "def read(n: int + int) -> int: return n",
+    "after": "def read(n: int) -> int: return n"
+  },
+  "reportInvalidTypeVarUse": {
+    "ru": "Переменная типа должна связывать типы в подписи. Если связь между параметрами и результатом не нужна, укажите подходящий конкретный тип или object.",
+    "en": "A type variable should express a relationship in the signature. Use a concrete type or object if no such relationship is needed.",
+    "before": "from typing import TypeVar\nT = TypeVar('T')\ndef size(value: T) -> int: return 1",
+    "after": "from typing import TypeVar\nT = TypeVar('T')\ndef size(value: object) -> int: return 1"
+  },
+  "reportMatchNotExhaustive": {
+    "ru": "В match остались значения, для которых нет ветки case. Добавьте обработку указанного варианта или подходящую общую ветку.",
+    "en": "Some possible values have no matching case. Handle the reported variant or provide an appropriate catch-all branch.",
+    "before": "from typing import Literal\ndef value(tag: Literal['on', 'off']) -> int:\n    match tag:\n        case 'on': return 1\n    return -1",
+    "after": "from typing import Literal\ndef value(tag: Literal['on', 'off']) -> int:\n    match tag:\n        case 'on': return 1\n        case 'off': return 0"
+  },
+  "reportMissingImports": {
+    "ru": "Анализатор не нашёл модуль. Проверьте написание импорта, выбранный интерпретатор и наличие зависимости в его окружении.",
+    "en": "The module could not be resolved. Check its spelling, the selected interpreter and the dependencies installed in that environment.",
+    "before": "import mathss\nvalue = mathss.isqrt(16)",
+    "after": "import math\nvalue = math.isqrt(16)"
+  },
+  "reportMissingParameterType": {
+    "ru": "У параметра отсутствует аннотация. Укажите тип, соответствующий значениям, которые поддерживает функция.",
+    "en": "The parameter is missing a type annotation. Describe the values the function accepts.",
+    "before": "def normalize(value) -> str: return str(value)",
+    "after": "def normalize(value: object) -> str: return str(value)"
+  },
+  "reportMissingSuperCall": {
+    "ru": "Переопределение пропустило вызов метода базового класса. Если базовая реализация инициализирует состояние объекта, вызовите её с нужными аргументами.",
+    "en": "The override omits a call to the base method. Call it with the required arguments when it initializes state that the object needs.",
+    "before": "class A:\n    def __init__(self) -> None:\n        super().__init__()\n        self.name = 'base'\nclass B(A):\n    def __init__(self) -> None: self.size = 2",
+    "after": "class A:\n    def __init__(self) -> None:\n        super().__init__()\n        self.name = 'base'\nclass B(A):\n    def __init__(self) -> None:\n        super().__init__()\n        self.size = 2"
+  },
+  "reportMissingTypeArgument": {
+    "ru": "Контейнер или другой обобщённый тип использован без параметров типа. Укажите, какие значения он хранит или обрабатывает.",
+    "en": "A generic type is missing type arguments. Describe the values it stores or processes.",
+    "before": "def size(items: list) -> int: return len(items)",
+    "after": "def size(items: list[int]) -> int: return len(items)"
+  },
+  "reportNoOverloadImplementation": {
+    "ru": "Перегрузки описывают варианты вызова. В исполняемом модуле после них нужна функция, которая обрабатывает эти варианты.",
+    "en": "Overloads describe valid calls. A runtime module also needs a function implementation after the overloads.",
+    "before": "from typing import overload\n@overload\ndef fmt(v: int) -> int: ...\n@overload\ndef fmt(v: str) -> str: ...",
+    "after": "from typing import overload\n@overload\ndef fmt(v: int) -> int: ...\n@overload\ndef fmt(v: str) -> str: ...\ndef fmt(v: str | int) -> str | int: return v"
+  },
+  "reportOperatorIssue": {
+    "ru": "Оператор не определён для этого сочетания типов. Проверьте оба операнда и выберите операцию, подходящую для нужного результата.",
+    "en": "The operator is undefined for this combination of types. Check both operands and choose an operation that produces the intended result.",
+    "before": "value = 'ready' - 1",
+    "after": "value = len('ready') - 1"
+  },
+  "reportOptionalCall": {
+    "ru": "Вызываемое значение может быть None. Обработайте отсутствие функции до вызова.",
+    "en": "The callable may be None. Handle the missing-function case before invoking it.",
+    "before": "from collections.abc import Callable\ndef apply(f: Callable[[], int] | None) -> int:\n    return f()",
+    "after": "from collections.abc import Callable\ndef apply(f: Callable[[], int] | None) -> int:\n    return f() if f is not None else 0"
+  },
+  "reportOptionalContextManager": {
+    "ru": "Выражение после with может вернуть None. Отдельно обработайте отсутствие менеджера контекста.",
+    "en": "The with expression may be None. Handle the missing context manager before entering it.",
+    "before": "from contextlib import AbstractContextManager, nullcontext\ndef read(cm: AbstractContextManager[int] | None) -> int:\n    with cm as n: return n",
+    "after": "from contextlib import AbstractContextManager, nullcontext\ndef read(cm: AbstractContextManager[int] | None) -> int:\n    if cm is None: return 0\n    with cm as n: return n"
+  },
+  "reportOptionalIterable": {
+    "ru": "В цикле источник элементов может быть None. Определите результат для отсутствующей коллекции до начала обхода.",
+    "en": "The input to iteration may be None. Decide how to handle a missing collection before iterating.",
+    "before": "def count(items: list[int] | None) -> int:\n    return sum(i for i in items)",
+    "after": "def count(items: list[int] | None) -> int:\n    return sum(i for i in items) if items is not None else 0"
+  },
+  "reportOptionalMemberAccess": {
+    "ru": "Значение может быть None. Перед обращением к атрибуту обработайте этот случай. В примере функция отклоняет отсутствующее значение и принимает пустую строку.",
+    "en": "The value may be None. Handle that case before accessing the attribute. The example rejects a missing value while accepting an empty string.",
+    "before": "def label(value: str | None) -> str:\n    return value.strip()",
+    "after": "def label(value: str | None) -> str:\n    if value is None:\n        raise ValueError('value is None')\n    return value.strip()"
+  },
+  "reportOptionalOperand": {
+    "ru": "Среди допустимых значений операнда есть None. Применяйте оператор только в ветке с подходящим типом.",
+    "en": "The operand can be None. Apply the operator in the branch with a supported type.",
+    "before": "def invert(value: int | None) -> int:\n    return ~value",
+    "after": "def invert(value: int | None) -> int:\n    return ~value if value is not None else 0"
+  },
+  "reportOptionalSubscript": {
+    "ru": "Индексация может выполняться для None. Проверьте значение перед обращением по индексу. Для пустой коллекции также может понадобиться отдельное поведение.",
+    "en": "The indexed value may be None. Check it before indexing and account for empty collections if needed.",
+    "before": "def first(values: list[int] | None) -> int:\n    return values[0]",
+    "after": "def first(values: list[int] | None) -> int:\n    return values[0] if values else 0"
+  },
+  "reportOverlappingOverload": {
+    "ru": "Несколько перегрузок принимают одни и те же аргументы и расходятся в результате. Проверьте порядок, пересечения типов и результат реализации.",
+    "en": "Multiple overloads accept the same arguments but disagree about their return types. Check their order, overlapping input types and implementation.",
+    "before": "from typing import overload\n@overload\ndef pick(n: int) -> int: ...\n@overload\ndef pick(n: bool) -> str: ...\ndef pick(n: int) -> int | str: return n",
+    "after": "from typing import overload\n@overload\ndef pick(n: int) -> int: ...\n@overload\ndef pick(n: str) -> str: ...\ndef pick(n: int | str) -> int | str: return n"
+  },
+  "reportPossiblyUnboundVariable": {
+    "ru": "Есть путь выполнения, на котором переменной ещё не присвоено значение. Проследите ветви до места чтения и определите результат для каждой.",
+    "en": "A control-flow path reaches the read before assigning the variable. Follow each branch and define the intended result for that path.",
+    "before": "def pick(ready: bool) -> int:\n    if ready: value = 3\n    return value",
+    "after": "def pick(ready: bool) -> int:\n    value = 3 if ready else 0\n    return value"
+  },
+  "reportPrivateUsage": {
+    "ru": "Код за пределами класса или модуля обращается к внутреннему имени. Используйте публичный метод или явно оформите нужную операцию как часть API.",
+    "en": "Code outside the class or module is accessing a private name. Use a public method or expose the operation as part of the API.",
+    "before": "class Entry:\n    def _label(self) -> str: return 'ok'\nvalue = Entry()._label()",
+    "after": "class Entry:\n    def label(self) -> str: return 'ok'\nvalue = Entry().label()"
+  },
+  "reportPropertyTypeMismatch": {
+    "ru": "У свойства расходятся типы чтения и записи. Проверьте, что значение, возвращаемое геттером, допустимо для сеттера.",
+    "en": "The property’s read and write types disagree. Check that a value returned by the getter can be passed to the setter.",
+    "before": "class Item:\n    @property\n    def n(self) -> int: return 1\n    @n.setter\n    def n(self, value: str) -> None: pass",
+    "after": "class Item:\n    @property\n    def n(self) -> int: return 1\n    @n.setter\n    def n(self, value: int) -> None: pass"
+  },
+  "reportRedeclaration": {
+    "ru": "Одно имя объявлено несколько раз несовместимыми способами. Для разных операций выберите разные имена, для вариантов одной функции рассмотрите overload.",
+    "en": "The same name has incompatible declarations. Give separate operations distinct names or use overloads for different call signatures.",
+    "before": "def length(value: int) -> int: return value\ndef length(value: str) -> int: return len(value)",
+    "after": "def length(value: str) -> int: return len(value)"
+  },
+  "reportReturnType": {
+    "ru": "Тип возвращаемого значения расходится с аннотацией функции. Проверьте каждую ветку return и путь, который может закончиться без возврата.",
+    "en": "The returned value conflicts with the return annotation. Check each return and any path that can finish without returning a value.",
+    "before": "def quantity() -> int: return '3'",
+    "after": "def quantity() -> int: return 3"
+  },
+  "reportSelfClsParameterName": {
+    "ru": "По соглашению первый параметр метода экземпляра называется self, а метода класса — cls. Проверьте имя и декоратор.",
+    "en": "Conventionally an instance method begins with self and a class method with cls. Check the name and the decorator.",
+    "before": "class Item:\n    def label(that) -> str: return 'ok'",
+    "after": "class Item:\n    def label(self) -> str: return 'ok'"
+  },
+  "reportTypeCommentUsage": {
+    "ru": "Тип задан комментарием старого формата. Перенесите его в аннотацию переменной, параметра или результата.",
+    "en": "This type uses legacy comment syntax. Move it into a variable, parameter or return annotation.",
+    "before": "count = 3  # type: int",
+    "after": "count: int = 3"
+  },
+  "reportTypedDictNotRequiredAccess": {
+    "ru": "У TypedDict такой ключ может отсутствовать. Проверьте наличие через in или используйте get с подходящим значением по умолчанию.",
+    "en": "This TypedDict key is optional. Test membership or use get with an appropriate default.",
+    "before": "from typing import TypedDict, NotRequired\nclass Reply(TypedDict):\n    code: NotRequired[int]\ndef status(reply: Reply) -> int: return reply['code']",
+    "after": "from typing import TypedDict, NotRequired\nclass Reply(TypedDict):\n    code: NotRequired[int]\ndef status(reply: Reply) -> int: return reply.get('code', 0)"
+  },
+  "reportUnboundVariable": {
+    "ru": "Переменная читается до присваивания. Одна аннотация объявляет тип и оставляет имя без значения при выполнении.",
+    "en": "The variable is read before assignment. An annotation alone declares its type and leaves the name without a runtime value.",
+    "before": "def run() -> int:\n    value: int\n    return value",
+    "after": "def run() -> int:\n    value: int = 2\n    return value"
+  },
+  "reportUndefinedVariable": {
+    "ru": "В этой области видимости имя не определено. Проверьте имя, импорт и место, где оно должно получить значение.",
+    "en": "The name is undefined in this scope. Check spelling, imports and where the value should be introduced.",
+    "before": "def run() -> int: return total",
+    "after": "def run() -> int: return 2"
+  },
+  "reportUnhashable": {
+    "ru": "Ключ словаря или элемент множества должен быть хешируемым. Проверьте тип объекта и его содержимое. Список простых значений можно представить кортежем.",
+    "en": "Dictionary keys and set items must be hashable. Check the object and its contents. A tuple can represent a sequence of hashable values.",
+    "before": "def get() -> set[object]: return {['a']}",
+    "after": "def get() -> set[object]: return {('a',)}"
+  },
+  "reportUninitializedInstanceVariable": {
+    "ru": "Поле экземпляра объявлено, но анализатор не видит его инициализации. Присвойте значение при создании объекта или в поддерживаемом пути инициализации.",
+    "en": "The declared instance field has no recognized initialization. Assign it during construction or another supported initialization path.",
+    "before": "class Entry:\n    code: int",
+    "after": "class Entry:\n    def __init__(self) -> None: self.code = 4"
+  },
+  "reportUnknownArgumentType": {
+    "ru": "Тип передаваемого аргумента известен не полностью. Уточните источник значения или аннотацию функции, откуда оно поступает.",
+    "en": "The argument’s type is partly or wholly unknown. Annotate or narrow the value where it enters the program.",
+    "before": "def size(n: int) -> int: return n\ndef use(v) -> int: return size(v)",
+    "after": "def size(n: int) -> int: return n\ndef use(v: int) -> int: return size(v)"
+  },
+  "reportUnknownLambdaType": {
+    "ru": "Анализатору не хватает контекста для параметров или результата лямбды. Укажите тип принимающего Callable или используйте обычную функцию с аннотациями.",
+    "en": "The lambda lacks type context for its arguments or result. Annotate the receiving Callable or use a typed function.",
+    "before": "func = lambda n: n + 1",
+    "after": "from collections.abc import Callable\nfunc: Callable[[int], int] = lambda n: n + 1"
+  },
+  "reportUnknownMemberType": {
+    "ru": "Анализатор знает объект, но тип его поля или метода определён не полностью. Проверьте аннотацию члена и параметры типа владельца.",
+    "en": "The receiver is known but its member type is partly or wholly unknown. Check the member annotation and the receiver’s generic arguments.",
+    "before": "class Counter:\n    def add(self, n): return n\nvalue = Counter().add",
+    "after": "class Counter:\n    def add(self, n: int) -> int: return n\nvalue = Counter().add"
+  },
+  "reportUnknownParameterType": {
+    "ru": "Тип параметра или связанный с ним тип результата известен не полностью. Уточните аннотацию, включая параметры обобщённых типов.",
+    "en": "A parameter or an associated return type is partly or wholly unknown. Refine the annotation, including any generic arguments.",
+    "before": "def echo(data): return data",
+    "after": "def echo(data: str) -> str: return data"
+  },
+  "reportUnknownVariableType": {
+    "ru": "Тип значения переменной выведен не полностью. Уточните тип данных, из которых значение получено.",
+    "en": "The variable’s inferred type is partly or wholly unknown. Refine the type of the data it comes from.",
+    "before": "def pick(values: list):\n    item = values[0]\n    return item",
+    "after": "def pick(values: list[int]):\n    item = values[0]\n    return item"
+  },
+  "reportUnnecessaryCast": {
+    "ru": "Анализатор уже вывел нужный тип. Если результат не меняется, уберите лишний вызов cast.",
+    "en": "The checker already infers the target type. Remove the redundant cast if the result remains the same.",
+    "before": "from typing import cast\ndef size(n: int) -> int: return cast(int, n)",
+    "after": "from typing import cast\ndef size(n: int) -> int: return n"
+  },
+  "reportUnnecessaryComparison": {
+    "ru": "Из объявленных типов следует, что сравнение всегда даёт один результат. Проверьте тип и значение обоих операндов.",
+    "en": "The operand types make this comparison constant. Check the types and values on both sides.",
+    "before": "def use(n: int) -> bool: return n == '4'",
+    "after": "def use(n: int) -> bool: return n == 4"
+  },
+  "reportUnnecessaryContains": {
+    "ru": "Тип искомого значения несовместим с типом элементов. Проверьте состав коллекции и значение перед проверкой in.",
+    "en": "The searched value is incompatible with the collection’s element type. Check both sides of the membership test.",
+    "before": "def found(n: str, values: list[int]) -> bool: return n in values",
+    "after": "def found(n: int, values: list[int]) -> bool: return n in values"
+  },
+  "reportUnnecessaryIsInstance": {
+    "ru": "Известный тип уже определяет результат isinstance или issubclass. Уберите лишнюю проверку или уточните, какие значения действительно принимает функция.",
+    "en": "The known type already determines the result of isinstance or issubclass. Remove the check or describe the full input domain.",
+    "before": "def size(n: int) -> bool: return isinstance(n, int)",
+    "after": "def size(n: object) -> bool: return isinstance(n, int)"
+  },
+  "reportUnnecessaryTypeIgnoreComment": {
+    "ru": "Помеченная проверка на этой строке больше не возникает. Снимите устаревшее подавление и убедитесь, что строка остаётся корректной.",
+    "en": "The ignored check no longer fires on this line. Remove the stale suppression and check the line again.",
+    "before": "n: int = 4  # pyright: ignore[reportAssignmentType]",
+    "after": "n: int = 4"
+  },
+  "reportUnreachable": {
+    "ru": "Управление не может дойти до этой строки. Проверьте предшествующие return, raise и ветки условий, прежде чем переносить или удалять код.",
+    "en": "Execution cannot reach this line. Check preceding returns, exceptions and branches before moving or removing the statement.",
+    "before": "def label() -> int:\n    return 3\n    print('late')",
+    "after": "def label() -> int:\n    return 3"
+  },
+  "reportUnsupportedDunderAll": {
+    "ru": "Объявление __all__ содержит недоступное имя или выражение, которое анализатор не может разобрать. Сверьте экспортируемые имена с определениями модуля.",
+    "en": "__all__ contains an unavailable name or an expression the checker cannot interpret. Compare the exports with the module definitions.",
+    "before": "count = 3\n__all__ = ['cont']",
+    "after": "count = 3\n__all__ = ['count']"
+  },
+  "reportUntypedNamedTuple": {
+    "ru": "Фабрика namedtuple не задаёт типы полей. Их можно описать с помощью typing.NamedTuple и аннотаций.",
+    "en": "The namedtuple factory does not describe field types. Use typing.NamedTuple with annotated fields to describe them.",
+    "before": "from collections import namedtuple\nPair = namedtuple('Pair', ['n'])",
+    "after": "from typing import NamedTuple\nclass Pair(NamedTuple):\n    n: int"
+  },
+  "reportUnusedCallResult": {
+    "ru": "Функция вернула значение, которое нигде не используется. Проверьте, нужно ли его сохранить, вернуть или обработать.",
+    "en": "The function returns a value that is discarded. Decide whether it should be stored, returned or otherwise consumed.",
+    "before": "def size() -> int: return 3\nsize()",
+    "after": "def size() -> int: return 3\nn = size()"
+  },
+  "reportUnusedClass": {
+    "ru": "Закрытый класс объявлен и нигде не используется. Проверьте место создания экземпляра или уберите неиспользуемое объявление.",
+    "en": "A private class is declared but never used. Check where it should be instantiated or remove the unused declaration.",
+    "before": "class _Item: pass\nvalue = 1",
+    "after": "class _Item: pass\nvalue = _Item()"
+  },
+  "reportUnusedCoroutine": {
+    "ru": "Вызов async-функции создаёт объект корутины. Чтобы тело выполнилось, дождитесь результата через await или явно передайте корутину планировщику.",
+    "en": "Calling an async function creates a coroutine object. Await it or explicitly schedule it so its body runs.",
+    "before": "async def answer() -> int: return 3\nasync def main() -> int:\n    answer()\n    return 0",
+    "after": "async def answer() -> int: return 3\nasync def main() -> int:\n    return await answer()"
+  },
+  "reportUnusedExcept": {
+    "ru": "Предыдущая ветка except уже обрабатывает этот тип исключения. Разместите более узкий обработчик перед более общим.",
+    "en": "An earlier except already catches this exception type. Place the more specific handler before the broader one.",
+    "before": "def size() -> int:\n    try: return 3\n    except Exception: return 0\n    except ValueError: return 1",
+    "after": "def size() -> int:\n    try: return 3\n    except ValueError: return 1\n    except Exception: return 0"
+  },
+  "reportUnusedExpression": {
+    "ru": "Результат выражения теряется. Если вычисление нужно, присвойте результат, верните его или передайте дальше.",
+    "en": "This expression’s value is discarded. Assign, return or pass it on if the computation is intentional.",
+    "before": "def size(n: int) -> int:\n    n + 1\n    return n",
+    "after": "def size(n: int) -> int:\n    return n + 1"
+  },
+  "reportUnusedFunction": {
+    "ru": "Закрытая функция объявлена и нигде не вызывается и не передаётся как значение. Проверьте место использования.",
+    "en": "A private function is declared but never referenced. Check the intended call site or where it should be passed as a value.",
+    "before": "def _sum() -> int: return 3\nvalue = 0",
+    "after": "def _sum() -> int: return 3\nvalue = _sum()"
+  },
+  "reportUnusedImport": {
+    "ru": "Импортированное имя нигде не используется. Проверьте, нужен ли импорт для обращения к символу или ради побочного эффекта.",
+    "en": "The imported name is unused. Check whether it is needed for a symbol reference or an intentional import-time side effect.",
+    "before": "import math\nvalue = len('abc')",
+    "after": "value = len('abc')"
+  },
+  "reportUnusedVariable": {
+    "ru": "Значение записано в локальную переменную, которую затем не читают. Проверьте последующее выражение или return.",
+    "en": "A local variable is assigned but never read. Check the subsequent expression or return statement.",
+    "before": "def size() -> int:\n    result = 3\n    return 0",
+    "after": "def size() -> int:\n    result = 3\n    return result"
+  },
+  "reportWildcardImportFromLibrary": {
+    "ru": "Звёздочка импортирует публичные имена библиотеки, состав которых может меняться. Перечислите используемые имена явно.",
+    "en": "A wildcard imports the library’s public names, which can change. Import the names this file uses explicitly.",
+    "before": "from math import *\nvalue = isqrt(4)",
+    "after": "from math import isqrt\nvalue = isqrt(4)"
+  }
+}

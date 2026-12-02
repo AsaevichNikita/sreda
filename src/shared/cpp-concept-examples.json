@@ -1,0 +1,239 @@
+{
+  "empty_requires_expr": [
+    {
+      "id": "requires-empty",
+      "before": "template<class T> concept Addable = requires(T a){ };",
+      "after": "template<class T> concept Addable = requires(T a){ a+a; };",
+      "ru": "Запишите в фигурных скобках операцию или тип, который должен поддерживать параметр шаблона. Пустой список требований недопустим.",
+      "en": "Add an operation or nested type that the template parameter must support. A requirement body needs at least one requirement.",
+      "section": "expr.prim.req.general"
+    }
+  ],
+  "expected_semi_requirement": [
+    {
+      "id": "requires-semicolon",
+      "before": "template<class T> concept Addable = requires(T a){ a+a };",
+      "after": "template<class T> concept Addable = requires(T a){ a+a; };",
+      "ru": "Каждое требование в теле requires заканчивается точкой с запятой. Вставьте её после проверяемого выражения.",
+      "en": "Terminate each requirement inside the braces with a semicolon after the tested expression.",
+      "section": "expr.prim.req.simple"
+    }
+  ],
+  "requires_expr_expected_type_constraint": [
+    {
+      "id": "compound-return-type",
+      "before": "#include <concepts>\ntemplate<class T> concept Number = requires(T a){ {a+a} -> int; };",
+      "after": "#include <concepts>\ntemplate<class T> concept Number = requires(T a){ {a+a} -> std::same_as<int>; };",
+      "ru": "После стрелки в составном требовании запишите концепт. Для точного совпадения типа используйте std::same_as, для допустимого преобразования — std::convertible_to. Оба объявлены в <concepts>.",
+      "en": "Use a concept after the arrow. Choose std::same_as for an exact type match or std::convertible_to for a permitted conversion. Both are declared in <concepts>.",
+      "section": "expr.prim.req.compound",
+      "discussion": "https://stackoverflow.com/questions/57751484/are-types-allowed-to-be-specified-for-return-type-requirement-in-a-requires-expr"
+    }
+  ],
+  "requires_expr_missing_arrow": [
+    {
+      "id": "noexcept-spelling",
+      "before": "template<class T> concept N = requires(T a){ {a+a} noexcept(true); };",
+      "after": "template<class T> concept N = requires(T a){ {a+a} noexcept; };",
+      "ru": "В составном требовании после фигурных скобок достаточно слова noexcept. Такая запись проверяет, может ли выражение выбросить исключение.",
+      "en": "Write noexcept after the closing brace of the expression. This checks whether the expression is potentially throwing.",
+      "section": "expr.prim.req.compound",
+      "linePattern": "\\}\\s*noexcept\\s*\\(\\s*true\\s*\\)"
+    }
+  ],
+  "unparenthesized_non_primary_expr_in_requires_clause": [
+    {
+      "id": "requires-bare-call",
+      "before": "template<class T> constexpr bool ok(){return sizeof(T)>=sizeof(char);}\ntemplate<class T> requires ok<T>() int f(T){return 42;}",
+      "after": "template<class T> constexpr bool ok(){return sizeof(T)>=sizeof(char);}\ntemplate<class T> requires (ok<T>()) int f(T){return 42;}",
+      "ru": "Заключите вызов функции в круглые скобки внутри requires. Тогда весь вызов образует одно условие ограничения.",
+      "en": "Enclose the function call in parentheses so it forms one constraint expression in the requires clause.",
+      "section": "temp.constr.decl"
+    }
+  ],
+  "non_bool_atomic_constraint": [
+    {
+      "id": "atomic-convertible",
+      "before": "struct Flag {constexpr operator bool() const {return true;}};\ntemplate<class T> concept Accept = Flag{};\nstatic_assert(Accept<int>);",
+      "after": "struct Flag {constexpr operator bool() const {return true;}};\ntemplate<class T> concept Accept = static_cast<bool>(Flag{});\nstatic_assert(Accept<int>);",
+      "ru": "Даже если объект умеет преобразовываться в bool, ограничению шаблона нужно выражение самого типа bool. В этом примере преобразование нужно записать явно.",
+      "en": "An atomic constraint must itself have type bool. Explicitly convert the boolean-like object when its conversion expresses the intended condition.",
+      "section": "temp.constr.atomic",
+      "linePattern": "\\bconcept\\s+\\w+\\s*=\\s*[A-Za-z_]\\w*(?:::\\w+)*\\s*\\{\\s*\\}"
+    }
+  ],
+  "non_constant_constraint_expression": [
+    {
+      "id": "atomic-runtime",
+      "before": "template<class T> bool enabled=true;\ntemplate<class T> concept Enabled = enabled<T>;\nstatic_assert(Enabled<int>);",
+      "after": "template<class T> constexpr bool enabled=true;\ntemplate<class T> concept Enabled = enabled<T>;\nstatic_assert(Enabled<int>);",
+      "ru": "Проверка ограничения читает изменяемую переменную. Если это характеристика типа, определите её как constexpr. Проверку настройки времени исполнения перенесите внутрь функции.",
+      "en": "Constraint checking reads a mutable variable. Make a type property constexpr, or check a runtime setting in the function body.",
+      "section": "temp.constr.atomic",
+      "notePattern": "read of non-const variable"
+    },
+    {
+      "id": "nested-parameter-value",
+      "before": "template<class T> concept Positive = requires(T t){ requires t>0; };\nstatic_assert(Positive<int>);",
+      "after": "template<class T> concept Positive = requires(T t){ t>0; };\nstatic_assert(Positive<int>);",
+      "ru": "Вложенное requires проверяет истинность условия при компиляции. У локального параметра requires нет значения для этой проверки. Если важна сама возможность сравнения, запишите его как простое требование.",
+      "en": "A nested requirement evaluates a compile-time condition. A requires-expression parameter has no runtime value to test. Use a simple requirement if you want to check whether the comparison is valid.",
+      "section": "expr.prim.req.nested",
+      "notePattern": "function parameter '.+' with unknown value cannot be used"
+    }
+  ],
+  "concept_no_associated_constraints": [
+    {
+      "id": "concept-constrained",
+      "before": "template<class T> requires (sizeof(T)>=sizeof(char)) concept HasSize = true;",
+      "after": "template<class T> concept HasSize = sizeof(T)>=sizeof(char);",
+      "ru": "У определения концепта нельзя ставить отдельную оговорку requires после списка параметров. Перенесите условие в выражение справа от знака равенства.",
+      "en": "Move the requires condition after the equals sign in the concept definition and combine it with the existing predicate.",
+      "section": "temp.concept",
+      "linePattern": "\\brequires\\b.+\\bconcept\\b"
+    },
+    {
+      "id": "concept-constrained-parameter",
+      "before": "#include <concepts>\ntemplate<std::integral T> concept Whole = true;",
+      "after": "#include <concepts>\ntemplate<class T> concept Whole = std::integral<T>;",
+      "ru": "Объявите параметр концепта обычным параметром типа. Примените ограничивающий концепт в выражении справа от знака равенства.",
+      "en": "Declare a plain type parameter and apply its constraint to that type on the right-hand side of the concept definition.",
+      "section": "temp.concept",
+      "linePattern": "template\\s*<\\s*(?!class\\b|typename\\b)[\\w:]+\\s+\\w+\\s*>\\s*concept"
+    }
+  ],
+  "concept_definition_not_identifier": [
+    {
+      "id": "concept-specialization",
+      "before": "template<class T> concept Allow = true;\ntemplate<> concept Allow<void> = false;",
+      "after": "#include <type_traits>\ntemplate<class T> concept Allow = !std::is_void_v<T>;",
+      "ru": "Правила для отдельных типов задаются внутри определения концепта. Для исключаемого типа можно проверить признак из <type_traits>.",
+      "en": "Express the type exception in the concept predicate. A type trait can identify the type to exclude.",
+      "section": "temp.concept",
+      "linePattern": "template\\s*<\\s*>\\s*concept"
+    },
+    {
+      "id": "concept-partial",
+      "before": "template<class T> concept Pointer = false;\ntemplate<class T> concept Pointer<T*> = true;",
+      "after": "#include <type_traits>\ntemplate<class T> concept Pointer = std::is_pointer_v<T>;",
+      "ru": "Для семейства типов, например указателей, выразите условие через признак типа или вспомогательный специализируемый класс. Частичная специализация самого концепта недопустима.",
+      "en": "Use a type trait or a specialized helper class to recognize a family such as pointers. A concept cannot itself be partially specialized.",
+      "section": "temp.concept",
+      "linePattern": "template\\s*<[^>]+>\\s*concept\\s+\\w+\\s*<"
+    }
+  ],
+  "constrained_virtual_method": [
+    {
+      "id": "virtual-clause",
+      "before": "template<class T> struct Base { virtual int f() requires (sizeof(T)>=sizeof(char)) {return 42;} };",
+      "after": "template<class T> requires (sizeof(T)>=sizeof(char)) struct Base { virtual int f() {return 42;} };",
+      "ru": "У виртуального метода нельзя ставить оговорку requires. Если ограничение относится ко всем реализациям, перенесите его на шаблон класса. Для отдельных типов используйте отдельный шаблонный метод.",
+      "en": "A virtual function cannot have a requires clause. Constrain the class template if the condition applies to every override, or implement the conditional operation in a separate template.",
+      "section": "temp.constr.decl"
+    }
+  ],
+  "requires_clause_must_appear_after_trailing_return": [
+    {
+      "id": "requires-before-trailing",
+      "before": "template<class T> auto f(T n) requires (sizeof(T)>=sizeof(char)) -> int {return n;}",
+      "after": "template<class T> auto f(T n) -> int requires (sizeof(T)>=sizeof(char)) {return n;}",
+      "ru": "В объявлении с auto сначала запишите возвращаемый тип после стрелки, затем ограничение requires.",
+      "en": "Put the trailing return type after the parameter list and before the trailing requires clause.",
+      "section": "temp.constr.decl"
+    }
+  ],
+  "ovl_no_viable_function_in_call": [
+    {
+      "id": "negative-size",
+      "before": "template<class T> concept Wide = (sizeof(T)>=4);\ntemplate<Wide T> int read(T n){return n;}\nint f(){return read(char(42));}",
+      "after": "template<class T> concept Wide = (sizeof(T)>=4);\ntemplate<Wide T> int read(T n){return n;}\nint f(){return read(42);}",
+      "ru": "Размер переданного типа не удовлетворяет сравнению в ограничении. В примечании показаны оба числа. Подберите тип подходящего размера или уточните условие интерфейса.",
+      "en": "The argument type fails the size comparison. Check the two values in the compiler note and choose a suitable type or revise the interface condition.",
+      "section": "temp.constr.atomic",
+      "notePattern": "because 'sizeof\\(.+\\).+ evaluated to false"
+    },
+    {
+      "id": "missing-method",
+      "before": "template<class T> concept Measured = requires(T t){ t.size(); };\nstruct Payload {int count()const{return 42;}};\ntemplate<Measured T> int read(T t){return t.size();}\nint f(){return read(Payload{});}",
+      "after": "template<class T> concept Measured = requires(T t){ t.size(); };\nstruct Payload {int size()const{return 42;}};\ntemplate<Measured T> int read(T t){return t.size();}\nint f(){return read(Payload{});}",
+      "ru": "Ограничение требует метод, которого нет у переданного типа. В примечании указаны имя метода и тип. Согласуйте вызов и публичный интерфейс класса.",
+      "en": "The argument type lacks a member called by the requirement. The note names the member and type. Make the required call agree with the class interface.",
+      "section": "expr.prim.req.simple",
+      "notePattern": "would be invalid: no member named"
+    }
+  ],
+  "template_arg_list_constraints_not_satisfied": [
+    {
+      "id": "missing-typename-member",
+      "before": "template<class T> concept Element = requires { typename T::value_type; };\nstruct Box {};\ntemplate<Element T> struct Reader {}; Reader<Box> x;",
+      "after": "template<class T> concept Element = requires { typename T::value_type; };\nstruct Box {using value_type=int;};\ntemplate<Element T> struct Reader {}; Reader<Box> x;",
+      "ru": "Концепт требует вложенное имя типа. Объявите соответствующий псевдоним в классе или передайте тип, у которого он уже есть.",
+      "en": "The concept requires a nested type. Declare the expected alias or supply a type that provides it.",
+      "section": "expr.prim.req.type",
+      "notePattern": "would be invalid: no type named"
+    }
+  ],
+  "static_assert_failed": [
+    {
+      "id": "throwing-operation",
+      "before": "template<class T> concept Reliable = requires(T t){ { t.get() } noexcept; };\nstruct Item {int get() const {return 42;}};\nstatic_assert(Reliable<Item>);",
+      "after": "template<class T> concept Reliable = requires(T t){ { t.get() } noexcept; };\nstruct Item {int get() const noexcept {return 42;}};\nstatic_assert(Reliable<Item>);",
+      "ru": "Операция доступна, но концепт требует гарантию noexcept. Добавляйте noexcept только для реализации, которая действительно не выбрасывает исключений. Иначе уточните контракт.",
+      "en": "The operation exists, but the concept requires a non-throwing operation. Add noexcept if the implementation can honor it, or revise that requirement.",
+      "section": "expr.prim.req.compound",
+      "notePattern": "may throw an exception"
+    },
+    {
+      "id": "compound-reference",
+      "before": "#include <concepts>\ntemplate<class T> concept Ref = requires(T t){ { t.value } -> std::same_as<int>; };\nstruct A{int value;}; static_assert(Ref<A>);",
+      "after": "#include <concepts>\ntemplate<class T> concept Ref = requires(T t){ { t.value } -> std::same_as<int&>; };\nstruct A{int value;}; static_assert(Ref<A>);",
+      "ru": "Проверка типа результата учитывает категорию выражения. При обращении к обычному полю через изменяемый объект получается lvalue, поэтому std::same_as сравнивает тип ссылки, например int&, с ожидаемым типом.",
+      "en": "The result check preserves the expression's value category. Access through a mutable object yields an lvalue, so std::same_as compares a reference such as int& with the expected type.",
+      "section": "expr.prim.req.compound",
+      "notePattern": "std::same_as<([^,<>&]+?)\\s*&,\\s*\\1\\s*>.+evaluated to false",
+      "discussion": "https://stackoverflow.com/questions/74474371/concept-that-requires-a-certain-return-type-of-member"
+    },
+    {
+      "id": "missing-operator",
+      "before": "template<class T> concept Add = requires(T t){ t+t; };\nstruct Amount {int value;}; static_assert(Add<Amount>);",
+      "after": "template<class T> concept Add = requires(T t){ t+t; };\nstruct Amount {int value; int operator+(Amount a) const {return value+a.value;}}; static_assert(Add<Amount>);",
+      "ru": "В ограничении не удалось применить бинарный оператор к указанным операндам. Проверьте типы в примечании и объявите операцию, если она имеет смысл для этого класса.",
+      "en": "The binary operator in the requirement cannot accept these operands. Check the types in the note and implement the operation if it belongs to the class interface.",
+      "section": "expr.prim.req.simple",
+      "notePattern": "would be invalid: invalid operands to binary expression"
+    }
+  ],
+  "ovl_ambiguous_call": [
+    {
+      "id": "nonsubsuming-expressions",
+      "before": "template<class T> requires (sizeof(T)>=sizeof(char)) int rank(T){return 1;}\ntemplate<class T> requires ((sizeof(T)>=sizeof(char)) && (sizeof(T)>=4)) int rank(T){return 42;}\nint f(){return rank(0);}",
+      "after": "template<class T> concept Sized=(sizeof(T)>=sizeof(char));\ntemplate<class T> requires Sized<T> int rank(T){return 1;}\ntemplate<class T> requires (Sized<T> && (sizeof(T)>=4)) int rank(T){return 42;}\nint f(){return rank(0);}",
+      "ru": "Две перегрузки независимо записали одно и то же условие. Вынесите общее условие в именованный концепт и используйте его в обеих перегрузках, чтобы компилятор мог выбрать более ограниченную.",
+      "en": "Both overloads spell the common condition separately. Factor it into a named concept and reuse it in both overloads so the more constrained overload can be selected.",
+      "section": "temp.constr.atomic",
+      "notePattern": "similar constraint expressions not considered equivalent",
+      "discussion": "https://stackoverflow.com/questions/52062386/does-constraint-subsumption-only-apply-to-concepts"
+    }
+  ],
+  "type_constraint_non_type_concept": [
+    {
+      "id": "value-concept-as-type",
+      "before": "template<int N> concept Positive = N>0;\ntemplate<Positive T> int f(T n){return n;}",
+      "after": "template<int N> concept Positive = N>0;\ntemplate<int N> requires Positive<N> int f(){return N;}",
+      "ru": "У концепта первый параметр принимает значение. Используйте его в requires с конкретным значением параметра шаблона. Для сокращённой записи ограничения типа концепту нужен первый параметр типа.",
+      "en": "The concept takes a value as its first parameter. Apply it in a requires clause to a template value. A type constraint needs a concept whose first parameter is a type.",
+      "section": "temp.concept"
+    }
+  ],
+  "expected_fn_body": [
+    {
+      "id": "misplaced-noexcept",
+      "before": "template<class T> int f(T n) requires (sizeof(T)>=sizeof(char)) noexcept {return n;}",
+      "after": "template<class T> int f(T n) noexcept requires (sizeof(T)>=sizeof(char)) {return n;}",
+      "ru": "Спецификатор noexcept относится к объявлению функции. Поставьте его сразу после списка параметров, перед завершающим requires.",
+      "en": "Put the function's noexcept specification immediately after the parameter list, before the trailing requires clause.",
+      "section": "temp.constr.decl",
+      "linePattern": "\\brequires\\b.+\\)\\s+noexcept\\s*\\{"
+    }
+  ]
+}

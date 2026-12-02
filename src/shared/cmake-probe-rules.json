@@ -1,0 +1,146 @@
+{
+  "probe-binary-relative": {
+    "command": "try_compile|try_run",
+    "match": "<bindir> is not an absolute path",
+    "title": [
+      "Относительный каталог пробной сборки",
+      "Relative probe build directory"
+    ],
+    "ru": "CMake ожидает абсолютный путь для временной сборки. Привяжите этот каталог к CMAKE_CURRENT_BINARY_DIR, чтобы проверка работала и при сборке вне дерева исходников.",
+    "en": "Resolve the scratch directory against CMAKE_CURRENT_BINARY_DIR. The legacy positional build directory must be absolute even in an out-of-source build.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-source-basename": {
+    "command": "try_compile|try_run",
+    "match": "SOURCE_FROM_(?:CONTENT|VAR|FILE) given invalid filename",
+    "title": [
+      "Путь в имени временного исходника",
+      "Path in a generated probe filename"
+    ],
+    "ru": "Первый аргумент SOURCE_FROM_CONTENT, SOURCE_FROM_VAR или SOURCE_FROM_FILE задаёт имя файла внутри временного каталога. Оставьте имя с расширением. Для SOURCE_FROM_FILE путь к оригиналу указывается вторым аргументом.",
+    "en": "Use a filename with its language extension for the scratch copy. SOURCE_FROM_FILE takes the original path separately as its second argument.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-source-pair": {
+    "command": "try_compile|try_run",
+    "match": "SOURCE_FROM_(?:CONTENT|VAR|FILE) requires exactly two arguments",
+    "title": [
+      "Неполное описание пробного исходника",
+      "Incorrect source argument pair"
+    ],
+    "ru": "Передайте имя временного файла и ещё один аргумент. Для SOURCE_FROM_CONTENT заключите весь текст программы в кавычки или скобки [=[…]=]. Для SOURCE_FROM_VAR укажите имя переменной, для SOURCE_FROM_FILE — путь к оригиналу.",
+    "en": "Pass the scratch filename followed by exactly one value. Quote the complete program or use a bracket argument for SOURCE_FROM_CONTENT. Use a variable name for SOURCE_FROM_VAR or a path for SOURCE_FROM_FILE.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-source-copy": {
+    "command": "try_compile|try_run",
+    "match": "SOURCE_FROM_FILE failed to copy",
+    "title": [
+      "Не удалось скопировать исходник для проверки",
+      "Probe source could not be copied"
+    ],
+    "ru": "Проверьте существование и доступность файла во втором аргументе SOURCE_FROM_FILE. Для файла рядом со скриптом укажите его путь через CMAKE_CURRENT_LIST_DIR.",
+    "en": "Check that the second argument of SOURCE_FROM_FILE names a readable file. Resolve a file next to the calling script with CMAKE_CURRENT_LIST_DIR.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-language": {
+    "command": "try_compile|try_run",
+    "match": "Unknown extension .+works only for enabled languages",
+    "title": [
+      "Язык пробного исходника не включён или не распознан",
+      "Probe language is disabled or unrecognized"
+    ],
+    "ru": "Сверьте расширение исходника со списком языков в сообщении CMake. Для файла .cpp включите CXX в project(... LANGUAGES ...) или вызовите enable_language(CXX) до проверки. Для файла .c нужен C.",
+    "en": "Compare the source extension with the enabled languages listed by CMake. Enable CXX in project(... LANGUAGES ...) or call enable_language(CXX) before probing a .cpp file. A .c probe requires C.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html",
+    "discussion": "https://stackoverflow.com/questions/40361522/cmake-failed-to-find-threads-package-with-cryptic-error-message"
+  },
+  "probe-link-target": {
+    "command": "try_compile|try_run",
+    "match": "Only libraries may be used as try_compile or try_run IMPORTED LINK_LIBRARIES",
+    "title": [
+      "В проверку передана цель неподходящего типа",
+      "Ineligible target in probe link libraries"
+    ],
+    "ru": "В LINK_LIBRARIES передали цель, которую CMake не может подключить к пробной программе. Укажите доступную для пробной сборки библиотеку. Уберите служебную цель, созданную через add_custom_target.",
+    "en": "Pass a library that the scratch project can link. Remove any add_custom_target entry from LINK_LIBRARIES. A utility target has no library artifact.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-copy-errors": {
+    "command": "try_compile|try_run",
+    "match": "COPY_FILE_ERROR may be used only with COPY_FILE",
+    "title": [
+      "Для COPY_FILE_ERROR не задано копирование",
+      "COPY_FILE_ERROR has no copy operation"
+    ],
+    "ru": "COPY_FILE_ERROR сохраняет ошибку копирования готовой программы. Укажите COPY_FILE и путь назначения. Если двоичный файл не нужен, удалите COPY_FILE_ERROR вместе с именем переменной.",
+    "en": "Add COPY_FILE and a destination to copy the probe binary and capture a copy error. If you only need the compilation result, remove COPY_FILE_ERROR and its variable.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-copy-path": {
+    "command": "try_compile|try_run",
+    "match": "COPY_FILE must be followed by a file path",
+    "title": [
+      "Не указан путь для копии пробной программы",
+      "Missing probe copy destination"
+    ],
+    "ru": "После COPY_FILE укажите путь с именем выходного файла в доступном для записи каталоге сборки. CMake скопирует туда результат успешной компиляции.",
+    "en": "Supply a destination filename in a writable build directory after COPY_FILE. CMake copies the compiled artifact there when the probe succeeds.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-target-type": {
+    "command": "try_compile|try_run",
+    "match": "Invalid value .+ for CMAKE_TRY_COMPILE_TARGET_TYPE",
+    "title": [
+      "Недопустимый тип пробной цели",
+      "Invalid probe target type"
+    ],
+    "ru": "Выберите EXECUTABLE для проверки компиляции и линковки программы с main либо STATIC_LIBRARY для проверки исходника без линковки исполняемого файла.",
+    "en": "Choose EXECUTABLE to compile and link a program with main, or STATIC_LIBRARY to compile a source without linking an executable.",
+    "url": "https://cmake.org/cmake/help/latest/variable/CMAKE_TRY_COMPILE_TARGET_TYPE.html"
+  },
+  "probe-output-name": {
+    "command": "try_compile|try_run",
+    "match": "(?:Error after keyword \"(?:(?:COMPILE_|RUN_|RUN_STDOUT_|RUN_STDERR_)?OUTPUT_VARIABLE|RUN_OUTPUT_(?:STDOUT|STDERR)_VARIABLE|COPY_FILE_ERROR)\": (?:missing required value|empty string not allowed)|COPY_FILE_ERROR must be followed by a variable name)",
+    "title": [
+      "Не указано имя переменной результата",
+      "Missing output variable name"
+    ],
+    "ru": "После параметра вывода запишите имя переменной без раскрытия через ${…}. В try_run можно сохранить вывод компилятора и запущенной программы в разные переменные.",
+    "en": "Pass a variable name without expanding it with ${…}. With try_run you can collect compiler output and program output in separate variables.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-working-dir": {
+    "command": "try_run",
+    "match": "Error after keyword \"WORKING_DIRECTORY\": (?:missing required value|empty string not allowed)",
+    "title": [
+      "Не задан рабочий каталог пробного запуска",
+      "Missing probe working directory"
+    ],
+    "ru": "После WORKING_DIRECTORY укажите каталог, из которого пробная программа должна читать относительные пути. Если особый каталог не нужен, удалите этот параметр.",
+    "en": "Set WORKING_DIRECTORY to the directory against which the probe should resolve relative paths, or omit the option to use CMake's default.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_run.html"
+  },
+  "probe-sources-empty": {
+    "command": "try_compile|try_run",
+    "match": "Error after keyword \"SOURCES\": (?:missing required value|empty string not allowed)",
+    "title": [
+      "Пустой список исходников для пробной сборки",
+      "Missing probe sources"
+    ],
+    "ru": "После SOURCES укажите хотя бы один существующий исходный файл. Небольшую программу можно передать прямо в SOURCE_FROM_CONTENT, указав имя файла и текст.",
+    "en": "Give SOURCES at least one existing source file. To probe an inline program, use SOURCE_FROM_CONTENT followed by the filename and program text.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  },
+  "probe-project-source": {
+    "command": "try_compile|try_run",
+    "match": "No <srcdir> specified",
+    "title": [
+      "Не задан исходный каталог пробного проекта",
+      "Missing probe project source directory"
+    ],
+    "ru": "В форме PROJECT укажите SOURCE_DIR с каталогом отдельного проекта, где есть CMakeLists.txt. Для проверки одного файла используйте форму SOURCES.",
+    "en": "Pass the directory containing the probe project's CMakeLists.txt as SOURCE_DIR in the PROJECT signature. Use the SOURCES signature when probing a single source.",
+    "url": "https://cmake.org/cmake/help/latest/command/try_compile.html"
+  }
+}

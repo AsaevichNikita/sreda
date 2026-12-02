@@ -1,0 +1,147 @@
+{
+  "delegating-with-member": {
+    "code": "delegating_initializer_alone",
+    "check": "Item{}.size == 3"
+  },
+  "delegation-cycle": {
+    "code": "-Wdelegating-ctor-cycles",
+    "check": "Item{}.size == 3"
+  },
+  "member-initialized-twice": {
+    "code": "multiple_mem_initialization",
+    "check": "Item{5}.size == 5"
+  },
+  "base-initialized-twice": {
+    "code": "multiple_base_initialization",
+    "check": "Item{6}.size == 6"
+  },
+  "inherited-member-initializer": {
+    "code": "mem_init_not_member_or_class",
+    "check": "Item{}.size == 3"
+  },
+  "indirect-base-initializer": {
+    "code": "not_direct_base_or_virtual",
+    "check": "Item{}.size == 3"
+  },
+  "reference-member-uninitialized": {
+    "code": "uninitialized_member_in_ctor",
+    "check": "[] { int n = 1; Alias a(n); a.value = 4; return n == 4; }()"
+  },
+  "const-member-uninitialized": {
+    "variant": 1,
+    "code": "uninitialized_member_in_ctor",
+    "check": "Limit{7}.value == 7"
+  },
+  "ctor-return-type": {
+    "remove": "void",
+    "code": "constructor_return_type",
+    "check": "Item{3}.value == 3"
+  },
+  "ctor-virtual": {
+    "remove": "virtual",
+    "code": "constructor_cannot_be",
+    "check": "Item{3}.size == 3"
+  },
+  "ctor-static": {
+    "variant": 1,
+    "remove": "static",
+    "code": "constructor_cannot_be",
+    "check": "Item{3}.size == 3"
+  },
+  "ctor-cv": {
+    "remove": "const",
+    "code": "invalid_qualified_constructor",
+    "check": "Item{3}.size == 3"
+  },
+  "ctor-ref-qualifier": {
+    "remove": "&",
+    "code": "ref_qualifier_constructor",
+    "check": "Item{3}.size == 3"
+  },
+  "ctor-return-value": {
+    "code": "-Wreturn-mismatch",
+    "check": "Item{3}.size == 3"
+  },
+  "dtor-parameters": {
+    "code": "destructor_with_params",
+    "check": "Item{}.n == 3"
+  },
+  "dtor-static": {
+    "remove": "static",
+    "code": "destructor_cannot_be",
+    "check": "Item{}.n == 3"
+  },
+  "dtor-return-type": {
+    "remove": "void",
+    "code": "destructor_return_type",
+    "check": "Item{}.n == 3"
+  },
+  "dtor-cv": {
+    "remove": "const",
+    "code": "invalid_qualified_destructor",
+    "check": "Item{}.n == 3"
+  },
+  "dtor-ref-qualifier": {
+    "remove": "&&",
+    "code": "ref_qualifier_destructor",
+    "check": "Item{}.n == 3"
+  },
+  "dtor-return-value": {
+    "variant": 1,
+    "code": "-Wreturn-mismatch",
+    "check": "Item{}.n == 3"
+  },
+  "union-multiple-initializers": {
+    "code": "multiple_mem_union_initialization",
+    "check": "Choice{}.whole == 3"
+  },
+  "initializer-on-method": {
+    "code": "only_constructors_take_base_inits",
+    "check": "[] { Item i; i.reset(3); return i.size == 3; }()"
+  },
+  "explicit-copy-initialization": {
+    "code": "typecheck_nonviable_condition",
+    "check": "make().size == 3"
+  },
+  "virtual-base-needs-initializer": {
+    "code": "missing_default_ctor",
+    "check": "Item{}.size == 3"
+  },
+  "duplicate-defaulted-definition": {
+    "code": "definition_of_explicitly_defaulted_member",
+    "check": "Item{}.n == 3"
+  },
+  "deleted-function-late": {
+    "code": "deleted_decl_not_first",
+    "check": "[] { [[maybe_unused]] Item value; return true; }()"
+  },
+  "default-on-ordinary-method": {
+    "code": "default_special_members",
+    "check": "Item{}.size() == 3"
+  },
+  "pure-specifier-on-nonvirtual": {
+    "code": "non_virtual_pure",
+    "check": "Item{}.size() == 3"
+  },
+  "inherit-final": {
+    "code": "class_marked_final_used_as_base",
+    "check": "Item{}.size == 3"
+  },
+  "override-final": {
+    "code": "final_function_overridden",
+    "check": "Item{}.size() == 3"
+  },
+  "virtual-static": {
+    "code": "virtual_non_function",
+    "check": "Item::size() == 3"
+  },
+  "static-cv": {
+    "remove": "const",
+    "code": "invalid_qualified_function_type",
+    "check": "Item::size() == 3"
+  },
+  "static-this": {
+    "code": "invalid_this_use",
+    "check": "Item{}.size() == 3"
+  }
+}

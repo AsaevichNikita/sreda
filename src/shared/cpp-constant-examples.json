@@ -1,0 +1,261 @@
+{
+  "constexpr_var_requires_const_init": [
+    {
+      "id": "divide-zero",
+      "before": "constexpr int ratio(int total,int n) { return total/n; }\nconstexpr auto answer = ratio(84,0);",
+      "after": "constexpr int ratio(int total,int n) { return total/n; }\nconstexpr auto answer = ratio(84,2);",
+      "ru": "При вычислении константы знаменатель стал нулём. Проверьте аргументы и формулу до деления. В примере корректный ненулевой делитель даёт 42.",
+      "en": "The divisor became zero during constant evaluation. Check the inputs and the formula before the division. The example uses a valid nonzero divisor.",
+      "section": "expr.const",
+      "notePattern": "^division by zero"
+    },
+    {
+      "id": "signed-overflow",
+      "before": "constexpr long long square(int n) { return n*n; }\nconstexpr auto answer = square(50000);",
+      "after": "constexpr long long square(int n) { return 1LL*n*n; }\nconstexpr auto answer = square(50000);",
+      "ru": "Умножение выполняется в типе операндов. Переведите один операнд в достаточно широкий тип до умножения. Расширение готового результата запаздывает.",
+      "en": "Multiplication uses the operand type. Widen one operand before multiplying to keep the result in range. Widening the product afterward is too late.",
+      "section": "expr.const",
+      "notePattern": "outside the range of representable values of type"
+    },
+    {
+      "id": "shift-width",
+      "before": "constexpr unsigned mask(unsigned n) { return 1u << n; }\nconstexpr auto answer = mask(sizeof(unsigned)*8);",
+      "after": "constexpr unsigned mask(unsigned n) { return 1u << n; }\nconstexpr auto answer = mask(5);",
+      "ru": "Количество позиций сдвига должно быть меньше разрядности продвигаемого левого операнда. Проверьте индекс бита или выберите достаточно широкий тип.",
+      "en": "The shift count must be below the width of the promoted left operand. Check the bit index or choose a sufficiently wide type.",
+      "section": "expr.const",
+      "notePattern": "shift count .+ >= width of type"
+    },
+    {
+      "id": "shift-negative",
+      "before": "constexpr int shift(int n) { return 84 >> n; }\nconstexpr auto answer = shift(-1);",
+      "after": "constexpr int shift(int n) { return 84 >> n; }\nconstexpr auto answer = shift(1);",
+      "ru": "Отрицательное количество позиций сдвига недопустимо. Задайте направление самим оператором и передавайте неотрицательное число позиций.",
+      "en": "A shift count cannot be negative. Select the direction with the operator and supply a nonnegative count.",
+      "section": "expr.const",
+      "notePattern": "negative shift count"
+    },
+    {
+      "id": "one-past-read",
+      "before": "constexpr int data[]{20,42};\nconstexpr auto answer = data[2];",
+      "after": "constexpr int data[]{20,42};\nconstexpr auto answer = data[1];",
+      "ru": "Указатель сразу за массивом годится для обозначения конца диапазона. Для чтения нужен индекс существующего элемента. У массива из двух элементов последний индекс равен 1.",
+      "en": "A one-past pointer can mark the end of a range. Reading requires an actual element. In a two-element array the last index is 1.",
+      "section": "expr.const",
+      "notePattern": "read of dereferenced one-past-the-end pointer"
+    },
+    {
+      "id": "pointer-beyond-array",
+      "before": "constexpr int data[]{42,20};\nconstexpr auto answer = *(data+3);",
+      "after": "constexpr int data[]{42,20};\nconstexpr auto answer = *data;",
+      "ru": "При сложении указателя с индексом результат вышел за границы массива и позицию сразу за ним. Проверьте размер массива и смещение до обращения.",
+      "en": "Pointer arithmetic went beyond both the array and its one-past position. Check the array size and offset before access.",
+      "section": "expr.const",
+      "discussion": "https://stackoverflow.com/questions/80001443/accessing-struct-members-via-pointer-is-not-constant-expression",
+      "notePattern": "cannot refer to element .+ of array of"
+    },
+    {
+      "id": "pointer-null",
+      "before": "constexpr int read(const int* p) { return *p; }\nconstexpr int value=42;\nconstexpr auto answer = read(nullptr);",
+      "after": "constexpr int read(const int* p) { return *p; }\nconstexpr int value=42;\nconstexpr auto answer = read(&value);",
+      "ru": "В этой ветви вычисления разыменовывается нулевой указатель. Передайте адрес живого объекта или обработайте отсутствие значения до обращения.",
+      "en": "This evaluation path dereferences a null pointer. Supply a live object or handle a missing value before dereferencing.",
+      "section": "expr.const",
+      "notePattern": "dereferencing a null pointer"
+    },
+    {
+      "id": "uninitialized-read",
+      "before": "constexpr int read(bool set) { int n; if(set)n=42; return n; }\nconstexpr auto answer = read(false);",
+      "after": "constexpr int read(bool set) { int n=42; if(set)n=42; return n; }\nconstexpr auto answer = read(false);",
+      "ru": "Одно из ответвлений дошло до чтения переменной до присваивания. Проверьте все пути или дайте переменной подходящее начальное значение.",
+      "en": "One branch reads a variable before assigning it. Check all paths or give the variable an appropriate initial value.",
+      "section": "expr.const",
+      "notePattern": "read of uninitialized object"
+    },
+    {
+      "id": "inactive-union",
+      "before": "union Data { int integer; unsigned other; };\nconstexpr Data d{42};\nconstexpr auto answer = d.other;",
+      "after": "union Data { int integer; unsigned other; };\nconstexpr Data d{42};\nconstexpr auto answer = d.integer;",
+      "ru": "Прочитан неактивный член объединения. Используйте поле, с которого началась текущая жизнь значения, либо храните тег активного варианта.",
+      "en": "The expression reads an inactive union member. Read the initialized alternative or track the active member with a tag.",
+      "section": "expr.const",
+      "notePattern": "read of member '.+' of union with active member"
+    },
+    {
+      "id": "mutable-read",
+      "before": "struct State { mutable int cache; int value; };\nconstexpr State s{0,42};\nconstexpr auto answer = s.cache;",
+      "after": "struct State { mutable int cache; int value; };\nconstexpr State s{0,42};\nconstexpr auto answer = s.value;",
+      "ru": "Значение mutable-поля объекта, созданного вне текущего вычисления, может меняться. Используйте неизменяемые исходные данные для результата времени компиляции.",
+      "en": "A mutable member of an object created outside this evaluation can change. Derive the compile-time result from immutable state.",
+      "section": "expr.const",
+      "notePattern": "read of mutable member"
+    },
+    {
+      "id": "volatile-read",
+      "before": "volatile int port=42;\nconstexpr auto answer = port;",
+      "after": "volatile int port=42;\nconst auto answer = port;",
+      "ru": "Чтение volatile зависит от состояния во время исполнения. Для константы используйте отдельное значение конфигурации или выполните само чтение во время исполнения.",
+      "en": "A volatile read depends on runtime state. Use a separate configuration constant, or perform the read at runtime.",
+      "section": "expr.const",
+      "notePattern": "read of volatile-qualified type"
+    },
+    {
+      "id": "runtime-global",
+      "before": "int setting=42;\nconstexpr auto answer = setting;",
+      "after": "int setting=42;\nconst auto answer = setting;",
+      "ru": "Инициализатор читает изменяемую переменную. Если результат нужен во время исполнения, объявите его const. Для вычисления при компиляции сам источник должен подходить для постоянного выражения.",
+      "en": "The initializer reads a mutable variable. Use const for a runtime result. For compile-time evaluation, the source itself must be usable in a constant expression.",
+      "section": "expr.const",
+      "notePattern": "read of non-const variable"
+    },
+    {
+      "id": "nonconstexpr-function",
+      "before": "int twice(int n) { return 2*n; }\nconstexpr auto answer = twice(21);",
+      "after": "constexpr int twice(int n) { return 2*n; }\nconstexpr auto answer = twice(21);",
+      "ru": "В вычислении вызвана функция без constexpr. Если её операции допустимы во время компиляции, объявите функцию constexpr и сделайте определение доступным здесь.",
+      "en": "Constant evaluation called a non-constexpr function. If its operations support compile-time use, declare it constexpr and make its definition available here.",
+      "section": "expr.const",
+      "notePattern": "non-constexpr function .+ cannot be used"
+    },
+    {
+      "id": "definition-unavailable",
+      "before": "constexpr int read();\nconstexpr auto answer = read();\nconstexpr int read(){return 42;}",
+      "after": "constexpr int read(){return 42;}\nconstexpr auto answer = read();",
+      "ru": "При вычислении доступно только объявление constexpr-функции. Поместите определение до места использования. Для нескольких файлов его обычно размещают в заголовке.",
+      "en": "Only a declaration of the constexpr function is visible at the point of evaluation. Provide the definition before use, usually in a header when several files use it.",
+      "section": "expr.const",
+      "notePattern": "undefined function .+ cannot be used"
+    },
+    {
+      "id": "unreleased-new",
+      "before": "constexpr int value(bool release) { int* p=new int(42); int v=*p; if(release)delete p; return v; }\nconstexpr auto answer = value(false);",
+      "after": "constexpr int value(bool release) { int* p=new int(42); int v=*p; if(release)delete p; return v; }\nconstexpr auto answer = value(true);",
+      "ru": "Временная динамическая память, выделенная во время вычисления константы C++20, должна быть освобождена в этом же вычислении. Проверьте пути выхода или используйте локальное значение.",
+      "en": "Temporary storage allocated during C++20 constant evaluation must be released in the same evaluation. Check all exit paths or use a local value.",
+      "section": "expr.const",
+      "notePattern": "allocation performed here was not deallocated"
+    },
+    {
+      "id": "expired-object",
+      "before": "constexpr int read(bool expire) { int v=42; const int* p=&v; if(expire){int temp=5;p=&temp;} return *p; }\nconstexpr auto answer = read(true);",
+      "after": "constexpr int read(bool expire) { int v=42; const int* p=&v; if(expire){int temp=5;p=&temp;} return *p; }\nconstexpr auto answer = read(false);",
+      "ru": "К моменту чтения срок жизни объекта уже закончился. Сохраните само значение до выхода из блока или ссылайтесь на объект, который живёт достаточно долго.",
+      "en": "The referenced object’s lifetime ended before this read. Save the value before leaving its scope or reference an object with a sufficient lifetime.",
+      "section": "expr.const",
+      "notePattern": "read of object outside its lifetime"
+    },
+    {
+      "id": "unrelated-pointer-difference",
+      "before": "constexpr int a[]{20,42}, b[]{9,8};\nconstexpr auto answer = &a[1]-&b[0];",
+      "after": "constexpr int a[]{20,42};\nconstexpr auto answer = &a[1]-&a[0];",
+      "ru": "Разность указателей имеет смысл для позиций одного массива. Вычисляйте расстояние от начала того же диапазона.",
+      "en": "Pointer subtraction requires positions in the same array. Compute the distance relative to the start of the same range.",
+      "section": "expr.const",
+      "notePattern": "arithmetic involving unrelated objects .+ has unspecified value"
+    },
+    {
+      "id": "external-state-write",
+      "before": "int state=0;\nconstexpr int adjust(int& n) { return ++n; }\nconstexpr auto answer = adjust(state);",
+      "after": "int state=0;\nconstexpr int adjust(int& n) { return ++n; }\nconstexpr auto answer = []{int n=41;return adjust(n);}();",
+      "ru": "Вычисление константы попыталось изменить объект, существовавший до него. Выполните промежуточное изменение над локальным значением, созданным в этом вычислении.",
+      "en": "Constant evaluation attempted to modify an object whose lifetime began earlier. Perform the update on a local value created within this evaluation.",
+      "section": "expr.const",
+      "notePattern": "cannot modify an object that is visible outside"
+    },
+    {
+      "id": "reinterpret-cast",
+      "before": "constexpr int n=42;\nconstexpr auto answer = *reinterpret_cast<const unsigned*>(&n);",
+      "after": "constexpr int n=42;\nconstexpr auto answer = static_cast<unsigned>(n);",
+      "ru": "reinterpret_cast запрещён в таком постоянном выражении C++20. Для обычного преобразования числа используйте преобразование значения. Для работы с представлением подходящих типов рассмотрите std::bit_cast.",
+      "en": "This C++20 constant expression cannot use reinterpret_cast. Convert the value normally for numeric conversions. Consider std::bit_cast when inspecting compatible object representations.",
+      "section": "expr.const",
+      "notePattern": "reinterpret_cast is not allowed"
+    },
+    {
+      "id": "constexpr-no-initializer",
+      "before": "constexpr int answer;",
+      "after": "constexpr int answer = 0;",
+      "ru": "Переменной constexpr нужен инициализатор в объявлении. Укажите значение или вычислимое при компиляции выражение.",
+      "en": "A constexpr variable needs an initializer in its declaration. Supply a value or an expression evaluable at compile time.",
+      "section": "dcl.constexpr",
+      "linePattern": "\\bconstexpr\\s+(?:int|bool|char|short|long|float|double)\\s+\\w+\\s*;"
+    }
+  ],
+  "constexpr_var_non_literal": [
+    {
+      "id": "constexpr-nonliteral",
+      "before": "struct Handle { Handle(int v):n(v){} int n; };\nconstexpr Handle answer{42};",
+      "after": "struct Handle { constexpr Handle(int v):n(v){} int n; };\nconstexpr Handle answer{42};",
+      "ru": "Объект constexpr должен иметь литеральный тип. В этом примере конструктор с аргументом может вычисляться во время компиляции. Для ресурса, доступного лишь во время исполнения, создайте обычный объект.",
+      "en": "A constexpr object must have a literal type. The constructor in this example can be made constexpr. Create an ordinary object for a runtime-only resource.",
+      "section": "dcl.constexpr",
+      "notePattern": "has no constexpr constructors"
+    }
+  ],
+  "invalid_constexpr": [
+    {
+      "id": "constexpr-qualified-parameter",
+      "before": "int double_it(constexpr int n){ return 2*n; }",
+      "after": "int double_it(int n){ return 2*n; }",
+      "ru": "Уберите constexpr у обычного параметра. Если функция должна допускать вычисление при компиляции, поставьте constexpr перед её возвращаемым типом.",
+      "en": "Remove constexpr from the ordinary function parameter. If the function should allow compile-time calls, put constexpr before its return type.",
+      "section": "dcl.constexpr",
+      "message": "Function parameter cannot be constexpr"
+    }
+  ],
+  "static_assert_requirement_failed": [
+    {
+      "id": "assert-comparison",
+      "before": "constexpr int rows=6, cols=7;\nstatic_assert(rows*cols==24, \"wrong grid size\");",
+      "after": "constexpr int rows=6, cols=7;\nstatic_assert(rows*cols==42, \"wrong grid size\");",
+      "ru": "Условие static_assert вычислилось в false. Сравните значения операндов в примечании компилятора с ожидаемым инвариантом и исправьте ввод, формулу или проверку в соответствии с требованиями.",
+      "en": "The static_assert condition evaluated to false. Compare the operand values in the compiler note with the intended invariant and correct the inputs, computation or assertion accordingly.",
+      "section": "dcl.pre",
+      "notePattern": "expression evaluates to"
+    }
+  ],
+  "static_assert_expression_is_not_constant": [
+    {
+      "id": "assert-nonconstant",
+      "before": "int limit=42;\nstatic_assert(limit>0);",
+      "after": "constexpr int limit=42;\nstatic_assert(limit>0);",
+      "ru": "Условие static_assert должно вычисляться при компиляции. Для постоянной настройки задайте constexpr-источник. Для значения времени исполнения используйте обычную проверку.",
+      "en": "static_assert requires a compile-time condition. Use a constexpr source for a fixed setting, or a runtime check for a runtime value.",
+      "section": "dcl.pre",
+      "notePattern": "read of non-const variable"
+    }
+  ],
+  "-Wc++23-extensions": [
+    {
+      "id": "immediate-if-language",
+      "before": "constexpr int f(int n){ if consteval {return n*2;} else {return n*2;} }",
+      "after": "constexpr int f(int n){ return n*2; }",
+      "ru": "if consteval появился в C++23. Для режима C++20 используйте единое выражение или std::is_constant_evaluated() там, где пути вычисления действительно различаются.",
+      "en": "if consteval was introduced in C++23. In C++20 use a common implementation or std::is_constant_evaluated() when the two paths genuinely differ.",
+      "section": "stmt.if",
+      "message": "Consteval if is a C++23 extension"
+    }
+  ],
+  "constexpr_virtual_base": [
+    {
+      "id": "constexpr-virtual-base",
+      "before": "struct Base { int n=42; }; struct Item:virtual Base { constexpr Item(){} };\nint f(){return Item{}.n;}",
+      "after": "struct Base { int n=42; }; struct Item:virtual Base { Item(){} };\nint f(){return Item{}.n;}",
+      "ru": "В C++20 конструктор класса с виртуальной базой нельзя объявить constexpr. Уберите спецификатор при сохранении виртуального наследования.",
+      "en": "In C++20 a class with a virtual base cannot declare this constructor constexpr. Remove the specifier when retaining virtual inheritance.",
+      "section": "dcl.constexpr"
+    }
+  ],
+  "invalid_decl_spec_combination": [
+    {
+      "id": "consteval-and-constexpr",
+      "before": "constexpr consteval int twice(int n){return n*2;}",
+      "after": "consteval int twice(int n){return n*2;}",
+      "ru": "Выберите один спецификатор. consteval требует немедленного вычисления, а constexpr допускает вызовы с данными времени исполнения.",
+      "en": "Choose one specifier. consteval requires immediate evaluation, while constexpr permits calls with runtime data.",
+      "section": "dcl.constexpr",
+      "linePattern": "\\b(?:constexpr\\s+consteval|consteval\\s+constexpr)\\b"
+    }
+  ]
+}

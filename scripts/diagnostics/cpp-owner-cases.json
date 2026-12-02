@@ -1,0 +1,112 @@
+{
+  "borrow-unique-copy": {
+    "check": "ok()",
+    "action": "Borrow the owner by const reference"
+  },
+  "unique-assign": {
+    "check": "ok()"
+  },
+  "consume-unique": {
+    "check": "ok()"
+  },
+  "borrow-raw-unique": {
+    "check": "ok()"
+  },
+  "borrow-raw-shared": {
+    "check": "ok()",
+    "action": "Borrow the stored pointer with get()"
+  },
+  "unique-raw-local": {
+    "check": "ok()",
+    "action": "Borrow the stored pointer with get()"
+  },
+  "unique-from-raw": {
+    "check": "ok()"
+  },
+  "shared-from-raw": {
+    "check": "ok()"
+  },
+  "unique-array-deref": {
+    "check": "ok()",
+    "action": "Read the first array element"
+  },
+  "unique-scalar-index": {
+    "check": "ok()",
+    "action": "Dereference the single object"
+  },
+  "unique-array-arrow": {
+    "check": "ok()",
+    "action": "Access the first array element's member"
+  },
+  "unique-array-fixed-factory": {
+    "check": "ok()",
+    "action": "Pass the array bound to make_unique"
+  },
+  "unique-array-missing-size": {
+    "check": "ok()"
+  },
+  "shared-array-fill": {
+    "check": "ok()"
+  },
+  "weak-from-unique": {
+    "check": "ok()"
+  },
+  "weak-from-raw": {
+    "check": "ok()",
+    "action": "Observe the existing shared owner"
+  },
+  "weak-condition": {
+    "check": "ok()",
+    "action": "Lock the weak pointer for this scope"
+  },
+  "weak-dereference": {
+    "check": "ok()"
+  },
+  "weak-get": {
+    "check": "ok()"
+  },
+  "shared-release": {
+    "check": "ok()",
+    "action": "Drop this shared owner with reset()"
+  },
+  "unique-count": {
+    "check": "ok()"
+  },
+  "shared-expired": {
+    "check": "ok()"
+  },
+  "weak-required-explicit": {
+    "check": "ok()",
+    "action": "Lock the weak pointer"
+  },
+  "shared-get-deleter": {
+    "check": "ok()",
+    "action": "Look up the shared pointer's deleter"
+  },
+  "unique-free-get-deleter": {
+    "check": "ok()"
+  },
+  "unique-to-shared": {
+    "check": "ok()"
+  },
+  "shared-to-unique": {
+    "check": "ok()"
+  },
+  "unique-reset-owner": {
+    "check": "ok()"
+  },
+  "shared-reset-owner": {
+    "check": "ok()",
+    "action": "Share the existing owner's control block"
+  },
+  "shared-cross-const": {
+    "check": "ok()"
+  },
+  "bounded-to-scalar": {
+    "check": "ok()",
+    "action": "Keep array ownership in the destination"
+  },
+  "enable-shared-missing": {
+    "check": "ok()"
+  }
+}

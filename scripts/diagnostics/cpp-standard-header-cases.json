@@ -1,0 +1,186 @@
+{
+  "cmath": {
+    "symbol": "sqrt",
+    "body": "return std::sqrt(1764.0) != 42.0;"
+  },
+  "utility": {
+    "symbol": "pair",
+    "body": "std::pair<int, int> p{40, 2}; return p.first + p.second != 42;"
+  },
+  "iomanip": {
+    "symbol": "setw",
+    "body": "auto width = std::setw(5); (void)width; return 0;"
+  },
+  "cstdint": {
+    "symbol": "int32_t",
+    "body": "std::int32_t n = 42; return n != 42;"
+  },
+  "cstdio": {
+    "symbol": "printf",
+    "body": "return std::printf(\"%d\", 42) != 2;"
+  },
+  "cstdlib": {
+    "symbol": "strtol",
+    "body": "return std::strtol(\"42\", nullptr, 10) != 42;"
+  },
+  "iterator": {
+    "symbol": "distance",
+    "body": "int a[] = {40, 2}; return std::distance(a, a + 2) != 2;"
+  },
+  "condition_variable": {
+    "symbol": "condition_variable",
+    "body": "std::condition_variable cv; cv.notify_all(); return 0;"
+  },
+  "future": {
+    "symbol": "promise",
+    "body": "std::promise<int> p; auto f = p.get_future(); p.set_value(42); return f.get() != 42;"
+  },
+  "iostream": {
+    "symbol": "cout",
+    "body": "std::cout << 42; return !std::cout;"
+  },
+  "vector": {
+    "symbol": "vector",
+    "body": "std::vector<int> v{42}; return v.front() != 42;"
+  },
+  "array": {
+    "symbol": "array",
+    "body": "std::array<int, 1> a{42}; return a[0] != 42;"
+  },
+  "string": {
+    "symbol": "string",
+    "body": "std::string s(\"ok\"); return s.size() != 2;"
+  },
+  "map": {
+    "symbol": "map",
+    "body": "std::map<int, int> m{{1, 42}}; return m.at(1) != 42;"
+  },
+  "set": {
+    "symbol": "set",
+    "body": "std::set<int> s{42}; return s.count(42) != 1;"
+  },
+  "deque": {
+    "symbol": "deque",
+    "body": "std::deque<int> q{42}; return q.back() != 42;"
+  },
+  "list": {
+    "symbol": "list",
+    "body": "std::list<int> q{42}; return q.front() != 42;"
+  },
+  "forward_list": {
+    "symbol": "forward_list",
+    "body": "std::forward_list<int> q{42}; return q.front() != 42;"
+  },
+  "unordered_map": {
+    "symbol": "unordered_map",
+    "body": "std::unordered_map<int, int> m{{1, 42}}; return m.at(1) != 42;"
+  },
+  "unordered_set": {
+    "symbol": "unordered_set",
+    "body": "std::unordered_set<int> s{42}; return s.count(42) != 1;"
+  },
+  "stack": {
+    "symbol": "stack",
+    "body": "std::stack<int> s; s.push(42); return s.top() != 42;"
+  },
+  "queue": {
+    "symbol": "queue",
+    "body": "std::queue<int> q; q.push(42); return q.front() != 42;"
+  },
+  "optional": {
+    "symbol": "optional",
+    "body": "std::optional<int> n = 42; return n.value() != 42;"
+  },
+  "variant": {
+    "symbol": "variant",
+    "body": "std::variant<int, double> v{42}; return v.index() != 0;"
+  },
+  "any": {
+    "symbol": "any",
+    "body": "std::any v = 42; return std::any_cast<int>(v) != 42;"
+  },
+  "string_view": {
+    "symbol": "string_view",
+    "body": "std::string_view s = \"ok\"; return s.size() != 2;"
+  },
+  "tuple": {
+    "symbol": "tuple",
+    "body": "std::tuple<int> t{42}; return std::get<0>(t) != 42;"
+  },
+  "bitset": {
+    "symbol": "bitset",
+    "body": "std::bitset<8> bits(42); return bits.to_ulong() != 42;"
+  },
+  "regex": {
+    "symbol": "regex",
+    "body": "std::regex r(\"ok\"); return !std::regex_match(\"ok\", r);"
+  },
+  "fstream": {
+    "symbol": "ifstream",
+    "body": "std::ifstream f; return f.is_open();"
+  },
+  "sstream": {
+    "symbol": "istringstream",
+    "body": "std::istringstream in(\"42\"); int n = 0; in >> n; return n != 42;"
+  },
+  "numeric": {
+    "symbol": "accumulate",
+    "body": "int a[] = {40, 2}; return std::accumulate(a, a + 2, 0) != 42;"
+  },
+  "algorithm": {
+    "symbol": "clamp",
+    "body": "return std::clamp(42, 0, 99) != 42;"
+  },
+  "limits": {
+    "symbol": "numeric_limits",
+    "body": "return std::numeric_limits<int>::max() < 42;"
+  },
+  "functional": {
+    "symbol": "function",
+    "body": "std::function<int()> f = [] { return 42; }; return f() != 42;"
+  },
+  "memory": {
+    "symbol": "make_unique",
+    "body": "auto p = std::make_unique<int>(42); return *p != 42;"
+  },
+  "chrono": {
+    "symbol": "chrono::seconds",
+    "body": "std::chrono::seconds s{42}; return s.count() != 42;"
+  },
+  "filesystem": {
+    "symbol": "filesystem::path",
+    "body": "std::filesystem::path p(\"lab.cpp\"); return p.extension() != \".cpp\";"
+  },
+  "complex": {
+    "symbol": "complex",
+    "body": "std::complex<double> z(42, 0); return z.real() != 42;"
+  },
+  "random": {
+    "symbol": "mt19937",
+    "body": "std::mt19937 eng(42); return eng.min() != 0;"
+  },
+  "bit": {
+    "symbol": "popcount",
+    "body": "return std::popcount(42u) != 3;"
+  },
+  "span": {
+    "symbol": "span",
+    "body": "int a[] = {42}; std::span<int> v(a); return v.front() != 42;"
+  },
+  "numbers": {
+    "symbol": "numbers::pi",
+    "body": "return !(std::numbers::pi > 3.14 && std::numbers::pi < 3.15);"
+  },
+  "atomic": {
+    "symbol": "atomic",
+    "body": "std::atomic<int> n{42}; return n.load() != 42;"
+  },
+  "mutex": {
+    "symbol": "mutex",
+    "body": "std::mutex m; m.lock(); m.unlock(); return 0;"
+  },
+  "thread": {
+    "symbol": "thread",
+    "body": "std::thread t; return t.joinable();"
+  }
+}

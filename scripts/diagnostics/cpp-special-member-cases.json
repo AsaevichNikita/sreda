@@ -1,0 +1,147 @@
+{
+  "move-from-const": {
+    "check": "test()==42"
+  },
+  "copy-unique-member": {
+    "check": "test()==42"
+  },
+  "eq-distinct-type": {
+    "check": "Value{42}==Value{42}",
+    "action": "Accept the source by const reference"
+  },
+  "copy-by-value": {
+    "check": "([]{Value a; Value b(a); return b.n;})()==42",
+    "action": "insert 'const &'"
+  },
+  "assign-default-return": {
+    "check": "([]{ Value a{0},b{42}; a=b; return a.n; })()==42",
+    "action": "Use return type Value&"
+  },
+  "assign-default-value": {
+    "check": "([]{ Value a{0},b{42}; a=b; return a.n; })()==42",
+    "action": "Accept the source by const reference"
+  },
+  "move-default-const": {
+    "check": "([]{ Value a; return Value(static_cast<Value&&>(a)).n; })()==42",
+    "action": "Accept a mutable move source",
+    "severity": 2
+  },
+  "move-assign-const": {
+    "check": "([]{Value a{0},b{42}; a=static_cast<Value&&>(b); return a.n;})()==42",
+    "action": "Accept a mutable move source",
+    "severity": 2
+  },
+  "copy-volatile": {
+    "check": "([]{Value a; return Value(a).n;})()==42",
+    "action": "Use a non-volatile copy source",
+    "severity": 2
+  },
+  "defaulted-extra-param": {
+    "check": "([]{Value a; return Value(a).n;})()==42"
+  },
+  "variadic-special": {
+    "check": "([]{Value a; return Value(a).n;})()==42",
+    "action": "Remove the variadic tail",
+    "severity": 2
+  },
+  "defaulted-qualified-assignment": {
+    "check": "([]{Value a{0}, b{42}; a=b; return a.n;})()==42",
+    "action": "Allow the assignment to modify its destination",
+    "severity": 2
+  },
+  "bad-assignment-arity": {
+    "check": "([]{Value a{0}; a=42; return a.n;})()==42"
+  },
+  "assignment-default-arg": {
+    "check": "([]{Value a{0}; a=42; return a.n;})()==42",
+    "action": "Remove the default operand"
+  },
+  "copy-ctor-deleted-explicit": {
+    "check": "test()==42"
+  },
+  "copy-suppressed-move": {
+    "check": "test()==42"
+  },
+  "assign-suppressed-move": {
+    "check": "test()==42"
+  },
+  "assign-reference-member": {
+    "check": "test()==42"
+  },
+  "assign-const-member": {
+    "check": "test()==42"
+  },
+  "copy-rvalue-field": {
+    "check": "test()==42"
+  },
+  "const-destination": {
+    "check": "test()==42"
+  },
+  "const-method": {
+    "check": "test()==42"
+  },
+  "default-reference": {
+    "check": "test()==42"
+  },
+  "default-const": {
+    "check": "test()==42"
+  },
+  "default-field-no-ctor": {
+    "check": "test()==42"
+  },
+  "default-base-no-ctor": {
+    "check": "test()==42"
+  },
+  "private-base-destructor": {
+    "check": "test()==42"
+  },
+  "eq-return-int": {
+    "check": "Value{42}==Value{42}",
+    "action": "Use return type bool"
+  },
+  "eq-nonconst": {
+    "check": "Value{42}==Value{42}",
+    "action": "insert ' const'"
+  },
+  "eq-value-parameter": {
+    "check": "Value{42}==Value{42}",
+    "action": "Accept the source by const reference"
+  },
+  "eq-template": {
+    "check": "Value{42}==Value{42}"
+  },
+  "eq-friend-mixed": {
+    "check": "Value{42}==Value{42}"
+  },
+  "compare-order-return": {
+    "check": "(Value{1}<=>Value{42})==std::strong_ordering::less"
+  },
+  "compare-deduced-decltype": {
+    "check": "(Value{1}<=>Value{42})==std::strong_ordering::less",
+    "action": "Use return type auto"
+  },
+  "eq-uncomparable-field": {
+    "check": "test()==1"
+  },
+  "spaceship-unordered-field": {
+    "check": "test()==1 && (Record{{1}}<=>Record{{42}})==std::strong_ordering::less"
+  },
+  "equality-ref-field": {
+    "check": "test()==1"
+  },
+  "equality-union": {
+    "check": "test()==1"
+  },
+  "secondary-no-spaceship": {
+    "check": "test()==1 && (Value{1}<=>Value{42})==std::strong_ordering::less"
+  },
+  "deleted-override": {
+    "check": "Item{}.read()==42"
+  },
+  "deleted-base-override": {
+    "check": "Item{}.read()==42"
+  },
+  "named-rvalue-argument": {
+    "check": "forward_buffer(Buffer{42})==42"
+  }
+}

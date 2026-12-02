@@ -1,0 +1,16 @@
+[
+  "src/main/alloy-diagnostics.ts",
+  "src/main/alloy-syntax.ts",
+  "src/main/language.ts",
+  "src/main/local-diagnostics.ts",
+  "src/shared/alloy-help.ts",
+  "src/shared/alloy-catalog.json",
+  "src/shared/diagnostic-help.ts",
+  "src/shared/languages.ts",
+  "src/renderer/monaco.ts",
+  "scripts/diagnostics/alloy-docs.ts",
+  "scripts/diagnostics/check-alloy.ts",
+  "scripts/diagnostics/alloy-cases.json",
+  "scripts/diagnostics/alloy-inputs.json",
+  "tests/e2e/alloy.spec.ts"
+]

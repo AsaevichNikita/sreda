@@ -1,0 +1,19 @@
+[
+  "src/main/ansible-arguments.ts",
+  "src/main/language.ts",
+  "src/main/yaml-enum-actions.ts",
+  "src/shared/infrastructure.ts",
+  "src/shared/ansible.ts",
+  "src/shared/ansible-modules.json",
+  "src/shared/diagnostic-example.ts",
+  "src/shared/diagnostic-help.ts",
+  "src/renderer/App.tsx",
+  "src/renderer/Editor.tsx",
+  "src/renderer/DiagnosticExplanation.tsx",
+  "src/renderer/quick-fixes.ts",
+  "src/main/main.ts",
+  "scripts/diagnostics/ansible-cases.json",
+  "scripts/diagnostics/check-ansible-specs.py",
+  "tests/e2e/ansible.spec.ts",
+  "scripts/diagnostics/ansible-inputs.json"
+]

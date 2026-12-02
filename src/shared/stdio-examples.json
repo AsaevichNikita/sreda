@@ -1,0 +1,288 @@
+{
+  "-Wformat": [
+    {
+      "id": "signed-long-long",
+      "pattern": "^format specifies type 'int' but the argument has type '(?:long long|long long int)'",
+      "ru": "Аргумент имеет тип long long. В десятичном выводе модификатор ll сохраняет ширину этого типа. Подберите спецификатор для фактического аргумента.",
+      "en": "The argument is a long long. Use the ll length modifier for decimal output so the conversion reads an argument of the correct width.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  long long value = 42;\n  int count = snprintf(text, sizeof text, \"%d\", value);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  long long value = 42;\n  int count = snprintf(text, sizeof text, \"%lld\", value);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "unsigned-size",
+      "pattern": "^format specifies type '.+?' but the argument has type '(?:__)?size_t'",
+      "ru": "Результат sizeof имеет тип size_t. Для десятичного вывода используйте %zu. Эта запись сохраняет смысл и при смене разрядности платформы.",
+      "en": "sizeof returns size_t. Use %zu for decimal output so the format continues to match when the platform's word size changes.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%u\", sizeof text);\n  return count >= 0 && strcmp(text, \"64\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%zu\", sizeof text);\n  return count >= 0 && strcmp(text, \"64\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "floating-as-int",
+      "pattern": "^format specifies type 'int' but the argument has type 'double'",
+      "ru": "Для вывода double выберите %f, %e или %g в зависимости от желаемой записи. Целочисленный спецификатор читает аргумент другого типа.",
+      "en": "For a double, choose %f, %e or %g for the intended representation. An integer conversion reads a different argument type.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  double value = 42;\n  int count = snprintf(text, sizeof text, \"%d\", value);\n  return count >= 0 && strcmp(text, \"42.000000\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  double value = 42;\n  int count = snprintf(text, sizeof text, \"%f\", value);\n  return count >= 0 && strcmp(text, \"42.000000\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "string-as-number",
+      "pattern": "^format specifies type 'int' but the argument has type '(?:const )?char \\*'",
+      "ru": "Для текста, заканчивающегося нулём, используйте %s. Если требуется вывести число, сначала разберите строку и проверьте результат преобразования.",
+      "en": "Use %s to print a null-terminated string. If a number is required, parse the string and check the conversion result first.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  const char *word = \"ready\";\n  int count = snprintf(text, sizeof text, \"%d\", word);\n  return count >= 0 && strcmp(text, \"ready\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  const char *word = \"ready\";\n  int count = snprintf(text, sizeof text, \"%s\", word);\n  return count >= 0 && strcmp(text, \"ready\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "wide-string-as-narrow",
+      "pattern": "^format specifies type '(?:const )?char \\*' but the argument has type '(?:const )?wchar_t \\*'",
+      "ru": "Аргумент указывает на широкие символы wchar_t. В узкой функции вывода %ls преобразует их для текущей локали. Проверьте результат вывода при работе с произвольным текстом.",
+      "en": "The argument points to wide characters. In a narrow output function %ls converts them using the current locale. Check the result when printing arbitrary text.",
+      "before": "#include <stddef.h>\n#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  const wchar_t *word=L\"ok\";\n  int count = snprintf(text, sizeof text, \"%s\", word);\n  return count >= 0 && strcmp(text, \"ok\") == 0;\n}",
+      "after": "#include <stddef.h>\n#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  const wchar_t *word=L\"ok\";\n  int count = snprintf(text, sizeof text, \"%ls\", word);\n  return count >= 0 && strcmp(text, \"ok\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "width-type",
+      "pattern": "^field width should have type 'int'",
+      "ru": "Звёздочка в поле ширины принимает int. Задайте целое количество позиций. Если ширина приходит извне, проверьте её диапазон до преобразования.",
+      "en": "A * field width takes an int. Supply an integer column count and check the range before converting external values.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%*d\", 3.0, 42);\n  return count >= 0 && strcmp(text, \" 42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%*d\", 3, 42);\n  return count >= 0 && strcmp(text, \" 42\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "precision-type",
+      "pattern": "^field precision should have type 'int'",
+      "ru": "В конструкции .* перед значением требуется аргумент int для точности. Для дробного значения это число знаков, для %s оно ограничивает количество выводимых байтов.",
+      "en": "The .* precision consumes an int before the value. For %f it selects fractional digits and for %s it limits the number of output bytes.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%.*f\", 2.0, 4.25);\n  return count >= 0 && strcmp(text, \"4.25\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%.*f\", 2, 4.25);\n  return count >= 0 && strcmp(text, \"4.25\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "incomplete-percent",
+      "pattern": "^incomplete format specifier",
+      "ru": "После % требуется символ преобразования. Если нужен сам знак процента, запишите %% в строке формата.",
+      "en": "A percent sign begins a conversion. Use %% in the format string to print a literal percent sign.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"42%\");\n  return count >= 0 && strcmp(text, \"42%\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"42%%\");\n  return count >= 0 && strcmp(text, \"42%\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "ignored-zero",
+      "pattern": "^flag '0' is ignored when flag '-' is present",
+      "ru": "Флаг - выравнивает результат влево. При таком выравнивании заполнение нулями отключается. Уберите 0, если нужны пробелы справа.",
+      "en": "The - flag left-aligns the result and disables zero padding. Remove 0 if trailing spaces are intended.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%-03d\", 42);\n  return count >= 0 && strcmp(text, \"42 \") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%-3d\", 42);\n  return count >= 0 && strcmp(text, \"42 \") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "ignored-space",
+      "pattern": "^flag ' ' is ignored when flag '\\+' is present",
+      "ru": "Флаг + уже выводит знак у положительного числа. Уберите флаг пробела при явном знаке или выберите пробел вместо плюса.",
+      "en": "The + flag already prints a sign for positive numbers. Remove the space flag to keep the explicit sign, or choose a space instead of +.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%+ d\", 42);\n  return count >= 0 && strcmp(text, \"+42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%+d\", 42);\n  return count >= 0 && strcmp(text, \"+42\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "string-flag",
+      "pattern": "^flag '.*' results in undefined behavior with 's' conversion",
+      "ru": "Проверьте флаги перед s. Для строк задаются ширина, точность и выравнивание влево. Флаг знака относится к числовому выводу.",
+      "en": "Check the flags preceding s. Strings support width, precision and left alignment. A sign flag belongs on numeric output.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%+s\", \"ok\");\n  return count >= 0 && strcmp(text, \"ok\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%s\", \"ok\");\n  return count >= 0 && strcmp(text, \"ok\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "char-precision",
+      "pattern": "^precision used with 'c' conversion specifier",
+      "ru": "%c выводит один символ. Для отступа задайте ширину поля. Чтобы ограничить вывод строки несколькими байтами, используйте точность с %s.",
+      "en": "%c outputs one character. Use field width for padding, or use precision with %s to limit string output.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%.2c\", 65);\n  return count >= 0 && strcmp(text, \"A\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%c\", 65);\n  return count >= 0 && strcmp(text, \"A\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "invalid-length",
+      "pattern": "^length modifier 'L' results in undefined behavior or no effect with '[di]'",
+      "ru": "Модификатор L предназначен для long double. Знаковое десятичное целое типа long long выводится через %lld или %lli.",
+      "en": "The L length modifier denotes long double. For a signed long long, use %lld or %lli.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  long long value=42;\n  int count = snprintf(text, sizeof text, \"%Ld\", value);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  long long value=42;\n  int count = snprintf(text, sizeof text, \"%lld\", value);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "embedded-nul",
+      "pattern": "^format string contains '.+' within the string body",
+      "ru": "Функция завершит чтение формата на первом нулевом символе. Проверьте escape-последовательность и вынесите вывод двоичных данных в отдельную операцию.",
+      "en": "The formatter stops at the first null character. Check the escape sequence and write binary data in a separate operation if needed.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"ok\\0:%d\", 42);\n  return count >= 0 && strcmp(text, \"ok:42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"ok:%d\", 42);\n  return count >= 0 && strcmp(text, \"ok:42\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    },
+    {
+      "id": "mixed-positional",
+      "pattern": "^cannot mix positional and non-positional arguments",
+      "ru": "Формат совместил нумерованный доступ к аргументам с последовательным. Для переносимого кода используйте последовательные преобразования и расположите аргументы в порядке вывода.",
+      "en": "The format mixes numbered and sequential arguments. For portable C, use sequential conversions and pass arguments in display order.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%1$d %d\", 6, 7);\n  return count >= 0 && strcmp(text, \"6 7\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d %d\", 6, 7);\n  return count >= 0 && strcmp(text, \"6 7\") == 0;\n}",
+      "documentation": "https://man7.org/linux/man-pages/man3/printf.3.html"
+    },
+    {
+      "id": "zero-position",
+      "pattern": "^position arguments in format strings start counting at 1",
+      "ru": "В реализациях с поддержкой %n$ первый аргумент данных имеет номер 1. Можно перейти на обычные преобразования без нумерации.",
+      "en": "On systems supporting %n$ notation, argument positions start at 1. Sequential conversions also avoid the need to maintain explicit positions.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%0$d\", 42);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d\", 42);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "documentation": "https://man7.org/linux/man-pages/man3/printf.3.html"
+    },
+    {
+      "id": "out-of-range-position",
+      "pattern": "^data argument position '.+' exceeds the number of data arguments",
+      "ru": "Номер в формате ссылается на отсутствующий аргумент. Сверьте номера с фактическими аргументами после строки формата или используйте последовательные преобразования.",
+      "en": "A numbered conversion refers beyond the supplied arguments. Match positions against the arguments after the format string, or use sequential conversions.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%2$d\", 42);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d\", 42);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "documentation": "https://man7.org/linux/man-pages/man3/printf.3.html"
+    },
+    {
+      "id": "double-destination",
+      "pattern": "^format specifies type 'float \\*' but the argument has type 'double \\*'",
+      "ru": "При чтении %f записывает результат через float*, а %lf — через double*. Выберите спецификатор для типа переменной-получателя.",
+      "en": "In input, %f writes through float* and %lf writes through double*. Match the conversion to the destination object's type.",
+      "before": "#include <stdio.h>\nstatic int example(void) {\n  double value=0;\n  int assigned = sscanf(\"4.25\", \"%f\", &value);\n  return assigned == 1 && (value == 4.25);\n}",
+      "after": "#include <stdio.h>\nstatic int example(void) {\n  double value=0;\n  int assigned = sscanf(\"4.25\", \"%lf\", &value);\n  return assigned == 1 && (value == 4.25);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335",
+      "discussion": "https://stackoverflow.com/questions/210590/why-does-scanf-need-lf-for-doubles-when-printf-is-okay-with-just-f"
+    },
+    {
+      "id": "short-destination",
+      "pattern": "^format specifies type 'int \\*' but the argument has type 'short \\*'",
+      "ru": "Для записи в short передайте его адрес с %hd. Размер записи определяется строкой формата.",
+      "en": "For a short destination, pass its address with %hd. The input format determines the width of the write.",
+      "before": "#include <stdio.h>\nstatic int example(void) {\n  short value=0;\n  int assigned = sscanf(\"42\", \"%d\", &value);\n  return assigned == 1 && (value == 42);\n}",
+      "after": "#include <stdio.h>\nstatic int example(void) {\n  short value=0;\n  int assigned = sscanf(\"42\", \"%hd\", &value);\n  return assigned == 1 && (value == 42);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    },
+    {
+      "id": "address-of-array",
+      "pattern": "^format specifies type 'char \\*' but the argument has type 'char \\(\\*\\)\\[",
+      "ru": "Имя массива char при передаче уже указывает на его первый элемент. Передайте это имя, а ширину %s ограничьте ёмкостью массива с учётом завершающего нуля.",
+      "en": "A char array argument already decays to a pointer to its first element. Pass the array name and limit the %s width to leave room for the terminator.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char word[8]={0};\n  int assigned = sscanf(\"ready\", \"%7s\", &word);\n  return assigned == 1 && (strcmp(word, \"ready\")==0);\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char word[8]={0};\n  int assigned = sscanf(\"ready\", \"%7s\", word);\n  return assigned == 1 && (strcmp(word, \"ready\")==0);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    },
+    {
+      "id": "missing-address",
+      "pattern": "^format specifies type 'int \\*' but the argument has type 'int'",
+      "ru": "При чтении целого %d записывает результат по адресу int. Передайте адрес изменяемой переменной через & и проверьте число успешных присваиваний.",
+      "en": "The %d input conversion stores an int through its address. Pass the address of a writable int and check the number of successful assignments.",
+      "before": "#include <stdio.h>\nstatic int example(void) {\n  int value=0;\n  int assigned = sscanf(\"42\", \"%d\", value);\n  return assigned == 1 && (value==42);\n}",
+      "after": "#include <stdio.h>\nstatic int example(void) {\n  int value=0;\n  int assigned = sscanf(\"42\", \"%d\", &value);\n  return assigned == 1 && (value==42);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    },
+    {
+      "id": "unclosed-scanset",
+      "pattern": "^no closing '\\]' for '%\\[' in scanf format string",
+      "ru": "Закройте набор символов скобкой ]. Укажите максимальную ширину чтения, оставив в массиве место для завершающего нуля.",
+      "en": "Close the input scanset with ]. Supply a maximum field width that leaves room for the null terminator.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char word[8]={0};\n  int assigned = sscanf(\"abc\", \"%7[abc\", word);\n  return assigned == 1 && (strcmp(word,\"abc\")==0);\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char word[8]={0};\n  int assigned = sscanf(\"abc\", \"%7[abc]\", word);\n  return assigned == 1 && (strcmp(word,\"abc\")==0);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    },
+    {
+      "id": "zero-width",
+      "pattern": "^zero field width in scanf format string",
+      "ru": "Ширина поля ввода должна быть положительной. Задайте предельное количество символов или уберите ширину для числового преобразования.",
+      "en": "An input field width must be positive. Set the maximum character count or omit the width for a numeric conversion.",
+      "before": "#include <stdio.h>\nstatic int example(void) {\n  int value=0;\n  int assigned = sscanf(\"42\", \"%0d\", &value);\n  return assigned == 1 && (value==42);\n}",
+      "after": "#include <stdio.h>\nstatic int example(void) {\n  int value=0;\n  int assigned = sscanf(\"42\", \"%d\", &value);\n  return assigned == 1 && (value==42);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    }
+  ],
+  "-Wformat-insufficient-args": [
+    {
+      "id": "missing-value",
+      "pattern": "^more '%' conversions than data arguments",
+      "ru": "Сопоставьте каждое преобразование с аргументом. При выводе звёздочка в ширине или точности тоже потребляет аргумент типа int. Для обычного знака процента используйте %%.",
+      "en": "Match every conversion to its argument. In output, each * for width or precision consumes an additional int. Use %% for a literal percent sign.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d %d\", 6);\n  return count >= 0 && strcmp(text, \"6 7\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d %d\", 6, 7);\n  return count >= 0 && strcmp(text, \"6 7\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    }
+  ],
+  "-Wformat-extra-args": [
+    {
+      "id": "suppressed-argument",
+      "pattern": "^data argument not used by format string",
+      "linePattern": "%\\*(?:[0-9]+)?[diouxXfFeEgGs\\[]",
+      "ru": "При чтении %*d пропускает число и не использует адрес переменной. Передавайте адреса только для преобразований, результат которых нужно сохранить.",
+      "en": "In an input format %*d skips a number without consuming a destination pointer. Pass addresses only for conversions whose result is stored.",
+      "before": "#include <stdio.h>\nstatic int example(void) {\n  int value=0;\n  int assigned = sscanf(\"6 42\", \"%*d %d\", &value, &value);\n  return assigned == 1 && (value==42);\n}",
+      "after": "#include <stdio.h>\nstatic int example(void) {\n  int value=0;\n  int assigned = sscanf(\"6 42\", \"%*d %d\", &value);\n  return assigned == 1 && (value==42);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    },
+    {
+      "id": "extra-value",
+      "pattern": "^data argument not used by format string",
+      "ru": "Для одного из аргументов в формате нет преобразования. Добавьте нужное преобразование или уберите аргумент, учитывая побочные эффекты его вычисления.",
+      "en": "An argument has no corresponding conversion. Add the intended conversion or remove the argument after checking it for side effects.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d\", 6, 7);\n  return count >= 0 && strcmp(text, \"6 7\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d %d\", 6, 7);\n  return count >= 0 && strcmp(text, \"6 7\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    }
+  ],
+  "-Wformat-invalid-specifier": [
+    {
+      "id": "unknown-conversion",
+      "pattern": "^invalid conversion specifier",
+      "ru": "После % указан неизвестный спецификатор. Выберите его по типу аргумента. Если последовательность должна отображаться буквально, удвойте знак процента.",
+      "en": "The character after % does not name a supported conversion. Choose a conversion for the argument type or double the percent sign to print the sequence literally.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%Q\", 42);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  int count = snprintf(text, sizeof text, \"%d\", 42);\n  return count >= 0 && strcmp(text, \"42\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    }
+  ],
+  "-Wformat-security": [
+    {
+      "id": "nonliteral-no-values",
+      "pattern": "^format string is not a string literal",
+      "ru": "Для готового текста используйте постоянный формат %s и передайте текст отдельным аргументом. Тогда знаки процента внутри текста будут выведены буквально.",
+      "en": "To display existing text, use a fixed %s format and pass the text as a separate argument. Percent signs inside the text will be printed literally.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  const char *msg=\"100%\";\n  int count = snprintf(text, sizeof text, msg);\n  return count >= 0 && strcmp(text, \"100%\") == 0;\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char text[64];\n  const char *msg=\"100%\";\n  int count = snprintf(text, sizeof text, \"%s\", msg);\n  return count >= 0 && strcmp(text, \"100%\") == 0;\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=327"
+    }
+  ],
+  "-Wfortify-source": [
+    {
+      "id": "array-width",
+      "pattern": "^'(?:f|s)?scanf' may overflow.+destination buffer",
+      "linePattern": "\"%\\d+(?:s|\\[[^\"]+\\])\"",
+      "ru": "Для %s и %[ ширина ограничивает число считываемых символов. Ещё один элемент нужен для завершающего нуля. Для char[4] максимальная ширина равна 3.",
+      "en": "For %s and %[, width limits the number of input characters. Reserve one additional element for the null terminator. A char[4] accepts width 3.",
+      "before": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char word[4]={0};\n  int assigned = sscanf(\"cat\", \"%4s\", word);\n  return assigned == 1 && (strcmp(word,\"cat\")==0);\n}",
+      "after": "#include <stdio.h>\n#include <string.h>\nstatic int example(void) {\n  char word[4]={0};\n  int assigned = sscanf(\"cat\", \"%3s\", word);\n  return assigned == 1 && (strcmp(word,\"cat\")==0);\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    },
+    {
+      "id": "char-buffer-width",
+      "pattern": "^'(?:f|s)?scanf' may overflow.+destination buffer",
+      "linePattern": "\"%\\d+c\"",
+      "ru": "%c с указанной шириной записывает это количество символов без завершающего нуля. Уменьшите ширину до ёмкости массива или увеличьте буфер.",
+      "en": "With an explicit width, %c writes that many characters without a terminator. Limit the width to the array capacity or enlarge the destination.",
+      "before": "#include <stdio.h>\nstatic int example(void) {\n  char word[2]={0};\n  int assigned = sscanf(\"ok\", \"%3c\", word);\n  return assigned == 1 && (word[0]=='o' && word[1]=='k');\n}",
+      "after": "#include <stdio.h>\nstatic int example(void) {\n  char word[2]={0};\n  int assigned = sscanf(\"ok\", \"%2c\", word);\n  return assigned == 1 && (word[0]=='o' && word[1]=='k');\n}",
+      "documentation": "https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf#page=335"
+    }
+  ]
+}

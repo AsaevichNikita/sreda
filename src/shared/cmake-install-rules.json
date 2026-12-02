@@ -1,0 +1,223 @@
+{
+  "export-file-extension": {
+    "command": "export",
+    "match": "FILE option given filename \".+\" which does not have an extension of \"\\.cmake\"",
+    "title": [
+      "Неверное расширение файла экспорта",
+      "Export filename needs a .cmake extension"
+    ],
+    "ru": "Укажите после FILE имя с расширением .cmake. Этот файл описывает цели из дерева сборки и подключается в другом проекте через include().",
+    "en": "Use a .cmake filename after FILE. A consuming project can include that file to import targets from the build tree.",
+    "url": "https://cmake.org/cmake/help/latest/command/export.html"
+  },
+  "install-export-file-extension": {
+    "command": "install",
+    "match": "invalid export file name \".+\"\\. The FILE argument must specify a name ending in \"\\.cmake\"",
+    "title": [
+      "Неверное расширение устанавливаемого файла экспорта",
+      "Installed export filename needs a .cmake extension"
+    ],
+    "ru": "В install(EXPORT) после FILE укажите имя с расширением .cmake. Если имя подходит по умолчанию, достаточно указать набор и DESTINATION.",
+    "en": "Give FILE a name ending in .cmake, or omit FILE to use the export set's default filename.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-export-file-basename": {
+    "command": "install",
+    "match": "invalid export file name \".+\"\\. The FILE argument may not contain a path",
+    "title": [
+      "Каталог указан внутри имени файла экспорта",
+      "Export filename includes a directory"
+    ],
+    "ru": "Перенесите каталог из FILE в DESTINATION. Например, FILE Tools.cmake DESTINATION lib/cmake/Tools установит файл в каталог пакета.",
+    "en": "Put the directory in DESTINATION and only the filename in FILE. For example, FILE Tools.cmake DESTINATION lib/cmake/Tools installs the file in the package directory.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "export-custom-target": {
+    "command": "export",
+    "match": "given custom target \".+\" which may not be exported",
+    "title": [
+      "Служебная цель попала в экспорт пакета",
+      "Custom target cannot be exported"
+    ],
+    "ru": "Цель add_custom_target запускает команды сборки. В TARGETS укажите библиотеку или исполняемый файл, который понадобится потребителю. Связь со служебным шагом в исходном проекте можно задать через add_dependencies().",
+    "en": "Export the library or executable the consumer needs. A custom target represents build commands. Use add_dependencies() in the producing project if those commands are prerequisites.",
+    "url": "https://cmake.org/cmake/help/latest/command/export.html"
+  },
+  "export-target-missing": {
+    "command": "export",
+    "match": "given target \".+\" which is not built by this project",
+    "title": [
+      "Экспорт ссылается на неизвестную цель",
+      "Export references a target the project does not build"
+    ],
+    "ru": "Сверьте имя после TARGETS с add_library() или add_executable(). К моменту вызова export() подкаталог с определением цели уже должен быть подключён.",
+    "en": "Check the name after TARGETS against add_library() or add_executable(). Process the subdirectory that defines the target before exporting it.",
+    "url": "https://cmake.org/cmake/help/latest/command/export.html"
+  },
+  "export-set-not-found": {
+    "command": "export",
+    "match": "Export set \".+\" not found",
+    "title": [
+      "Набор экспорта не зарегистрирован",
+      "Export set was not registered"
+    ],
+    "ru": "После export(EXPORT ...) укажите имя набора из install(TARGETS ... EXPORT имя). Проверьте написание и порядок подключения каталогов.",
+    "en": "Use the set name introduced by install(TARGETS ... EXPORT name). Check its spelling and the order in which subdirectories are added.",
+    "url": "https://cmake.org/cmake/help/latest/command/export.html"
+  },
+  "export-output-already-written": {
+    "command": "export",
+    "match": "export command already specified for the file",
+    "title": [
+      "Два вызова export записывают один файл",
+      "Two export calls write the same file"
+    ],
+    "ru": "Объедините цели в одном export(TARGETS ...) или добавьте APPEND ко второму вызову, если обе группы нужны в одном файле. Для независимых пакетов выберите разные имена FILE.",
+    "en": "Combine the targets in one export(TARGETS ...) call, or use APPEND on the later call to extend the same file. Give independent exports separate filenames.",
+    "url": "https://cmake.org/cmake/help/latest/command/export.html"
+  },
+  "export-set-append": {
+    "command": "export",
+    "match": "export EXPORT given unknown argument: \"APPEND\"",
+    "title": [
+      "APPEND указан при экспорте готового набора",
+      "APPEND used with a named export set"
+    ],
+    "ru": "Зарегистрируйте все цели в одном наборе через install(TARGETS ... EXPORT имя), затем экспортируйте его одним вызовом export(EXPORT имя). APPEND поддерживает форма export(TARGETS ...).",
+    "en": "Register the targets in one set with install(TARGETS ... EXPORT name) and export the set in a single call. APPEND is available with the explicit export(TARGETS ...) signature.",
+    "url": "https://cmake.org/cmake/help/latest/command/export.html"
+  },
+  "export-missing-dependency": {
+    "command": "(?:export|install)?",
+    "match": "(?:export called with target|install\\(EXPORT .*?\\) includes target) \".+?\" which requires target \".+?\" that is not in any export set",
+    "title": [
+      "Потребителю пакета недоступна зависимость цели",
+      "Exported target requires a target outside the export sets"
+    ],
+    "ru": "Проверьте имя зависимости в сообщении. Для своей библиотеки включите её в экспорт и, при установке, в правила install(TARGETS). Для внешнего пакета подключите его импортированную цель через find_dependency() в конфигурации пакета.",
+    "en": "Check the dependency named in the message. Export your own library and include it in the installation rules for an installed package. For an external package, make its imported target available using find_dependency() in your package configuration.",
+    "url": "https://cmake.org/cmake/help/latest/manual/cmake-packages.7.html",
+    "discussion": "https://stackoverflow.com/questions/67227735/cmake-target-not-in-export-set"
+  },
+  "export-reserved-property": {
+    "command": "",
+    "match": "contains property \".+\" in EXPORT_PROPERTIES but IMPORTED_\\* and INTERFACE_\\* properties are reserved",
+    "title": [
+      "В EXPORT_PROPERTIES указано зарезервированное свойство",
+      "Reserved property in EXPORT_PROPERTIES"
+    ],
+    "ru": "Префиксы IMPORTED_ и INTERFACE_ зарезервированы CMake. Уберите свойство из списка EXPORT_PROPERTIES. Для собственных метаданных выберите имя без этих префиксов и обновите потребителя.",
+    "en": "Remove the reserved property from EXPORT_PROPERTIES. For custom metadata choose a name without the IMPORTED_ and INTERFACE_ prefixes and update the consumer to use it.",
+    "url": "https://cmake.org/cmake/help/latest/prop_tgt/EXPORT_PROPERTIES.html"
+  },
+  "export-dynamic-property": {
+    "command": "",
+    "match": "contains property \".+\" in EXPORT_PROPERTIES but this property contains a generator expression",
+    "title": [
+      "Экспортируемое пользовательское свойство содержит выражение генератора",
+      "Exported custom property contains a generator expression"
+    ],
+    "ru": "Для свойства из EXPORT_PROPERTIES задайте конкретное значение на этапе конфигурации. Если потребителю нужны разные значения по конфигурациям, задайте эту логику в конфигурационном файле пакета.",
+    "en": "Give the custom property a concrete value during configuration. If its value must vary by consumer configuration, implement that logic in the package configuration file.",
+    "url": "https://cmake.org/cmake/help/latest/prop_tgt/EXPORT_PROPERTIES.html"
+  },
+  "install-namelink-artifact-group": {
+    "command": "install",
+    "match": "given NAMELINK_(?:COMPONENT|ONLY|SKIP) option not in LIBRARY or ARCHIVE group",
+    "title": [
+      "Параметр ссылки библиотеки попал в другую группу артефактов",
+      "Namelink option belongs to a library artifact group"
+    ],
+    "ru": "NAMELINK управляет установкой ссылки на версионированную библиотеку. Поместите параметр в соответствующую группу LIBRARY или ARCHIVE. Для распределения исполняемых файлов по компонентам укажите COMPONENT в группе RUNTIME.",
+    "en": "Place the namelink option in the applicable LIBRARY or ARCHIVE group. To assign an executable to an installation component, specify COMPONENT in its RUNTIME group.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-runtime-dependency-conflict": {
+    "command": "install",
+    "match": "cannot have both RUNTIME_DEPENDENCIES and RUNTIME_DEPENDENCY_SET",
+    "title": [
+      "Дважды задан способ установки динамических зависимостей",
+      "Two runtime dependency installation modes were requested"
+    ],
+    "ru": "Выберите RUNTIME_DEPENDENCIES для установки зависимостей в этом правиле либо RUNTIME_DEPENDENCY_SET имя для накопления зависимостей и отдельного install(RUNTIME_DEPENDENCY_SET имя ...).",
+    "en": "Use RUNTIME_DEPENDENCIES to install dependencies with this rule, or collect them under RUNTIME_DEPENDENCY_SET name and install that set in a separate call.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-directory-filter-order": {
+    "command": "install",
+    "match": "DIRECTORY does not allow \".+\" after PATTERN or REGEX",
+    "title": [
+      "Параметр всего каталога указан после фильтра",
+      "Directory-wide option follows a filter"
+    ],
+    "ru": "Переместите общий параметр, указанный CMake, перед первым PATTERN или REGEX. После фильтра располагаются параметры конкретного совпадения, например EXCLUDE.",
+    "en": "Move the directory-wide option named by CMake before the first PATTERN or REGEX. Put match-specific options such as EXCLUDE after their filter.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-directory-filter-required": {
+    "command": "install",
+    "match": "DIRECTORY does not allow \"(?:EXCLUDE|PERMISSIONS)\" before a PATTERN or REGEX",
+    "title": [
+      "Параметру установки нужен шаблон файлов",
+      "Match option requires a preceding filter"
+    ],
+    "ru": "Укажите PATTERN или REGEX для файлов, к которым относится EXCLUDE или PERMISSIONS. Если права нужны для всего дерева, используйте FILE_PERMISSIONS и DIRECTORY_PERMISSIONS.",
+    "en": "Add a PATTERN or REGEX for the entries affected by EXCLUDE or PERMISSIONS. To set permissions for the whole tree, use FILE_PERMISSIONS and DIRECTORY_PERMISSIONS.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-code-component-conflict": {
+    "command": "install",
+    "match": "ALL_COMPONENTS and COMPONENT are mutually exclusive",
+    "title": [
+      "Скрипт установки одновременно назначен одному и всем компонентам",
+      "Install script targets both a single component and all components"
+    ],
+    "ru": "Оставьте COMPONENT имя, чтобы выполнять скрипт при установке указанного компонента. Оставьте ALL_COMPONENTS, если скрипт должен выполняться для каждого выбранного компонента.",
+    "en": "Keep COMPONENT name to run the script for one component. Keep ALL_COMPONENTS if it should run for every selected component.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-code-missing-payload": {
+    "command": "install",
+    "match": "install (?:CODE|SCRIPT) given invalid argument: (?:CODE|SCRIPT): missing required value",
+    "title": [
+      "Пропущен код или путь к скрипту установки",
+      "Install code or script path is missing"
+    ],
+    "ru": "После CODE передайте текст команд CMake в кавычках. После SCRIPT передайте путь к существующему скрипту. Эти команды выполняются во время установки.",
+    "en": "Supply quoted CMake commands after CODE or the path to an existing script after SCRIPT. CMake executes the commands at installation time.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-unknown-permission": {
+    "command": "install",
+    "match": "DIRECTORY given invalid (?:file|directory) permission \".+\"",
+    "title": [
+      "Неизвестное имя права доступа",
+      "Unrecognized installation permission"
+    ],
+    "ru": "Укажите право из перечня CMake, например OWNER_READ, GROUP_WRITE или WORLD_EXECUTE. Для разных прав передайте несколько имён отдельными аргументами.",
+    "en": "Use a documented permission such as OWNER_READ, GROUP_WRITE or WORLD_EXECUTE. Pass each permission as a separate argument.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-export-missing-file-set": {
+    "command": "install",
+    "match": "is exported but not all of its interface file sets are installed",
+    "title": [
+      "При установке пропущен публичный набор файлов",
+      "Export omits a public file set"
+    ],
+    "ru": "Добавьте FILE_SET имя для каждого PUBLIC и INTERFACE набора цели в install(TARGETS ... EXPORT ...). Для заголовков укажите каталог установки, например FILE_SET HEADERS DESTINATION include.",
+    "en": "List each PUBLIC and INTERFACE file set in install(TARGETS ... EXPORT ...). For headers, for example, specify FILE_SET HEADERS DESTINATION include.",
+    "url": "https://cmake.org/cmake/help/latest/command/install.html"
+  },
+  "install-export-source-path": {
+    "command": "",
+    "match": "INTERFACE_INCLUDE_DIRECTORIES property contains path: \".+\" which is prefixed in the (?:source|build) directory",
+    "title": [
+      "Устанавливаемый пакет ссылается на каталог текущего проекта",
+      "Installed package refers to the producing project's directory"
+    ],
+    "ru": "В target_include_directories() отделите путь для сборки через $<BUILD_INTERFACE:...> и относительный каталог установленных заголовков через $<INSTALL_INTERFACE:include>. Установите сами заголовки в тот же каталог.",
+    "en": "Separate the build-tree include path with $<BUILD_INTERFACE:...> and the relative installed header directory with $<INSTALL_INTERFACE:include>. Install the headers to that directory.",
+    "url": "https://cmake.org/cmake/help/latest/command/target_include_directories.html"
+  }
+}

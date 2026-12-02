@@ -1,0 +1,6997 @@
+{
+  "community.docker.docker_container": {
+    "options": {
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "docker_api_version"
+        ]
+      },
+      "auto_remove": {
+        "type": "bool"
+      },
+      "blkio_weight": {
+        "type": "int"
+      },
+      "ca_path": {
+        "type": "path",
+        "aliases": [
+          "ca_cert",
+          "tls_ca_cert",
+          "cacert_path"
+        ]
+      },
+      "cap_drop": {
+        "type": "list",
+        "elements": "str"
+      },
+      "capabilities": {
+        "type": "list",
+        "elements": "str"
+      },
+      "cgroup_parent": {
+        "type": "str"
+      },
+      "cgroupns_mode": {
+        "type": "str",
+        "choices": [
+          "private",
+          "host"
+        ]
+      },
+      "cleanup": {
+        "type": "bool"
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "tls_client_cert",
+          "cert_path"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "tls_client_key",
+          "key_path"
+        ]
+      },
+      "command": {
+        "type": "raw"
+      },
+      "command_handling": {
+        "type": "str",
+        "choices": [
+          "compatibility",
+          "correct"
+        ]
+      },
+      "comparisons": {
+        "type": "dict"
+      },
+      "container_default_behavior": {
+        "type": "str",
+        "choices": [
+          "compatibility",
+          "no_defaults"
+        ]
+      },
+      "cpu_period": {
+        "type": "int"
+      },
+      "cpu_quota": {
+        "type": "int"
+      },
+      "cpu_shares": {
+        "type": "int"
+      },
+      "cpus": {
+        "type": "float"
+      },
+      "cpuset_cpus": {
+        "type": "str"
+      },
+      "cpuset_mems": {
+        "type": "str"
+      },
+      "debug": {
+        "type": "bool"
+      },
+      "default_host_ip": {
+        "type": "str"
+      },
+      "detach": {
+        "type": "bool"
+      },
+      "device_cgroup_rules": {
+        "type": "list",
+        "elements": "str"
+      },
+      "device_read_bps": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "path": {
+            "type": "str"
+          },
+          "rate": {
+            "type": "str"
+          }
+        }
+      },
+      "device_read_iops": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "path": {
+            "type": "str"
+          },
+          "rate": {
+            "type": "int"
+          }
+        }
+      },
+      "device_requests": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "capabilities": {
+            "type": "list",
+            "elements": "list"
+          },
+          "count": {
+            "type": "int"
+          },
+          "device_ids": {
+            "type": "list",
+            "elements": "str"
+          },
+          "driver": {
+            "type": "str"
+          },
+          "options": {
+            "type": "dict"
+          }
+        }
+      },
+      "device_write_bps": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "path": {
+            "type": "str"
+          },
+          "rate": {
+            "type": "str"
+          }
+        }
+      },
+      "device_write_iops": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "path": {
+            "type": "str"
+          },
+          "rate": {
+            "type": "int"
+          }
+        }
+      },
+      "devices": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns_opts": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns_search_domains": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns_servers": {
+        "type": "list",
+        "elements": "str"
+      },
+      "docker_host": {
+        "type": "str",
+        "aliases": [
+          "docker_url"
+        ]
+      },
+      "domainname": {
+        "type": "str"
+      },
+      "entrypoint": {
+        "type": "list",
+        "elements": "str"
+      },
+      "env": {
+        "type": "dict"
+      },
+      "env_file": {
+        "type": "path"
+      },
+      "etc_hosts": {
+        "type": "dict"
+      },
+      "exposed_ports": {
+        "type": "list",
+        "aliases": [
+          "exposed",
+          "expose"
+        ],
+        "elements": "str"
+      },
+      "force_kill": {
+        "type": "bool",
+        "aliases": [
+          "forcekill"
+        ]
+      },
+      "groups": {
+        "type": "list",
+        "elements": "str"
+      },
+      "healthcheck": {
+        "type": "dict",
+        "options": {
+          "interval": {
+            "type": "str"
+          },
+          "retries": {
+            "type": "int"
+          },
+          "start_interval": {
+            "type": "str"
+          },
+          "start_period": {
+            "type": "str"
+          },
+          "test": {
+            "type": "raw"
+          },
+          "test_cli_compatible": {
+            "type": "bool"
+          },
+          "timeout": {
+            "type": "str"
+          }
+        }
+      },
+      "healthy_wait_timeout": {
+        "type": "float"
+      },
+      "hostname": {
+        "type": "str"
+      },
+      "image": {
+        "type": "str"
+      },
+      "image_comparison": {
+        "type": "str",
+        "choices": [
+          "desired-image",
+          "current-image"
+        ]
+      },
+      "image_label_mismatch": {
+        "type": "str",
+        "choices": [
+          "ignore",
+          "fail"
+        ]
+      },
+      "image_name_mismatch": {
+        "type": "str",
+        "choices": [
+          "ignore",
+          "recreate"
+        ]
+      },
+      "init": {
+        "type": "bool"
+      },
+      "interactive": {
+        "type": "bool"
+      },
+      "ipc_mode": {
+        "type": "str"
+      },
+      "keep_volumes": {
+        "type": "bool"
+      },
+      "kernel_memory": {
+        "type": "str"
+      },
+      "kill_signal": {
+        "type": "str"
+      },
+      "labels": {
+        "type": "dict"
+      },
+      "links": {
+        "type": "list",
+        "elements": "str"
+      },
+      "log_driver": {
+        "type": "str"
+      },
+      "log_options": {
+        "type": "dict",
+        "aliases": [
+          "log_opt"
+        ]
+      },
+      "mac_address": {
+        "type": "str"
+      },
+      "memory": {
+        "type": "str"
+      },
+      "memory_reservation": {
+        "type": "str"
+      },
+      "memory_swap": {
+        "type": "str"
+      },
+      "memory_swappiness": {
+        "type": "int"
+      },
+      "mounts": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "consistency": {
+            "type": "str",
+            "choices": [
+              "default",
+              "consistent",
+              "cached",
+              "delegated"
+            ]
+          },
+          "create_mountpoint": {
+            "type": "bool"
+          },
+          "labels": {
+            "type": "dict"
+          },
+          "no_copy": {
+            "type": "bool"
+          },
+          "non_recursive": {
+            "type": "bool"
+          },
+          "propagation": {
+            "type": "str",
+            "choices": [
+              "private",
+              "rprivate",
+              "shared",
+              "rshared",
+              "slave",
+              "rslave"
+            ]
+          },
+          "read_only": {
+            "type": "bool"
+          },
+          "read_only_force_recursive": {
+            "type": "bool"
+          },
+          "read_only_non_recursive": {
+            "type": "bool"
+          },
+          "source": {
+            "type": "str"
+          },
+          "subpath": {
+            "type": "str"
+          },
+          "target": {
+            "type": "str"
+          },
+          "tmpfs_mode": {
+            "type": "str"
+          },
+          "tmpfs_options": {
+            "type": "list",
+            "elements": "dict"
+          },
+          "tmpfs_size": {
+            "type": "str"
+          },
+          "type": {
+            "type": "str",
+            "choices": [
+              "bind",
+              "volume",
+              "tmpfs",
+              "npipe",
+              "cluster",
+              "image"
+            ]
+          },
+          "volume_driver": {
+            "type": "str"
+          },
+          "volume_options": {
+            "type": "dict"
+          }
+        }
+      },
+      "name": {
+        "type": "str"
+      },
+      "network_mode": {
+        "type": "str"
+      },
+      "networks": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "aliases": {
+            "type": "list",
+            "elements": "str"
+          },
+          "driver_opts": {
+            "type": "dict"
+          },
+          "gw_priority": {
+            "type": "int"
+          },
+          "ipv4_address": {
+            "type": "str"
+          },
+          "ipv6_address": {
+            "type": "str"
+          },
+          "links": {
+            "type": "list",
+            "elements": "str"
+          },
+          "mac_address": {
+            "type": "str"
+          },
+          "name": {
+            "type": "str"
+          }
+        }
+      },
+      "networks_cli_compatible": {
+        "type": "bool"
+      },
+      "oom_killer": {
+        "type": "bool"
+      },
+      "oom_score_adj": {
+        "type": "int"
+      },
+      "output_logs": {
+        "type": "bool"
+      },
+      "paused": {
+        "type": "bool"
+      },
+      "pid_mode": {
+        "type": "str"
+      },
+      "pids_limit": {
+        "type": "int"
+      },
+      "platform": {
+        "type": "str"
+      },
+      "privileged": {
+        "type": "bool"
+      },
+      "publish_all_ports": {
+        "type": "bool"
+      },
+      "published_ports": {
+        "type": "list",
+        "aliases": [
+          "ports"
+        ],
+        "elements": "str"
+      },
+      "pull": {
+        "type": "raw",
+        "choices": [
+          "never",
+          "missing",
+          "always",
+          true,
+          false
+        ]
+      },
+      "pull_check_mode_behavior": {
+        "type": "str",
+        "choices": [
+          "image_not_present",
+          "always"
+        ]
+      },
+      "read_only": {
+        "type": "bool"
+      },
+      "recreate": {
+        "type": "bool"
+      },
+      "removal_wait_timeout": {
+        "type": "float"
+      },
+      "restart": {
+        "type": "bool"
+      },
+      "restart_policy": {
+        "type": "str",
+        "choices": [
+          "no",
+          "on-failure",
+          "always",
+          "unless-stopped"
+        ]
+      },
+      "restart_retries": {
+        "type": "int"
+      },
+      "runtime": {
+        "type": "str"
+      },
+      "security_opts": {
+        "type": "list",
+        "elements": "str"
+      },
+      "shm_size": {
+        "type": "str"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present",
+          "healthy",
+          "started",
+          "stopped"
+        ]
+      },
+      "stop_signal": {
+        "type": "str"
+      },
+      "stop_timeout": {
+        "type": "int"
+      },
+      "storage_opts": {
+        "type": "dict"
+      },
+      "sysctls": {
+        "type": "dict"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "tls": {
+        "type": "bool"
+      },
+      "tls_hostname": {
+        "type": "str"
+      },
+      "tmpfs": {
+        "type": "list",
+        "elements": "str"
+      },
+      "tty": {
+        "type": "bool"
+      },
+      "ulimits": {
+        "type": "list",
+        "elements": "str"
+      },
+      "use_ssh_client": {
+        "type": "bool"
+      },
+      "user": {
+        "type": "str"
+      },
+      "userns_mode": {
+        "type": "str"
+      },
+      "uts": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "tls_verify"
+        ]
+      },
+      "volume_driver": {
+        "type": "str"
+      },
+      "volumes": {
+        "type": "list",
+        "elements": "str"
+      },
+      "volumes_from": {
+        "type": "list",
+        "elements": "str"
+      },
+      "working_dir": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "auto_remove"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "auto_remove": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "auto_remove": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "blkio_weight"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "blkio_weight": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "blkio_weight": 3
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "cgroupns_mode"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cgroupns_mode": "privatex"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cgroupns_mode": "private"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "cleanup"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cleanup": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cleanup": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "command_handling"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "command_handling": "correctx"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "command_handling": "correct"
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "comparisons"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "comparisons": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "comparisons": {}
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "container_default_behavior"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "container_default_behavior": "no_defaultsx"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "container_default_behavior": "no_defaults"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "cpu_period"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpu_period": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpu_period": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "cpu_quota"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpu_quota": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpu_quota": 3
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "cpu_shares"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpu_shares": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpu_shares": 3
+        }
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "cpus"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpus": "two-and-a-half"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "cpus": 2.5
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "debug"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "debug": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "debug": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "detach"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "detach": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "detach": false
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "env"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "env": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "env": {}
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "etc_hosts"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "etc_hosts": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "etc_hosts": {}
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_kill"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "force_kill": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "force_kill": false
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "healthcheck"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ]
+          }
+        }
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "healthy_wait_timeout"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthy_wait_timeout": "two-and-a-half"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthy_wait_timeout": 2.5
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "image_comparison"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "image_comparison": "desired-imagex"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "image_comparison": "desired-image"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "image_label_mismatch"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "image_label_mismatch": "ignorex"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "image_label_mismatch": "ignore"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "image_name_mismatch"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "image_name_mismatch": "recreatex"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "image_name_mismatch": "recreate"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "init"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "init": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "init": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "interactive"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "interactive": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "interactive": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "keep_volumes"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "keep_volumes": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "keep_volumes": false
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "labels"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "labels": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "labels": {}
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "memory_swappiness"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "memory_swappiness": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "memory_swappiness": 3
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "image": "nginx:alpine"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "networks_cli_compatible"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks_cli_compatible": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks_cli_compatible": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "oom_killer"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "oom_killer": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "oom_killer": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "oom_score_adj"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "oom_score_adj": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "oom_score_adj": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "output_logs"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "output_logs": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "output_logs": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "paused"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "paused": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "paused": false
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "pids_limit"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "pids_limit": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "pids_limit": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "privileged"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "privileged": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "privileged": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "publish_all_ports"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish_all_ports": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish_all_ports": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "pull"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "pull": "missingx"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "pull": "missing"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "pull_check_mode_behavior"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "pull_check_mode_behavior": "image_not_presentx"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "pull_check_mode_behavior": "image_not_present"
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "read_only"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "read_only": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "read_only": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "recreate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "recreate": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "recreate": false
+        }
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "removal_wait_timeout"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "removal_wait_timeout": "two-and-a-half"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "removal_wait_timeout": 2.5
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "restart"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart": false
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "restart_policy"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_policy": "nox"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_policy": "no"
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "state"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "state": "startedx"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "state": "started"
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "stop_timeout"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "stop_timeout": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "stop_timeout": 3
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "storage_opts"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "storage_opts": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "storage_opts": {}
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "sysctls"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "sysctls": [
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "sysctls": {}
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "timeout"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "timeout": "three"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "timeout": 3
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "tls"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "tls": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "tls": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "tty"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "tty": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "tty": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_ssh_client"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "use_ssh_client": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "use_ssh_client": false
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "validate_certs"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "validate_certs": "maybe"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "validate_certs": false
+        }
+      },
+      {
+        "kind": "together",
+        "keys": [
+          "client_cert",
+          "client_key"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "client_cert": "/etc/docker/client.crt"
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "client_cert": "/etc/docker/client.crt",
+          "client_key": "/etc/docker/client.key"
+        }
+      },
+      {
+        "kind": "required-by",
+        "keys": [
+          "log_options",
+          "log_driver"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "log_options": {
+            "max-size": "10m"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "log_options": {
+            "max-size": "10m"
+          },
+          "log_driver": "json-file"
+        }
+      },
+      {
+        "kind": "required-by",
+        "keys": [
+          "restart_retries",
+          "restart_policy"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_retries": 3
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_retries": 3,
+          "restart_policy": "on-failure"
+        }
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "state",
+          "image"
+        ],
+        "before": {
+          "name": "edge",
+          "state": "present"
+        },
+        "after": {
+          "name": "edge",
+          "state": "present",
+          "image": "nginx:alpine"
+        },
+        "condition": "present",
+        "conditionId": "present"
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "device_read_bps"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_bps": [
+            {
+              "rate": "10mb"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            }
+          ]
+        },
+        "scope": [
+          "device_read_bps"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "rate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_bps": [
+            {
+              "path": "/dev/sdb"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            }
+          ]
+        },
+        "scope": [
+          "device_read_bps"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "device_read_iops"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "rate": 250
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        },
+        "scope": [
+          "device_read_iops"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "rate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        },
+        "scope": [
+          "device_read_iops"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "rate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_read_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        },
+        "scope": [
+          "device_read_iops"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "device_requests"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_requests": [
+            {
+              "driver": "nvidia",
+              "capabilities": [
+                [
+                  "gpu"
+                ]
+              ]
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_requests": [
+            {
+              "driver": "nvidia",
+              "capabilities": [
+                [
+                  "gpu"
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "count"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_requests": [
+            {
+              "driver": "nvidia",
+              "capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "count": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_requests": [
+            {
+              "driver": "nvidia",
+              "capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "count": 3
+            }
+          ]
+        },
+        "scope": [
+          "device_requests"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "options"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_requests": [
+            {
+              "driver": "nvidia",
+              "capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "options": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_requests": [
+            {
+              "driver": "nvidia",
+              "capabilities": [
+                [
+                  "gpu"
+                ]
+              ],
+              "options": {}
+            }
+          ]
+        },
+        "scope": [
+          "device_requests"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "device_write_bps"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_bps": [
+            {
+              "rate": "10mb"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            }
+          ]
+        },
+        "scope": [
+          "device_write_bps"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "rate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_bps": [
+            {
+              "path": "/dev/sdb"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_bps": [
+            {
+              "path": "/dev/sdb",
+              "rate": "10mb"
+            }
+          ]
+        },
+        "scope": [
+          "device_write_bps"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "device_write_iops"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "rate": 250
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        },
+        "scope": [
+          "device_write_iops"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "rate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        },
+        "scope": [
+          "device_write_iops"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "rate"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "device_write_iops": [
+            {
+              "path": "/dev/sdb",
+              "rate": 250
+            }
+          ]
+        },
+        "scope": [
+          "device_write_iops"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "retries"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ],
+            "retries": "three"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ],
+            "retries": 3
+          }
+        },
+        "scope": [
+          "healthcheck"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "test_cli_compatible"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ],
+            "test_cli_compatible": "maybe"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ],
+            "test_cli_compatible": false
+          }
+        },
+        "scope": [
+          "healthcheck"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "mounts"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "consistency"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "consistency": "defaultx"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "consistency": "default"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "create_mountpoint"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "create_mountpoint": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "create_mountpoint": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "labels"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "labels": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "labels": {}
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_copy"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "no_copy": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "no_copy": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "non_recursive"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "non_recursive": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "non_recursive": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "propagation"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "propagation": "privatex"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "propagation": "private"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "read_only"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "read_only": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "read_only": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "read_only_force_recursive"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "read_only_force_recursive": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "read_only_force_recursive": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "read_only_non_recursive"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "read_only_non_recursive": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "read_only_non_recursive": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "target"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bindx"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "volume_options"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "volume_options": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "volume_options": {}
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "networks"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "app-net"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "app-net"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "driver_opts"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "backend"
+            },
+            {
+              "name": "app-net",
+              "driver_opts": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "backend"
+            },
+            {
+              "name": "app-net",
+              "driver_opts": {}
+            }
+          ]
+        },
+        "scope": [
+          "networks"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "gw_priority"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "backend"
+            },
+            {
+              "name": "app-net",
+              "gw_priority": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "backend"
+            },
+            {
+              "name": "app-net",
+              "gw_priority": 3
+            }
+          ]
+        },
+        "scope": [
+          "networks"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "name"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "backend"
+            },
+            {}
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "networks": [
+            {
+              "name": "backend"
+            },
+            {
+              "name": "app-net"
+            }
+          ]
+        },
+        "scope": [
+          "networks"
+        ]
+      }
+    ]
+  },
+  "community.docker.docker_image": {
+    "options": {
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "docker_api_version"
+        ]
+      },
+      "archive_path": {
+        "type": "path"
+      },
+      "build": {
+        "type": "dict",
+        "options": {
+          "args": {
+            "type": "dict"
+          },
+          "cache_from": {
+            "type": "list",
+            "elements": "str"
+          },
+          "container_limits": {
+            "type": "dict",
+            "options": {
+              "cpusetcpus": {
+                "type": "str"
+              },
+              "cpushares": {
+                "type": "int"
+              },
+              "memory": {
+                "type": "str"
+              },
+              "memswap": {
+                "type": "str"
+              }
+            }
+          },
+          "dockerfile": {
+            "type": "str"
+          },
+          "etc_hosts": {
+            "type": "dict"
+          },
+          "http_timeout": {
+            "type": "int"
+          },
+          "labels": {
+            "type": "dict"
+          },
+          "network": {
+            "type": "str"
+          },
+          "nocache": {
+            "type": "bool"
+          },
+          "path": {
+            "type": "path"
+          },
+          "platform": {
+            "type": "str"
+          },
+          "pull": {
+            "type": "bool"
+          },
+          "rm": {
+            "type": "bool"
+          },
+          "shm_size": {
+            "type": "str"
+          },
+          "target": {
+            "type": "str"
+          },
+          "use_config_proxy": {
+            "type": "bool"
+          }
+        }
+      },
+      "ca_path": {
+        "type": "path",
+        "aliases": [
+          "ca_cert",
+          "tls_ca_cert",
+          "cacert_path"
+        ]
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "tls_client_cert",
+          "cert_path"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "tls_client_key",
+          "key_path"
+        ]
+      },
+      "debug": {
+        "type": "bool"
+      },
+      "docker_host": {
+        "type": "str",
+        "aliases": [
+          "docker_url"
+        ]
+      },
+      "force_absent": {
+        "type": "bool"
+      },
+      "force_source": {
+        "type": "bool"
+      },
+      "force_tag": {
+        "type": "bool"
+      },
+      "load_path": {
+        "type": "path"
+      },
+      "name": {
+        "type": "str"
+      },
+      "pull": {
+        "type": "dict",
+        "options": {
+          "platform": {
+            "type": "str"
+          }
+        }
+      },
+      "push": {
+        "type": "bool"
+      },
+      "repository": {
+        "type": "str"
+      },
+      "source": {
+        "type": "str",
+        "choices": [
+          "build",
+          "load",
+          "pull",
+          "local"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "absent",
+          "present"
+        ]
+      },
+      "tag": {
+        "type": "str"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "tls": {
+        "type": "bool"
+      },
+      "tls_hostname": {
+        "type": "str"
+      },
+      "use_ssh_client": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "tls_verify"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "dict",
+        "keys": [
+          "args"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "args": [
+              "not-a-mapping"
+            ]
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "args": {}
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "container_limits"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "container_limits": [
+              "not-a-mapping"
+            ]
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "container_limits": {
+              "cpusetcpus": "0"
+            }
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "etc_hosts"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "etc_hosts": [
+              "not-a-mapping"
+            ]
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "etc_hosts": {}
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "http_timeout"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "http_timeout": "three"
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "http_timeout": 3
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "labels"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "labels": [
+              "not-a-mapping"
+            ]
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "labels": {}
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "nocache"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "nocache": "maybe"
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "nocache": false
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "path"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {}
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app"
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "pull"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "pull": "maybe"
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "pull": false
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "rm"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "rm": "maybe"
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "rm": false
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "use_config_proxy"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "use_config_proxy": "maybe"
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "use_config_proxy": false
+          }
+        },
+        "scope": [
+          "build"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "cpushares"
+        ],
+        "before": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "container_limits": {
+              "cpusetcpus": "0",
+              "cpushares": "three"
+            }
+          }
+        },
+        "after": {
+          "name": "example/app",
+          "source": "build",
+          "build": {
+            "path": "/srv/app",
+            "container_limits": {
+              "cpusetcpus": "0",
+              "cpushares": 3
+            }
+          }
+        },
+        "scope": [
+          "build",
+          "container_limits"
+        ]
+      }
+    ]
+  },
+  "community.docker.docker_image_build": {
+    "options": {
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "docker_api_version"
+        ]
+      },
+      "args": {
+        "type": "dict"
+      },
+      "ca_path": {
+        "type": "path",
+        "aliases": [
+          "ca_cert",
+          "tls_ca_cert",
+          "cacert_path"
+        ]
+      },
+      "cache_from": {
+        "type": "list",
+        "elements": "str"
+      },
+      "cli_context": {
+        "type": "str"
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "tls_client_cert",
+          "cert_path"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "tls_client_key",
+          "key_path"
+        ]
+      },
+      "docker_cli": {
+        "type": "path"
+      },
+      "docker_host": {
+        "type": "str",
+        "aliases": [
+          "docker_url"
+        ]
+      },
+      "dockerfile": {
+        "type": "str"
+      },
+      "etc_hosts": {
+        "type": "dict"
+      },
+      "labels": {
+        "type": "dict"
+      },
+      "name": {
+        "type": "str"
+      },
+      "network": {
+        "type": "str"
+      },
+      "nocache": {
+        "type": "bool"
+      },
+      "outputs": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "context": {
+            "type": "str"
+          },
+          "dest": {
+            "type": "path"
+          },
+          "name": {
+            "type": "list",
+            "elements": "str"
+          },
+          "push": {
+            "type": "bool"
+          },
+          "type": {
+            "type": "str",
+            "choices": [
+              "local",
+              "tar",
+              "oci",
+              "docker",
+              "image"
+            ]
+          }
+        }
+      },
+      "path": {
+        "type": "path"
+      },
+      "platform": {
+        "type": "list",
+        "elements": "str"
+      },
+      "pull": {
+        "type": "bool"
+      },
+      "rebuild": {
+        "type": "str",
+        "choices": [
+          "never",
+          "always"
+        ]
+      },
+      "secrets": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "env": {
+            "type": "str"
+          },
+          "id": {
+            "type": "str"
+          },
+          "src": {
+            "type": "path"
+          },
+          "type": {
+            "type": "str",
+            "choices": [
+              "file",
+              "env",
+              "value"
+            ]
+          },
+          "value": {
+            "type": "str"
+          }
+        }
+      },
+      "shm_size": {
+        "type": "str"
+      },
+      "tag": {
+        "type": "str"
+      },
+      "target": {
+        "type": "str"
+      },
+      "tls": {
+        "type": "bool"
+      },
+      "tls_hostname": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "tls_verify"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "list-dict",
+        "keys": [
+          "outputs"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "image"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "image"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "push"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "push": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "push": false
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "imagex"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image"
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {}
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image"
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "dest",
+          "name"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "dest": "/srv/artifacts",
+              "name": [
+                "example/app"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "dest": "/srv/artifacts"
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "dest",
+          "push"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "dest": "/srv/artifacts",
+              "push": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "dest": "/srv/artifacts"
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "context",
+          "name"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "context": "buildx",
+              "name": [
+                "example/app"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "context": "buildx"
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "context",
+          "push"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "context": "buildx",
+              "push": false
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "image",
+              "context": "buildx"
+            }
+          ]
+        },
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "dest"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "local"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "local",
+              "dest": "/srv/artifacts"
+            }
+          ]
+        },
+        "condition": "local",
+        "conditionId": "local",
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "dest"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "tar"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "tar",
+              "dest": "/srv/artifacts"
+            }
+          ]
+        },
+        "condition": "tar",
+        "conditionId": "tar",
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "dest"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "oci"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "outputs": [
+            {
+              "type": "tar",
+              "dest": "/srv/backup/app.tar"
+            },
+            {
+              "type": "oci",
+              "dest": "/srv/artifacts"
+            }
+          ]
+        },
+        "condition": "oci",
+        "conditionId": "oci",
+        "scope": [
+          "outputs"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "secrets"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "id"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "envx",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "exclusive",
+        "keys": [
+          "src",
+          "env",
+          "value"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH",
+              "src": "/run/secrets/registry"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "src"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "file"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "file",
+              "src": "/run/secrets/registry"
+            }
+          ]
+        },
+        "condition": "file",
+        "conditionId": "file",
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "env"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "env",
+              "env": "REGISTRY_AUTH"
+            }
+          ]
+        },
+        "condition": "env",
+        "conditionId": "env",
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "required-if",
+        "keys": [
+          "type",
+          "value"
+        ],
+        "before": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "value"
+            }
+          ]
+        },
+        "after": {
+          "name": "example/app",
+          "path": "/srv/app",
+          "secrets": [
+            {
+              "id": "builder",
+              "type": "env",
+              "env": "BUILDER_AUTH"
+            },
+            {
+              "id": "registry",
+              "type": "value",
+              "value": "example-token"
+            }
+          ]
+        },
+        "condition": "value",
+        "conditionId": "value",
+        "scope": [
+          "secrets"
+        ]
+      }
+    ]
+  },
+  "community.docker.docker_network": {
+    "options": {
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "docker_api_version"
+        ]
+      },
+      "appends": {
+        "type": "bool",
+        "aliases": [
+          "incremental"
+        ]
+      },
+      "attachable": {
+        "type": "bool"
+      },
+      "ca_path": {
+        "type": "path",
+        "aliases": [
+          "ca_cert",
+          "tls_ca_cert",
+          "cacert_path"
+        ]
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "tls_client_cert",
+          "cert_path"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "tls_client_key",
+          "key_path"
+        ]
+      },
+      "config_from": {
+        "type": "str"
+      },
+      "config_only": {
+        "type": "bool"
+      },
+      "connected": {
+        "type": "list",
+        "aliases": [
+          "containers"
+        ],
+        "elements": "str"
+      },
+      "debug": {
+        "type": "bool"
+      },
+      "docker_host": {
+        "type": "str",
+        "aliases": [
+          "docker_url"
+        ]
+      },
+      "driver": {
+        "type": "str"
+      },
+      "driver_options": {
+        "type": "dict"
+      },
+      "enable_ipv4": {
+        "type": "bool"
+      },
+      "enable_ipv6": {
+        "type": "bool"
+      },
+      "force": {
+        "type": "bool"
+      },
+      "ingress": {
+        "type": "bool"
+      },
+      "internal": {
+        "type": "bool"
+      },
+      "ipam_config": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "aux_addresses": {
+            "type": "dict"
+          },
+          "gateway": {
+            "type": "str"
+          },
+          "iprange": {
+            "type": "str"
+          },
+          "subnet": {
+            "type": "str"
+          }
+        }
+      },
+      "ipam_driver": {
+        "type": "str"
+      },
+      "ipam_driver_options": {
+        "type": "dict"
+      },
+      "labels": {
+        "type": "dict"
+      },
+      "name": {
+        "type": "str",
+        "aliases": [
+          "network_name"
+        ]
+      },
+      "scope": {
+        "type": "str",
+        "choices": [
+          "local",
+          "global",
+          "swarm"
+        ]
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "tls": {
+        "type": "bool"
+      },
+      "tls_hostname": {
+        "type": "str"
+      },
+      "use_ssh_client": {
+        "type": "bool"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "tls_verify"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "list-dict",
+        "keys": [
+          "ipam_config"
+        ],
+        "before": {
+          "name": "app-net",
+          "ipam_config": [
+            {
+              "subnet": "172.20.0.0/24",
+              "gateway": "172.20.0.1"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "app-net",
+          "ipam_config": [
+            {
+              "subnet": "172.20.0.0/24",
+              "gateway": "172.20.0.1"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "aux_addresses"
+        ],
+        "before": {
+          "name": "app-net",
+          "ipam_config": [
+            {
+              "subnet": "172.21.0.0/24",
+              "gateway": "172.21.0.1"
+            },
+            {
+              "subnet": "172.20.0.0/24",
+              "gateway": "172.20.0.1",
+              "aux_addresses": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "app-net",
+          "ipam_config": [
+            {
+              "subnet": "172.21.0.0/24",
+              "gateway": "172.21.0.1"
+            },
+            {
+              "subnet": "172.20.0.0/24",
+              "gateway": "172.20.0.1",
+              "aux_addresses": {}
+            }
+          ]
+        },
+        "scope": [
+          "ipam_config"
+        ]
+      }
+    ]
+  },
+  "community.docker.docker_swarm_service": {
+    "options": {
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "docker_api_version"
+        ]
+      },
+      "args": {
+        "type": "list",
+        "elements": "str"
+      },
+      "ca_path": {
+        "type": "path",
+        "aliases": [
+          "ca_cert",
+          "tls_ca_cert",
+          "cacert_path"
+        ]
+      },
+      "cap_add": {
+        "type": "list",
+        "elements": "str"
+      },
+      "cap_drop": {
+        "type": "list",
+        "elements": "str"
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "tls_client_cert",
+          "cert_path"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "tls_client_key",
+          "key_path"
+        ]
+      },
+      "command": {
+        "type": "raw"
+      },
+      "command_as_args": {
+        "type": "bool"
+      },
+      "configs": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "config_id": {
+            "type": "str"
+          },
+          "config_name": {
+            "type": "str"
+          },
+          "filename": {
+            "type": "str"
+          },
+          "gid": {
+            "type": "str"
+          },
+          "mode": {
+            "type": "int"
+          },
+          "uid": {
+            "type": "str"
+          }
+        }
+      },
+      "container_labels": {
+        "type": "dict"
+      },
+      "debug": {
+        "type": "bool"
+      },
+      "dns": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns_options": {
+        "type": "list",
+        "elements": "str"
+      },
+      "dns_search": {
+        "type": "list",
+        "elements": "str"
+      },
+      "docker_host": {
+        "type": "str",
+        "aliases": [
+          "docker_url"
+        ]
+      },
+      "endpoint_mode": {
+        "type": "str",
+        "choices": [
+          "vip",
+          "dnsrr"
+        ]
+      },
+      "env": {
+        "type": "raw"
+      },
+      "env_files": {
+        "type": "list",
+        "elements": "path"
+      },
+      "force_update": {
+        "type": "bool"
+      },
+      "groups": {
+        "type": "list",
+        "elements": "str"
+      },
+      "healthcheck": {
+        "type": "dict",
+        "options": {
+          "interval": {
+            "type": "str"
+          },
+          "retries": {
+            "type": "int"
+          },
+          "start_period": {
+            "type": "str"
+          },
+          "test": {
+            "type": "raw"
+          },
+          "timeout": {
+            "type": "str"
+          }
+        }
+      },
+      "hostname": {
+        "type": "str"
+      },
+      "hosts": {
+        "type": "dict"
+      },
+      "image": {
+        "type": "str"
+      },
+      "init": {
+        "type": "bool"
+      },
+      "labels": {
+        "type": "dict"
+      },
+      "limits": {
+        "type": "dict",
+        "options": {
+          "cpus": {
+            "type": "float"
+          },
+          "memory": {
+            "type": "str"
+          }
+        }
+      },
+      "logging": {
+        "type": "dict",
+        "options": {
+          "driver": {
+            "type": "str"
+          },
+          "options": {
+            "type": "dict"
+          }
+        }
+      },
+      "mode": {
+        "type": "str",
+        "choices": [
+          "replicated",
+          "global",
+          "replicated-job"
+        ]
+      },
+      "mounts": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "driver_config": {
+            "type": "dict",
+            "options": {
+              "name": {
+                "type": "str"
+              },
+              "options": {
+                "type": "dict"
+              }
+            }
+          },
+          "labels": {
+            "type": "dict"
+          },
+          "no_copy": {
+            "type": "bool"
+          },
+          "propagation": {
+            "type": "str",
+            "choices": [
+              "shared",
+              "slave",
+              "private",
+              "rshared",
+              "rslave",
+              "rprivate"
+            ]
+          },
+          "readonly": {
+            "type": "bool"
+          },
+          "source": {
+            "type": "str"
+          },
+          "target": {
+            "type": "str"
+          },
+          "tmpfs_mode": {
+            "type": "int"
+          },
+          "tmpfs_size": {
+            "type": "str"
+          },
+          "type": {
+            "type": "str",
+            "choices": [
+              "bind",
+              "volume",
+              "tmpfs",
+              "npipe"
+            ]
+          }
+        }
+      },
+      "name": {
+        "type": "str"
+      },
+      "networks": {
+        "type": "list",
+        "elements": "raw"
+      },
+      "placement": {
+        "type": "dict",
+        "options": {
+          "constraints": {
+            "type": "list",
+            "elements": "str"
+          },
+          "preferences": {
+            "type": "list",
+            "elements": "dict"
+          },
+          "replicas_max_per_node": {
+            "type": "int"
+          }
+        }
+      },
+      "publish": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "mode": {
+            "type": "str",
+            "choices": [
+              "ingress",
+              "host"
+            ]
+          },
+          "protocol": {
+            "type": "str",
+            "choices": [
+              "tcp",
+              "udp"
+            ]
+          },
+          "published_port": {
+            "type": "int"
+          },
+          "target_port": {
+            "type": "int"
+          }
+        }
+      },
+      "read_only": {
+        "type": "bool"
+      },
+      "replicas": {
+        "type": "int"
+      },
+      "reservations": {
+        "type": "dict",
+        "options": {
+          "cpus": {
+            "type": "float"
+          },
+          "memory": {
+            "type": "str"
+          }
+        }
+      },
+      "resolve_image": {
+        "type": "bool"
+      },
+      "restart_config": {
+        "type": "dict",
+        "options": {
+          "condition": {
+            "type": "str",
+            "choices": [
+              "none",
+              "on-failure",
+              "any"
+            ]
+          },
+          "delay": {
+            "type": "str"
+          },
+          "max_attempts": {
+            "type": "int"
+          },
+          "window": {
+            "type": "str"
+          }
+        }
+      },
+      "rollback_config": {
+        "type": "dict",
+        "options": {
+          "delay": {
+            "type": "str"
+          },
+          "failure_action": {
+            "type": "str",
+            "choices": [
+              "continue",
+              "pause"
+            ]
+          },
+          "max_failure_ratio": {
+            "type": "float"
+          },
+          "monitor": {
+            "type": "str"
+          },
+          "order": {
+            "type": "str"
+          },
+          "parallelism": {
+            "type": "int"
+          }
+        }
+      },
+      "secrets": {
+        "type": "list",
+        "elements": "dict",
+        "options": {
+          "filename": {
+            "type": "str"
+          },
+          "gid": {
+            "type": "str"
+          },
+          "mode": {
+            "type": "int"
+          },
+          "secret_id": {
+            "type": "str"
+          },
+          "secret_name": {
+            "type": "str"
+          },
+          "uid": {
+            "type": "str"
+          }
+        }
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent"
+        ]
+      },
+      "stop_grace_period": {
+        "type": "str"
+      },
+      "stop_signal": {
+        "type": "str"
+      },
+      "sysctls": {
+        "type": "dict"
+      },
+      "timeout": {
+        "type": "int"
+      },
+      "tls": {
+        "type": "bool"
+      },
+      "tls_hostname": {
+        "type": "str"
+      },
+      "tty": {
+        "type": "bool"
+      },
+      "update_config": {
+        "type": "dict",
+        "options": {
+          "delay": {
+            "type": "str"
+          },
+          "failure_action": {
+            "type": "str",
+            "choices": [
+              "continue",
+              "pause",
+              "rollback"
+            ]
+          },
+          "max_failure_ratio": {
+            "type": "float"
+          },
+          "monitor": {
+            "type": "str"
+          },
+          "order": {
+            "type": "str"
+          },
+          "parallelism": {
+            "type": "int"
+          }
+        }
+      },
+      "use_ssh_client": {
+        "type": "bool"
+      },
+      "user": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "tls_verify"
+        ]
+      },
+      "working_dir": {
+        "type": "str"
+      }
+    },
+    "rules": [
+      {
+        "kind": "list-dict",
+        "keys": [
+          "configs"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "configs": [
+            {
+              "config_name": "app-config"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "configs": [
+            {
+              "config_name": "app-config"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "config_name"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "configs": [
+            {
+              "config_name": "base-config"
+            },
+            {}
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "configs": [
+            {
+              "config_name": "base-config"
+            },
+            {
+              "config_name": "app-config"
+            }
+          ]
+        },
+        "scope": [
+          "configs"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "mode"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "configs": [
+            {
+              "config_name": "base-config"
+            },
+            {
+              "config_name": "app-config",
+              "mode": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "configs": [
+            {
+              "config_name": "base-config"
+            },
+            {
+              "config_name": "app-config",
+              "mode": 3
+            }
+          ]
+        },
+        "scope": [
+          "configs"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "retries"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ],
+            "retries": "three"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "healthcheck": {
+            "test": [
+              "CMD",
+              "true"
+            ],
+            "retries": 3
+          }
+        },
+        "scope": [
+          "healthcheck"
+        ]
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "cpus"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "limits": {
+            "cpus": "two-and-a-half"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "limits": {
+            "cpus": 2.5
+          }
+        },
+        "scope": [
+          "limits"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "options"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "logging": {
+            "options": [
+              "not-a-mapping"
+            ]
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "logging": {
+            "options": {}
+          }
+        },
+        "scope": [
+          "logging"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "mounts"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "driver_config"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "driver_config": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "driver_config": {
+                "name": "local"
+              }
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "labels"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "labels": [
+                "not-a-mapping"
+              ]
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "labels": {}
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "no_copy"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "no_copy": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "no_copy": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "propagation"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "propagation": "sharedx"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "propagation": "shared"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "readonly"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "readonly": "maybe"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "readonly": false
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "target"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "tmpfs_mode"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "tmpfs_mode": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "tmpfs_mode": 3
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "type"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bindx"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind"
+            }
+          ]
+        },
+        "scope": [
+          "mounts"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "options"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "driver_config": {
+                "name": "local",
+                "options": [
+                  "not-a-mapping"
+                ]
+              }
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "mounts": [
+            {
+              "target": "/var/lib/app",
+              "source": "app-data",
+              "type": "volume"
+            },
+            {
+              "target": "/etc/app",
+              "source": "/srv/app",
+              "type": "bind",
+              "driver_config": {
+                "name": "local",
+                "options": {}
+              }
+            }
+          ]
+        },
+        "scope": [
+          "mounts",
+          "driver_config"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "replicas_max_per_node"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "placement": {
+            "replicas_max_per_node": "three"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "placement": {
+            "replicas_max_per_node": 3
+          }
+        },
+        "scope": [
+          "placement"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "publish"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 8080,
+              "published_port": 8080
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 8080,
+              "published_port": 8080
+            }
+          ]
+        }
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "mode"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080,
+              "mode": "ingressx"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080,
+              "mode": "ingress"
+            }
+          ]
+        },
+        "scope": [
+          "publish"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "protocol"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080,
+              "protocol": "tcpx"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080,
+              "protocol": "tcp"
+            }
+          ]
+        },
+        "scope": [
+          "publish"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "published_port"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080
+            }
+          ]
+        },
+        "scope": [
+          "publish"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "target_port"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": "three",
+              "published_port": 8080
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080
+            }
+          ]
+        },
+        "scope": [
+          "publish"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "target_port"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "published_port": 8080
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "publish": [
+            {
+              "target_port": 9090,
+              "published_port": 9090
+            },
+            {
+              "target_port": 8080,
+              "published_port": 8080
+            }
+          ]
+        },
+        "scope": [
+          "publish"
+        ]
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "cpus"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "reservations": {
+            "cpus": "two-and-a-half"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "reservations": {
+            "cpus": 2.5
+          }
+        },
+        "scope": [
+          "reservations"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "condition"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_config": {
+            "condition": "nonex"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_config": {
+            "condition": "none"
+          }
+        },
+        "scope": [
+          "restart_config"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "max_attempts"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_config": {
+            "max_attempts": "three"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "restart_config": {
+            "max_attempts": 3
+          }
+        },
+        "scope": [
+          "restart_config"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "failure_action"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "rollback_config": {
+            "failure_action": "continuex"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "rollback_config": {
+            "failure_action": "continue"
+          }
+        },
+        "scope": [
+          "rollback_config"
+        ]
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "max_failure_ratio"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "rollback_config": {
+            "max_failure_ratio": "two-and-a-half"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "rollback_config": {
+            "max_failure_ratio": 2.5
+          }
+        },
+        "scope": [
+          "rollback_config"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "parallelism"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "rollback_config": {
+            "parallelism": "three"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "rollback_config": {
+            "parallelism": 3
+          }
+        },
+        "scope": [
+          "rollback_config"
+        ]
+      },
+      {
+        "kind": "list-dict",
+        "keys": [
+          "secrets"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "secrets": [
+            {
+              "secret_name": "app-secret"
+            },
+            "not-a-mapping"
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "secrets": [
+            {
+              "secret_name": "app-secret"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "mode"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "secrets": [
+            {
+              "secret_name": "shared-secret"
+            },
+            {
+              "secret_name": "app-secret",
+              "mode": "three"
+            }
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "secrets": [
+            {
+              "secret_name": "shared-secret"
+            },
+            {
+              "secret_name": "app-secret",
+              "mode": 3
+            }
+          ]
+        },
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "secret_name"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "secrets": [
+            {
+              "secret_name": "shared-secret"
+            },
+            {}
+          ]
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "secrets": [
+            {
+              "secret_name": "shared-secret"
+            },
+            {
+              "secret_name": "app-secret"
+            }
+          ]
+        },
+        "scope": [
+          "secrets"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "failure_action"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "update_config": {
+            "failure_action": "continuex"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "update_config": {
+            "failure_action": "continue"
+          }
+        },
+        "scope": [
+          "update_config"
+        ]
+      },
+      {
+        "kind": "float",
+        "keys": [
+          "max_failure_ratio"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "update_config": {
+            "max_failure_ratio": "two-and-a-half"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "update_config": {
+            "max_failure_ratio": 2.5
+          }
+        },
+        "scope": [
+          "update_config"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "parallelism"
+        ],
+        "before": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "update_config": {
+            "parallelism": "three"
+          }
+        },
+        "after": {
+          "name": "edge",
+          "image": "nginx:alpine",
+          "update_config": {
+            "parallelism": 3
+          }
+        },
+        "scope": [
+          "update_config"
+        ]
+      }
+    ]
+  },
+  "kubernetes.core.k8s": {
+    "options": {
+      "api_key": {
+        "type": "str"
+      },
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "api",
+          "version"
+        ]
+      },
+      "append_hash": {
+        "type": "bool"
+      },
+      "apply": {
+        "type": "bool"
+      },
+      "ca_cert": {
+        "type": "path",
+        "aliases": [
+          "ssl_ca_cert"
+        ]
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "cert_file"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "key_file"
+        ]
+      },
+      "context": {
+        "type": "str"
+      },
+      "continue_on_error": {
+        "type": "bool"
+      },
+      "delete_all": {
+        "type": "bool",
+        "aliases": [
+          "all"
+        ]
+      },
+      "delete_options": {
+        "type": "dict",
+        "options": {
+          "gracePeriodSeconds": {
+            "type": "int"
+          },
+          "preconditions": {
+            "type": "dict",
+            "options": {
+              "resourceVersion": {
+                "type": "str"
+              },
+              "uid": {
+                "type": "str"
+              }
+            }
+          },
+          "propagationPolicy": {
+            "type": "str",
+            "choices": [
+              "Foreground",
+              "Background",
+              "Orphan"
+            ]
+          }
+        }
+      },
+      "force": {
+        "type": "bool"
+      },
+      "generate_name": {
+        "type": "str"
+      },
+      "hidden_fields": {
+        "type": "list",
+        "elements": "str"
+      },
+      "host": {
+        "type": "str"
+      },
+      "impersonate_groups": {
+        "type": "list",
+        "elements": "str"
+      },
+      "impersonate_user": {
+        "type": "str"
+      },
+      "kind": {
+        "type": "str"
+      },
+      "kubeconfig": {
+        "type": "raw"
+      },
+      "label_selectors": {
+        "type": "list",
+        "elements": "str"
+      },
+      "merge_type": {
+        "type": "list",
+        "choices": [
+          "merge",
+          "strategic-merge"
+        ],
+        "elements": "str"
+      },
+      "name": {
+        "type": "str"
+      },
+      "namespace": {
+        "type": "str"
+      },
+      "no_proxy": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "persist_config": {
+        "type": "bool"
+      },
+      "proxy": {
+        "type": "str"
+      },
+      "proxy_headers": {
+        "type": "dict",
+        "options": {
+          "basic_auth": {
+            "type": "str"
+          },
+          "proxy_basic_auth": {
+            "type": "str"
+          },
+          "user_agent": {
+            "type": "str"
+          }
+        }
+      },
+      "resource_definition": {
+        "type": "list_dict_str",
+        "aliases": [
+          "definition",
+          "inline"
+        ]
+      },
+      "server_side_apply": {
+        "type": "dict",
+        "options": {
+          "field_manager": {
+            "type": "str"
+          },
+          "force_conflicts": {
+            "type": "bool"
+          }
+        }
+      },
+      "src": {
+        "type": "path"
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "present",
+          "absent",
+          "patched"
+        ]
+      },
+      "template": {
+        "type": "raw"
+      },
+      "username": {
+        "type": "str"
+      },
+      "validate": {
+        "type": "dict",
+        "options": {
+          "fail_on_error": {
+            "type": "bool"
+          },
+          "strict": {
+            "type": "bool"
+          },
+          "version": {
+            "type": "str"
+          }
+        }
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "verify_ssl"
+        ]
+      },
+      "wait": {
+        "type": "bool"
+      },
+      "wait_condition": {
+        "type": "dict",
+        "options": {
+          "reason": {
+            "type": "str"
+          },
+          "status": {
+            "type": "str",
+            "choices": [
+              true,
+              false,
+              "Unknown"
+            ]
+          },
+          "type": {
+            "type": "str"
+          }
+        }
+      },
+      "wait_sleep": {
+        "type": "int"
+      },
+      "wait_timeout": {
+        "type": "int"
+      }
+    },
+    "rules": [
+      {
+        "kind": "int",
+        "keys": [
+          "gracePeriodSeconds"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "delete_options": {
+            "gracePeriodSeconds": "three"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "delete_options": {
+            "gracePeriodSeconds": 3
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "dict",
+        "keys": [
+          "preconditions"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "delete_options": {
+            "preconditions": [
+              "not-a-mapping"
+            ]
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "delete_options": {
+            "preconditions": {}
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "propagationPolicy"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "delete_options": {
+            "propagationPolicy": "Foregroundx"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "delete_options": {
+            "propagationPolicy": "Foreground"
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "required",
+        "keys": [
+          "field_manager"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "server_side_apply": {}
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "server_side_apply": {
+            "field_manager": "sreda-deploy"
+          }
+        },
+        "scope": [
+          "server_side_apply"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force_conflicts"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "server_side_apply": {
+            "field_manager": "sreda-deploy",
+            "force_conflicts": "maybe"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "server_side_apply": {
+            "field_manager": "sreda-deploy",
+            "force_conflicts": false
+          }
+        },
+        "scope": [
+          "server_side_apply"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "fail_on_error"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "validate": {
+            "fail_on_error": "maybe"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "validate": {
+            "fail_on_error": false
+          }
+        },
+        "scope": [
+          "validate"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "strict"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "validate": {
+            "strict": "maybe"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "validate": {
+            "strict": false
+          }
+        },
+        "scope": [
+          "validate"
+        ]
+      },
+      {
+        "kind": "choice",
+        "keys": [
+          "status"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "wait_condition": {
+            "type": "Available",
+            "status": "not-a-status"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "wait_condition": {
+            "type": "Available",
+            "status": true
+          }
+        },
+        "scope": [
+          "wait_condition"
+        ]
+      }
+    ]
+  },
+  "kubernetes.core.k8s_drain": {
+    "options": {
+      "api_key": {
+        "type": "str"
+      },
+      "ca_cert": {
+        "type": "path",
+        "aliases": [
+          "ssl_ca_cert"
+        ]
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "cert_file"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "key_file"
+        ]
+      },
+      "context": {
+        "type": "str"
+      },
+      "delete_options": {
+        "type": "dict",
+        "options": {
+          "delete_emptydir_data": {
+            "type": "bool"
+          },
+          "disable_eviction": {
+            "type": "bool"
+          },
+          "force": {
+            "type": "bool"
+          },
+          "ignore_daemonsets": {
+            "type": "bool"
+          },
+          "terminate_grace_period": {
+            "type": "int"
+          },
+          "wait_sleep": {
+            "type": "int"
+          },
+          "wait_timeout": {
+            "type": "int"
+          }
+        }
+      },
+      "host": {
+        "type": "str"
+      },
+      "impersonate_groups": {
+        "type": "list",
+        "elements": "str"
+      },
+      "impersonate_user": {
+        "type": "str"
+      },
+      "kubeconfig": {
+        "type": "raw"
+      },
+      "name": {
+        "type": "str"
+      },
+      "no_proxy": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "persist_config": {
+        "type": "bool"
+      },
+      "pod_selectors": {
+        "type": "list",
+        "aliases": [
+          "label_selectors"
+        ],
+        "elements": "str"
+      },
+      "proxy": {
+        "type": "str"
+      },
+      "proxy_headers": {
+        "type": "dict",
+        "options": {
+          "basic_auth": {
+            "type": "str"
+          },
+          "proxy_basic_auth": {
+            "type": "str"
+          },
+          "user_agent": {
+            "type": "str"
+          }
+        }
+      },
+      "state": {
+        "type": "str",
+        "choices": [
+          "cordon",
+          "drain",
+          "uncordon"
+        ]
+      },
+      "username": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "verify_ssl"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "kind": "bool",
+        "keys": [
+          "delete_emptydir_data"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "delete_emptydir_data": "maybe"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "delete_emptydir_data": false
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "disable_eviction"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "disable_eviction": "maybe"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "disable_eviction": false
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "force"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "force": "maybe"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "force": false
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "bool",
+        "keys": [
+          "ignore_daemonsets"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "ignore_daemonsets": "maybe"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "ignore_daemonsets": false
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "terminate_grace_period"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "terminate_grace_period": "three"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "terminate_grace_period": 3
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "wait_sleep"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "wait_sleep": "three"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "wait_sleep": 3
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      },
+      {
+        "kind": "int",
+        "keys": [
+          "wait_timeout"
+        ],
+        "before": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "wait_timeout": "three"
+          }
+        },
+        "after": {
+          "name": "worker-1",
+          "state": "drain",
+          "delete_options": {
+            "wait_timeout": 3
+          }
+        },
+        "scope": [
+          "delete_options"
+        ]
+      }
+    ]
+  },
+  "kubernetes.core.k8s_info": {
+    "options": {
+      "api_key": {
+        "type": "str"
+      },
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "api",
+          "version"
+        ]
+      },
+      "ca_cert": {
+        "type": "path",
+        "aliases": [
+          "ssl_ca_cert"
+        ]
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "cert_file"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "key_file"
+        ]
+      },
+      "context": {
+        "type": "str"
+      },
+      "field_selectors": {
+        "type": "list",
+        "elements": "str"
+      },
+      "hidden_fields": {
+        "type": "list",
+        "elements": "str"
+      },
+      "host": {
+        "type": "str"
+      },
+      "impersonate_groups": {
+        "type": "list",
+        "elements": "str"
+      },
+      "impersonate_user": {
+        "type": "str"
+      },
+      "kind": {
+        "type": "str"
+      },
+      "kubeconfig": {
+        "type": "raw"
+      },
+      "label_selectors": {
+        "type": "list",
+        "elements": "str"
+      },
+      "metadata_only": {
+        "type": "bool"
+      },
+      "name": {
+        "type": "str"
+      },
+      "namespace": {
+        "type": "str"
+      },
+      "no_proxy": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "persist_config": {
+        "type": "bool"
+      },
+      "proxy": {
+        "type": "str"
+      },
+      "proxy_headers": {
+        "type": "dict",
+        "options": {
+          "basic_auth": {
+            "type": "str"
+          },
+          "proxy_basic_auth": {
+            "type": "str"
+          },
+          "user_agent": {
+            "type": "str"
+          }
+        }
+      },
+      "username": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "verify_ssl"
+        ]
+      },
+      "wait": {
+        "type": "bool"
+      },
+      "wait_condition": {
+        "type": "dict",
+        "options": {
+          "reason": {
+            "type": "str"
+          },
+          "status": {
+            "type": "str",
+            "choices": [
+              true,
+              false,
+              "Unknown"
+            ]
+          },
+          "type": {
+            "type": "str"
+          }
+        }
+      },
+      "wait_sleep": {
+        "type": "int"
+      },
+      "wait_timeout": {
+        "type": "int"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "status"
+        ],
+        "before": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "wait_condition": {
+            "type": "Available",
+            "status": "not-a-status"
+          }
+        },
+        "after": {
+          "kind": "Deployment",
+          "name": "demo",
+          "namespace": "qa",
+          "wait_condition": {
+            "type": "Available",
+            "status": true
+          }
+        },
+        "scope": [
+          "wait_condition"
+        ]
+      }
+    ]
+  },
+  "kubernetes.core.k8s_json_patch": {
+    "options": {
+      "api_key": {
+        "type": "str"
+      },
+      "api_version": {
+        "type": "str",
+        "aliases": [
+          "api",
+          "version"
+        ]
+      },
+      "ca_cert": {
+        "type": "path",
+        "aliases": [
+          "ssl_ca_cert"
+        ]
+      },
+      "client_cert": {
+        "type": "path",
+        "aliases": [
+          "cert_file"
+        ]
+      },
+      "client_key": {
+        "type": "path",
+        "aliases": [
+          "key_file"
+        ]
+      },
+      "context": {
+        "type": "str"
+      },
+      "hidden_fields": {
+        "type": "list",
+        "elements": "str"
+      },
+      "host": {
+        "type": "str"
+      },
+      "impersonate_groups": {
+        "type": "list",
+        "elements": "str"
+      },
+      "impersonate_user": {
+        "type": "str"
+      },
+      "kind": {
+        "type": "str"
+      },
+      "kubeconfig": {
+        "type": "raw"
+      },
+      "name": {
+        "type": "str"
+      },
+      "namespace": {
+        "type": "str"
+      },
+      "no_proxy": {
+        "type": "str"
+      },
+      "password": {
+        "type": "str"
+      },
+      "patch": {
+        "type": "list",
+        "elements": "dict"
+      },
+      "persist_config": {
+        "type": "bool"
+      },
+      "proxy": {
+        "type": "str"
+      },
+      "proxy_headers": {
+        "type": "dict",
+        "options": {
+          "basic_auth": {
+            "type": "str"
+          },
+          "proxy_basic_auth": {
+            "type": "str"
+          },
+          "user_agent": {
+            "type": "str"
+          }
+        }
+      },
+      "username": {
+        "type": "str"
+      },
+      "validate_certs": {
+        "type": "bool",
+        "aliases": [
+          "verify_ssl"
+        ]
+      },
+      "wait": {
+        "type": "bool"
+      },
+      "wait_condition": {
+        "type": "dict",
+        "options": {
+          "reason": {
+            "type": "str"
+          },
+          "status": {
+            "type": "str",
+            "choices": [
+              true,
+              false,
+              "Unknown"
+            ]
+          },
+          "type": {
+            "type": "str"
+          }
+        }
+      },
+      "wait_sleep": {
+        "type": "int"
+      },
+      "wait_timeout": {
+        "type": "int"
+      }
+    },
+    "rules": [
+      {
+        "kind": "choice",
+        "keys": [
+          "status"
+        ],
+        "before": {
+          "kind": "ConfigMap",
+          "name": "demo",
+          "namespace": "qa",
+          "patch": [
+            {
+              "op": "add",
+              "path": "/data/mode",
+              "value": "dry"
+            }
+          ],
+          "wait_condition": {
+            "type": "Available",
+            "status": "not-a-status"
+          }
+        },
+        "after": {
+          "kind": "ConfigMap",
+          "name": "demo",
+          "namespace": "qa",
+          "patch": [
+            {
+              "op": "add",
+              "path": "/data/mode",
+              "value": "dry"
+            }
+          ],
+          "wait_condition": {
+            "type": "Available",
+            "status": true
+          }
+        },
+        "scope": [
+          "wait_condition"
+        ]
+      }
+    ]
+  }
+}
