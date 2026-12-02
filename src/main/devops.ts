@@ -34,6 +34,7 @@ export function checkDevOpsQuery(query: DevOpsQuery) {
       (value) => typeof value !== "string",
     ) ||
     (query.context && !contextName.test(query.context)) ||
+    (query.worker && !/^[a-z0-9][a-z0-9.-]{0,252}$/.test(query.worker)) ||
     (query.namespace &&
       !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(query.namespace)) ||
     (query.relay &&
@@ -362,7 +363,14 @@ export async function collectKubernetes(
   };
   const [allPods, services, slices, contexts, clusterNodes, sources] =
     await Promise.all([
-      get("pods", "Pod", "v1"),
+      get(
+        "pods",
+        "Pod",
+        "v1",
+        query.worker
+          ? [...scope, "--field-selector=spec.nodeName=" + query.worker]
+          : scope,
+      ),
       get("services", "Service", "v1").catch(() => null),
       get(
         "endpointslices.discovery.k8s.io",
@@ -408,6 +416,9 @@ export async function collectKubernetes(
       ) &&
       !pod.metadata.annotations?.["kubernetes.io/config.mirror"],
   );
+  snapshot.workerNames = [
+    ...(workers ?? new Set(workerPods.map((p) => p.spec!.nodeName!))),
+  ].sort();
   const pods = workerPods.slice(0, 400),
     serviceItems = (services ?? []).slice(0, 300),
     sliceItems = (slices ?? []).slice(0, 600);
@@ -753,11 +764,14 @@ export function pagedInventory(command: Command): Command {
       const params = new URLSearchParams({
         limit: String(Math.min(50, max - items.length)),
       });
+      const selectors = args
+        .filter((flag) => flag.startsWith("--field-selector="))
+        .map((flag) => flag.slice("--field-selector=".length));
       if (!space && type === "pods")
-        params.set(
-          "fieldSelector",
+        selectors.push(
           "metadata.namespace!=kube-system,metadata.namespace!=kube-public,metadata.namespace!=kube-node-lease",
         );
+      if (selectors.length) params.set("fieldSelector", selectors.join(","));
       if (cursor) params.set("continue", cursor);
       const page = JSON.parse(
         await command(["get", "--raw=" + route + "?" + params]),

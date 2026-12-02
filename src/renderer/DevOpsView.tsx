@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   Boxes,
@@ -20,7 +21,13 @@ import type {
   DevOpsSnapshot,
 } from "../shared/devops";
 import type { Locale } from "../shared/types";
-import { errorMessage } from "../shared/error-message";
+import { actionError } from "../shared/action-error";
+import {
+  cardWidth as width,
+  cardHeight as height,
+  mapLayout,
+  workloadKey,
+} from "./devops-layout";
 import { PodInspector } from "./PodInspector";
 
 const text = {
@@ -166,6 +173,8 @@ const icons = {
   service: Workflow,
   resource: Server,
 };
+const emptyNodes: DevOpsNode[] = [];
+const emptyLinks: DevOpsLink[] = [];
 const initial: DevOpsQuery = {
   runtime: "docker",
   context: "",
@@ -175,50 +184,6 @@ const initial: DevOpsQuery = {
 };
 const isObserved = (link: DevOpsLink) =>
   link.kind === "tcp" || link.kind === "forwarded" || link.kind === "dropped";
-const width = 208,
-  height = 62,
-  rowGap = 86,
-  colGap = 268,
-  margin = 30;
-
-function layout(nodes: DevOpsNode[], links: DevOpsLink[]) {
-  const counts = new Map<string, number>();
-  for (const link of links)
-    for (const id of [link.from, link.to])
-      counts.set(id, (counts.get(id) ?? 0) + 1);
-  const positions = new Map<string, { x: number; y: number }>();
-  const groups = [
-    nodes.filter((n) => ["service", "network"].includes(n.kind)),
-    nodes.filter((n) => n.kind === "resource"),
-    nodes.filter((n) => n.kind === "container" || n.kind === "pod"),
-  ].filter((group) => group.length);
-  groups.forEach((group, column) =>
-    group
-      .sort(
-        (a, b) =>
-          (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) ||
-          a.name.localeCompare(b.name),
-      )
-      .forEach((node, row) =>
-        positions.set(node.id, {
-          x: margin + column * colGap,
-          y: margin + row * rowGap,
-        }),
-      ),
-  );
-  return {
-    positions,
-    width: Math.max(
-      500,
-      margin * 2 + Math.max(0, groups.length - 1) * colGap + width + 28,
-    ),
-    height: Math.max(
-      350,
-      margin * 2 + Math.max(1, ...groups.map((g) => g.length)) * rowGap,
-    ),
-  };
-}
-
 function trace(from: { x: number; y: number }, to: { x: number; y: number }) {
   const a = from.y + height / 2,
     b = to.y + height / 2;
@@ -236,10 +201,15 @@ export function DevOpsView({
   onOpen,
   drafts,
   onCompare,
+  compareFile,
+  consumeCompareFile,
 }: {
+  compareFile: { path: string } | null;
+  consumeCompareFile: () => void;
   onCompare: (
     file: string,
     diff: { original: string; modified: string },
+    baseline: string,
   ) => void;
   drafts: import("../shared/devops").DevOpsDraft[];
   visible: boolean;
@@ -252,7 +222,30 @@ export function DevOpsView({
     [repo, setRepo] = useState(""),
     [ref, setRef] = useState(""),
     [folder, setFolder] = useState("");
-  const [page, setPage] = useState(0);
+  const viewport = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 800, h: 500 }),
+    [zoom, setZoom] = useState(1);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    left: number;
+    top: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClick = useRef(false);
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el || !visible) return;
+    const update = () => {
+      if (el.clientWidth && el.clientHeight)
+        setSize({ w: el.clientWidth, h: el.clientHeight });
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [visible]);
   const [valuesFile, setValuesFile] = useState(""),
     [overlay, setOverlay] = useState("");
   const configInput = (kind: "local" | "github") =>
@@ -261,9 +254,130 @@ export function DevOpsView({
       : ({ kind, repository: repo, ref, folder, valuesFile, overlay } as const);
   const [owner, setOwner] = useState(""),
     [connection, setConnection] = useState("");
+  const [picker, setPicker] = useState<DevOpsNode[] | null>(null);
+  const [pick, setPick] = useState("");
+  const pickRevision = useRef(0);
+  const [comparing, setComparing] = useState(false);
+  const namespaceList = useRef<string[]>([]);
+  const [customNamespace, setCustomNamespace] = useState(false);
   const connectionRevision = useRef(0);
+  async function compare(node: DevOpsNode, source: "local" | "github") {
+    const id = ++pickRevision.current;
+    setComparing(true);
+    setFailure("");
+    try {
+      const result = await window.sreda.compareDevOpsConfig(
+        configInput(source),
+        {
+          ...query,
+          runtime: "kubernetes",
+          context: query.runtime === "kubernetes" ? query.context : "",
+        },
+        node.id,
+      );
+      if (id === pickRevision.current) {
+        setPicker(null);
+        onCompare(
+          node.name + ".yaml",
+          result,
+          (ru ? "Кластер" : "Cluster") +
+            " (" +
+            ((query.runtime === "kubernetes" && query.context) || t.current) +
+            ") → " +
+            (source === "github"
+              ? "GitHub"
+              : ru
+                ? "Локальный YAML"
+                : "Local YAML"),
+        );
+      }
+    } catch (e) {
+      if (id === pickRevision.current) setFailure(actionError(e, locale));
+    } finally {
+      if (id === pickRevision.current) setComparing(false);
+    }
+  }
+  async function compareMap() {
+    const source = origin === "github" ? "github" : "local";
+    const id = ++request.current;
+    setBusy(true);
+    setFailure("");
+    setOnlyObserved(false);
+    setAuto(false);
+    try {
+      const result = await window.sreda.compareDevOpsMap(configInput(source), {
+        ...query,
+        runtime: "kubernetes",
+        context: query.runtime === "kubernetes" ? query.context : "",
+      });
+      if (id === request.current) {
+        setOrigin(source);
+        setSnapshot(result);
+        setOwner("");
+        setSearch("");
+        setSelected("");
+      }
+    } catch (e) {
+      if (id === request.current) setFailure(actionError(e, locale));
+    } finally {
+      if (id === request.current) setBusy(false);
+    }
+  }
+  async function chooseComparison(path?: string) {
+    const id = ++pickRevision.current;
+    setFailure("");
+    setComparing(true);
+    setPicker(null);
+    try {
+      const inventory = await window.sreda.devopsConfiguration(
+        configInput("local"),
+      );
+      if (id !== pickRevision.current) return;
+      const options = inventory.nodes.filter(
+        (n) =>
+          n.id.startsWith('["k8s"') &&
+          (!path || n.sources.some((s) => s.path === path)),
+      );
+      if (
+        !options.length &&
+        inventory.notices.some((n) => n.code === "config-yaml")
+      )
+        throw Error(
+          "DEVOPS_INVALID_YAML " +
+            inventory.notices
+              .filter((n) => n.code === "config-yaml")
+              .map((n) => n.detail)
+              .join(", "),
+        );
+      if (!options.length)
+        throw Error(
+          ru
+            ? "В выбранных файлах нет ресурсов Kubernetes для сравнения. Проверьте apiVersion, kind и metadata.name или откройте папку чарта."
+            : "No Kubernetes resources to compare. Check apiVersion, kind and metadata.name, or open the chart folder.",
+        );
+      setPick(options[0].id);
+      setPicker(options);
+    } catch (e) {
+      if (id === pickRevision.current) setFailure(actionError(e, locale));
+    } finally {
+      if (id === pickRevision.current) setComparing(false);
+    }
+  }
+  useEffect(() => {
+    if (compareFile) {
+      consumeCompareFile();
+      void chooseComparison(compareFile.path);
+    }
+  }, [compareFile]);
+
+  const workerList = useRef<string[]>([]);
+  const [customContext, setCustomContext] = useState(false);
   function invalidate() {
     request.current++;
+    workerList.current = [];
+    pickRevision.current++;
+    setPicker(null);
+    setComparing(false);
     connectionRevision.current++;
     setConnection("");
     setSnapshot(null);
@@ -280,14 +394,19 @@ export function DevOpsView({
       const config = await window.sreda.chooseDevOpsKubeconfig();
       if (!config) return;
       invalidate();
+      namespaceList.current = [];
+      setCustomNamespace(false);
+      setCustomContext(false);
       contextList.current = config.contexts;
       setQuery({
         ...query,
+        worker: "",
+        namespace: "",
         kubeconfig: config.file,
         context: config.current || config.contexts[0],
       });
     } catch (err) {
-      setFailure(errorMessage(err));
+      setFailure(actionError(err, locale));
     }
   }
   async function checkCluster() {
@@ -300,7 +419,8 @@ export function DevOpsView({
           [result.context, result.server, result.version].join(" · "),
         );
     } catch (err) {
-      if (id === connectionRevision.current) setConnection(errorMessage(err));
+      if (id === connectionRevision.current)
+        setConnection(actionError(err, locale));
     }
   }
   async function scan(source: "local" | "github") {
@@ -316,7 +436,7 @@ export function DevOpsView({
         setSelected("");
       }
     } catch (err) {
-      if (id === request.current) setFailure(errorMessage(err));
+      if (id === request.current) setFailure(actionError(err, locale));
     } finally {
       if (id === request.current) setBusy(false);
     }
@@ -345,12 +465,25 @@ export function DevOpsView({
     try {
       const result = await window.sreda.devopsTopology(next);
       if (request.current !== revision) return;
-      contextList.current = result.contexts;
+      if (next.runtime === "kubernetes")
+        namespaceList.current = [
+          ...new Set([
+            ...namespaceList.current,
+            ...result.nodes.map((n) => n.scope).filter((v): v is string => !!v),
+            ...(next.namespace ? [next.namespace] : []),
+          ]),
+        ].sort();
+      if (result.contexts.length) contextList.current = result.contexts;
+      if (next.runtime === "kubernetes")
+        workerList.current = [
+          ...new Set([
+            ...(next.worker ? workerList.current : []),
+            ...(result.workerNames ?? []),
+          ]),
+        ].sort();
       if (next.runtime === "kubernetes")
         setOwner((current) =>
-          result.nodes.some((n) => n.scope + "/" + n.owner === current)
-            ? current
-            : "",
+          result.nodes.some((n) => workloadKey(n) === current) ? current : "",
         );
       setSnapshot(result);
       setApplied(next);
@@ -359,7 +492,7 @@ export function DevOpsView({
         result.nodes.some((node) => node.id === id) ? id : "",
       );
     } catch (error) {
-      if (request.current === revision) setFailure(errorMessage(error));
+      if (request.current === revision) setFailure(actionError(error, locale));
     } finally {
       if (request.current === revision) {
         running.current = false;
@@ -397,69 +530,130 @@ export function DevOpsView({
     };
     void refresh(next);
   }
-  const allLinks = snapshot?.links ?? [],
-    nodes = snapshot?.nodes ?? [];
+  const allLinks = snapshot?.links ?? emptyLinks,
+    nodes = snapshot?.nodes ?? emptyNodes;
   const byId = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
     [nodes],
   );
   const node = byId.get(selected),
-    liveLinks = onlyObserved ? allLinks.filter(isObserved) : allLinks;
+    liveLinks = useMemo(
+      () => (onlyObserved ? allLinks.filter(isObserved) : allLinks),
+      [allLinks, onlyObserved],
+    );
   const found = search.trim().toLowerCase(),
     seenByTraffic = onlyObserved
       ? new Set(liveLinks.flatMap((link) => [link.from, link.to]))
       : undefined;
   const workloadOptions = useMemo(
-    () =>
-      [
-        ...new Set(
-          nodes.filter((n) => n.owner).map((n) => n.scope + "/" + n.owner),
-        ),
-      ].sort(),
+    () => [...new Set(nodes.map(workloadKey).filter(Boolean))].sort(),
     [nodes],
   );
-  const relatedServices = useMemo(
-    () =>
-      new Set(
-        owner
-          ? allLinks
-              .filter((l) => {
-                const target = byId.get(l.to);
-                return target && target.scope + "/" + target.owner === owner;
-              })
-              .map((l) => l.from)
-          : [],
+  const { shown, links, graph } = useMemo(() => {
+    const members = new Set(
+      nodes.filter((n) => owner && workloadKey(n) === owner).map((n) => n.id),
+    );
+    const neighbors = new Set<string>();
+    if (owner)
+      for (const l of allLinks) {
+        if (members.has(l.to)) neighbors.add(l.from);
+        if (members.has(l.from)) neighbors.add(l.to);
+      }
+    const shown = nodes.filter(
+      (item) =>
+        (!owner || members.has(item.id) || neighbors.has(item.id)) &&
+        (!seenByTraffic || seenByTraffic.has(item.id)) &&
+        (!found ||
+          [
+            item.name,
+            item.scope,
+            item.host,
+            item.owner,
+            item.resourceKind,
+            ...(item.images ?? []),
+          ].some((v) => v?.toLowerCase().includes(found))),
+    );
+    const shownIds = new Set(shown.map((n) => n.id));
+    const links = liveLinks.filter(
+      (l) => shownIds.has(l.from) && shownIds.has(l.to),
+    );
+    return { shown, links, graph: mapLayout(shown, links, size.w) };
+  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved]);
+  const padX = Math.round(size.w / 2),
+    padY = Math.round(size.h / 2);
+  function frame(scale: number, center: boolean) {
+    const el = viewport.current;
+    if (!el) return;
+    setZoom(scale);
+    requestAnimationFrame(() =>
+      el.scrollTo(
+        graph.width * scale <= el.clientWidth || center
+          ? padX + (graph.width * scale - el.clientWidth) / 2
+          : padX - 12,
+        graph.height * scale <= el.clientHeight || center
+          ? padY + (graph.height * scale - el.clientHeight) / 2
+          : padY - 12,
       ),
-    [owner, allLinks, byId],
+    );
+  }
+  const zoomAt = useCallback(
+    (scale: number, x?: number, y?: number) => {
+      const el = viewport.current;
+      if (!el) return;
+      const next = Math.min(3, Math.max(0.08, scale));
+      if (next === zoom) return;
+      const px = x ?? el.clientWidth / 2,
+        py = y ?? el.clientHeight / 2;
+      const left = padX + ((el.scrollLeft + px - padX) * next) / zoom - px;
+      const top = padY + ((el.scrollTop + py - padY) * next) / zoom - py;
+      flushSync(() => setZoom(next));
+      el.scrollTo(left, top);
+    },
+    [padX, padY, zoom],
   );
-  const filtered = nodes.filter(
-    (item) =>
-      (!owner ||
-        item.scope + "/" + item.owner === owner ||
-        relatedServices.has(item.id)) &&
-      (!seenByTraffic || seenByTraffic.has(item.id)) &&
-      (!found ||
-        [
-          item.name,
-          item.scope,
-          item.host,
-          item.resourceKind,
-          ...(item.images ?? []),
-        ].some((value) => value?.toLowerCase().includes(found))),
-  );
+  const added = useMemo(() => new Set(snapshot?.comparison?.added), [snapshot]);
+  const hasNodes = shown.length > 0;
   useEffect(() => {
-    setPage(0);
-  }, [search, owner, origin]);
-  const currentPage = Math.min(
-    page,
-    Math.max(0, Math.ceil(filtered.length / 140) - 1),
-  );
-  const shown = filtered.slice(currentPage * 140, (currentPage + 1) * 140),
-    shownIds = new Set(shown.map((item) => item.id));
-  const links = liveLinks.filter(
-    (link) => shownIds.has(link.from) && shownIds.has(link.to),
-  );
-  const graph = layout(shown, links);
+    const el = viewport.current;
+    if (!el || !visible || !hasNodes) return;
+    const wheel = (event: WheelEvent) => {
+      if (!event.deltaY || event.shiftKey) return;
+      event.preventDefault();
+      const bounds = el.getBoundingClientRect();
+      const px =
+        event.deltaY *
+        (event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? el.clientHeight
+            : 1);
+      const step = Math.max(-300, Math.min(300, px));
+      zoomAt(
+        zoom * Math.exp(-step * 0.0018),
+        event.clientX - bounds.left,
+        event.clientY - bounds.top,
+      );
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [visible, hasNodes, zoom, zoomAt]);
+  function fit() {
+    frame(
+      Math.max(
+        0.08,
+        Math.min(1, (size.w - 24) / graph.width, (size.h - 24) / graph.height),
+      ),
+      true,
+    );
+  }
+  useEffect(() => {
+    if (hasNodes && visible) frame(1, false);
+  }, [owner, found, origin, query.worker, hasNodes, visible]);
+  function focusWorkload(key: string) {
+    setOwner(key);
+    setSelected("");
+    setSearch("");
+  }
   const touches = node
     ? allLinks.filter((link) => link.from === node.id || link.to === node.id)
     : [];
@@ -534,6 +728,7 @@ export function DevOpsView({
             <label>
               {ru ? "Папка" : "Folder"}
               <input
+                placeholder={ru ? "Корень репозитория" : "Repository root"}
                 value={folder}
                 onChange={(e) => setFolder(e.target.value)}
               />
@@ -546,6 +741,7 @@ export function DevOpsView({
             <label>
               Values YAML
               <input
+                placeholder={ru ? "По умолчанию из чарта" : "Chart defaults"}
                 value={valuesFile}
                 onChange={(e) => setValuesFile(e.target.value)}
               />
@@ -560,10 +756,7 @@ export function DevOpsView({
           </details>
         )}
         {origin !== "live" && (
-          <button
-            disabled={busy || (origin === "github" && !repo)}
-            onClick={() => void scan(origin)}
-          >
+          <button disabled={busy} onClick={() => void scan(origin)}>
             {ru ? "Построить карту" : "Build map"}
           </button>
         )}
@@ -585,6 +778,10 @@ export function DevOpsView({
               onChange={(event) => {
                 const runtime = event.target.value as DevOpsQuery["runtime"],
                   next = { ...initial, runtime };
+                invalidate();
+                namespaceList.current = [];
+                setCustomNamespace(false);
+                setCustomContext(false);
                 setQuery(next);
                 setObservations("off");
                 setOnlyObserved(false);
@@ -602,40 +799,110 @@ export function DevOpsView({
           </label>
           <label>
             {t.context}
-            <input
-              list="devops-contexts"
-              value={query.context}
-              placeholder={t.current}
-              onChange={(event) => (
-                invalidate(),
-                setQuery({ ...query, context: event.target.value })
-              )}
-            />
-            <datalist id="devops-contexts">
-              {contextList.current.map((value) => (
-                <option value={value} key={value} />
+            <select
+              aria-label={t.context}
+              value={customContext ? "@custom" : query.context}
+              onChange={(event) => {
+                if (event.target.value === "@custom") {
+                  setCustomContext(true);
+                  return;
+                }
+                setCustomContext(false);
+                invalidate();
+                namespaceList.current = [];
+                setCustomNamespace(false);
+                const next = {
+                  ...query,
+                  context: event.target.value,
+                  namespace: "",
+                  worker: "",
+                };
+                setQuery(next);
+                setObservations("off");
+                void refresh({ ...next, observations: false, relay: "" });
+              }}
+            >
+              <option value="">
+                {query.kubeconfig
+                  ? ru
+                    ? "Текущий контекст файла"
+                    : "File's current context"
+                  : t.current}
+              </option>
+              {[
+                ...new Set(
+                  [...contextList.current, query.context].filter(Boolean),
+                ),
+              ].map((value) => (
+                <option key={value}>{value}</option>
               ))}
-            </datalist>
+              <option value="@custom">
+                {ru ? "Ввести имя…" : "Enter name…"}
+              </option>
+            </select>
+            {customContext && (
+              <input
+                aria-label={ru ? "Имя контекста" : "Context name"}
+                value={query.context}
+                onChange={(e) => {
+                  invalidate();
+                  setQuery({ ...query, context: e.target.value, worker: "" });
+                }}
+              />
+            )}
           </label>
           {query.runtime === "kubernetes" && (
             <label>
               {t.scope}
-              <input
-                list="devops-namespaces"
-                value={query.namespace}
-                placeholder={t.namespace}
-                onChange={(event) => (
-                  invalidate(),
-                  setQuery({ ...query, namespace: event.target.value })
-                )}
-              />
-              <datalist id="devops-namespaces">
-                {[...new Set(nodes.map((item) => item.scope).filter(Boolean))]
-                  .sort()
-                  .map((value) => (
-                    <option value={value} key={value} />
-                  ))}
-              </datalist>
+              <select
+                aria-label={t.scope}
+                value={customNamespace ? "@custom" : query.namespace}
+                onChange={(e) => {
+                  if (e.target.value === "@custom") {
+                    setCustomNamespace(true);
+                    return;
+                  }
+                  setCustomNamespace(false);
+                  invalidate();
+                  const next = {
+                    ...query,
+                    namespace: e.target.value,
+                    worker: "",
+                  };
+                  setQuery(next);
+                  void refresh({
+                    ...next,
+                    observations: observations !== "off",
+                    relay: observations === "hubble" ? next.relay : "",
+                  });
+                }}
+              >
+                <option value="">{t.namespace}</option>
+                {[
+                  ...new Set(
+                    [...namespaceList.current, query.namespace].filter(Boolean),
+                  ),
+                ].map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+                <option value="@custom">
+                  {ru ? "Ввести namespace…" : "Enter namespace…"}
+                </option>
+              </select>
+              {customNamespace && (
+                <input
+                  aria-label={ru ? "Имя namespace" : "Namespace name"}
+                  value={query.namespace}
+                  onChange={(e) => {
+                    invalidate();
+                    setQuery({
+                      ...query,
+                      namespace: e.target.value,
+                      worker: "",
+                    });
+                  }}
+                />
+              )}
             </label>
           )}
           <label>
@@ -686,16 +953,73 @@ export function DevOpsView({
               <button type="button" onClick={() => void checkCluster()}>
                 {ru ? "Проверить подключение" : "Test connection"}
               </button>
+              {query.kubeconfig && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    invalidate();
+                    namespaceList.current = [];
+                    setCustomNamespace(false);
+                    setCustomContext(false);
+                    contextList.current = [];
+                    setObservations("off");
+                    const next = { ...initial, runtime: query.runtime };
+                    setQuery(next);
+                    void refresh(next);
+                  }}
+                >
+                  {ru ? "Системный kubeconfig" : "System kubeconfig"}
+                </button>
+              )}
               <output>{connection}</output>
             </>
           )}
         </form>
       )}
       <div className="devops-tools">
+        <button disabled={busy} onClick={() => void compareMap()}>
+          {ru ? "Сравнить карту с кластером" : "Compare map with cluster"}
+        </button>
+        <button disabled={comparing} onClick={() => void chooseComparison()}>
+          {ru ? "Сравнить YAML с кластером" : "Compare YAML with cluster"}
+        </button>
         {origin === "live" && query.runtime === "kubernetes" && (
           <label>
+            {ru ? "Рабочая нода" : "Worker node"}{" "}
+            <select
+              aria-label={ru ? "Рабочая нода" : "Worker node"}
+              value={query.worker ?? ""}
+              onChange={(e) => {
+                const next = { ...query, worker: e.target.value };
+                setQuery(next);
+                setSelected("");
+                void refresh({
+                  ...next,
+                  observations: observations !== "off",
+                  relay: observations === "hubble" ? next.relay : "",
+                });
+              }}
+            >
+              <option value="">{ru ? "Все ноды" : "All nodes"}</option>
+              {[
+                ...new Set(
+                  [...workerList.current, query.worker].filter(
+                    (v): v is string => !!v,
+                  ),
+                ),
+              ].map((h) => (
+                <option key={h}>{h}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        {(workloadOptions.length > 0 || owner) && (
+          <label>
             Workload{" "}
-            <select value={owner} onChange={(e) => setOwner(e.target.value)}>
+            <select
+              value={owner}
+              onChange={(e) => focusWorkload(e.target.value)}
+            >
               <option value="">
                 {ru ? "Все приложения" : "All workloads"}
               </option>
@@ -745,9 +1069,73 @@ export function DevOpsView({
           </span>
         )}
         <span className="devops-total">
-          {t.inventory} {filtered.length}/{nodes.length}
+          {t.inventory} {shown.length}/{nodes.length}
         </span>
       </div>
+      {snapshot?.comparison && (
+        <div className="devops-feedback">
+          <span className="map-added-key">+ {added.size}</span>
+          {snapshot.comparison.baseline === "disk"
+            ? ru
+              ? "Новые ресурсы относительно файла на диске"
+              : "New resources compared with disk"
+            : (ru
+                ? "Новые ресурсы относительно кластера"
+                : "New resources compared with cluster") +
+              " · " +
+              (query.context || t.current)}
+          {!!snapshot.comparison.unverified.length && (
+            <details>
+              <summary>
+                {ru ? "Не удалось проверить" : "Could not verify"} ·{" "}
+                {snapshot.comparison.unverified.length}
+              </summary>
+              {snapshot.comparison.unverified.map((msg) => (
+                <p key={msg}>{actionError(msg, locale)}</p>
+              ))}
+            </details>
+          )}
+        </div>
+      )}
+      {picker && (
+        <div className="devops-controls">
+          <label>
+            {ru ? "Локальный ресурс" : "Local resource"}
+            <select
+              aria-label={ru ? "Локальный ресурс" : "Local resource"}
+              value={pick}
+              onChange={(e) => setPick(e.target.value)}
+            >
+              {picker.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {[n.scope, n.resourceKind, n.name].join("/")} ·{" "}
+                  {n.sources[0]?.relativePath}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            disabled={comparing}
+            className="primary"
+            onClick={() => {
+              const n = picker.find((n) => n.id === pick);
+              if (n) void compare(n, "local");
+            }}
+          >
+            {ru ? "Показать diff" : "Show diff"} ·{" "}
+            {(query.runtime === "kubernetes" && query.context) || t.current}
+          </button>
+          <button
+            onClick={() => {
+              pickRevision.current++;
+              setPicker(null);
+              setComparing(false);
+            }}
+          >
+            {ru ? "Закрыть" : "Close"}
+          </button>
+        </div>
+      )}
       {!!snapshot?.changes?.length && (
         <details className="devops-feedback">
           <summary>
@@ -781,139 +1169,233 @@ export function DevOpsView({
           ))}
         </div>
       )}
-      {filtered.length > shown.length && (
-        <div className="devops-feedback">
-          {t.graphLimit}
-          <button
-            disabled={currentPage === 0}
-            onClick={() => setPage(currentPage - 1)}
-          >
-            ←
-          </button>
-          {currentPage + 1} / {Math.ceil(filtered.length / 140)}
-          <button
-            disabled={(currentPage + 1) * 140 >= filtered.length}
-            onClick={() => setPage(currentPage + 1)}
-          >
-            →
-          </button>
-        </div>
-      )}
       <div className="devops-body">
-        <div className="devops-map" role="region" aria-label={t.layout}>
-          {workloadOptions.length > 12 &&
-          !owner &&
-          !found &&
-          origin === "live" ? (
-            <div className="devops-empty">
-              <p>{ru ? "Выберите приложение" : "Select a workload"}</p>
-              {workloadOptions.map((key) => (
-                <button
-                  key={key}
-                  className="devops-source-button"
-                  onClick={() => setOwner(key)}
-                >
-                  {key}
-                </button>
-              ))}
-            </div>
-          ) : shown.length === 0 ? (
-            !busy &&
-            !failure && (
-              <p className="devops-empty">
-                {onlyObserved ? t.noObserved : t.noNodes}
-              </p>
-            )
-          ) : (
-            <div
-              className="devops-stage"
-              style={{ width: graph.width, height: graph.height }}
-            >
-              <svg
-                className="devops-wires"
-                width={graph.width}
-                height={graph.height}
-                aria-hidden="true"
+        <div className="devops-map-shell">
+          {hasNodes && (
+            <div className="map-camera">
+              <button
+                aria-label={ru ? "Уменьшить" : "Zoom out"}
+                disabled={zoom <= 0.08}
+                onClick={() => zoomAt(zoom / 1.25)}
               >
-                <defs>
-                  <marker
-                    id="devops-arrow"
-                    viewBox="0 0 8 8"
-                    refX="7"
-                    refY="4"
-                    markerWidth="7"
-                    markerHeight="7"
-                    orient="auto-start-reverse"
-                  >
-                    <path d="M0 0L8 4L0 8z" fill="context-stroke" />
-                  </marker>
-                </defs>
-                {links.map((link, index) => (
-                  <path
-                    key={index}
-                    data-link={link.kind}
-                    data-ready={link.ready}
-                    className={
-                      "devops-wire " +
-                      (selected
-                        ? link.from === selected || link.to === selected
-                          ? "selected"
-                          : "dimmed"
-                        : "")
-                    }
-                    d={trace(
-                      graph.positions.get(link.from)!,
-                      graph.positions.get(link.to)!,
-                    )}
-                    markerEnd={
-                      [
-                        "endpoint",
-                        "forwarded",
-                        "dropped",
-                        "route",
-                        "dependency",
-                        "reference",
-                      ].includes(link.kind)
-                        ? "url(#devops-arrow)"
-                        : undefined
-                    }
-                  />
-                ))}
-              </svg>
-              {shown.map((item) => {
-                const { x, y } = graph.positions.get(item.id)!,
-                  Icon = icons[item.kind];
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`devops-node ${selected === item.id ? "selected" : ""}`}
-                    style={{ left: x, top: y, width, height }}
-                    aria-label={`${item.resourceKind ?? t.kinds[item.kind]} ${item.name}`}
-                    aria-pressed={selected === item.id}
-                    title={item.name}
-                    onClick={(event) => {
-                      setSelected(item.id);
-                      if (event.detail === 0) open(item);
-                    }}
-                    onDoubleClick={() => open(item)}
-                  >
-                    <Icon size={20} />
-                    <span>
-                      <strong>{item.name}</strong>
-                      <small>
-                        {item.scope ?? item.resourceKind ?? t.kinds[item.kind]}
-                        {item.state && ` · ${item.state}`}
-                      </small>
-                    </span>
-                    {!!item.sources.length && (
-                      <Code2 size={14} className="devops-source-marker" />
-                    )}
-                  </button>
-                );
-              })}
+                −
+              </button>
+              <button
+                onClick={() => zoomAt(1)}
+                title={ru ? "Масштаб 100%" : "Reset zoom"}
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+              <button
+                aria-label={ru ? "Увеличить" : "Zoom in"}
+                disabled={zoom >= 3}
+                onClick={() => zoomAt(zoom * 1.25)}
+              >
+                +
+              </button>
+              <button onClick={fit}>{ru ? "Вписать" : "Fit"}</button>
+              {owner && (
+                <button onClick={() => focusWorkload("")}>
+                  {ru ? "Все приложения" : "All workloads"}
+                </button>
+              )}
             </div>
           )}
+          <div
+            className="devops-map"
+            role="region"
+            aria-label={t.layout}
+            ref={viewport}
+            tabIndex={0}
+            onPointerDown={(e) => {
+              if (!hasNodes || (e.button !== 0 && e.button !== 1)) return;
+              suppressClick.current = false;
+              const el = e.currentTarget;
+              drag.current = {
+                id: e.pointerId,
+                x: e.clientX,
+                y: e.clientY,
+                left: el.scrollLeft,
+                top: el.scrollTop,
+                moved: false,
+              };
+              if (e.button === 1) e.preventDefault();
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current,
+                el = e.currentTarget;
+              if (!d || d.id !== e.pointerId || !e.buttons) return;
+              const dx = e.clientX - d.x,
+                dy = e.clientY - d.y;
+              if (!d.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+              if (!d.moved) {
+                d.moved = true;
+                el.setPointerCapture(e.pointerId);
+                el.dataset.panning = "true";
+              }
+              el.scrollTo(d.left - dx, d.top - dy);
+            }}
+            onPointerUp={(e) => {
+              suppressClick.current = !!drag.current?.moved;
+              drag.current = null;
+              delete e.currentTarget.dataset.panning;
+            }}
+            onPointerCancel={(e) => {
+              drag.current = null;
+              delete e.currentTarget.dataset.panning;
+            }}
+            onClickCapture={(e) => {
+              if (suppressClick.current) {
+                e.stopPropagation();
+                suppressClick.current = false;
+              }
+            }}
+          >
+            {shown.length === 0 ? (
+              !busy &&
+              !failure && (
+                <p className="devops-empty">
+                  {onlyObserved ? t.noObserved : t.noNodes}
+                </p>
+              )
+            ) : (
+              <div
+                style={{
+                  width: 2 * padX + graph.width * zoom,
+                  height: 2 * padY + graph.height * zoom,
+                  position: "relative",
+                  overflow: "clip",
+                }}
+              >
+                <div
+                  className="devops-stage"
+                  style={{
+                    width: graph.width,
+                    height: graph.height,
+                    left: padX,
+                    top: padY,
+                    transformOrigin: "0 0",
+                    transform: "scale(" + zoom + ")",
+                  }}
+                >
+                  {graph.frames.map((f) => (
+                    <div
+                      key={f.key}
+                      className="map-frame"
+                      style={{
+                        left: f.x,
+                        top: f.y,
+                        width: f.width,
+                        height: f.height,
+                      }}
+                    >
+                      <button
+                        title={ru ? "Показать приложение" : "Focus workload"}
+                        onClick={() => focusWorkload(f.key)}
+                      >
+                        {f.key} · {f.count}
+                      </button>
+                    </div>
+                  ))}
+                  <svg
+                    className="devops-wires"
+                    width={graph.width}
+                    height={graph.height}
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <marker
+                        id="devops-arrow"
+                        viewBox="0 0 8 8"
+                        refX="7"
+                        refY="4"
+                        markerWidth="7"
+                        markerHeight="7"
+                        orient="auto-start-reverse"
+                      >
+                        <path d="M0 0L8 4L0 8z" fill="context-stroke" />
+                      </marker>
+                    </defs>
+                    {links.map((link, index) => (
+                      <path
+                        key={index}
+                        data-link={link.kind}
+                        data-ready={link.ready}
+                        className={
+                          "devops-wire " +
+                          (selected
+                            ? link.from === selected || link.to === selected
+                              ? "selected"
+                              : "dimmed"
+                            : "")
+                        }
+                        d={trace(
+                          graph.positions.get(link.from)!,
+                          graph.positions.get(link.to)!,
+                        )}
+                        markerEnd={
+                          [
+                            "endpoint",
+                            "forwarded",
+                            "dropped",
+                            "route",
+                            "dependency",
+                            "reference",
+                          ].includes(link.kind)
+                            ? "url(#devops-arrow)"
+                            : undefined
+                        }
+                      />
+                    ))}
+                  </svg>
+                  {shown.map((item) => {
+                    const { x, y } = graph.positions.get(item.id)!,
+                      Icon = icons[item.kind];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        data-added={added.has(item.id) || undefined}
+                        className={`devops-node ${selected === item.id ? "selected" : ""}`}
+                        style={{ left: x, top: y, width, height }}
+                        aria-label={`${item.resourceKind ?? t.kinds[item.kind]} ${item.name}`}
+                        aria-pressed={selected === item.id}
+                        title={item.name}
+                        onClick={(event) => {
+                          setSelected(item.id);
+                          if (event.detail === 0) open(item);
+                        }}
+                        onDoubleClick={() => open(item)}
+                      >
+                        {added.has(item.id) && (
+                          <b
+                            className="map-added-sign"
+                            aria-label={ru ? "Новый ресурс" : "New resource"}
+                          >
+                            +
+                          </b>
+                        )}
+                        <Icon size={20} />
+                        <span>
+                          <strong>{item.name}</strong>
+                          <small>
+                            {item.scope ??
+                              item.resourceKind ??
+                              t.kinds[item.kind]}
+                            {item.host && ` · ${item.host}`}
+                            {item.state && ` · ${item.state}`}
+                          </small>
+                        </span>
+                        {!!item.sources.length && (
+                          <Code2 size={14} className="devops-source-marker" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
         <aside className="devops-detail">
           {node ? (
@@ -925,42 +1407,34 @@ export function DevOpsView({
               <h2>{node.name}</h2>
               {origin !== "live" && node.id.startsWith('["k8s"') && (
                 <button
-                  onClick={async () => {
-                    try {
-                      const d = await window.sreda.compareDevOpsConfig(
-                        configInput(origin),
-                        { ...query, runtime: "kubernetes" },
-                        node.id,
-                      );
-                      onCompare(node.name + ".yaml", d);
-                    } catch (e) {
-                      setFailure(errorMessage(e));
-                    }
-                  }}
+                  disabled={comparing}
+                  onClick={() => void compare(node, origin)}
                 >
                   {ru ? "Сравнить с кластером" : "Compare with cluster"} ·{" "}
                   {query.context || t.current}
                 </button>
               )}
-              {origin === "live" && applied?.runtime === "kubernetes" && (
-                <PodInspector
-                  key={node.id}
-                  query={applied}
-                  ru={ru}
-                  pods={
-                    node.kind === "pod"
-                      ? [node]
-                      : touches
-                          .filter((l) => l.kind === "endpoint")
-                          .map((l) => byId.get(l.to))
-                          .filter((p): p is DevOpsNode => p?.kind === "pod")
-                          .filter(
-                            (p, i, all) =>
-                              all.findIndex((v) => v.id === p.id) === i,
-                          )
-                  }
-                />
-              )}
+              {visible &&
+                origin === "live" &&
+                applied?.runtime === "kubernetes" && (
+                  <PodInspector
+                    key={node.id}
+                    query={applied}
+                    ru={ru}
+                    pods={
+                      node.kind === "pod"
+                        ? [node]
+                        : touches
+                            .filter((l) => l.kind === "endpoint")
+                            .map((l) => byId.get(l.to))
+                            .filter((p): p is DevOpsNode => p?.kind === "pod")
+                            .filter(
+                              (p, i, all) =>
+                                all.findIndex((v) => v.id === p.id) === i,
+                            )
+                    }
+                  />
+                )}
               {(node.scope || node.host) && (
                 <p>{[node.scope, node.host].filter(Boolean).join(" · ")}</p>
               )}

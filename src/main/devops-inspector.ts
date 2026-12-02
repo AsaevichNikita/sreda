@@ -1,7 +1,7 @@
 import { X509Certificate } from "node:crypto";
 import { checkDevOpsQuery, devopsCommand } from "./devops";
 import type { ToolRegistry } from "./tools";
-import type { DevOpsQuery, PodInspection } from "../shared/devops";
+import type { DevOpsQuery, PodInspection, PodReport } from "../shared/devops";
 
 const dns = /^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$/;
 const rules = [
@@ -99,6 +99,8 @@ export async function inspectPodWithCommand(
   const logs: string[] = [],
     env: string[] = [],
     certificates: string[] = [];
+  let logSections: PodReport["logSections"];
+  const certificateDetails: NonNullable<PodReport["certificates"]> = [];
   if (!container) throw new Error("No container");
   if (request.tab === "logs") {
     const statuses = [
@@ -142,6 +144,7 @@ export async function inspectPodWithCommand(
         "--no-headers",
       ]),
     ]);
+    logSections = { current, previous, events, status: logs[0] };
     logs.push("Current\n" + current);
     if (previous) logs.push("Previous\n" + previous);
     if (events) logs.push("Events\n" + events);
@@ -311,20 +314,22 @@ export async function inspectPodWithCommand(
         }
         if (secret.data?.["tls.crt"])
           try {
-            const cert = new X509Certificate(
-              Buffer.from(secret.data["tls.crt"], "base64"),
-            );
-            certificates.push(
-              [
+            const data = Buffer.from(secret.data["tls.crt"], "base64");
+            const chain = data
+              .toString("utf8")
+              .match(
+                /-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g,
+              ) ?? [data];
+            for (const pem of chain) {
+              const cert = new X509Certificate(pem);
+              certificateDetails.push({
                 name,
-                cert.subject,
-                cert.subjectAltName,
-                cert.issuer,
-                cert.validFrom + " — " + cert.validTo,
-              ]
-                .filter(Boolean)
-                .join("\n"),
-            );
+                subject: cert.subject,
+                issuer: cert.issuer,
+                validFrom: new Date(cert.validFrom).toISOString(),
+                validTo: new Date(cert.validTo).toISOString(),
+              });
+            }
           } catch {
             certificates.push(name + " · invalid X.509");
           }
@@ -335,6 +340,13 @@ export async function inspectPodWithCommand(
     containers: containers.map((c) => String(c.name)),
     container: String(container.name),
     text: [...logs, ...env, ...certificates].join("\n"),
+    logSections,
+    certificates: certificateDetails.sort((a, b) =>
+      a.validTo.localeCompare(b.validTo),
+    ),
+    hasSecretReferences:
+      (container.env ?? []).some((v: any) => v.valueFrom?.secretKeyRef) ||
+      (container.envFrom ?? []).some((v: any) => v.secretRef),
     findings: explainPod(logs.join("\n")),
   };
 }

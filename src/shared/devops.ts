@@ -7,6 +7,7 @@ export interface DevOpsQuery {
   observations: boolean;
   relay: string;
   kubeconfig?: string;
+  worker?: string;
 }
 
 export type DevOpsKubeconfig = {
@@ -31,6 +32,20 @@ export interface PodReport {
   containers: string[];
   container: string;
   text: string;
+  hasSecretReferences?: boolean;
+  logSections?: {
+    current: string;
+    previous?: string;
+    events?: string;
+    status: string;
+  };
+  certificates?: {
+    name: string;
+    subject: string;
+    issuer: string;
+    validTo: string;
+    validFrom: string;
+  }[];
   findings: { ru: string; en: string; evidence: string }[];
 }
 
@@ -92,7 +107,13 @@ export interface DevOpsSnapshot {
   sampledAt: number;
   configuration?: { files: number; revision?: string };
   workers?: number;
+  workerNames?: string[];
   changes?: string[];
+  comparison?: {
+    baseline: "disk" | "cluster";
+    added: string[];
+    unverified: string[];
+  };
   notices: {
     code:
       | "endpoints"

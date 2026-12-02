@@ -218,7 +218,12 @@ export async function readGitHubConfigs(
     ref.includes("..")
   )
     throw new Error("DEVOPS_GITHUB_REF");
-  folder = folder.trim().replace(/\/$/, "");
+  folder = folder
+    .trim()
+    .replaceAll("\\", "/")
+    .replace(/^(?:\.\/)+/, "")
+    .replace(/^\.$/, "")
+    .replace(/([^/])\/$/, "$1");
   if (
     folder.length > 512 ||
     (folder &&

@@ -151,3 +151,37 @@ test("the DevOps map opens a deployment at its container declaration and keeps a
     await app.close();
   }
 });
+
+test("Secret reveal toggles, clearing selection hides the value, and invalid form inputs explain the field",async()=>{
+  const base=await fs.mkdtemp(path.join(process.cwd(),".sreda","inspector-ui-"));
+  await fs.mkdir(path.join(base,"project"));
+  const exe=process.env.SREDA_PACKAGED_EXE;
+  const app=await electron.launch({executablePath:exe,args:exe?[]:["."],cwd:exe?path.dirname(exe):process.cwd(),env:{...terminalTestEnvironment(),SREDA_WORKSPACE:path.join(base,"project"),SREDA_USER_DATA:path.join(base,"settings")}});
+  try {
+    const page=await app.firstWindow(),btn=(name:string)=>page.getByRole("button",{name,exact:true});
+    await expect(btn("DevOps")).toBeVisible();
+    await app.evaluate(({ipcMain})=>{
+      const handlers=(ipcMain as any)._invokeHandlers,old=handlers.get("sreda");
+      handlers.set("sreda",(e:unknown,m:string,a:any[])=>{
+        if(m==="devopsTopology")return {nodes:["one","two"].map(name=>({name,id:name,scope:"demo",resourceKind:"Pod",kind:"pod",sources:[]})),links:[],sampledAt:Date.now(),notices:[],contexts:["test"]};
+        if(m==="inspectDevOpsPod")return {container:"app",containers:["app"],hasSecretReferences:true,findings:[],text:a[1].reveal?"DEMO = visible-test-value":"DEMO · ••••"};
+        return old(e,m,a);
+      });
+    });
+    await btn("DevOps").click();
+    await page.getByLabel("Среда",{exact:true}).selectOption("kubernetes");
+    await btn("Pod one").click();await btn("Окружение").click();
+    await btn("Раскрыть значения Secret").click();
+    await expect(btn("Скрыть значения Secret")).toHaveAttribute("aria-pressed","true");
+    await expect(page.locator(".pod-report-text")).toContainText("visible-test-value");
+    await btn("Скрыть значения Secret").click();
+    await expect(page.locator(".pod-report-text")).toContainText("••••");
+    await btn("Раскрыть значения Secret").click();await btn("Pod two").click();
+    await expect(page.getByText("DEMO = visible-test-value",{exact:true})).toHaveCount(0);
+    await page.getByLabel("Источник карты").selectOption("github");await btn("Построить карту").click();
+    await expect(page.locator(".devops-error[role=alert]")).toContainText("HTTPS-ссылку");
+    await page.getByLabel("GitHub URL").fill("https://github.com/acme/demo");
+    await page.getByLabel("Папка",{exact:true}).fill("../bad");await btn("Построить карту").click();
+    await expect(page.locator(".devops-error[role=alert]")).toContainText("от корня репозитория");
+  }finally{await app.close();}
+});

@@ -3,6 +3,7 @@ import type { IDEApi, IDEEvent } from "../shared/types";
 
 const methods = [
   "openDocumentation",
+  "prepareIssueReport", "dismissIssueReport", "submitIssueReport", "openIssueForm", "openReportedIssue",
   "bootstrap",
   "settings",
   "tools",
@@ -16,6 +17,7 @@ const methods = [
   "openDevOpsSource",
   "inspectDevOpsPod",
   "compareDevOpsConfig",
+  "compareDevOpsMap",
   "completePath",
   "copyRelativePath",
   "readFile",

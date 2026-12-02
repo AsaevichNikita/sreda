@@ -42,8 +42,10 @@ export async function completePath(root:string,file:string,ref:PathReference,pla
   const useBackslash=back>forward || back===-1 && forward===-1 && ref.syntax==="native" && nativeWindows;
   const separator=useBackslash?(ref.escaped?"\\\\":"\\"):"/";
   const split=Math.max(back,forward)+1, leaf=raw.slice(split);
-  if (!contains(root,path.resolve(root,file))) return [];
-  let base=path.dirname(await within(root,file));
+  const localFile = await within(root,file).catch(()=>undefined);
+  if (!localFile) return [];
+  root = await within(root,".");
+  let base=path.dirname(localFile);
   if (ref.base==="workspace" || ref.base==="workflow") base=root;
   if (ref.base==="chart") {
     while (!await exists(path.join(base,"Chart.yaml"))) {

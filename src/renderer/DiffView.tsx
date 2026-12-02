@@ -9,6 +9,7 @@ export function DiffView({
   dark,
   staged,
   locale,
+  baseline,
   onStage,
   onClose,
 }: {
@@ -18,6 +19,7 @@ export function DiffView({
   dark: boolean;
   staged: boolean;
   locale: Locale;
+  baseline?: string;
   onStage: (patch: string) => Promise<void>;
   onClose: () => void;
 }) {
@@ -30,6 +32,8 @@ export function DiffView({
       theme: dark ? "sreda-dark" : "sreda-light",
       automaticLayout: true,
       readOnly: true,
+      renderIndicators: true,
+      ignoreTrimWhitespace: false,
       minimap: { enabled: false },
       fontSize: 13,
       originalEditable: false,
@@ -38,9 +42,17 @@ export function DiffView({
     const a = monaco.editor.createModel(original, languageId(path)),
       b = monaco.editor.createModel(modified, languageId(path));
     instance.setModel({ original: a, modified: b });
-    const subscription = instance.onDidUpdateDiff(() =>
-      setChanges(instance.getLineChanges() ?? []),
-    );
+    setSelected(0);
+    setChanges([]);
+    let first = true;
+    const subscription = instance.onDidUpdateDiff(() => {
+      const result = instance.getLineChanges() ?? [];
+      setChanges(result);
+      if (first && result.length) {
+        first = false;
+        instance.revealFirstDiff();
+      }
+    });
     return () => {
       subscription.dispose();
       instance.dispose();
@@ -48,6 +60,41 @@ export function DiffView({
       b.dispose();
     };
   }, [path, original, modified]);
+  const added = changes.reduce(
+    (sum, c) =>
+      sum +
+      (c.modifiedEndLineNumber
+        ? c.modifiedEndLineNumber - c.modifiedStartLineNumber + 1
+        : 0),
+    0,
+  );
+  const removed = changes.reduce(
+    (sum, c) =>
+      sum +
+      (c.originalEndLineNumber
+        ? c.originalEndLineNumber - c.originalStartLineNumber + 1
+        : 0),
+    0,
+  );
+  const [beforeLabel, afterLabel] =
+    baseline?.split(" → ") ??
+    (staged
+      ? ["HEAD", locale === "ru" ? "Индекс" : "Index"]
+      : [
+          locale === "ru" ? "Индекс" : "Index",
+          locale === "ru" ? "Рабочая копия" : "Working tree",
+        ]);
+  function reveal(index: number) {
+    setSelected(index);
+    const change = changes[index];
+    if (!change) return;
+    editor.current
+      ?.getOriginalEditor()
+      .revealLineInCenter(Math.max(change.originalStartLineNumber, 1));
+    editor.current
+      ?.getModifiedEditor()
+      .revealLineInCenter(Math.max(change.modifiedStartLineNumber, 1));
+  }
   const stage = async () => {
     const change = changes[selected];
     if (!change) return;
@@ -80,11 +127,17 @@ export function DiffView({
     <div className="diff-view">
       <div className="diff-toolbar">
         <span>{path}</span>
-        {!staged && changes.length > 0 && (
+        {original === modified && (
+          <strong>{locale === "ru" ? "Изменений нет" : "No changes"}</strong>
+        )}
+        {changes.length > 0 && (
           <>
             <select
               value={selected}
-              onChange={(event) => setSelected(+event.target.value)}
+              aria-label={
+                locale === "ru" ? "Перейти к изменению" : "Go to change"
+              }
+              onChange={(event) => reveal(+event.target.value)}
             >
               {changes.map((change, index) => (
                 <option key={index} value={index}>
@@ -93,12 +146,24 @@ export function DiffView({
                 </option>
               ))}
             </select>
-            <button onClick={() => void stage()}>
-              {locale === "ru" ? "В индекс этот фрагмент" : "Stage this hunk"}
-            </button>
+            {!staged && (
+              <button onClick={() => void stage()}>
+                {locale === "ru" ? "В индекс этот фрагмент" : "Stage this hunk"}
+              </button>
+            )}
           </>
         )}
         <button onClick={onClose}>×</button>
+      </div>
+      <div className="diff-sides">
+        <div className="diff-before">
+          <b>−{removed}</b>
+          {beforeLabel}
+        </div>
+        <div className="diff-after">
+          <b>+{added}</b>
+          {afterLabel}
+        </div>
       </div>
       <div ref={host} className="diff-editor" />
     </div>

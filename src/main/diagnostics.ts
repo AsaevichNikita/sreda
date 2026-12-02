@@ -342,7 +342,10 @@ export function parseDiagnostics(output: string, root: string, dotnetContext?: D
         /\[([a-z][a-z0-9]*(?:-[a-z0-9]+)+)\]\s*$/.exec(message);
       const rule =
         tidy && diagnosticReference("clang-tidy", tidy[1], message, match[1]);
-      const excerpt = isNative && /^\s*(\d+)\s*\| ?(.*)$/.exec(lines[index+1] ?? "");
+      let sourceIndex = index + 1;
+      // For an ambiguous base Clang prints each inheritance path before the source line.
+      while (isNative && /^\s+(?:struct|class) .+ -> .+/.test(lines[sourceIndex] ?? "")) sourceIndex++;
+      const excerpt = isNative && /^\s*(\d+)\s*\| ?(.*)$/.exec(lines[sourceIndex] ?? "");
       const semanticCode = gcc && isNative && !rule && kind !== "note" ?
         clangBuildCode(message,warning ? "-W"+warning[1] : undefined,excerpt ? excerpt[2] : undefined) : undefined;
       const item: Diagnostic = {

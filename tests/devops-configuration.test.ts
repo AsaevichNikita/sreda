@@ -1,5 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { rootCertificates } from "node:tls";
+import { X509Certificate } from "node:crypto";
+import { mapLayout, workloadKey } from "../src/renderer/devops-layout";
+import { pagedInventory } from "../src/main/devops";
+import { actionError } from "../src/shared/action-error";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { devopsConfiguration } from "../src/main/devops-config";
@@ -114,7 +119,7 @@ test("GitHub source pins raw files and navigation to a commit", async () => {
   const inventory = await readGitHubConfigs(
     "https://github.com/acme/demo",
     "",
-    "",
+    ".",
     fetcher,
   );
   assert.equal(
@@ -145,4 +150,138 @@ test("connection probe checks Pod access and failure analysis cites evidence", a
   );
   assert.equal(findings.length, 2);
   assert.match(findings[0].evidence, /port/);
+});
+
+test("each certificate in a mounted TLS chain exposes its own expiry", async () => {
+  const bundle = rootCertificates.slice(0, 2);
+  const cli = async (args: string[]) => {
+    if (args[1] === "pod")
+      return JSON.stringify({
+        metadata: { uid: "p" },
+        spec: {
+          containers: [{ name: "web", volumeMounts: [{ name: "keypair" }] }],
+          volumes: [{ name: "keypair", secret: { secretName: "web-tls" } }],
+        },
+      });
+    if (args[1] === "secret")
+      return JSON.stringify({
+        data: {
+          "tls.crt": Buffer.from(bundle.join("\n")).toString("base64"),
+          "tls.key": "never-render",
+        },
+      });
+    return '{"items":[]}';
+  };
+  const report = await inspectPodWithCommand(cli, {
+    uid: "p",
+    name: "app",
+    namespace: "dev",
+    container: "web",
+    tab: "certificates",
+    reveal: false,
+  });
+  assert.deepEqual(
+    report.certificates.map((c) => c.validTo),
+    bundle
+      .map((p) => new Date(new X509Certificate(p).validTo).toISOString())
+      .sort(),
+  );
+  assert.equal(report.text, "");
+  assert.ok(!JSON.stringify(report).includes("never-render"));
+});
+
+test("layout groups 100 replicas by namespace and workload independently of worker count", () => {
+  const nodes = Array.from({ length: 100 }, (_, i) => ({
+    id: String(i),
+    kind: "pod" as const,
+    resourceKind: "Pod",
+    name: "pod-" + i,
+    owner: "Deployment/worker-" + Math.floor(i / 5),
+    host: "worker-" + (i % 7),
+    scope: "dev",
+    sources: [],
+  }));
+  const full = mapLayout(nodes, [], 720);
+  assert.equal(full.frames.length, 20);
+  assert.equal(
+    new Set([...full.positions.values()].map(({ x, y }) => x + "," + y)).size,
+    100,
+  );
+  const focus = mapLayout(
+    nodes.filter((n) => workloadKey(n) === "dev/Deployment/worker-0"),
+    [],
+    720,
+  );
+  assert.equal(focus.positions.size, 5);
+  assert.ok(focus.width < full.width && focus.height < full.height);
+});
+
+test("worker placement reaches the Kubernetes API field selector before pagination", async () => {
+  const commands: string[][] = [];
+  const request = pagedInventory(async (args) => {
+    commands.push(args);
+    return '{"items":[],"metadata":{}}';
+  });
+  await request([
+    "get",
+    "pods",
+    "--all-namespaces",
+    "--field-selector=spec.nodeName=gpu-node-7",
+    "-o",
+    "json",
+  ]);
+  const params = new URLSearchParams(commands[0][1].split("?")[1]);
+  assert.match(params.get("fieldSelector")!, /spec.nodeName=gpu-node-7/);
+  assert.match(params.get("fieldSelector")!, /metadata.namespace!=kube-system/);
+  assert.match(
+    actionError(
+      new Error(
+        "Error invoking remote method 'sreda': Error: DEVOPS_GITHUB_FOLDER",
+      ),
+      "ru",
+    ),
+    /Папка/,
+  );
+});
+
+test("draft map marks an added ConfigMap even without any new edges", async () => {
+  const root = path.resolve("examples/devops-map"),
+    file = path.join(root, "workloads.yaml");
+  const content =
+    (await fs.readFile(file, "utf8")) +
+    "\n---\napiVersion: v1\nkind: ConfigMap\nmetadata: {name: draft-preview}\n";
+  const graph = await devopsConfiguration(
+    { kind: "local", drafts: [{ path: file, content }] },
+    root,
+    tools,
+  );
+  assert.equal(graph.comparison?.baseline, "disk");
+  assert.deepEqual(graph.comparison?.added, [
+    graph.nodes.find((n) => n.name === "draft-preview")!.id,
+  ]);
+});
+test("invalid inputs explain the field and the action to take", async () => {
+  await assert.rejects(readGitHubConfigs("not github", "", "."), (e) =>
+    actionError(e, "ru").includes("GitHub URL"),
+  );
+  await assert.rejects(
+    readGitHubConfigs("https://github.com/acme/demo", "", "../escape"),
+    (e) => actionError(e, "en").includes("repository-relative"),
+  );
+  await assert.rejects(
+    devopsConfiguration(
+      { kind: "local", valuesFile: "./missing.yaml", drafts: [] },
+      path.resolve("examples/devops-map"),
+      tools,
+    ),
+    (e) => actionError(e, "ru").includes("Values YAML"),
+  );
+  assert.match(
+    actionError("DEVOPS_INVALID_YAML deploy.yaml:3", "ru"),
+    /deploy.yaml:3/,
+  );
+  assert.match(
+    actionError("Error from server (Forbidden)", "ru"),
+    /разрешённый namespace/,
+  );
 });

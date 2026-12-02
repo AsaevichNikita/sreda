@@ -1,4 +1,4 @@
-import { app, BrowserWindow, clipboard, dialog, ipcMain, nativeTheme, shell as electronShell } from "electron";
+import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, nativeTheme, shell as electronShell } from "electron";
 import { documentationUrls } from "../shared/diagnostic-help";
 import { diagnosticExampleUrls } from "../shared/diagnostic-example";
 import { isCatalogUrl } from "./diagnostic-catalog";
@@ -41,7 +41,10 @@ import {devopsTopology} from "./devops";
 import { devopsConfiguration } from "./devops-config";
 import { githubSourceUrl } from "./devops-config-files";
 import {inspectPod} from "./devops-inspector";
-import {compareConfiguration} from "./devops-compare";
+import { IssueReports,githubReportRequest,hasGitHubSession } from "./issue-report";
+import { ReportDiagnostics } from "./report-diagnostics";
+import { captureReportImage } from "./report-screenshot";
+import {compareConfiguration,compareConfigurationMap} from "./devops-compare";
 import { inspectDevOpsKubeconfig, testDevOpsKubeConnection } from "./devops-kube-connection";
 import type { DevOpsQuery } from "../shared/devops";
 import type { IDEApi, IDEEvent, Settings, Workspace } from "../shared/types";
@@ -67,7 +70,10 @@ let terminal: pty.IPty | null = null;
 let startingTerminal: Promise<void> | null = null;
 let unavailableWorkspace: string | undefined;
 const tools = new ToolRegistry(() => settings);
+const reportErrors=new ReportDiagnostics();
+const reports=new IssueReports(githubReportRequest);
 const emit = (event: IDEEvent) => {
+  reportErrors.event(event);
   if (window && !window.isDestroyed())
     window.webContents.send("sreda:event", event);
 };
@@ -135,6 +141,7 @@ async function openWorkspace(directory: string): Promise<Workspace> {
   try {
     await Promise.allSettled([...projectOperations]);
     await closeWorkspace();
+    reportErrors.reset();reports.clear();
     const owner = new LanguageManager(workspace, tools, emit);
     language = owner;
     project = new ProjectService(workspace, tools, emit, () => owner.refreshCompilationDatabase());
@@ -167,6 +174,22 @@ function requireKubeconfig(query: DevOpsQuery) {
 }
 
 const handlers: Omit<IDEApi, "onEvent"> = {
+  prepareIssueReport:async mode=>{
+    const [image,direct]=await Promise.all([captureReportImage(window),hasGitHubSession()]);
+    return {...reports.prepare(image,app.getVersion(),mode==="devops"?"devops":"developer",reportErrors.snapshot()),direct};
+  },
+  dismissIssueReport:async id=>reports.clear(id),
+  submitIssueReport:(id,note)=>reports.submit(id,note),
+  openIssueForm:async(id,note)=>{
+    const {image,url}=reports.browser(id,note);
+    const png = Uint8Array.from(nativeImage.createFromBuffer(image).toPNG());
+    await clipboard.write([new ClipboardItem({"image/png": new Blob([png], {type:"image/png"})})]);
+    await electronShell.openExternal(url);
+  },
+  openReportedIssue:async url=>{
+    if(!/^https:\/\/github\.com\/AsaevichNikita\/sreda\/issues\/[1-9]\d*$/.test(url)) throw Error("REPORT_EXPIRED");
+    await electronShell.openExternal(url);
+  },
   openDocumentation: async (url) => {
       if (!["https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/","https://stackoverflow.com/questions/63540035/check-failed-pods-logs-in-a-kubernetes-cluster"].includes(url) && !documentationUrls.has(url) && !diagnosticExampleUrls.has(url) && !isCatalogUrl(url)) throw new Error("Unknown documentation link");
     await electronShell.openExternal(url);
@@ -246,6 +269,7 @@ const handlers: Omit<IDEApi, "onEvent"> = {
   },
   openDevOpsSource: async url => { await electronShell.openExternal(githubSourceUrl(url)); },
   inspectDevOpsPod:(query,request)=>{requireKubeconfig(query);return inspectPod(query,request,app.getPath("userData"),tools);},
+  compareDevOpsMap:(config,query)=>{requireKubeconfig(query);return compareConfigurationMap(config,query,project?.workspace.root,app.getPath("userData"),tools);},
   compareDevOpsConfig:(config,query,id)=>{requireKubeconfig(query);return compareConfiguration(config,query,id,project?.workspace.root,app.getPath("userData"),tools);},
   completePath: (file,ref)=>completePath(root(),file,ref),
   copyRelativePath: async file=>{
@@ -484,16 +508,12 @@ app.whenReady().then(async () => {
       throw new Error("Invalid IPC request");
     const track = projectCommands.has(method);
     if (track && switchingWorkspace) throw new Error("WORKSPACE_SWITCHING");
-    const result = (
-      handlers[method as keyof typeof handlers] as (...args: any[]) => any
-    )(...args);
-    if (!track) return result;
-    projectOperations.add(result);
-    try {
-      return await result;
-    } finally {
-      projectOperations.delete(result);
-    }
+    try{
+      const result=(handlers[method as keyof typeof handlers] as (...args:any[])=>any)(...args);
+      if(!track)return await result;
+      projectOperations.add(result);
+      try{return await result;}finally{projectOperations.delete(result);}
+    }catch(error){reportErrors.rejected(method,error);throw error;}
   });
   nativeTheme.on("updated", () =>
     emit({ type: "theme", dark: nativeTheme.shouldUseDarkColors }),

@@ -89,6 +89,7 @@ function exactRelative(
 }
 
 export async function deploymentSources(root: string | undefined) {
+  if(root) root=await fs.realpath(root).catch(()=>undefined);
   const compose = new Map<string, ComposeIndex>();
   const kubernetes = new Map<string, { namespace?: string; site: Site }[]>();
   const resourceTypes = new Map<

@@ -624,9 +624,21 @@ export async function devopsConfiguration(
           Array.isArray(query.drafts) ? query.drafts : [],
         )
       : await readGitHubConfigs(query.repository, query.ref, query.folder);
+  const inputPath = (value: string | undefined) =>
+    value
+      ?.trim()
+      .replaceAll("\\", "/")
+      .replace(/^(?:\.\/)+/, "");
+  const valuesFile = inputPath(query.valuesFile),
+    overlay = inputPath(query.overlay);
+  if (
+    valuesFile &&
+    !inventory.files.some((file) => file.relativePath === valuesFile)
+  )
+    throw new Error("DEVOPS_VALUES");
   const build = async (input: ConfigInventory, callback?: typeof capture) => {
-    if (query.overlay) {
-      const rendered = await renderOverlay(input, query.overlay, tools);
+    if (overlay) {
+      const rendered = await renderOverlay(input, overlay, tools);
       return configurationGraph(
         { ...input, files: [] },
         [rendered],
@@ -637,7 +649,7 @@ export async function devopsConfiguration(
     const { rendered, notices } = await renderConfigurationCharts(
       input,
       tools,
-      query.valuesFile,
+      valuesFile,
     );
     return configurationGraph(input, rendered, notices, callback);
   };
@@ -652,6 +664,12 @@ export async function devopsConfiguration(
           names.get(l.from) + " → " + names.get(l.to) + " (" + l.kind + ")",
         ]),
       );
+    };
+    const savedIds = new Set(baseline.nodes.map((n) => n.id));
+    graph.comparison = {
+      baseline: "disk",
+      added: graph.nodes.filter((n) => !savedIds.has(n.id)).map((n) => n.id),
+      unverified: [],
     };
     const before = edges(baseline),
       after = edges(graph);

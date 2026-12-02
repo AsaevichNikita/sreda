@@ -521,6 +521,10 @@ export function defineThemes() {
     ],
     colors: {
       "editor.background": "#242832",
+      "diffEditor.insertedLineBackground": "#44b77c35",
+      "diffEditor.removedLineBackground": "#f6667335",
+      "diffEditor.insertedTextBackground": "#44b77c65",
+      "diffEditor.removedTextBackground": "#f6667365",
       "editor.foreground": "#d9dfe9",
       "editorLineNumber.foreground": "#657187",
       "editorLineNumber.activeForeground": "#c3cede",
@@ -544,6 +548,10 @@ export function defineThemes() {
     rules: [],
     colors: {
       "editor.background": "#ffffff",
+      "diffEditor.insertedLineBackground": "#21834735",
+      "diffEditor.removedLineBackground": "#d12c4135",
+      "diffEditor.insertedTextBackground": "#21834765",
+      "diffEditor.removedTextBackground": "#d12c4165",
       "editor.foreground": "#273349",
       "editor.lineHighlightBackground": "#f2f5fb",
       "editorGutter.background": "#ffffff",

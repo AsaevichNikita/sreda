@@ -187,6 +187,11 @@ export interface GoTestSelection {
   benchmarks: string[];
 }
 export interface IDEApi {
+  prepareIssueReport(mode:"developer"|"devops"):Promise<{id:string;image:string;direct:boolean}>;
+  dismissIssueReport(id:string):Promise<void>;
+  submitIssueReport(id:string,note:string):Promise<{url:string;attached:boolean}>;
+  openIssueForm(id:string,note:string):Promise<void>;
+  openReportedIssue(url:string):Promise<void>;
   openDocumentation(url: string): Promise<void>;
   bootstrap(): Promise<{
     settings: Settings;
@@ -211,6 +216,7 @@ export interface IDEApi {
   chooseDevOpsKubeconfig(): Promise<DevOpsKubeconfig | null>;
   testDevOpsKubeConnection(query: DevOpsQuery): Promise<DevOpsConnection>;
   openDevOpsSource(url: string): Promise<void>;
+  compareDevOpsMap(config:DevOpsConfigQuery,query:DevOpsQuery):Promise<DevOpsSnapshot>;
   compareDevOpsConfig(config:DevOpsConfigQuery,query:DevOpsQuery,id:string):Promise<{original:string;modified:string}>;
   inspectDevOpsPod(query:DevOpsQuery,request:import("./devops").PodInspection):Promise<import("./devops").PodReport>;
   completePath(file:string,ref:import("./path-reference").PathReference):Promise<{name:string;insert:string;replace:number;directory:boolean}[]>;

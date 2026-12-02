@@ -6,7 +6,7 @@ import { cmakeTargets, exists, makeWorkspaceTargets, within } from "./workspace"
 import { frameworkDiagnostic, parseDiagnostics } from "./diagnostics";
 import { mavenModelDiagnostics, mavenFailure } from "./maven-diagnostics";
 import { goModuleDiagnostics } from "./go-module-diagnostics";
-import { compilationDatabase, makeLinkOutputs } from "./compilation";
+import { compilationDatabase, makeLinkOutputs, makeMsvcEnvironment } from "./compilation";
 import type { Diagnostic, GoTestSelection, IDEEvent, Workspace } from "../shared/types";
 import type { ToolRegistry } from "./tools";
 import { ManagedProject, type LaunchSpec } from "./managed-project";
@@ -221,7 +221,7 @@ export class ProjectService {
     if (this.managed) await this.configure(configureDiagnostics);
     if (this.workspace.buildSystem === "cmake") await this.configure(configureDiagnostics);
     if (this.workspace.buildSystem === "native") await this.configure();
-    if (this.workspace.buildSystem === "make") await this.makeDatabase(target);
+    const makeEnv = this.workspace.buildSystem === "make" ? await this.makeDatabase(target) : undefined;
     this.busy = true;
     try {
       const workspace = this.workspace;
@@ -249,7 +249,7 @@ export class ProjectService {
             : await this.command(await this.tools.require("make"), [
                 ...(target ? [target] : []),
                 "-j2",
-              ]);
+              ], makeEnv);
       const make = workspace.buildSystem === "make"
         ? await collectMakeDiagnostics(result.stderr, result.stdout, workspace.root, buildStarted) : undefined;
       const output = result.stdout + "\n" + (make?.remaining ?? result.stderr);
@@ -397,6 +397,7 @@ export class ProjectService {
       );
       await this.refreshAnalysis?.();
     }
+    return makeMsvcEnvironment(commands, process.env);
   }
   async run(target: string, args: string[]) {
     const result = await this.build(target);

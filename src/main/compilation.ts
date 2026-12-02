@@ -36,6 +36,18 @@ function compilerCommands(output: string, link = false) {
   }
   return commands;
 }
+// MSYS shells can translate /nologo and /Fo... into paths before cl.exe sees them.
+export function makeMsvcEnvironment(output: string, env: NodeJS.ProcessEnv) {
+  if (process.platform !== "win32" || env.MSYS2_ARG_CONV_EXCL !== undefined) return;
+  const switches = new Set<string>();
+  for (const [command, ...args] of compilerCommands(output, true)) {
+    if (!/^(?:cl|link|lld-link)(?:\.exe)?$/i.test(path.win32.basename(command))) continue;
+    for (const arg of args) {
+      if (/^\/[A-Za-z?]/.test(arg) && !arg.includes(";") && !/^\/[A-Za-z]\//.test(arg)) switches.add(arg);
+    }
+  }
+  if (switches.size) return { MSYS2_ARG_CONV_EXCL: [...switches].join(";") };
+}
 type DatabaseEntry = {directory:string; output:string; command:string};
 export type NinjaCommandDatabase = (expanded:boolean)=>Promise<DatabaseEntry[]>;
 

@@ -84,6 +84,8 @@ import {
   type TemplateId,
 } from "../shared/languages";
 import { diagnosticHint } from "../shared/diagnostic-hints";
+import { ReportIssue } from "./ReportIssue";
+import { actionError } from "../shared/action-error";
 import { errorMessage } from "../shared/error-message";
 import { diagnosticHelp } from "../shared/diagnostic-help";
 import { diagnosticExample } from "../shared/diagnostic-example";
@@ -120,6 +122,7 @@ export function App() {
   const [systemDark, setSystemDark] = useState(true);
   const [platform, setPlatform] = useState("win32");
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
+  const [compareFile,setCompareFile]=useState<{path:string}|null>(null);
   const [mode, setMode] = useState<"developer"|"devops">("developer");
   const [tree, setTree] = useState<FileEntry[]>([]);
   const [treeRevision, setTreeRevision] = useState(0);
@@ -168,6 +171,7 @@ export function App() {
     original: string;
     modified: string;
     staged: boolean;
+    baseline?: string;
   } | null>(null);
   const [debug, setDebug] = useState<DebugState>({
     status: "idle",
@@ -315,10 +319,7 @@ export function App() {
             ? t("buildFailed")
             : message.includes("File changed on disk")
               ? t("saveConflict")
-              : message.replace(
-                  /^Error invoking remote method '[^']+': Error: /,
-                  "",
-                ),
+              : actionError(value, settings.locale),
     );
   }
   const safely = (action: () => Promise<unknown>) => void action().catch(error);
@@ -1031,7 +1032,9 @@ export function App() {
             {t("create")}
           </button>
         )}
-        {file && /\.ya?ml$/i.test(file.path) && file.saved!==file.content && <button onClick={()=>{setMode("developer");setDiff({path:file.path,original:file.saved,modified:file.content,staged:true});}}>YAML diff</button>}
+        {file && /\.ya?ml$/i.test(file.path) && mode==="developer" && <>
+          {file.saved!==file.content && <button onClick={()=>setDiff({path:file.path,original:file.saved,modified:file.content,staged:true,baseline:settings.locale==="ru"?"На диске → В редакторе":"On disk → Editor"})}>{settings.locale==="ru"?"Сравнить с файлом на диске":"Compare with disk"}</button>}
+          <button onClick={()=>{setCompareFile({path:file.path});setMode("devops");}}>{settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}</button></>}
         <div className="workbench-modes" role="group" aria-label={settings.locale==="ru"?"Режим работы":"Workbench mode"}>
           <button type="button" aria-pressed={mode==="developer"} onClick={()=>setMode("developer")}>
             <Code2 size={15}/><span>{settings.locale==="ru"?"Разработчик":"Developer"}</span>
@@ -1052,6 +1055,7 @@ export function App() {
           <kbd>{keyLabel("Ctrl+Shift+A")}</kbd>
         </button>
         <div className="toolbar-actions">
+          <ReportIssue mode={mode} locale={settings.locale}/>
           <IconButton
             icon={Keyboard}
             title={t("shortcuts")}
@@ -1064,7 +1068,7 @@ export function App() {
           />
         </div>
       </header>
-      <DevOpsView key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d)=>{setMode("developer");setDiff({path,staged:true,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
+      <DevOpsView compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
         if(source.path===undefined){await api.openDevOpsSource(source.url);return;}
         setMode("developer");
         setSide("project");
