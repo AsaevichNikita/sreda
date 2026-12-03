@@ -1,0 +1,71 @@
+name: Desktop release
+on:
+  push:
+    tags: ['v*']
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, platform: win, arch: x64, ext: exe }
+          - { os: ubuntu-24.04, platform: linux, arch: x64, ext: AppImage }
+          - { os: macos-15, platform: mac, arch: arm64, ext: dmg }
+          - { os: macos-15-intel, platform: mac, arch: x64, ext: dmg }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Package native desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: pnpm exec electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never --config.directories.output=out
+      - name: Collect installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          mkdir assets
+          files=(out/*.${{ matrix.ext }})
+          test "${#files[@]}" = 1 && test -s "${files[0]}"
+          cp "${files[0]}" "assets/Sreda-$version-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.ext }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sreda-${{ matrix.platform }}-${{ matrix.arch }}
+          path: assets/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sreda-*
+          merge-multiple: true
+          path: assets
+      - name: Publish installers and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: assets
+        run: |
+          set -euo pipefail
+          sha256sum Sreda-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Sreda $GITHUB_REF_NAME" --generate-notes ./*
