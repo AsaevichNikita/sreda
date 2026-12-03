@@ -1,0 +1,88 @@
+name: Test published installers
+on:
+  workflow_run:
+    workflows: ['Desktop release']
+    types: [completed]
+  push:
+    paths: ['.github/workflows/installed-release.yml']
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installed:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2025, suffix: win-x64.exe }
+          - { os: ubuntu-24.04, suffix: linux-x64.AppImage }
+          - { os: macos-15, suffix: mac-arm64.dmg }
+          - { os: macos-15-intel, suffix: mac-x64.dmg }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - run: pnpm install --frozen-lockfile
+      - name: Download and verify published package
+        shell: bash
+        env:
+          SUFFIX: ${{ matrix.suffix }}
+          BUILT_TAG: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          tag="${BUILT_TAG:-v$(node -p "require('./package.json').version")}"
+          asset="Sreda-${tag#v}-$SUFFIX"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag"
+          curl -fsSL --retry 3 "$base/$asset" -o "$asset"
+          curl -fsSL --retry 3 "$base/SHA256SUMS.txt" -o checksums.txt
+          node --input-type=module - "$asset" <<'JS'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const asset=process.argv[2], hash=createHash('sha256');
+          for await (const part of fs.createReadStream(asset)) hash.update(part);
+          const expected=fs.readFileSync('checksums.txt','utf8').trim().split(/\r?\n/).find(line=>line.endsWith('  '+asset))?.split(' ')[0];
+          if (hash.digest('hex')!==expected) throw Error('Package checksum mismatch');
+          JS
+          echo "ASSET=$asset" >> "$GITHUB_ENV"
+      - name: Install Windows package
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $dest = Join-Path $env:RUNNER_TEMP 'Sreda'
+          $package = (Resolve-Path -LiteralPath $env:ASSET).Path
+          $setup = Start-Process -FilePath $package -ArgumentList "/S /D=$dest" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) {throw "Installer exit $($setup.ExitCode)"}
+          $exe = @((Join-Path $dest 'Sreda.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\sreda-ide\Sreda.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Sreda\Sreda.exe')) | Where-Object {Test-Path -LiteralPath $_} | Select-Object -First 1
+          if (!$exe) {throw "Sreda.exe missing after installation"}
+          "SREDA_PACKAGED_EXE=$exe" >> $env:GITHUB_ENV
+      - name: Install macOS package
+        if: runner.os == 'macOS'
+        run: |
+          set -eu
+          hdiutil attach "$ASSET" -nobrowse -readonly -mountpoint "$RUNNER_TEMP/mounted"
+          ditto "$RUNNER_TEMP/mounted/Sreda.app" "$RUNNER_TEMP/Sreda.app"
+          hdiutil detach "$RUNNER_TEMP/mounted"
+          echo "SREDA_PACKAGED_EXE=$RUNNER_TEMP/Sreda.app/Contents/MacOS/Sreda" >> "$GITHUB_ENV"
+      - name: Extract Linux AppImage
+        if: runner.os == 'Linux'
+        run: |
+          chmod +x "$ASSET"
+          "./$ASSET" --appimage-extract >/dev/null
+          echo "SREDA_PACKAGED_EXE=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
+      - name: Test editor and map through installed desktop
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a pnpm exec playwright test tests/e2e/assistant.spec.ts
+          else
+            pnpm exec playwright test tests/e2e/assistant.spec.ts
+          fi

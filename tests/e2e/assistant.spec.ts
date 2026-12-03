@@ -34,8 +34,11 @@ test("chat sends selected MCP resources, previews code, supports undo and works 
   await new Promise<void>((resolve) =>
     provider.listen(0, "127.0.0.1", resolve),
   );
+  const packaged = process.env.SREDA_PACKAGED_EXE;
   const app = await electron.launch({
-    args: ["."],
+    args: packaged ? [] : ["."],
+    executablePath: packaged,
+    cwd: packaged ? path.dirname(packaged) : process.cwd(),
     env: {
       ...terminalTestEnvironment(),
       SREDA_WORKSPACE: workspace,
@@ -68,7 +71,7 @@ test("chat sends selected MCP resources, previews code, supports undo and works 
       "print(1)\n",
     );
     await page.getByRole("textbox", { name: "Code editor" }).focus();
-    await page.keyboard.press("Control+z");
+    await page.keyboard.press(process.platform==="darwin"?"Meta+z":"Control+z");
     await expect(page.locator(".dirty-dot")).toHaveCount(0);
     expect(calls[0]).toContain("sreda://editor/active");
     expect(calls[0]).not.toContain("sreda://infra/topology");
