@@ -187,6 +187,8 @@ export interface GoTestSelection {
   benchmarks: string[];
 }
 export interface IDEApi {
+  askAssistant(request:import("./assistant").AssistantRequest):Promise<{answer:string;complete:boolean}>;
+  cancelAssistant(id:string):Promise<void>;
   prepareIssueReport(mode:"developer"|"devops"):Promise<{id:string;image:string;direct:boolean}>;
   dismissIssueReport(id:string):Promise<void>;
   submitIssueReport(id:string,note:string):Promise<{url:string;attached:boolean}>;

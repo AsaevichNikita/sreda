@@ -67,6 +67,8 @@ import {
 } from "./quick-fixes";
 import { javaActionTitle } from "../shared/java-semantic-help";
 import { Terminal } from "./Terminal";
+import { AssistantChat } from "./AssistantChat";
+import type { DevOpsSnapshot } from "../shared/devops";
 import { DiffView } from "./DiffView";
 import {
   isCpp,
@@ -134,6 +136,8 @@ export function App() {
     y: number;
     directory: string;
   } | null>(null);
+  const [chatOpen,setChatOpen]=useState(false);
+  const [chatMap,setChatMap]=useState<DevOpsSnapshot|null>(null);
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [active, setActive] = useState("");
   const [side, setSide] = useState<Side>("project");
@@ -172,6 +176,7 @@ export function App() {
     modified: string;
     staged: boolean;
     baseline?: string;
+    assistant?: boolean;
   } | null>(null);
   const [debug, setDebug] = useState<DebugState>({
     status: "idle",
@@ -409,6 +414,7 @@ export function App() {
   }
   async function activate(value: Workspace | null) {
     if (!value) return;
+    setChatOpen(false);setChatMap(null);
     for (const model of monaco.editor.getModels()) model.dispose();
     setTabs([]);
     setActive("");
@@ -909,6 +915,7 @@ export function App() {
       }
     });
     const keyboard = (event: KeyboardEvent) => {
+      if(event.target instanceof Element && event.target.closest(".assistant-chat")) return;
       const editor = handle.current.editor;
       const editorKey = editorKeys.find((binding) =>
         matchesKey(event, binding),
@@ -1055,6 +1062,7 @@ export function App() {
           <kbd>{keyLabel("Ctrl+Shift+A")}</kbd>
         </button>
         <div className="toolbar-actions">
+          <button aria-pressed={chatOpen} onClick={()=>setChatOpen(!chatOpen)}>{settings.locale==="ru"?"ИИ-чат":"AI chat"}</button>
           <ReportIssue mode={mode} locale={settings.locale}/>
           <IconButton
             icon={Keyboard}
@@ -1068,7 +1076,8 @@ export function App() {
           />
         </div>
       </header>
-      <DevOpsView compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
+      <AssistantChat key={workspace?.root??""} open={chatOpen} ru={settings.locale==="ru"} file={file} map={mode==="devops"?chatMap:null} onClose={()=>setChatOpen(false)} onPreview={p=>{if(p.path!==file?.path||file.content!==p.original){setNotification(settings.locale==="ru"?"Откройте исходную версию файла или запросите новую правку.":"Open the original file or request a fresh edit.");return;}setMode("developer");setChatOpen(false);setDiff({...p,assistant:true,staged:true,baseline:settings.locale==="ru"?"В редакторе → Предложение ИИ":"Editor → AI proposal"});}}/>
+      <DevOpsView onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
         if(source.path===undefined){await api.openDevOpsSource(source.url);return;}
         setMode("developer");
         setSide("project");
@@ -1659,6 +1668,7 @@ export function App() {
                 {diff && (
                   <DiffView
                     {...diff}
+                    onAccept={diff.assistant?()=>{const editor=handle.current.editor,model=editor?.getModel();if(!editor||!model||model.uri.toString()!==monaco.Uri.file(diff.path).toString()||model.getValue()!==diff.original){setNotification(settings.locale==="ru"?"Файл изменился. Запросите актуальную правку.":"File changed. Request a fresh edit.");return;}editor.pushUndoStop();editor.executeEdits("assistant",[{range:model.getFullModelRange(),text:diff.modified}]);editor.pushUndoStop();setDiff(null);editor.focus();}:undefined}
                     dark={dark}
                     locale={settings.locale}
                     onClose={() => setDiff(null)}

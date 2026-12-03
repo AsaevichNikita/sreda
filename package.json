@@ -1,6 +1,6 @@
 {
   "name": "sreda-ide",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "private": true,
   "description": "Personal cross-platform programming workbench",
   "author": "Sreda",
@@ -24,7 +24,7 @@
     "productName": "Sreda",
     "afterPack": "./scripts/verify-packaged-resources.cjs",
     "directories": {
-      "output": "release-0.5.3"
+      "output": "release-0.5.4"
     },
     "files": [
       "dist/**/*",
@@ -51,6 +51,7 @@
   },
   "dependencies": {
     "@lydell/node-pty": "1.2.0-beta.18",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@xmldom/xmldom": "^0.9.12",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",

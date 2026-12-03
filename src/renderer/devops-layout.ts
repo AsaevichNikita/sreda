@@ -46,7 +46,7 @@ export function mapLayout(
     height: number;
     count: number;
   }[] = [];
-  const gap = 24,
+  const gap = groups.size > 1 ? 46 : 24,
     row = cardHeight + 16;
   const maxCols = Math.max(
     1,

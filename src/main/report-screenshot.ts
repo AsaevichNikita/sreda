@@ -5,7 +5,7 @@ const mask = `
 *,*::before,*::after {color:transparent !important;-webkit-text-fill-color:transparent !important;text-shadow:none !important;caret-color:transparent !important;background-image:none !important;}
 *::selection {color:transparent !important;-webkit-text-fill-color:transparent !important;background:transparent !important;}
 img,canvas,video,iframe,webview,object,embed,svg text,svg image,svg foreignObject,input,textarea,select,
-.monaco-editor,.monaco-diff-editor,.xterm,.terminal-host,.notification,.modal-overlay,.pod-log-dialog {visibility:hidden !important;}
+.assistant-chat,.monaco-editor,.monaco-diff-editor,.xterm,.terminal-host,.notification,.modal-overlay,.pod-log-dialog {visibility:hidden !important;}
 svg.lucide,.workbench-modes button span,.devops-heading h1,.map-camera button {color:var(--text) !important;-webkit-text-fill-color:var(--text) !important;}
 `;
 export async function captureReportImage(window: BrowserWindow) {

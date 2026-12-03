@@ -1,3 +1,4 @@
+import { askAssistant, cancelAssistant } from "./assistant";
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, nativeTheme, shell as electronShell } from "electron";
 import { documentationUrls } from "../shared/diagnostic-help";
 import { diagnosticExampleUrls } from "../shared/diagnostic-example";
@@ -174,6 +175,7 @@ function requireKubeconfig(query: DevOpsQuery) {
 }
 
 const handlers: Omit<IDEApi, "onEvent"> = {
+  askAssistant, cancelAssistant:async id=>cancelAssistant(id),
   prepareIssueReport:async mode=>{
     const [image,direct]=await Promise.all([captureReportImage(window),hasGitHubSession()]);
     return {...reports.prepare(image,app.getVersion(),mode==="devops"?"devops":"developer",reportErrors.snapshot()),direct};

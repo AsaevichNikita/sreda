@@ -4,6 +4,7 @@ import type { IDEApi, IDEEvent } from "../shared/types";
 const methods = [
   "openDocumentation",
   "prepareIssueReport", "dismissIssueReport", "submitIssueReport", "openIssueForm", "openReportedIssue",
+  "askAssistant", "cancelAssistant",
   "bootstrap",
   "settings",
   "tools",

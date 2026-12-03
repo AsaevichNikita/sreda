@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   Boxes,
+  Maximize2, Minimize2,
   CircleAlert,
   Code2,
   FileCode2,
@@ -28,6 +29,7 @@ import {
   mapLayout,
   workloadKey,
 } from "./devops-layout";
+import { kindHue } from "./kind-hue";
 import { PodInspector } from "./PodInspector";
 
 const text = {
@@ -203,7 +205,9 @@ export function DevOpsView({
   onCompare,
   compareFile,
   consumeCompareFile,
+  onSnapshot,
 }: {
+  onSnapshot?:(snapshot:DevOpsSnapshot|null)=>void;
   compareFile: { path: string } | null;
   consumeCompareFile: () => void;
   onCompare: (
@@ -222,6 +226,8 @@ export function DevOpsView({
     [repo, setRepo] = useState(""),
     [ref, setRef] = useState(""),
     [folder, setFolder] = useState("");
+  const [expanded,setExpanded]=useState(false);
+  useEffect(()=>{if(!expanded)return;const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setExpanded(false);};window.addEventListener("keydown",escape);return ()=>window.removeEventListener("keydown",escape);},[expanded]);
   const viewport = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 800, h: 500 }),
     [zoom, setZoom] = useState(1);
@@ -530,6 +536,7 @@ export function DevOpsView({
     };
     void refresh(next);
   }
+  useEffect(()=>{onSnapshot?.(snapshot);},[snapshot,onSnapshot]);
   const allLinks = snapshot?.links ?? emptyLinks,
     nodes = snapshot?.nodes ?? emptyNodes;
   const byId = useMemo(
@@ -579,8 +586,8 @@ export function DevOpsView({
     );
     return { shown, links, graph: mapLayout(shown, links, size.w) };
   }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved]);
-  const padX = Math.round(size.w / 2),
-    padY = Math.round(size.h / 2);
+  const padX = Math.max(800,window.innerWidth),
+    padY = Math.max(600,window.innerHeight);
   function frame(scale: number, center: boolean) {
     const el = viewport.current;
     if (!el) return;
@@ -669,7 +676,7 @@ export function DevOpsView({
       );
   }
   return (
-    <section className="devops-view" hidden={!visible} aria-label={t.title}>
+    <section className="devops-view" data-expanded={expanded} hidden={!visible} aria-label={t.title}>
       <div className="devops-heading">
         <div>
           <Network size={20} />
@@ -684,6 +691,7 @@ export function DevOpsView({
           </span>
         )}
       </div>
+      <div className="devops-connections">
       <div className="devops-controls">
         <label>
           {ru ? "Источник карты" : "Map source"}
@@ -976,6 +984,7 @@ export function DevOpsView({
           )}
         </form>
       )}
+      </div>
       <div className="devops-tools">
         <button disabled={busy} onClick={() => void compareMap()}>
           {ru ? "Сравнить карту с кластером" : "Compare map with cluster"}
@@ -1161,18 +1170,19 @@ export function DevOpsView({
         </div>
       )}
       {!!snapshot?.notices.length && (
-        <div className="devops-feedback">
+        <details className="devops-notices"><summary>{ru?"Примечания к карте":"Map notices"} · {snapshot.notices.length}</summary>
           {snapshot.notices.map((notice, index) => (
             <span key={index}>
               {t.notices[notice.code]} {notice.detail}
             </span>
           ))}
-        </div>
+        </details>
       )}
-      <div className="devops-body">
+      <div className="devops-body" data-inspector={!!node}>
         <div className="devops-map-shell">
-          {hasNodes && (
+          {(hasNodes||expanded) && (
             <div className="map-camera">
+              <button aria-label={expanded?(ru?"Свернуть карту":"Restore map"):(ru?"Развернуть карту":"Expand map")} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
               <button
                 aria-label={ru ? "Уменьшить" : "Zoom out"}
                 disabled={zoom <= 0.08}
@@ -1283,11 +1293,12 @@ export function DevOpsView({
                       key={f.key}
                       className="map-frame"
                       style={{
+                        "--kind-hue":kindHue(f.key.split("/").at(-2)??""),
                         left: f.x,
                         top: f.y,
                         width: f.width,
                         height: f.height,
-                      }}
+                      } as React.CSSProperties}
                     >
                       <button
                         title={ru ? "Показать приложение" : "Focus workload"}
@@ -1357,7 +1368,7 @@ export function DevOpsView({
                         type="button"
                         data-added={added.has(item.id) || undefined}
                         className={`devops-node ${selected === item.id ? "selected" : ""}`}
-                        style={{ left: x, top: y, width, height }}
+                        style={{ left: x, top: y, width, height, "--kind-hue":kindHue(item.resourceKind??item.kind) } as React.CSSProperties}
                         aria-label={`${item.resourceKind ?? t.kinds[item.kind]} ${item.name}`}
                         aria-pressed={selected === item.id}
                         title={item.name}

@@ -11,6 +11,7 @@ export function DiffView({
   locale,
   baseline,
   onStage,
+  onAccept,
   onClose,
 }: {
   path: string;
@@ -20,6 +21,7 @@ export function DiffView({
   staged: boolean;
   locale: Locale;
   baseline?: string;
+  onAccept?: () => void;
   onStage: (patch: string) => Promise<void>;
   onClose: () => void;
 }) {
@@ -153,6 +155,7 @@ export function DiffView({
             )}
           </>
         )}
+        {onAccept&&<button onClick={onAccept}>{locale==="ru"?"Применить в редактор":"Apply in editor"}</button>}
         <button onClick={onClose}>×</button>
       </div>
       <div className="diff-sides">
