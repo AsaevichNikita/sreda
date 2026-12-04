@@ -51,6 +51,7 @@ export async function languageSpec(
         "--clang-tidy",
         "--header-insertion=iwyu",
         "--completion-style=detailed",
+        "--function-arg-placeholders=0",
         `--compile-commands-dir=${await prepareAnalysisDatabase(workspace)}`,
         ...(compiler
           ? [
