@@ -307,7 +307,7 @@ export function registerLanguages(api: IDEApi) {
         { providedCodeActionKinds: ["quickfix"] },
       ),
     );
-    if (language === "jenkins" || language === "logstash" || language === "alloy" || language === "plaintext" || language === "xml") continue;
+    if (language === "jenkins" || language === "alloy" || language === "plaintext" || language === "xml") continue;
     // Keep a late semantic result for the active cursor. A second invocation can
     // then enrich the open list without asking a cold server to index twice.
     const completionCache = new WeakMap<monaco.editor.ITextModel, {

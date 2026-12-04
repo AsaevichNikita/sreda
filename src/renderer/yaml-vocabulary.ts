@@ -72,5 +72,11 @@ export function yamlVocabulary(
       node: "id cluster metadata",
     };
     if (fields[section]) return [fields[section], "Envoy"];
+    if (section.endsWith(".socket_address"))
+      return ["protocol address port_value named_port resolver_name ipv4_compat", "Envoy"];
+    if (section.endsWith(".pipe"))
+      return ["path mode", "Envoy"];
+    if (section.endsWith(".address"))
+      return ["socket_address pipe envoy_internal_address", "Envoy"];
   }
 }

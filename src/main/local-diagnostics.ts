@@ -14,6 +14,7 @@ export class LocalDiagnosticSession {
     private readonly source:string,
     private readonly analyze:(text:string)=>LocalDiagnostic[]|Promise<LocalDiagnostic[]>,
     private readonly emit:(event:IDEEvent)=>void,
+    private readonly complete?: (text: string, position: Position) => unknown[],
   ) {}
 
   private async publish(uri: string) {
@@ -70,6 +71,10 @@ export class LocalDiagnosticSession {
     }
   }
   async request(method: string, params: any) {
+    if (method === "textDocument/completion" && this.complete) {
+      const doc = this.documents.get(params.textDocument.uri);
+      return doc ? this.complete(doc.text, params.position) : [];
+    }
     if (method !== "textDocument/codeAction") return null;
     const uri = params.textDocument.uri;
     const doc = this.documents.get(uri);

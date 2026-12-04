@@ -439,7 +439,7 @@ export function App() {
       setTree(await api.tree());
       setSettings((await api.bootstrap()).settings);
       await refreshGit();
-      if (value.buildSystem !== "none") await configure();
+      if (value.buildSystem !== "none") await configure(undefined, false);
     } catch (error) {
       setBusy(null);
       throw error;
@@ -517,10 +517,12 @@ export function App() {
       if (inspectionRequest.current===id) setBusy(null);
     }
   }
-  async function configure(preset?:string) {
+  async function configure(preset?:string, reveal = true) {
     setBusy("configuring");
-    setPanelOpen(true);
-    setPanel("output");
+    if (reveal) {
+      setPanelOpen(true);
+      setPanel("output");
+    }
     try {
       await saveAll();
       setWorkspaceState(await api.configure(preset));

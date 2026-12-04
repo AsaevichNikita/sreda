@@ -44,41 +44,9 @@ const snippets: Record<
       description: "Bind an existing Jenkins credential",
     },
   ],
-  logstash: [
-    {
-      label: "input",
-      body: "input {\n\t${1:beats { port => 5044 }}\n}",
-      description: "Logstash inputs",
-    },
-    {
-      label: "filter",
-      body: "filter {\n\t${1}\n}",
-      description: "Logstash filters",
-    },
-    {
-      label: "output",
-      body: "output {\n\t${1:stdout { codec => rubydebug }}\n}",
-      description: "Logstash outputs",
-    },
-    {
-      label: "grok",
-      body: 'grok {\n\tmatch => { "message" => "${1:%{COMBINEDAPACHELOG}}" }\n}',
-      description: "Extract fields with a grok pattern",
-    },
-    {
-      label: "mutate",
-      body: 'mutate {\n\tadd_field => { "${1:name}" => "${2:value}" }\n}',
-      description: "Transform event fields",
-    },
-    {
-      label: "elasticsearch",
-      body: 'elasticsearch {\n\thosts => ["${1:http://elasticsearch:9200}"]\n\tindex => "${2:logs}-%{+YYYY.MM.dd}"\n}',
-      description: "Elasticsearch output",
-    },
-  ],
 };
 export function registerInfrastructureCompletion() {
-  for (const language of ["groovy", "jenkins", "logstash", "plaintext"])
+  for (const language of ["groovy", "jenkins", "plaintext"])
     monaco.languages.registerCompletionItemProvider(language, {
       provideCompletionItems(model, position) {
         const profile = infrastructureProfile(

@@ -12,7 +12,7 @@ import { javaQuickFixes } from "./java-fixes";
 import { goCommaFix } from "../shared/go-comma-fix";
 import { JenkinsSession } from "./jenkins";
 import { LocalDiagnosticSession } from "./local-diagnostics";
-import { logstashIssues } from "./logstash";
+import { logstashCompletions, logstashIssues } from "./logstash";
 import { logstashSource } from "../shared/logstash-rules";
 import {alloyIssues} from "./alloy-diagnostics";
 import {alloySource} from "../shared/alloy-help";
@@ -553,7 +553,7 @@ export class LanguageManager {
     let session = this.sessions.get(key);
     if (!session) {
       session = key === "jenkins" ? new JenkinsSession(this.emit) : key === "logstash" ?
-        new LocalDiagnosticSession(logstashSource,logstashIssues,this.emit) :
+        new LocalDiagnosticSession(logstashSource,logstashIssues,this.emit,logstashCompletions) :
         key === "alloy" ? new LocalDiagnosticSession(alloySource,alloyIssues,this.emit) :
         new LanguageService(this.workspace, this.tools, this.emit, key);
       this.sessions.set(key, session);

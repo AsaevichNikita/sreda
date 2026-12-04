@@ -25,7 +25,7 @@ export function replaceLogstash(start:number,end:number,text:string,ru="Заме
   return {start,end,text,ru,en};
 }
 
-function tokenAt(source:string,from:number):LogstashToken {
+export function tokenAt(source:string,from:number):LogstashToken {
   let start=from;
   while(start<source.length) {
     const code=source.charCodeAt(start);
