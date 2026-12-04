@@ -160,7 +160,29 @@ function analyze(file:string, text:string) {
       add("affinity-timeout",timeout,replace(timeout,Math.max(1,Math.min(86400,seconds))));
   }
   for (const doc of parseAllDocuments(text,{lineCounter:lines,logLevel:"silent"})) {
-    if (doc.errors.length || !isMap(doc.contents)) continue;
+    if (!isMap(doc.contents)) continue;
+    if (doc.errors.some(error => error.code === "DUPLICATE_KEY")) {
+      const entries = doc.contents.items.flatMap(({key, value}) =>
+        isScalar(key) && typeof key.value === "string" && key.range && point(key.range[0]).character === 0
+          ? [{ key: key.value, range: key.range, value }] : [],
+      );
+      const starts = entries.flatMap(({key, value}, index) => key === "apiVersion" && isScalar(value) &&
+        typeof value.value === "string" && /^(?:[\w.-]+\/)?v\d/.test(value.value) ? [index] : []);
+      for (let i = 1; i < starts.length; i++) {
+        const boundary = starts[i];
+        const previous = entries.slice(starts[i - 1], boundary);
+        const next = entries.slice(boundary + 1, starts[i + 1]);
+        if (!previous.some(e => e.key === "kind") || !previous.some(e => e.key === "metadata") ||
+            !next.some(e => e.key === "kind")) continue;
+        const [from, to] = entries[boundary].range;
+        const start = point(from);
+        issues.push({ code: "document-separator", range: { start, end: point(to) }, choices: [{
+          ru: "Вставить --- перед новым манифестом", en: "Insert --- before the next manifest",
+          edit: { range: { start, end: start }, newText: text.includes("\r\n") ? "---\r\n" : "---\n" },
+        }] });
+      }
+    }
+    if (doc.errors.length) continue;
     const version = field(doc.contents,"apiVersion")?.value, kind = field(doc.contents,"kind")?.value;
     if (!(kind === "Deployment" && version === "apps/v1" || kind === "Service" && version === "v1")) continue;
     // Merged or aliased values can supply a field that looks absent in the source map.

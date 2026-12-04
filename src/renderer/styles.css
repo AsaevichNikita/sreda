@@ -1420,7 +1420,7 @@ button.devops-node[data-added],button.devops-node[data-added]:hover { background
 .devops-notices span { display:block; margin-top:4px; }
 .devops-heading { padding-block:8px; }
 .devops-tools { gap:6px 12px; padding-block:6px; }
-.map-options-trigger, .map-compare-trigger {
+.map-options-trigger, .map-compare-trigger, .map-kubeconfig {
   min-height: 34px;
   border-color: var(--line);
   background: var(--raised);
@@ -1453,7 +1453,13 @@ button.devops-node[data-added],button.devops-node[data-added]:hover { background
 .map-options:popover-open { gap: 6px; padding: 10px; }
 .map-popover > button { justify-content: flex-start; min-height: 32px; text-align: left; }
 .map-options label > :is(input:not([type="checkbox"]), select) { width: 100%; max-width: none; }
-.map-config-name { color: var(--muted); overflow-wrap: anywhere; padding-inline: 8px; }
+.map-config-name {
+  color: var(--muted);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .map-connection-status {
   flex-basis: 100%;
   color: var(--muted);

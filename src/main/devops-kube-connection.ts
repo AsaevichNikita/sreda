@@ -45,6 +45,12 @@ export async function inspectDevOpsKubeconfig(
   return { file, contexts, current };
 }
 
+export async function listDevOpsKubeContexts(file: string | undefined, cwd: string, tools: ToolRegistry) {
+  const command = await kubectl(tools, cwd, file);
+  const output = await command(["config", "get-contexts", "-o", "name"]);
+  return output.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+
 export async function probeDevOpsKubeConnection(
   command: KubeCommand,
   context: string,

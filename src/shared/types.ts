@@ -5,7 +5,7 @@ import type {
   LanguageId,
 } from "./languages";
 import type { JavaProjectOptions } from "./project-options";
-import type { DevOpsConfigQuery, DevOpsConnection, DevOpsKubeconfig, DevOpsQuery, DevOpsSnapshot } from "./devops";
+import type { DevOpsConfigQuery, DevOpsConnection, DevOpsKubeconfig, DevOpsPreferences, DevOpsQuery, DevOpsSnapshot } from "./devops";
 export type Theme = "system" | "light" | "dark";
 export type Locale = "ru" | "en";
 export type ToolName =
@@ -53,6 +53,7 @@ export interface Settings {
   fontSize: number;
   tools: Partial<Record<ToolName | LanguageToolName, string>>;
   recent: string[];
+  devops?: DevOpsPreferences;
   cmakePresets?: Record<string,string>;
 }
 export interface FileEntry {
@@ -216,6 +217,7 @@ export interface IDEApi {
   devopsTopology(query: DevOpsQuery): Promise<DevOpsSnapshot>;
   devopsConfiguration(query: DevOpsConfigQuery): Promise<DevOpsSnapshot>;
   chooseDevOpsKubeconfig(): Promise<DevOpsKubeconfig | null>;
+  listDevOpsKubeContexts(query: DevOpsQuery): Promise<string[]>;
   testDevOpsKubeConnection(query: DevOpsQuery): Promise<DevOpsConnection>;
   openDevOpsSource(url: string): Promise<void>;
   compareDevOpsMap(config:DevOpsConfigQuery,query:DevOpsQuery):Promise<DevOpsSnapshot>;

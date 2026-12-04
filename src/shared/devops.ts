@@ -10,6 +10,11 @@ export interface DevOpsQuery {
   worker?: string;
 }
 
+export interface DevOpsPreferences {
+  runtime: DevOpsRuntime;
+  kubernetes?: Pick<DevOpsQuery, "context" | "namespace" | "kubeconfig">;
+}
+
 export type DevOpsKubeconfig = {
   file: string;
   contexts: string[];

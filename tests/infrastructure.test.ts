@@ -13,6 +13,8 @@ import { parseAllDocuments } from "yaml";
 import { formatDocument } from "../src/main/format";
 import { documentLanguage } from "../src/shared/languages";
 import type { IDEEvent } from "../src/shared/types";
+import { yamlSchemaCompletions } from "../src/main/yaml-completions";
+import { workloadActions, workloadMarkers } from "../src/main/kubernetes-workload";
 
 const tools = new ToolRegistry(() => ({
   theme: "system",
@@ -21,6 +23,46 @@ const tools = new ToolRegistry(() => ({
   tools: {},
   recent: [],
 }));
+
+test("configuration completions use the current document and schema path", () => {
+  const items = (name: string, marked: string, helm = false) => {
+    const [before, after] = marked.split("|");
+    const lines = before.split("\n");
+    return yamlSchemaCompletions(name, before + after, { line: lines.length - 1, character: lines.at(-1)!.length }, helm)?.items ?? [];
+  };
+  for (const boundary of ["---\n", ""]) {
+    const kinds = items("arbitrary.yaml", "apiVersion: v1\nkind: Service\nmetadata: {name: demo}\n" + boundary + "apiVersion: apps/v1\nkind: Re|").map(i => i.label);
+    assert.ok(kinds.includes("ReplicaSet"));
+    assert.ok(!kinds.includes("ResourceQuota"));
+  }
+  assert.equal(items("scratch.yml", "apiVersion: apps/v1\nki|")[0]?.textEdit.newText, "kind: ");
+  assert.equal(items("scratch.yml", "apiVersion: apps/v1\nkind:Re|")[0]?.textEdit.newText, " ReplicaSet");
+  assert.equal(items("arbitrary.yml", "apiVersion: batch/v1\nkind: Cron|")[0]?.label, "CronJob");
+  assert.deepEqual(items("arbitrary.yml", "kind: StatefulSet\napiVersion: ap|ps/v1").map(i => i.textEdit.newText), ["apps/v1"]);
+  assert.deepEqual(items("arbitrary.yml", 'apiVersion: v1\nkind: Service\nspec:\n  type: "No|dePort" # valid').map(i => i.textEdit.newText), ["NodePort"]);
+  assert.equal(items("arbitrary.yaml", "apiVersion: apps/v1\nkind: StatefulSet\nspec:\n  volumeClaimT|: []")[0]?.textEdit.newText, "volumeClaimTemplates");
+  assert.equal(items("arbitrary.yaml", "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nspec:\n  ingress:\n    - from:\n        - namespaceSel|")[0]?.textEdit.newText, "namespaceSelector: ");
+  assert.equal(items("arbitrary.yaml", "apiVersion: v1\nkind: Service\nspec:\n  ports:\n    - protocol: T|")[0]?.label, "TCP");
+  assert.equal(items("example.yml", "services:\n  api:\n    deploy:\n      restart_policy:\n        condition: on-fa|")[0]?.textEdit.newText, "on-failure");
+  assert.equal(items("example.yml", "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: wr|")[0]?.textEdit.newText, "write");
+  assert.equal(items("templates/imported.tpl", "apiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: {{ .Release.Name }}\nspec:\n  serviceNa|", true)[0]?.textEdit.newText, "serviceName: ");
+});
+
+test("Kubernetes quick fix splits pasted manifests without changing either resource", () => {
+  const first = "apiVersion: v1\r\nkind: Service\r\nmetadata: {name: demo}\r\n";
+  const next = "apiVersion: apps/v1\r\nkind: ReplicaSet\r\nmetadata: {name: demo}\r\n";
+  const doc = { text: first + next };
+  const uri = "file:///test/manifests.yaml";
+  assert.equal(workloadMarkers("manifests.yaml", doc).filter(item => item.code === "document-separator").length, 1);
+  const actions = workloadActions(uri, "manifests.yaml", doc, 3, 3);
+  const edit = actions[0]?.edit.changes[uri][0];
+  assert.deepEqual(edit, {
+    range: { start: { line: 3, character: 0 }, end: { line: 3, character: 0 } },
+    newText: "---\r\n",
+  });
+  assert.equal(parseAllDocuments(first + edit.newText + next).length, 2);
+  assert.equal(workloadMarkers("manifests.yaml", { text: first + "---\r\n" + next }).some(item => item.code === "document-separator"), false);
+});
 test("Java workspace keeps Compose and Kubernetes validation independent, including numeric probe ports", { timeout: 90000 }, async context => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-mixed-"));
   await fs.mkdir(path.join(root, "src"));

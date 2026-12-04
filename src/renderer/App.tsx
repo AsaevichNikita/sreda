@@ -121,6 +121,7 @@ export function App() {
     tools: {},
     recent: [],
   });
+  const [settingsReady, setSettingsReady] = useState(false);
   const [systemDark, setSystemDark] = useState(true);
   const [platform, setPlatform] = useState("win32");
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
@@ -805,6 +806,7 @@ export function App() {
       .bootstrap()
       .then(async (state) => {
         setSettings(state.settings);
+        setSettingsReady(true);
         setSystemDark(state.dark);
         setPlatform(state.platform);
         if (state.workspace) await activate(state.workspace);
@@ -813,7 +815,10 @@ export function App() {
             `${translate(state.settings.locale)("restoreFailed")} ${state.unavailableWorkspace}`,
           );
       })
-      .catch(error);
+      .catch(reason => {
+        setSettingsReady(true);
+        error(reason);
+      });
     const unsubscribe = api.onEvent((event) => {
       if (event.type === "theme") setSystemDark(event.dark);
       if (event.type === "output") {
@@ -1094,13 +1099,16 @@ export function App() {
         </div>
       </header>
       <AssistantChat key={workspace?.root??""} open={chatOpen} ru={settings.locale==="ru"} file={file} map={mode==="devops"?chatMap:null} onClose={()=>setChatOpen(false)} onPreview={p=>{if(p.path!==file?.path||file.content!==p.original){setNotification(settings.locale==="ru"?"Откройте исходную версию файла или запросите новую правку.":"Open the original file or request a fresh edit.");return;}setMode("developer");setChatOpen(false);setDiff({...p,assistant:true,staged:true,baseline:settings.locale==="ru"?"В редакторе → Предложение ИИ":"Editor → AI proposal"});}}/>
-      <DevOpsView onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
+      {settingsReady && <DevOpsView preferences={settings.devops} onRemember={async devops => {
+        const updated = await api.settings({ devops });
+        setSettings(current => ({ ...current, devops: updated.devops }));
+      }} onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
         if(source.path===undefined){await api.openDevOpsSource(source.url);return;}
         setMode("developer");
         setSide("project");
         await openFile(source.path,source.line,source.column);
         requestAnimationFrame(()=>handle.current.editor?.focus());
-      })}/>
+      })}/>}
       <div className="workbench" hidden={mode==="devops"}>
         <nav className="activity-bar">
           {(

@@ -1,4 +1,15 @@
 {
+  "document-separator": {
+    "doc": "manifest",
+    "ru": [
+      "Два манифеста Kubernetes записаны без разделителя",
+      "У каждого ресурса есть свой apiVersion и kind. Вставьте --- на отдельной строке перед следующим ресурсом, чтобы YAML прочитал его отдельным документом."
+    ],
+    "en": [
+      "Kubernetes manifests are missing a document separator",
+      "Each resource has its own apiVersion and kind. Insert --- on a separate line before the next resource to make it a separate YAML document."
+    ]
+  },
   "selector-label": {
     "doc": "deployment",
     "ru": [

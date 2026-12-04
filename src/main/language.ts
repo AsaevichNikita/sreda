@@ -51,6 +51,7 @@ import {usesDockerDesktop} from "./docker-desktop-context";
 import { workloadActions, workloadMarkers } from "./kubernetes-workload";
 import {kustomizeActions,kustomizeMarkers} from "./kustomize-diagnostics";
 import { ansibleActions, ansibleCompletions, ansibleMarkers } from "./ansible-arguments";
+import { yamlSchemaCompletions } from "./yaml-completions";
 import {lokiActions, lokiMarkers} from "./loki-diagnostics";
 import type { ToolRegistry } from "./tools";
 import type { IDEEvent, Workspace } from "../shared/types";
@@ -260,20 +261,28 @@ export class LanguageService {
     }
   }
   async request(method: string, params: any) {
+    if (method === "completionItem/resolve" && (params.data?.sredaAnsible || params.data?.sredaYamlSchema)) return params;
+    if ((this.language === "yaml" || this.language === "helm") && method === "textDocument/completion") {
+      const uri = params.textDocument.uri, key = documentKey(uri), doc = this.documents.get(key);
+      const file = fileURLToPath(uri);
+      const schema = doc && yamlSchemaCompletions(file, doc.text, params.position, this.language === "helm");
+      const ansible = doc && this.language === "yaml" ? ansibleCompletions(file, doc.text, params.position) : [];
+      if (schema?.exclusive) return { items: schema.items, isIncomplete: false };
+      const local = [...ansible, ...(schema?.items ?? [])];
+      if (local.length) {
+        const native = this.start().then(() => this.connection!.request(method, params)).catch(() => null);
+        const result = await Promise.race([native, new Promise<null>(resolve => setTimeout(resolve, 150))]);
+        if (doc !== this.documents.get(key)) return [];
+        const unique = new Map<string, any>();
+        for (const item of [...local, ...(Array.isArray(result) ? result : result?.items ?? [])]) {
+          if (!unique.has(item.label)) unique.set(item.label, item);
+        }
+        return { isIncomplete: result?.isIncomplete ?? false, items: [...unique.values()] };
+      }
+    }
     await this.start();
     if(method==="textDocument/implementation" && !this.capabilities.implementationProvider)return [];
     if(method==="textDocument/documentSymbol" && !this.capabilities.documentSymbolProvider)return [];
-    if (this.language === "yaml" && method === "textDocument/completion") {
-      const uri=params.textDocument.uri, doc=this.documents.get(documentKey(uri));
-      const custom=doc ? ansibleCompletions(fileURLToPath(uri),doc.text,params.position) : [];
-      if (custom.length) {
-        const result=await this.connection!.request(method,params).catch(()=>null);
-        if (doc!==this.documents.get(documentKey(uri))) return [];
-        const labels=new Set(custom.map(c=>c.label));
-        return {isIncomplete:result?.isIncomplete??false,items:[...custom,...(Array.isArray(result)?result:result?.items??[]).filter((i:any)=>!labels.has(i.label))]};
-      }
-    }
-    if (method === "completionItem/resolve" && params.data?.sredaAnsible) return params;
     if (method === "textDocument/codeAction") {
       const uri = params.textDocument.uri;
       const key = documentKey(uri);

@@ -12,6 +12,16 @@ const cases = [
     "apiVersion",
   ],
   ["service.yaml", "apiVersion: v1\nkind: Service\nmetadata: {name: payments}\n---\n", "apiVer", "apiVersion"],
+  ["replicas.yaml", "apiVersion: v1\nkind: Service\nmetadata: {name: payments}\n---\napiVersion: apps/v1\nkind: ", "Re", "ReplicaSet"],
+  ["jobs.yaml", "apiVersion: batch/v1\nkind: ", "Cron", "CronJob"],
+  ["storage.yaml", "apiVersion: apps/v1\nkind: StatefulSet\nspec:\n  ", "volumeClaimT", "volumeClaimTemplates"],
+  ["policy.yaml", "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nspec:\n  ingress:\n    - from:\n        - ", "namespaceSel", "namespaceSelector"],
+  ["endpoint.yaml", "apiVersion: v1\nkind: Service\nspec:\n  type: ", "NodeP", "NodePort"],
+  ["hpa.yaml", "apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nspec:\n  behavior:\n    scaleDown:\n      ", "stabilizationW", "stabilizationWindowSeconds"],
+  ["svc-compose.yaml", "services:\n  api:\n    deploy:\n      restart_policy:\n        condition: ", "on-fa", "on-failure"],
+  ["ci-values.yml", "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: ", "wr", "write"],
+  ["application-prod.properties", "spring.main.banner-mode=", "cons", "console"],
+  ["Dockerfile.custom", "FROM alpine AS build\nFROM scratch\nCOPY ", "--from", "--from"],
   ["compose.yaml", "services:\n  api:\n    ", "ima", "image"],
   [
     "kustomization.yaml",
@@ -153,7 +163,7 @@ const cases = [
   ["index.html", "<!doctype html>\n<", "secti", "section"],
   ["script.ps1", "Get-Location\n", "Get-ChildI", "Get-ChildItem"],
   ["script.cmd", "@echo off\n", "setlo", "setlocal"],
-  [".editorconfig", "root = true\n[*]\n", "indent_st", "indent_style"],
+  [".editorconfig", "root = true\n[*]\nend_of_line = ", "crl", "crlf"],
   [".clang-tidy", "---\n", "WarningsAsErr", "WarningsAsErrors"],
   [
     "web.ts",
@@ -219,6 +229,15 @@ test("typing opens matching completions in imported language and infrastructure 
             "; line: " +
             (await page.locator(".view-lines .view-line").last().innerText()),
         );
+      }
+      if (name === "replicas.yaml") {
+        await page.keyboard.press("Escape");
+        await page.keyboard.press("Control+Space");
+        await expect(labels.filter({ hasText: /^ReplicaSet$/ })).toBeVisible();
+        await expect(labels.filter({ hasText: /^ResourceQuota$/ })).toHaveCount(0);
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("ControlOrMeta+s");
+        await expect.poll(async () => (await fs.readFile(path.join(project, name), "utf8")).trimEnd().split(/\r?\n/).at(-1)).toBe("kind: ReplicaSet");
       }
       if ((name === "deployment.yaml" || name === "service.yaml") && !failures.length) {
         await page.keyboard.press("Enter");

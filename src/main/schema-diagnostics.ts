@@ -8,9 +8,10 @@ import {
 } from "../shared/diagnostic-help";
 import { schemaFile } from "./infrastructure";
 
-type Schema = {
+export type Schema = {
   $ref?: string;
   description?: string;
+  markdownDescription?: string;
   type?: string | string[];
   properties?: Record<string, Schema>;
   patternProperties?: Record<string, Schema>;
@@ -32,6 +33,7 @@ type Schema = {
   maxLength?: number;
   title?: string;
   required?: string[];
+  default?: unknown;
 };
 type Field = { schema: Schema; pointer: string; definition?: string };
 type PathPart = string | number;
@@ -43,7 +45,7 @@ const own = <T>(
 ): T | undefined =>
   record && Object.hasOwn(record, key) ? record[key] : undefined;
 
-function dereference(root: Schema, ref: string): Schema | undefined {
+export function dereference(root: Schema, ref: string): Schema | undefined {
   if (!ref.startsWith("#/")) return;
   let current: any = root;
   for (const encoded of ref.slice(2).split("/")) {
@@ -51,6 +53,15 @@ function dereference(root: Schema, ref: string): Schema | undefined {
     if (!current) return;
   }
   return current;
+}
+
+export function schemaSnapshot(file: string): Schema {
+  let schema = cache.get(file);
+  if (!schema) {
+    schema = JSON.parse(fs.readFileSync(file, "utf8")) as Schema;
+    cache.set(file, schema);
+  }
+  return schema;
 }
 
 function atOffset(
@@ -210,11 +221,7 @@ export function schemaReferences(
       supported.test(issue.message) && issue.data?.schemaUri?.includes(uri),
   );
   if (!relevant.length) return found;
-  let schema = cache.get(profile);
-  if (!schema) {
-    schema = JSON.parse(fs.readFileSync(local, "utf8")) as Schema;
-    cache.set(profile, schema);
-  }
+  const schema = schemaSnapshot(local);
   const docs = parseAllDocuments(text, { logLevel: "silent" }),
     starts = [0];
   for (let i = 0; i < text.length; i++)

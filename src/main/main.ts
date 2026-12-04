@@ -38,7 +38,7 @@ import {inspectMonitors} from "./prometheus-monitors";
 import {inspectWorkflow} from "./actions-inspection";
 import {inspectDockerfile} from "./hadolint";
 import {inspectGitLabPipeline} from "./gitlab-pipeline";
-import {devopsTopology} from "./devops";
+import {checkDevOpsQuery, devopsTopology} from "./devops";
 import { devopsConfiguration } from "./devops-config";
 import { githubSourceUrl } from "./devops-config-files";
 import {inspectPod} from "./devops-inspector";
@@ -46,8 +46,8 @@ import { IssueReports,githubReportRequest,hasGitHubSession } from "./issue-repor
 import { ReportDiagnostics } from "./report-diagnostics";
 import { captureReportImage } from "./report-screenshot";
 import {compareConfiguration,compareConfigurationMap} from "./devops-compare";
-import { inspectDevOpsKubeconfig, testDevOpsKubeConnection } from "./devops-kube-connection";
-import type { DevOpsQuery } from "../shared/devops";
+import { inspectDevOpsKubeconfig, listDevOpsKubeContexts, testDevOpsKubeConnection } from "./devops-kube-connection";
+import type { DevOpsPreferences, DevOpsQuery } from "../shared/devops";
 import type { IDEApi, IDEEvent, Settings, Workspace } from "../shared/types";
 
 if (process.env.SREDA_USER_DATA)
@@ -83,11 +83,17 @@ const current = () => {
   return project;
 };
 const root = () => current().workspace.root;
-const saveSettings = () =>
-  fs.writeFile(
-    path.join(app.getPath("userData"), "settings.json"),
-    JSON.stringify(settings, null, 2),
-  );
+let settingsWrites = Promise.resolve();
+function saveSettings() {
+  const file = path.join(app.getPath("userData"), "settings.json");
+  const contents = JSON.stringify(settings, null, 2);
+  const pending = settingsWrites.then(async () => {
+    await fs.writeFile(file + ".tmp", contents, { mode: 0o600 });
+    await fs.rename(file + ".tmp", file);
+  });
+  settingsWrites = pending.catch(() => {});
+  return pending;
+}
 
 const projectOperations = new Set<Promise<unknown>>();
 const formatRequests = new Map<string,symbol>();
@@ -174,6 +180,23 @@ function requireKubeconfig(query: DevOpsQuery) {
     throw new Error("DEVOPS_KUBE_CONFIG_UNSELECTED");
 }
 
+function devOpsPreferences(value: DevOpsPreferences, restoring = false): DevOpsPreferences {
+  const { runtime, kubernetes } = value;
+  if (runtime !== "docker" && runtime !== "kubernetes")
+    throw new Error("Invalid DevOps connection settings");
+  if (!kubernetes) return { runtime };
+  const { context, namespace, kubeconfig } = kubernetes;
+  const query = { runtime: "kubernetes", context, namespace, kubeconfig, relay: "", observations: false } as const;
+  checkDevOpsQuery(query);
+  if (kubeconfig !== undefined) {
+    if (typeof kubeconfig !== "string" || !path.isAbsolute(kubeconfig) || kubeconfig.includes("\0"))
+      throw new Error("DEVOPS_KUBE_CONFIG_UNSELECTED");
+    if (restoring) selectedKubeconfigs.add(kubeconfig);
+    else requireKubeconfig(query);
+  }
+  return { runtime, kubernetes: { context, namespace, kubeconfig } };
+}
+
 const handlers: Omit<IDEApi, "onEvent"> = {
   askAssistant, cancelAssistant:async id=>cancelAssistant(id),
   prepareIssueReport:async mode=>{
@@ -204,6 +227,7 @@ const handlers: Omit<IDEApi, "onEvent"> = {
     unavailableWorkspace,
   }),
   settings: async (patch) => {
+    if (patch.devops !== undefined) settings.devops = devOpsPreferences(patch.devops);
     if (patch.theme && ["system", "dark", "light"].includes(patch.theme))
       settings.theme = patch.theme;
     if (patch.locale && ["ru", "en"].includes(patch.locale))
@@ -259,11 +283,15 @@ const handlers: Omit<IDEApi, "onEvent"> = {
   devopsConfiguration: query => devopsConfiguration(query,project?.workspace.root,tools),
   chooseDevOpsKubeconfig: async () => {
     const result = await dialog.showOpenDialog(window,{title:"Выбрать kubeconfig / Select kubeconfig",properties:["openFile"],
-      defaultPath:process.env.KUBECONFIG?.split(path.delimiter)[0] ?? path.join(app.getPath("home"),".kube","config")});
+      defaultPath:settings.devops?.kubernetes?.kubeconfig ?? process.env.KUBECONFIG?.split(path.delimiter)[0] ?? path.join(app.getPath("home"),".kube","config")});
     if(result.canceled || !result.filePaths[0]) return null;
     const value = await inspectDevOpsKubeconfig(result.filePaths[0],app.getPath("userData"),tools);
     selectedKubeconfigs.add(value.file);
     return value;
+  },
+  listDevOpsKubeContexts: query => {
+    requireKubeconfig(query);
+    return listDevOpsKubeContexts(query.kubeconfig, app.getPath("userData"), tools);
   },
   testDevOpsKubeConnection: query => {
     requireKubeconfig(query);
@@ -475,6 +503,10 @@ app.whenReady().then(async () => {
   } catch {
     /* first launch */
   }
+  if (settings.devops) {
+    try { settings.devops = devOpsPreferences(settings.devops, true); }
+    catch { delete settings.devops; }
+  }
   nativeTheme.themeSource = settings.theme;
   const rendererFile = path.join(__dirname, "renderer", "index.html");
   const devOrigin = "http://127.0.0.1:5173";
@@ -544,5 +576,5 @@ app.whenReady().then(async () => {
   window.show();
 });
 app.on("window-all-closed", () => {
-  void closeWorkspace().finally(() => app.quit());
+  void Promise.allSettled([closeWorkspace(), settingsWrites]).then(() => app.quit());
 });

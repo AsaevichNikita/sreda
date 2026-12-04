@@ -6,6 +6,28 @@ type Vocabulary = {
   source: string;
 };
 const words = (value: string) => value.split(" ");
+const dockerFlags: Record<string, string> = {
+  FROM: "--platform",
+  COPY: "--from --chown --chmod --link --parents --exclude",
+  ADD: "--chown --chmod --link --checksum --keep-git-dir --exclude",
+  RUN: "--mount --network --security",
+  HEALTHCHECK: "--interval --timeout --start-period --start-interval --retries",
+};
+const editorConfigValues: Record<string, string> = {
+  root: "true false",
+  indent_style: "tab space unset",
+  indent_size: "tab unset",
+  end_of_line: "lf crlf cr unset",
+  charset: "utf-8 utf-8-bom utf-16be utf-16le latin1 unset",
+  insert_final_newline: "true false unset",
+  trim_trailing_whitespace: "true false unset",
+};
+const springValues: Record<string, string> = {
+  "spring.main.banner-mode": "off console log",
+  "spring.main.web-application-type": "none servlet reactive",
+  "spring.jpa.hibernate.ddl-auto": "none validate update create create-drop",
+  "spring.main.allow-bean-definition-overriding": "true false",
+};
 function inGradleLiteralOrComment(text: string, offset: number) {
   const prefix = text.slice(0, offset);
   const open = /\/\/|\/\*|"""|'''|["']/g;
@@ -50,6 +72,13 @@ export function vocabulary(
       return result(vocabulary[0], vocabulary[1], word, (n) =>
         /^[\w-]*\s*:/.test(after) ? n : n + ": ",
       );
+  }
+  if (language === "dockerfile" && /^\s*\w+\s+(?:--\S+\s+)*--[\w-]*$/.test(before)) {
+    const directive = before.trimStart().split(/\s/, 1)[0].toUpperCase();
+    const flags = dockerFlags[directive];
+    if (flags) return result(flags, "Dockerfile", word, n =>
+      /^[\w-]*=/.test(after) ? n : n + (n === "--link" || n === "--parents" || n === "--keep-git-dir" ? " " : "="),
+    );
   }
   if (
     language === "dockerfile" &&
@@ -137,16 +166,16 @@ export function vocabulary(
         /^\s*(?:\/?>|[\w:.-]+\s*=)/.test(tail) ? n : n + ">$0</" + n + ">",
     );
   }
-  if (
-    /^application(?:-[\w-]+)?\.properties$/.test(name) &&
-    /^\s*[\w.-]*$/.test(before)
-  )
-    return result(
-      "server.port server.address server.servlet.context-path spring.application.name spring.profiles.active spring.datasource.url spring.datasource.username spring.jpa.hibernate.ddl-auto spring.main.banner-mode management.endpoints.web.exposure.include logging.level.root",
-      "Spring Boot",
-      token,
-      (n) => (/^[\w.-]*[=:\t\f ]/.test(after) ? n : n + "="),
+  if (/^application(?:-[\w-]+)?\.properties$/.test(name)) {
+    const setting = /^\s*([\w.-]+)\s*[=:]\s*[\w-]*$/.exec(before)?.[1];
+    const values = setting && (setting.startsWith("logging.level.")
+      ? "TRACE DEBUG INFO WARN ERROR FATAL OFF" : springValues[setting]);
+    if (values) return result(values, "Spring Boot");
+    if (/^\s*[\w.-]*$/.test(before)) return result(
+      "server.port server.address server.servlet.context-path spring.application.name spring.profiles.active spring.datasource.url spring.datasource.username management.endpoints.web.exposure.include logging.level.root " + Object.keys(springValues).join(" "),
+      "Spring Boot", token, n => /^[\w.-]*[=:\t\f ]/.test(after) ? n : n + "=",
     );
+  }
   if (language === "java") {
     if (/\bSystem\.(?:out|err)\.\w*$/.test(before))
       return result(
@@ -261,12 +290,14 @@ export function vocabulary(
       word,
       (n) => (tail.trimStart().startsWith(":") ? n : n + ": "),
     );
-  if (name === ".editorconfig" && /^\s*\w*$/.test(before))
-    return result(
+  if (name === ".editorconfig") {
+    const setting = /^\s*(\w+)\s*=\s*[\w-]*$/.exec(before)?.[1]?.toLowerCase();
+    const values = setting && editorConfigValues[setting];
+    if (values) return result(values, "EditorConfig");
+    if (/^\s*\w*$/.test(before)) return result(
       "root indent_style indent_size tab_width end_of_line charset trim_trailing_whitespace insert_final_newline",
-      "EditorConfig",
-      word,
-      (n) => (tail.trimStart().startsWith("=") ? n : n + " = "),
+      "EditorConfig", word, n => tail.trimStart().startsWith("=") ? n : n + " = ",
     );
+  }
   return;
 }

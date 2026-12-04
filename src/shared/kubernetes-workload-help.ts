@@ -6,6 +6,7 @@ const references: Record<string,string> = {
   deployment: api + "apps/deployment-v1/",
   service: api + "core/service-v1/",
   pod: api + "core/pod-v1/",
+  manifest: "https://kubernetes.io/docs/concepts/workloads/management/",
 };
 const selectorDiscussion = "https://stackoverflow.com/questions/62832078/k8s-deployment-error-selector-does-not-match-template-labels";
 export const workloadUrls = [...Object.values(references), selectorDiscussion];

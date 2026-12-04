@@ -116,11 +116,11 @@ test("workbench themes and compact DevOps controls", async ({}, info) => {
     await page.getByLabel("Среда", { exact: true }).selectOption("kubernetes");
     const settings = button("Настройки карты");
     const compare = button("Сравнить");
-    await expect(button("Выбрать kubeconfig")).toBeHidden();
+    await expect(button("Выбрать kubeconfig")).toBeInViewport({ ratio: 1 });
     await expect(button("Сравнить YAML с кластером")).toBeHidden();
     await settings.focus();
     await page.keyboard.press("Enter");
-    await expect(button("Выбрать kubeconfig")).toBeVisible();
+    await expect(button("Проверить подключение")).toBeVisible();
     const settingsBounds = (await settings.boundingBox())!;
     const optionsBounds = (await page.locator("#map-options").boundingBox())!;
     expect(optionsBounds.y).toBeGreaterThanOrEqual(
@@ -135,7 +135,8 @@ test("workbench themes and compact DevOps controls", async ({}, info) => {
     );
     await expect(page.getByLabel("Адрес Hubble Relay")).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(button("Выбрать kubeconfig")).toBeHidden();
+    await expect(button("Проверить подключение")).toBeHidden();
+    await expect(button("Выбрать kubeconfig")).toBeVisible();
     await compare.click();
     await expect(button("Сравнить YAML с кластером")).toBeVisible();
     const bounds = await page.locator("#map-compare").boundingBox();

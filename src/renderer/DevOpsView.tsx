@@ -10,6 +10,7 @@ import {
   Code2,
   ChevronDown,
   FileCode2,
+  FolderOpen,
   GitCompare,
   Network,
   Radio,
@@ -23,6 +24,7 @@ import type {
   DeploymentSource,
   DevOpsLink,
   DevOpsNode,
+  DevOpsPreferences,
   DevOpsQuery,
   DevOpsSnapshot,
 } from "../shared/devops";
@@ -211,7 +213,11 @@ export function DevOpsView({
   compareFile,
   consumeCompareFile,
   onSnapshot,
+  preferences,
+  onRemember,
 }: {
+  preferences?: DevOpsPreferences;
+  onRemember: (preferences: DevOpsPreferences) => Promise<void>;
   onSnapshot?:(snapshot:DevOpsSnapshot|null)=>void;
   compareFile: { path: string } | null;
   consumeCompareFile: () => void;
@@ -412,17 +418,27 @@ export function DevOpsView({
       const config = await window.sreda.chooseDevOpsKubeconfig();
       if (!config) return;
       invalidate();
-      namespaceList.current = [];
+      const previous = remembered.current?.kubernetes;
+      const sameFile = previous?.kubeconfig === config.file;
+      const context = sameFile && (!previous.context || config.contexts.includes(previous.context))
+        ? previous.context : config.current || config.contexts[0] || "";
+      const sameContext = sameFile && previous.context === context;
+      if (!sameContext) namespaceList.current = [];
       setCustomNamespace(false);
       setCustomContext(false);
-      contextList.current = config.contexts;
-      setQuery({
+      setContexts(config.contexts);
+      const next = {
         ...query,
         worker: "",
-        namespace: "",
+        namespace: sameContext ? previous.namespace : "",
         kubeconfig: config.file,
-        context: config.current || config.contexts[0],
-      });
+        context,
+        observations: false,
+        relay: "",
+      };
+      setObservations("off");
+      updateConnection(next);
+      void refresh(next);
     } catch (err) {
       setFailure(actionError(err, locale));
     }
@@ -460,7 +476,10 @@ export function DevOpsView({
     }
   }
 
-  const [query, setQuery] = useState(initial),
+  const remembered = useRef(preferences);
+  const [query, setQuery] = useState<DevOpsQuery>(() => preferences?.runtime === "kubernetes"
+    ? { ...initial, ...preferences.kubernetes, runtime: "kubernetes" }
+    : initial),
     [snapshot, setSnapshot] = useState<DevOpsSnapshot | null>(null);
   const [applied, setApplied] = useState<DevOpsQuery | null>(null),
     [busy, setBusy] = useState(false),
@@ -474,7 +493,34 @@ export function DevOpsView({
     running = useRef(false),
     initialized = useRef(false),
     sourcesRef = useRef<HTMLDivElement>(null);
-  const contextList = useRef<string[]>([]);
+  const [contexts, setContexts] = useState<string[]>([]);
+  useEffect(() => {
+    if (!visible || origin !== "live" || query.runtime !== "kubernetes") return;
+    let active = true;
+    void window.sreda.listDevOpsKubeContexts(query).then(list => {
+      if (active) setContexts(list);
+    }).catch(() => { /* The map reports connection errors. */ });
+    return () => { active = false; };
+  }, [visible, origin, query.runtime, query.kubeconfig]);
+  function remember(next: DevOpsQuery) {
+    const kubernetes = next.runtime === "kubernetes"
+      ? { context: next.context.trim(), namespace: next.namespace.trim(), kubeconfig: next.kubeconfig }
+      : remembered.current?.kubernetes;
+    const previous = remembered.current;
+    if (previous?.runtime === next.runtime && previous.kubernetes?.context === kubernetes?.context &&
+        previous.kubernetes?.namespace === kubernetes?.namespace && previous.kubernetes?.kubeconfig === kubernetes?.kubeconfig) return;
+    const value = { runtime: next.runtime, kubernetes };
+    remembered.current = value;
+    void onRemember(value).catch(error => {
+      if (remembered.current !== value) return;
+      remembered.current = previous;
+      setFailure(actionError(error, locale));
+    });
+  }
+  function updateConnection(next: DevOpsQuery) {
+    setQuery(next);
+    remember(next);
+  }
   async function refresh(next: DevOpsQuery) {
     const revision = ++request.current;
     running.current = true;
@@ -491,7 +537,7 @@ export function DevOpsView({
             ...(next.namespace ? [next.namespace] : []),
           ]),
         ].sort();
-      if (result.contexts.length) contextList.current = result.contexts;
+      if (result.contexts.length) setContexts(result.contexts);
       if (next.runtime === "kubernetes")
         workerList.current = [
           ...new Set([
@@ -527,7 +573,7 @@ export function DevOpsView({
   useEffect(() => {
     if (visible && !initialized.current) {
       initialized.current = true;
-      void refresh(initial);
+      void refresh(query);
     }
   }, [visible]);
   useEffect(() => {
@@ -555,6 +601,7 @@ export function DevOpsView({
       observations: observations !== "off",
     };
     optionsRef.current?.hidePopover();
+    updateConnection(next);
     void refresh(next);
   }
   useEffect(()=>{onSnapshot?.(snapshot);},[snapshot,onSnapshot]);
@@ -829,19 +876,19 @@ export function DevOpsView({
               value={query.runtime}
               onChange={(event) => {
                 const runtime = event.target.value as DevOpsQuery["runtime"],
-                  next = { ...initial, runtime };
+                  next = { ...initial, ...(runtime === "kubernetes" ? remembered.current?.kubernetes : undefined), runtime };
                 invalidate();
                 namespaceList.current = [];
                 setCustomNamespace(false);
                 setCustomContext(false);
-                setQuery(next);
+                updateConnection(next);
                 setObservations("off");
                 setOnlyObserved(false);
                 setSearch("");
                 setSnapshot(null);
                 setApplied(null);
                 setSelected("");
-                contextList.current = [];
+                setContexts([]);
                 void refresh(next);
               }}
             >
@@ -869,7 +916,7 @@ export function DevOpsView({
                   namespace: "",
                   worker: "",
                 };
-                setQuery(next);
+                updateConnection(next);
                 setObservations("off");
                 void refresh({ ...next, observations: false, relay: "" });
               }}
@@ -883,7 +930,7 @@ export function DevOpsView({
               </option>
               {[
                 ...new Set(
-                  [...contextList.current, query.context].filter(Boolean),
+                  [...contexts, query.context].filter(Boolean),
                 ),
               ].map((value) => (
                 <option key={value}>{value}</option>
@@ -896,13 +943,24 @@ export function DevOpsView({
               <input
                 aria-label={ru ? "Имя контекста" : "Context name"}
                 value={query.context}
+                onBlur={() => remember(query)}
                 onChange={(e) => {
                   invalidate();
-                  setQuery({ ...query, context: e.target.value, worker: "" });
+                  namespaceList.current = [];
+                  setCustomNamespace(false);
+                  setQuery({ ...query, context: e.target.value, namespace: "", worker: "" });
                 }}
               />
             )}
           </label>
+          {query.runtime === "kubernetes" && (
+            <button type="button" className="map-kubeconfig" onClick={() => void configureCluster()}
+              aria-label={ru ? "Выбрать kubeconfig" : "Choose kubeconfig"} title={query.kubeconfig}>
+              <FolderOpen size={15} />
+              <span>{ru ? "Выбрать kubeconfig" : "Choose kubeconfig"}</span>
+              {query.kubeconfig && <small className="map-config-name">{query.kubeconfig.split(/[\\/]/).at(-1)}</small>}
+            </button>
+          )}
           {query.runtime === "kubernetes" && (
             <label>
               {t.scope}
@@ -921,7 +979,7 @@ export function DevOpsView({
                     namespace: e.target.value,
                     worker: "",
                   };
-                  setQuery(next);
+                  updateConnection(next);
                   void refresh({
                     ...next,
                     observations: observations !== "off",
@@ -945,6 +1003,7 @@ export function DevOpsView({
                 <input
                   aria-label={ru ? "Имя namespace" : "Namespace name"}
                   value={query.namespace}
+                  onBlur={() => remember(query)}
                   onChange={(e) => {
                     invalidate();
                     setQuery({
@@ -1021,12 +1080,6 @@ export function DevOpsView({
           </label>
           {query.runtime === "kubernetes" && (
             <>
-              <button type="button" onClick={() => void configureCluster()}>
-                {ru ? "Выбрать kubeconfig" : "Choose kubeconfig"}
-              </button>
-              {query.kubeconfig && (
-                <small className="map-config-name">{query.kubeconfig.split(/[\\/]/).at(-1)}</small>
-              )}
               <button type="button" onClick={() => void checkCluster()}>
                 {ru ? "Проверить подключение" : "Test connection"}
               </button>
@@ -1038,10 +1091,10 @@ export function DevOpsView({
                     namespaceList.current = [];
                     setCustomNamespace(false);
                     setCustomContext(false);
-                    contextList.current = [];
+                    setContexts([]);
                     setObservations("off");
                     const next = { ...initial, runtime: query.runtime };
-                    setQuery(next);
+                    updateConnection(next);
                     void refresh(next);
                   }}
                 >
