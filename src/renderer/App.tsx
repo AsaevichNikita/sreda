@@ -473,8 +473,12 @@ export function App() {
     const save = saveQueue.current.then(async () => {
       if (!root || latest.current.workspace?.root !== root) return;
       for (const tab of latest.current.tabs as Tab[]) {
-        if (tab.content === tab.saved) continue;
-        const saved = await api.writeFile(tab.path, tab.content, tab.stamp);
+        const model = monaco.editor.getModel(monaco.Uri.file(tab.path));
+        // Monaco sees typed characters before React commits the tab state.
+        // Untouched models can normalize line endings when they are opened.
+        const content = model && model.getVersionId() > 1 ? model.getValue() : tab.content;
+        if (content === tab.saved) continue;
+        const saved = await api.writeFile(tab.path, content, tab.stamp);
         if (latest.current.workspace?.root !== root) return;
         const markSaved = (previous: Tab[]) => previous.map(value =>
           value.path === saved.path && value.stamp === tab.stamp

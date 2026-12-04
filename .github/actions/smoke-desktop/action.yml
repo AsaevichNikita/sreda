@@ -56,7 +56,7 @@ runs:
       run: |
         specs=(tests/e2e/assistant.spec.ts)
         if [ "$TEST_SECURITY_POLICY" = true ]; then
-          specs+=(tests/e2e/renderer-policy.spec.ts)
+          specs+=(tests/e2e/renderer-policy.spec.ts tests/e2e/rapid-save.spec.ts)
         fi
         if [ "$RUNNER_OS" = Linux ]; then
           xvfb-run -a pnpm exec playwright test "${specs[@]}"
