@@ -1,5 +1,6 @@
 import { monaco } from "./monaco";
 import { infrastructureProfile } from "../shared/infrastructure";
+import { inGroovyLiteralOrComment } from "./editor-vocabulary";
 
 const snippets: Record<
   string,
@@ -49,13 +50,13 @@ export function registerInfrastructureCompletion() {
   for (const language of ["groovy", "jenkins", "plaintext"])
     monaco.languages.registerCompletionItemProvider(language, {
       provideCompletionItems(model, position) {
-        const profile = infrastructureProfile(
-          model.uri.fsPath,
-          model.getValue(),
-        );
+        const content = model.getValue();
+        const profile = infrastructureProfile(model.uri.fsPath, content);
+        if (profile !== "jenkins" || inGroovyLiteralOrComment(content, model.getOffsetAt(position)))
+          return { suggestions: [] };
         const word = model.getWordUntilPosition(position);
         return {
-          suggestions: (snippets[profile ?? ""] ?? []).map((item) => ({
+          suggestions: snippets[profile].map((item) => ({
             label: item.label,
             detail: item.description,
             kind: monaco.languages.CompletionItemKind.Snippet,

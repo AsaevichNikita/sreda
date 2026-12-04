@@ -486,7 +486,12 @@ export class LanguageService {
     this.ruffTimers.set(key,timer);
   }
   async notify(method: string, params: any) {
-    await this.start();
+    if (method === "textDocument/didSave" && !this.connection) return;
+    await this.start().catch(error => {
+      if (this.language !== "helm" || error?.message !== "TOOL_MISSING:helm_ls") throw error;
+      if (method === "textDocument/didOpen")
+        this.emit({ type: "output", channel: "language", text: "[Helm] TOOL_MISSING:helm_ls\n" });
+    });
     const key = documentKey(params.textDocument.uri);
     if (method === "textDocument/didOpen")
       this.documents.set(key, params.textDocument);
@@ -504,7 +509,7 @@ export class LanguageService {
       this.diagnostics.delete(key);
       this.diagnosticVersions.delete(key);
     }
-    this.connection!.notify(method, params);
+    this.connection?.notify(method, params);
     if (this.language === "python" && method !== "textDocument/didSave") this.scheduleRuff(key);
   }
   close() {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { vocabulary } from "../src/renderer/editor-vocabulary";
+import { inGroovyLiteralOrComment, vocabulary } from "../src/renderer/editor-vocabulary";
 
 for (const [file, language, before, after, choice] of [
   ["pom.xml", "xml", "<depend", "encies>", "dependencies"],
@@ -64,6 +64,14 @@ for (const [file, language, before, after, choice] of [
 test("Kubernetes fallback offers only common headers before the resource schema loads", () => {
   const text = "apiVersion: v1\nkind: ConfigMap\nsp";
   assert.ok(!vocabulary("settings.yml", "yaml", "sp", "", text, text.length)?.names.includes("spec"));
+});
+
+test("Groovy completion distinguishes comments and quoted literals from code", () => {
+  for (const prefix of ["pipeline {\n  // stag", "pipeline { /* opt", "echo 'stage"]) {
+    assert.ok(inGroovyLiteralOrComment(prefix, prefix.length));
+  }
+  const code = "pipeline {\n  // example\n  stag";
+  assert.ok(!inGroovyLiteralOrComment(code, code.length));
 });
 
 test("C# fallback respects user-defined Console and explicit qualification", () => {

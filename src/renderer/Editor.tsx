@@ -291,8 +291,10 @@ export function Editor({
           .catch(latest.current.onError);
     }
     editor.setModel(model);
-    editor.updateOptions({wordBasedSuggestions: model.getLanguageId() === "yaml" &&
-      infrastructureProfile(file.path, model.getValue()) ? "off" : "matchingDocuments"});
+    const language = model.getLanguageId();
+    const structured = language === "jenkins" || language === "logstash" ||
+      language === "yaml" && infrastructureProfile(file.path, model.getValue());
+    editor.updateOptions({ wordBasedSuggestions: structured ? "off" : "matchingDocuments" });
     editor.restoreViewState(views.current.get(uri.toString()) ?? null);
     editor.focus();
     revealEditorLocation(handle);

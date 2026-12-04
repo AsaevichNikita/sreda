@@ -490,8 +490,10 @@ export function App() {
         latest.current.tabs = markSaved(latest.current.tabs);
         setTabs(markSaved);
         if (hasLanguageService(saved.path, tab.language))
-          await api.lspNotify("textDocument/didSave", {
+          void api.lspNotify("textDocument/didSave", {
             textDocument: { uri: monaco.Uri.file(saved.path).toString() },
+          }).catch(reason => {
+            setLanguageLog(value => (value + String(reason) + "\n").slice(-250000));
           });
       }
       if (latest.current.workspace?.root === root) await refreshGit();

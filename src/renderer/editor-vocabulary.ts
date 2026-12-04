@@ -48,7 +48,7 @@ const grafanaIni: Record<string, Record<string, string>> = {
   smtp: { enabled: "true false", host: "", user: "", password: "", from_address: "", from_name: "" },
   log: { mode: "console file syslog", level: "debug info warn error critical" },
 };
-function inGradleLiteralOrComment(text: string, offset: number) {
+export function inGroovyLiteralOrComment(text: string, offset: number) {
   const prefix = text.slice(0, offset);
   const open = /\/\/|\/\*|"""|'''|["']/g;
   for (let match; (match = open.exec(prefix));) {
@@ -168,7 +168,7 @@ export function vocabulary(
   if (
     (name.endsWith(".gradle") || name.endsWith(".gradle.kts")) &&
     /^\s*(?:[\w.]+\s*\{\s*)*[\w-]*$/.test(before) &&
-    !inGradleLiteralOrComment(text, offset)
+    !inGroovyLiteralOrComment(text, offset)
   )
     return result(
       "plugins repositories dependencies implementation testImplementation compileOnly runtimeOnly annotationProcessor testRuntimeOnly mavenCentral version group tasks java application sourceSets buildscript subprojects allprojects",
