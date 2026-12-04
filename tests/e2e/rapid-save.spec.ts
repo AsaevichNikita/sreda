@@ -64,11 +64,12 @@ test("one save writes every tab when helm-ls is unavailable", async ({}, info) =
     test.skip(!!helm, "requires a profile without helm-ls on PATH");
     const open = (name: string) => page.locator(".tree-item").getByText(name, { exact: true }).click();
     const editor = page.getByRole("textbox", { name: "Code editor" });
+    const documentEnd = process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End";
     await open("templates");
     await open("pod.yaml");
     await expect(page.locator(".breadcrumbs")).toContainText("Helm");
     await editor.focus();
-    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.press(documentEnd);
     await page.keyboard.type("sp");
     await page.keyboard.press("Control+Space");
     await expect(page.locator(".suggest-widget.visible .label-name").filter({ hasText: /^spec$/ })).toBeVisible();
@@ -78,7 +79,7 @@ test("one save writes every tab when helm-ls is unavailable", async ({}, info) =
     await page.keyboard.type("# template edit");
     await open("README.txt");
     await editor.focus();
-    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.press(documentEnd);
     await page.keyboard.type("second file edit");
     await page.keyboard.press("ControlOrMeta+s");
     await expect.poll(() => fs.readFile(template, "utf8")).toBe(original + "# template edit");
