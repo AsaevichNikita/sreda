@@ -2,6 +2,11 @@ allowBuilds:
   electron: true
   electron-winstaller: false
   esbuild: true
+overrides:
+  cross-spawn@7: 7.1.0
+  monaco-editor>dompurify: 3.5.0
+  editorconfig>minimatch: 11.0.10
+  zod: 4.6.6
 minimumReleaseAgeExclude:
   - lucide-react@1.80.0
   - electron@45.5.0

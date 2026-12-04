@@ -4,6 +4,10 @@ inputs:
   installer:
     description: Path to the installer built for this runner.
     required: true
+  security-policy:
+    description: Include the renderer security test for new builds.
+    default: 'false'
+    required: false
 runs:
   using: composite
   steps:
@@ -47,9 +51,15 @@ runs:
         echo "SREDA_PACKAGED_EXE=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
     - name: Open editor and infrastructure map
       shell: bash
+      env:
+        TEST_SECURITY_POLICY: ${{ inputs.security-policy }}
       run: |
+        specs=(tests/e2e/assistant.spec.ts)
+        if [ "$TEST_SECURITY_POLICY" = true ]; then
+          specs+=(tests/e2e/renderer-policy.spec.ts)
+        fi
         if [ "$RUNNER_OS" = Linux ]; then
-          xvfb-run -a pnpm exec playwright test tests/e2e/assistant.spec.ts
+          xvfb-run -a pnpm exec playwright test "${specs[@]}"
         else
-          pnpm exec playwright test tests/e2e/assistant.spec.ts
+          pnpm exec playwright test "${specs[@]}"
         fi

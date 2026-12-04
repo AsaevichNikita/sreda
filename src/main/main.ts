@@ -5,7 +5,7 @@ import { diagnosticExampleUrls } from "../shared/diagnostic-example";
 import { isCatalogUrl } from "./diagnostic-catalog";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as pty from "@lydell/node-pty";
 import {
   inspectWorkspace,
@@ -476,6 +476,10 @@ app.whenReady().then(async () => {
     /* first launch */
   }
   nativeTheme.themeSource = settings.theme;
+  const rendererFile = path.join(__dirname, "renderer", "index.html");
+  const devOrigin = "http://127.0.0.1:5173";
+  const useDevServer = !app.isPackaged && process.env.SREDA_DEV_URL === devOrigin;
+  const trustedRenderer = useDevServer ? devOrigin + "/" : pathToFileURL(rendererFile).href;
   window = new BrowserWindow({
     width: 1440,
     height: 940,
@@ -489,6 +493,7 @@ app.whenReady().then(async () => {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      webviewTag: false,
     },
   });
   // Electron skips window-all-closed when quit is requested directly. The
@@ -496,14 +501,20 @@ app.whenReady().then(async () => {
   window.on("closed", closeTerminal);
   window.setMenuBarVisibility(false);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  window.webContents.on("will-navigate", (event) => event.preventDefault());
-  window.webContents.session.setPermissionRequestHandler(
+  window.webContents.on("will-frame-navigate", event => event.preventDefault());
+  window.webContents.on("will-redirect", event => event.preventDefault());
+  window.webContents.on("will-attach-webview", event => event.preventDefault());
+  const session = window.webContents.session;
+  session.setPermissionCheckHandler(() => false);
+  session.setPermissionRequestHandler(
     (_contents, _permission, callback) => callback(false),
   );
   ipcMain.handle("sreda", async (event, method: string, args: unknown[]) => {
     if (
       event.sender !== window.webContents ||
       event.senderFrame !== window.webContents.mainFrame ||
+      event.senderFrame?.url !== trustedRenderer ||
+      typeof method !== "string" ||
       !Object.hasOwn(handlers, method) ||
       !Array.isArray(args)
     )
@@ -528,9 +539,8 @@ app.whenReady().then(async () => {
       unavailableWorkspace = startupDirectory;
     }
   }
-  if (process.env.SREDA_DEV_URL)
-    await window.loadURL(process.env.SREDA_DEV_URL);
-  else await window.loadFile(path.join(__dirname, "renderer", "index.html"));
+  if (useDevServer) await window.loadURL(trustedRenderer);
+  else await window.loadFile(rendererFile);
   window.show();
 });
 app.on("window-all-closed", () => {

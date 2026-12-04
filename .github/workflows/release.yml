@@ -43,6 +43,9 @@ jobs:
   build:
     needs: prepare
     if: needs.prepare.outputs.publish == 'true'
+    permissions:
+      contents: read
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -61,11 +64,55 @@ jobs:
         with:
           version: 11.25.0
       - run: pnpm install --frozen-lockfile
+      - name: Audit production dependencies
+        if: runner.os == 'Linux'
+        run: pnpm audit --prod --audit-level high
       - run: pnpm build
+      - name: Authenticate to Windows signing
+        if: runner.os == 'Windows' && vars.SREDA_WINDOWS_SIGNING == 'azure'
+        uses: azure/login@8216e11d8cd9b42fe925c852af8e76311ff067ac # v2
+        with:
+          client-id: ${{ vars.SREDA_AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.SREDA_AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.SREDA_AZURE_SUBSCRIPTION_ID }}
       - name: Package native desktop
+        if: runner.os != 'Windows' || vars.SREDA_WINDOWS_SIGNING != 'azure'
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: pnpm exec electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never --config.directories.output=out
+      - name: Sign and package Windows desktop
+        if: runner.os == 'Windows' && vars.SREDA_WINDOWS_SIGNING == 'azure'
+        shell: pwsh
+        env:
+          SIGNING_ENDPOINT: ${{ vars.SREDA_AZURE_SIGNING_ENDPOINT }}
+          SIGNING_ACCOUNT: ${{ vars.SREDA_AZURE_SIGNING_ACCOUNT }}
+          SIGNING_PROFILE: ${{ vars.SREDA_AZURE_SIGNING_PROFILE }}
+          SIGNING_PUBLISHER: ${{ vars.SREDA_AZURE_SIGNING_PUBLISHER }}
+        run: |
+          $signing = @{
+            endpoint = $env:SIGNING_ENDPOINT
+            codeSigningAccountName = $env:SIGNING_ACCOUNT
+            certificateProfileName = $env:SIGNING_PROFILE
+            publisherName = $env:SIGNING_PUBLISHER
+          }
+          foreach ($setting in $signing.GetEnumerator()) {
+            if ([string]::IsNullOrWhiteSpace($setting.Value)) { throw "Missing Windows signing setting: $($setting.Key)" }
+          }
+          $config = (Get-Content -Raw -LiteralPath 'package.json' | ConvertFrom-Json -AsHashtable).build
+          $config.win.signAndEditExecutable = $true
+          $config.win.forceCodeSigning = $true
+          $config.win.azureSignOptions = $signing
+          $config | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'windows-signing.json' -Encoding utf8
+          pnpm exec electron-builder --win --x64 --publish never --config windows-signing.json --config.directories.output=out
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $executables = @((Get-Item -LiteralPath 'out/win-unpacked/Sreda.exe')) + @(Get-ChildItem -File 'out/*.exe')
+          if ($executables.Count -ne 2) { throw 'Expected the signed application and installer' }
+          foreach ($file in $executables) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file.FullName
+            if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate) {
+              throw "Authenticode signature or timestamp invalid on $($file.Name)"
+            }
+          }
       - name: Collect installer
         shell: bash
         env:
@@ -79,6 +126,7 @@ jobs:
       - uses: ./.github/actions/smoke-desktop
         with:
           installer: assets/Sreda-${{ needs.prepare.outputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}.${{ matrix.ext }}
+          security-policy: 'true'
       - uses: actions/upload-artifact@v4
         with:
           name: sreda-${{ matrix.platform }}-${{ matrix.arch }}

@@ -1,6 +1,6 @@
 {
   "name": "sreda-ide",
-  "version": "0.5.10",
+  "version": "0.5.11",
   "private": true,
   "description": "Personal cross-platform programming workbench",
   "author": "Sreda",
@@ -25,7 +25,7 @@
     "afterPack": "./scripts/verify-packaged-resources.cjs",
     "afterAllArtifactBuild": "./scripts/after-desktop-build.cjs",
     "directories": {
-      "output": "release-0.5.10"
+      "output": "release-0.5.11"
     },
     "files": [
       "dist/**/*",
@@ -37,6 +37,11 @@
       "**/node_modules/pyright/**/*"
     ],
     "npmRebuild": false,
+    "electronFuses": {
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
     "win": {
       "target": "nsis",
       "signAndEditExecutable": false
