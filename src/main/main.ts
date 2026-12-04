@@ -482,7 +482,7 @@ app.whenReady().then(async () => {
     minWidth: 900,
     minHeight: 600,
     title: "Sreda",
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#20232b" : "#f4f5f8",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#252526" : "#f0f0f2",
     show: false,
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),

@@ -1,3 +1,5 @@
+import { execFile } from "node:child_process";
+import { constants } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
@@ -41,11 +43,76 @@ export const toolNames: ToolName[] = [
   "shellcheck",
   "bash",
 ];
+
+const windows = process.platform === "win32";
+let windowsPath: { until: number; entries: Promise<string[]> } | undefined;
+
+function installedWindowsPath(): Promise<string[]> {
+  if (!windows) return Promise.resolve([]);
+  if (windowsPath && windowsPath.until > Date.now()) return windowsPath.entries;
+  const command = path.join(
+    process.env.SystemRoot ?? "C:\\Windows",
+    "System32",
+    "WindowsPowerShell",
+    "v1.0",
+    "powershell.exe",
+  );
+  const script = [
+    "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)",
+    "[Environment]::GetEnvironmentVariable('Path', 'Machine')",
+    "[Environment]::GetEnvironmentVariable('Path', 'User')",
+  ].join("; ");
+  const entries = new Promise<string[]>((resolve) => {
+    execFile(
+      command,
+      ["-NoProfile", "-NonInteractive", "-Command", script],
+      { windowsHide: true, timeout: 2500 },
+      (error, output) => resolve(error ? [] : output.split(/\r?\n/)),
+    );
+  });
+  windowsPath = { until: Date.now() + 5000, entries };
+  return entries;
+}
+
+async function pathDirectories() {
+  const sources = [process.env.PATH ?? "", ...(await installedWindowsPath())];
+  const unique = new Map<string, string>();
+  for (const entry of sources.flatMap((source) =>
+    source.split(path.delimiter),
+  )) {
+    const directory = entry.trim().replace(/^"(.*)"$/, "$1");
+    const expanded = windows
+      ? directory.replace(
+          /%([^%]+)%/g,
+          (match, name: string) => process.env[name] ?? match,
+        )
+      : directory;
+    if (!path.isAbsolute(expanded)) continue;
+    const key = windows ? expanded.toLowerCase() : expanded;
+    if (!unique.has(key)) unique.set(key, expanded);
+  }
+  return [...unique.values()];
+}
+
+async function executable(file: string) {
+  try {
+    if (!(await fs.stat(file)).isFile()) return false;
+    if (!windows) await fs.access(file, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export class ToolRegistry {
-  private cache = new Map<ToolName, string | null>();
+  private cache = new Map<
+    ToolName,
+    { key: string; file: string | null; until: number }
+  >();
   constructor(private settings: () => Settings) {}
   clear() {
     this.cache.clear();
+    windowsPath = undefined;
   }
   async localDirectory() {
     const portable = path.resolve(
@@ -62,12 +129,33 @@ export class ToolRegistry {
   }
   async find(name: ToolName): Promise<string | null> {
     const configured = this.settings().tools[name];
-    if (configured) return (await exists(configured)) ? configured : null;
-    if (this.cache.has(name)) return this.cache.get(name)!;
+    if (configured && (await executable(configured))) return configured;
+    const [local, onPath] = await Promise.all([
+      this.localDirectory(),
+      pathDirectories(),
+    ]);
+    const key = [local, ...onPath].join(path.delimiter);
+    const cached = this.cache.get(name);
+    if (cached?.key === key && cached.until > Date.now()) return cached.file;
+    const remember = (file: string | null) => {
+      this.cache.set(name, {
+        key,
+        file,
+        until: Date.now() + (file ? 30000 : 1500),
+      });
+      return file;
+    };
     // The Windows launcher forwards to WSL. Local script targets pass native file paths.
-    const wslBashLauncher = process.platform === "win32" && name === "bash"
-      ? path.resolve(process.env.SystemRoot ?? "C:\\Windows", "System32", "bash.exe").toLowerCase()
-      : undefined;
+    const wslBashLauncher =
+      process.platform === "win32" && name === "bash"
+        ? path
+            .resolve(
+              process.env.SystemRoot ?? "C:\\Windows",
+              "System32",
+              "bash.exe",
+            )
+            .toLowerCase()
+        : undefined;
     const aliases =
       name === "python"
         ? ["python3", "python"]
@@ -80,7 +168,6 @@ export class ToolRegistry {
               : name === "lldb-dap"
                 ? ["lldb-dap", "lldb-vscode"]
                 : [name];
-    const local = await this.localDirectory();
     const directories = [
       path.join(local, "llvm", "bin"),
       path.join(local, "cmake", "bin"),
@@ -103,7 +190,7 @@ export class ToolRegistry {
       path.join(local, "kubectl"),
       path.join(local, "hubble"),
       path.join(local, "shell-tools"),
-      ...(process.env.PATH ?? "").split(path.delimiter),
+      ...onPath,
       "/opt/homebrew/bin",
       "/usr/local/bin",
     ];
@@ -117,7 +204,13 @@ export class ToolRegistry {
       );
     if (process.platform === "win32") {
       directories.push("C:/Program Files/dotnet");
-      if (name === "bash") directories.push("C:/Program Files/Git/bin");
+      const programFiles = process.env.ProgramFiles ?? "C:/Program Files";
+      if (name === "kubectl" || name === "docker")
+        directories.push(
+          path.join(programFiles, "Docker", "Docker", "resources", "bin"),
+        );
+      if (name === "bash")
+        directories.push(path.join(programFiles, "Git", "bin"));
       const pythonRoot = path.join(
         os.homedir(),
         "AppData",
@@ -140,11 +233,12 @@ export class ToolRegistry {
           alias + (process.platform === "win32" ? ".exe" : ""),
         );
         if (/[/\\]WindowsApps[/\\]/i.test(file)) continue;
-        if (wslBashLauncher && path.resolve(file).toLowerCase() === wslBashLauncher) continue;
-        if (await exists(file)) {
-          this.cache.set(name, file);
-          return file;
-        }
+        if (
+          wslBashLauncher &&
+          path.resolve(file).toLowerCase() === wslBashLauncher
+        )
+          continue;
+        if (await executable(file)) return remember(file);
       }
     }
     if (name === "codelldb") {
@@ -159,10 +253,7 @@ export class ToolRegistry {
           "adapter",
           "codelldb" + (process.platform === "win32" ? ".exe" : ""),
         );
-        if (await exists(file)) {
-          this.cache.set(name, file);
-          return file;
-        }
+        if (await executable(file)) return remember(file);
       }
     }
     if (name === "clangd") {
@@ -197,15 +288,11 @@ export class ToolRegistry {
             "bin",
             "clangd" + (process.platform === "win32" ? ".exe" : ""),
           );
-          if (await exists(file)) {
-            this.cache.set(name, file);
-            return file;
-          }
+          if (await executable(file)) return remember(file);
         }
       }
     }
-    this.cache.set(name, null);
-    return null;
+    return remember(null);
   }
   async require(name: ToolName): Promise<string> {
     const file = await this.find(name);
@@ -223,8 +310,12 @@ export class ToolRegistry {
     );
     const cc = await this.find("cc"),
       cxx = await this.find("cxx");
+    const env = { ...process.env };
+    if (windows)
+      for (const key of Object.keys(env))
+        if (key.toLowerCase() === "path") delete env[key];
     return {
-      ...process.env,
+      ...env,
       DOTNET_CLI_TELEMETRY_OPTOUT: "1",
       DOTNET_GENERATE_ASPNET_CERTIFICATE: "false",
       DOTNET_CLI_UI_LANGUAGE: "en",
@@ -233,7 +324,9 @@ export class ToolRegistry {
         : {}),
       ...(cc ? { CC: process.env.CC ?? path.basename(cc) } : {}),
       ...(cxx ? { CXX: process.env.CXX ?? path.basename(cxx) } : {}),
-      PATH: [...new Set(paths), process.env.PATH ?? ""].join(path.delimiter),
+      PATH: [...new Set([...paths, ...(await pathDirectories())])].join(
+        path.delimiter,
+      ),
     };
   }
 }

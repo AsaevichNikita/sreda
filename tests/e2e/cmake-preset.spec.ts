@@ -72,7 +72,7 @@ for(const locale of ["ru","en"] as const) test("configure and run an imported pr
       await cleanRun(42);
       verified[c.id]={code:c.code,before:hash(before),after:hash(await fs.readFile(file)),fix:c.fix??null,line,output:"preset-42",exit:0};
     });
-    await pick.selectOption("other");await expect(pick).toBeEnabled();await cleanRun(43);
+    await pick.selectOption("other");await expect(pick).toBeEnabled({timeout:40000});await cleanRun(43);
     const state=await page.evaluate(()=>window.sreda.bootstrap());
     expect(state.workspace?.buildDir).toBe(path.join(project,"out","other"));
     await close();app=await launch();

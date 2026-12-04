@@ -392,33 +392,28 @@ export async function collectKubernetes(
     notices,
   };
   if (!services || !slices) notices.push({ code: "endpoints" });
-  const workers =
-    clusterNodes &&
-    new Set(
-      clusterNodes
-        .filter((node) => {
-          const labels = node.metadata.labels ?? {};
-          return (
-            !Object.hasOwn(labels, "node-role.kubernetes.io/control-plane") &&
-            !Object.hasOwn(labels, "node-role.kubernetes.io/master")
-          );
-        })
-        .map((node) => node.metadata.name),
-    );
-  if (workers) snapshot.workers = workers.size;
-  else notices.push({ code: "worker-access" });
-  const workerPods = allPods.filter(
-    (pod) =>
-      pod.spec?.nodeName &&
-      (!workers || workers.has(pod.spec.nodeName)) &&
-      !["kube-system", "kube-public", "kube-node-lease"].includes(
-        namespace(pod),
-      ) &&
-      !pod.metadata.annotations?.["kubernetes.io/config.mirror"],
-  );
-  snapshot.workerNames = [
-    ...(workers ?? new Set(workerPods.map((p) => p.spec!.nodeName!))),
-  ].sort();
+  const workerPods: KubeObject[] = [];
+  const workers = new Set<string>();
+  for (const pod of allPods) {
+    const host = pod.spec?.nodeName;
+    if (!host ||
+        ["kube-system", "kube-public", "kube-node-lease"].includes(namespace(pod)) ||
+        Object.hasOwn(pod.metadata.annotations ?? {}, "kubernetes.io/config.mirror")) continue;
+    // A control-plane node can run application workloads, even without a worker label.
+    workerPods.push(pod);
+    workers.add(host);
+  }
+  if (clusterNodes) {
+    for (const node of clusterNodes) {
+      const labels = node.metadata.labels ?? {};
+      if (!Object.hasOwn(labels, "node-role.kubernetes.io/control-plane") &&
+          !Object.hasOwn(labels, "node-role.kubernetes.io/master")) workers.add(node.metadata.name);
+    }
+    snapshot.workers = workers.size;
+  } else {
+    notices.push({ code: "worker-access" });
+  }
+  snapshot.workerNames = [...workers].sort();
   const pods = workerPods.slice(0, 400),
     serviceItems = (services ?? []).slice(0, 300),
     sliceItems = (slices ?? []).slice(0, 600);

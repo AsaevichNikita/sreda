@@ -416,6 +416,18 @@ export function ansibleCompletions(file: string, text: string, pos: Position) {
   const lines = text.split("\n"),
     row = lines[pos.line]?.replace(/\r$/, "");
   if (row === undefined) return [];
+  const modulePrefix = /^\s*(?:-\s+)?([a-z][\w]*\.[\w.]+)$/.exec(row.slice(0,pos.character));
+  if (modulePrefix && !row.slice(pos.character).trimStart().startsWith(":") &&
+      /^\s*(?:-\s+)?[\w.]+\s*$/.test(row)) {
+    const names = new Set([...Object.keys(ansibleModules).map(name=>name.includes(".")?name:"ansible.builtin."+name),
+      "ansible.builtin.debug","ansible.builtin.set_fact","ansible.builtin.include_tasks"]);
+    return [...names].filter(name=>name.startsWith(modulePrefix[1])).map(label=>({
+      label,kind:9,documentation:optionUrl(label,"").split("#")[0],insertTextFormat:2,data:{sredaAnsible:true},textEdit:{
+        range:{start:{line:pos.line,character:pos.character-modulePrefix[1].length},end:{line:pos.line,character:row.trimEnd().length}},
+        newText:label+": $0",
+      },
+    }));
+  }
   const key = /^([ ]+(?:-[ \t]+)?)([\w-]*)/.exec(row);
   if (!key || pos.character < key[1].length) return [];
   const colon = /^:\s*/.exec(row.slice(key[0].length));

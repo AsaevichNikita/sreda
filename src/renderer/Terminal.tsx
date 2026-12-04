@@ -63,8 +63,8 @@ export function Terminal({
   useEffect(() => {
     if (terminal.current)
       terminal.current.options.theme = dark
-        ? { background: "#20232b", foreground: "#d9dfe9", cursor: "#94aaff" }
-        : { background: "#f7f8fb", foreground: "#273349", cursor: "#4362c7" };
+        ? { background: "#1e1e1e", foreground: "#d4d4d4", cursor: "#82caff", selectionBackground: "#264f78" }
+        : { background: "#ffffff", foreground: "#202124", cursor: "#005e9a", selectionBackground: "#add6ff" };
   }, [dark, workspace]);
   useEffect(() => {
     if (!visible) return;

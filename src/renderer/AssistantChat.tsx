@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { enableInlineAssistant } from "./inline-assistant";
 import type { ChatTurn } from "../shared/assistant";
 import { describeTopology, replacement } from "../shared/assistant";
 import type { DevOpsSnapshot } from "../shared/devops";
@@ -87,6 +88,12 @@ export function AssistantChat({
   const [messages, setMessages] = useState<Message[]>([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [inline,setInline]=useState(false);
+  useEffect(()=>{
+    if(!inline||!endpoint.trim()||!model.trim()||(mcp&&(!mcpUrl.trim()||!uri.trim())))return;
+    return enableInlineAssistant({endpoint,model,key,mcp:mcp?{endpoint:mcpUrl,uri}:undefined},
+      e=>setError(problem(e,ru)));
+  },[inline,endpoint,model,key,mcp,mcpUrl,uri,ru]);
   const requestId = useRef(""),
     end = useRef<HTMLDivElement>(null);
   useEffect(
@@ -254,6 +261,10 @@ export function AssistantChat({
             </label>
           </>
         )}
+        <label><input type="checkbox" checked={inline} onChange={e=>setInline(e.target.checked)}/>
+          {ru?"Дополнять код при наборе · Tab":"Suggest code while typing · Tab"}
+        </label>
+        {inline&&<small>{ru?"Модели отправляется текст около курсора и выбранный ресурс MCP. Alt+\\ запрашивает подсказку вручную.":"Sends text around the cursor and the selected MCP resource to the model. Alt+\\ requests a suggestion."}</small>}
       </details>
       <div className="assistant-transcript" role="log">
         {messages.map((m, i) => (

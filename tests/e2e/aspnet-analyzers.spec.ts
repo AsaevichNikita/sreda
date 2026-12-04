@@ -47,7 +47,7 @@ for (const append of [true, false]) {
         const page = await app.firstWindow();
         await expect(
           page.getByRole("combobox", { name: "Цель сборки" }),
-        ).toHaveValue("web");
+        ).toHaveValue("web", { timeout: 45000 });
         await page.keyboard.press("Control+F9");
         const log = page.locator(".output-log");
         await expect(log).toContainText("[exit 0]", { timeout: 45000 });

@@ -1,6 +1,7 @@
 import {expect,test,_electron as electron} from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
+import os from "node:os";
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
 import {workflowHelp,workflowCode} from "../../src/shared/actions-workflow-help";
@@ -11,7 +12,8 @@ import {callCases,callee,caller,ordinaryWorkflow} from "../../scripts/diagnostic
 
 for(const locale of ["ru","en"] as const)test("workflow paths and inspection "+locale,async()=>{
   test.setTimeout(240000);
-  const base=await fs.mkdtemp(path.resolve(".sreda/actions-ui-"));
+  // The downloaded-project phase must not inherit the IDE repository's .git.
+  const base=await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(),"sreda-actions-ui-")));
   const root=path.join(base,"проект"),profile=path.join(base,"profile"),file=path.join(root,"pipeline.yaml");
   await fs.mkdir(path.join(root,"scripts"),{recursive:true});await fs.mkdir(profile);
   const tool=process.env.SREDA_TEST_ACTIONLINT??(process.platform==="win32"?path.resolve(".tools/actionlint/actionlint.exe"):"actionlint");

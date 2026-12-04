@@ -1,16 +1,21 @@
 import { flushSync } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  X,
   Box,
   Boxes,
   Maximize2, Minimize2,
   CircleAlert,
   Code2,
+  ChevronDown,
   FileCode2,
+  GitCompare,
   Network,
   Radio,
   RefreshCw,
   Search,
+  Settings2,
   Server,
   Workflow,
 } from "lucide-react";
@@ -91,7 +96,7 @@ const text = {
       "config-yaml": "Ошибка YAML",
       "config-helm": "Не удалось отрендерить чарт",
       "config-compose": "Override требует объединения с основным файлом",
-      "worker-access": "Роли нод недоступны для чтения.",
+      "worker-access": "Список нод недоступен. Фильтр показывает ноды, на которых размещены видимые Pod.",
       endpoints: "Service или EndpointSlice недоступны для чтения.",
       sources: "Поиск исходников ограничен размером проекта.",
       owners: "Часть типов ресурсов недоступна.",
@@ -158,7 +163,7 @@ const text = {
       "config-yaml": "Invalid YAML",
       "config-helm": "Chart rendering failed",
       "config-compose": "Override requires a base file",
-      "worker-access": "Node roles unavailable.",
+      "worker-access": "Cannot list nodes. The filter shows nodes hosting visible Pods.",
       endpoints: "Services or EndpointSlices could not be read.",
       sources: "Source indexing was limited by project size.",
       owners: "Some resource types could not be read.",
@@ -229,6 +234,11 @@ export function DevOpsView({
   const [expanded,setExpanded]=useState(false);
   useEffect(()=>{if(!expanded)return;const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")setExpanded(false);};window.addEventListener("keydown",escape);return ()=>window.removeEventListener("keydown",escape);},[expanded]);
   const viewport = useRef<HTMLDivElement>(null);
+  const optionsRef = useRef<HTMLDivElement>(null);
+  const relayRef = useRef<HTMLInputElement>(null);
+  const [relayMissing, setRelayMissing] = useState(false);
+  const overview = useRef<{ zoom:number; left:number; top:number; search:string } | null>(null);
+  const restoringOverview = useRef(false);
   const [size, setSize] = useState({ w: 800, h: 500 }),
     [zoom, setZoom] = useState(1);
   const drag = useRef<{
@@ -379,6 +389,8 @@ export function DevOpsView({
   const workerList = useRef<string[]>([]);
   const [customContext, setCustomContext] = useState(false);
   function invalidate() {
+    overview.current = null;
+    restoringOverview.current = false;
     request.current++;
     workerList.current = [];
     pickRevision.current++;
@@ -527,13 +539,22 @@ export function DevOpsView({
   }, [visible, auto, applied]);
   function apply(event: React.FormEvent) {
     event.preventDefault();
+    const relay = observations === "hubble" ? query.relay.trim() : "";
+    if (observations === "hubble" && !relay) {
+      const options = optionsRef.current;
+      if (options && !options.matches(":popover-open")) options.showPopover();
+      relayRef.current?.focus();
+      setRelayMissing(true);
+      return;
+    }
     const next = {
       ...query,
       context: query.context.trim(),
       namespace: query.namespace.trim(),
-      relay: observations === "hubble" ? query.relay.trim() : "",
+      relay,
       observations: observations !== "off",
     };
+    optionsRef.current?.hidePopover();
     void refresh(next);
   }
   useEffect(()=>{onSnapshot?.(snapshot);},[snapshot,onSnapshot]);
@@ -654,13 +675,36 @@ export function DevOpsView({
     );
   }
   useEffect(() => {
+    if (restoringOverview.current && !owner && overview.current && visible) {
+      const saved = overview.current;
+      overview.current = null;
+      restoringOverview.current = false;
+      setZoom(saved.zoom);
+      const id = requestAnimationFrame(() => viewport.current?.scrollTo(saved.left, saved.top));
+      return () => cancelAnimationFrame(id);
+    }
     if (hasNodes && visible) frame(1, false);
   }, [owner, found, origin, query.worker, hasNodes, visible]);
   function focusWorkload(key: string) {
+    const el = viewport.current;
+    if (key && !owner && el) overview.current = {zoom, left:el.scrollLeft, top:el.scrollTop, search};
+    restoringOverview.current = !key && !!owner && !!overview.current;
     setOwner(key);
     setSelected("");
-    setSearch("");
+    setSearch(restoringOverview.current ? overview.current!.search : "");
   }
+  function chooseWorker(worker: string) {
+    const next = { ...query, worker };
+    overview.current = null;
+    restoringOverview.current = false;
+    setOwner("");
+    setSelected("");
+    setQuery(next);
+    void refresh({...next, observations:observations !== "off", relay:observations === "hubble" ? next.relay : ""});
+  }
+  const onWorker = origin === "live" && query.runtime === "kubernetes" && !!query.worker;
+  const backLabel = owner ? (ru ? "Назад ко всем приложениям" : "Back to all workloads")
+    : onWorker ? (ru ? "Назад ко всем нодам" : "Back to all nodes") : (ru ? "Назад к карте" : "Back to map");
   const touches = node
     ? allLinks.filter((link) => link.from === node.id || link.to === node.id)
     : [];
@@ -764,7 +808,7 @@ export function DevOpsView({
           </details>
         )}
         {origin !== "live" && (
-          <button disabled={busy} onClick={() => void scan(origin)}>
+          <button className="primary" disabled={busy} onClick={() => void scan(origin)}>
             {ru ? "Построить карту" : "Build map"}
           </button>
         )}
@@ -913,12 +957,26 @@ export function DevOpsView({
               )}
             </label>
           )}
+          <button type="submit" className="primary devops-refresh" disabled={busy}>
+            <RefreshCw size={15} />
+            {t.refresh}
+          </button>
+          <button type="button" className="map-options-trigger" popoverTarget="map-options">
+            <Settings2 size={15} />
+            {ru ? "Настройки карты" : "Map settings"}
+            <ChevronDown size={13} />
+          </button>
+          <div ref={optionsRef} id="map-options" className="map-popover map-options" popover="auto"
+            role="region" aria-label={ru ? "Настройки карты" : "Map settings"}>
           <label>
             {t.source}
             <select
               aria-label={t.source}
               value={observations}
-              onChange={(event) => setObservations(event.target.value)}
+              onChange={(event) => {
+                setRelayMissing(false);
+                setObservations(event.target.value);
+              }}
             >
               <option value="off">{t.off}</option>
               <option value="tcp">{t.tcp}</option>
@@ -931,19 +989,28 @@ export function DevOpsView({
             <label>
               {t.relay}
               <input
-                required
+                ref={relayRef}
+                aria-invalid={relayMissing || undefined}
+                aria-describedby={relayMissing ? "map-relay-error" : undefined}
                 value={query.relay}
                 placeholder="localhost:4245"
-                onChange={(event) =>
-                  setQuery({ ...query, relay: event.target.value })
-                }
+                onChange={(event) => {
+                  setRelayMissing(false);
+                  setQuery({ ...query, relay: event.target.value });
+                }}
               />
+              {relayMissing && <small id="map-relay-error" className="error" role="alert">
+                {ru ? "Укажите адрес Hubble Relay, например localhost:4245." : "Enter the Hubble Relay address, for example localhost:4245."}
+              </small>}
             </label>
           )}
-          <button className="primary devops-refresh" disabled={busy}>
-            <RefreshCw size={15} />
-            {t.refresh}
-          </button>
+          {(observations !== (applied?.observations ? applied.relay ? "hubble" : "tcp" : "off") ||
+            (observations === "hubble" && query.relay.trim() !== applied?.relay)) && (
+            <button type="submit" className="primary">
+              <RefreshCw size={15} />
+              {ru ? "Применить наблюдение" : "Apply observation settings"}
+            </button>
+          )}
           <label className="devops-auto">
             <input
               type="checkbox"
@@ -955,9 +1022,11 @@ export function DevOpsView({
           {query.runtime === "kubernetes" && (
             <>
               <button type="button" onClick={() => void configureCluster()}>
-                {query.kubeconfig?.split(/[\\/]/).at(-1) ??
-                  (ru ? "Выбрать kubeconfig" : "Choose kubeconfig")}
+                {ru ? "Выбрать kubeconfig" : "Choose kubeconfig"}
               </button>
+              {query.kubeconfig && (
+                <small className="map-config-name">{query.kubeconfig.split(/[\\/]/).at(-1)}</small>
+              )}
               <button type="button" onClick={() => void checkCluster()}>
                 {ru ? "Проверить подключение" : "Test connection"}
               </button>
@@ -979,35 +1048,21 @@ export function DevOpsView({
                   {ru ? "Системный kubeconfig" : "System kubeconfig"}
                 </button>
               )}
-              <output>{connection}</output>
             </>
           )}
+          </div>
+          {connection && query.runtime === "kubernetes" && <output className="map-connection-status">{connection}</output>}
         </form>
       )}
       </div>
       <div className="devops-tools">
-        <button disabled={busy} onClick={() => void compareMap()}>
-          {ru ? "Сравнить карту с кластером" : "Compare map with cluster"}
-        </button>
-        <button disabled={comparing} onClick={() => void chooseComparison()}>
-          {ru ? "Сравнить YAML с кластером" : "Compare YAML with cluster"}
-        </button>
         {origin === "live" && query.runtime === "kubernetes" && (
           <label>
             {ru ? "Рабочая нода" : "Worker node"}{" "}
             <select
               aria-label={ru ? "Рабочая нода" : "Worker node"}
               value={query.worker ?? ""}
-              onChange={(e) => {
-                const next = { ...query, worker: e.target.value };
-                setQuery(next);
-                setSelected("");
-                void refresh({
-                  ...next,
-                  observations: observations !== "off",
-                  relay: observations === "hubble" ? next.relay : "",
-                });
-              }}
+              onChange={(e) => chooseWorker(e.target.value)}
             >
               <option value="">{ru ? "Все ноды" : "All nodes"}</option>
               {[
@@ -1047,7 +1102,27 @@ export function DevOpsView({
             onChange={(event) => setSearch(event.target.value)}
           />
         </label>
-        {origin === "live" && (
+        <button type="button" className="map-compare-trigger" popoverTarget="map-compare">
+          <GitCompare size={15} />
+          {ru ? "Сравнить" : "Compare"}
+          <ChevronDown size={13} />
+        </button>
+        <div id="map-compare" className="map-popover map-compare" popover="auto"
+          role="region" aria-label={ru ? "Сравнение с кластером" : "Compare with cluster"}>
+          <button disabled={busy} onClick={(event) => {
+            event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+            void compareMap();
+          }}>
+            {ru ? "Сравнить карту с кластером" : "Compare map with cluster"}
+          </button>
+          <button disabled={comparing} onClick={(event) => {
+            event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+            void chooseComparison();
+          }}>
+            {ru ? "Сравнить YAML с кластером" : "Compare YAML with cluster"}
+          </button>
+        </div>
+        {origin === "live" && applied?.observations && (
           <label className="devops-auto">
             <input
               type="checkbox"
@@ -1180,6 +1255,14 @@ export function DevOpsView({
       )}
       <div className="devops-body" data-inspector={!!node}>
         <div className="devops-map-shell">
+          <div className="map-toolbar">
+          {(owner || onWorker || node) && (
+            <button type="button" className="map-back" onClick={()=>{
+              if (owner) focusWorkload("");
+              else if (onWorker) chooseWorker("");
+              else setSelected("");
+            }}><ArrowLeft size={15}/>{backLabel}</button>
+          )}
           {(hasNodes||expanded) && (
             <div className="map-camera">
               <button aria-label={expanded?(ru?"Свернуть карту":"Restore map"):(ru?"Развернуть карту":"Expand map")} aria-pressed={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2 size={16}/>:<Maximize2 size={16}/>}</button>
@@ -1204,13 +1287,9 @@ export function DevOpsView({
                 +
               </button>
               <button onClick={fit}>{ru ? "Вписать" : "Fit"}</button>
-              {owner && (
-                <button onClick={() => focusWorkload("")}>
-                  {ru ? "Все приложения" : "All workloads"}
-                </button>
-              )}
             </div>
           )}
+          </div>
           <div
             className="devops-map"
             role="region"
@@ -1301,10 +1380,14 @@ export function DevOpsView({
                       } as React.CSSProperties}
                     >
                       <button
-                        title={ru ? "Показать приложение" : "Focus workload"}
+                        title={`${f.key} · ${f.count} — ${ru ? "Показать приложение" : "Focus workload"}`}
+                        aria-label={`${f.key} · ${f.count}`}
                         onClick={() => focusWorkload(f.key)}
                       >
-                        {f.key} · {f.count}
+                        <span className="map-frame-prefix">{f.key.slice(0, f.key.lastIndexOf("/"))}</span>
+                        <span aria-hidden="true">/</span>
+                        <span className="map-frame-name">{f.key.slice(f.key.lastIndexOf("/") + 1)}</span>
+                        <span className="map-frame-count">· {f.count}</span>
                       </button>
                     </div>
                   ))}
@@ -1414,6 +1497,8 @@ export function DevOpsView({
               <div className="devops-detail-kind">
                 {node.resourceKind ?? t.kinds[node.kind]}{" "}
                 {node.state && `· ${node.state}`}
+                <button type="button" aria-label={ru ? "Закрыть карточку ресурса" : "Close resource details"}
+                  onClick={() => setSelected("")}><X size={15}/></button>
               </div>
               <h2>{node.name}</h2>
               {origin !== "live" && node.id.startsWith('["k8s"') && (

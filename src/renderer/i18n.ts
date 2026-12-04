@@ -116,7 +116,7 @@ const ru = {
   fontSize: "Размер шрифта",
   toolPaths: "Инструменты разработки",
   toolPathsText:
-    "Sreda находит установленные инструменты автоматически. При необходимости укажите полный путь к исполняемому файлу.",
+    "Sreda ищет инструменты в PATH и стандартных папках установки. Указанный здесь путь имеет приоритет.",
   detected: "Найден",
   missing: "Не найден",
   automatic: "Автоматически",
@@ -306,7 +306,7 @@ const en: Record<keyof typeof ru, string> = {
   fontSize: "Font size",
   toolPaths: "Development tools",
   toolPathsText:
-    "Sreda discovers installed tools automatically. You can override each tool with the full path to its executable.",
+    "Sreda searches PATH and standard installation folders. A path set here takes priority.",
   detected: "Found",
   missing: "Not found",
   automatic: "Automatic",

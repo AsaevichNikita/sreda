@@ -144,6 +144,48 @@ test("Kubernetes follows live UIDs and maps Service endpoints to the exact conta
   );
 });
 
+test("Kubernetes keeps workloads on a single control-plane node, including when node list access is denied", async () => {
+  const replicas = Array.from({ length: 8 }, (_, index) => "app-" + index);
+  const control = "single-node";
+  const pod = (name: string, space = "dev", annotations?: Record<string, string>) => ({
+    metadata: object(name, name, { namespace: space, annotations }),
+    spec: { nodeName: control },
+  });
+  const rows: Record<string, unknown[]> = {
+    pods: [
+      ...replicas.map((name) => pod(name)),
+      pod("system", "kube-system"),
+      pod("mirror", "dev", { "kubernetes.io/config.mirror": "hash" }),
+    ],
+    services: [{ metadata: object("svc", "web") }],
+    "endpointslices.discovery.k8s.io": [{
+      metadata: object("slice", "web-1", {
+        labels: { "kubernetes.io/service-name": "web" },
+      }),
+      endpoints: replicas.map(uid => ({ targetRef: { uid, kind: "Pod" } })),
+      ports: [{ port: 8080 }],
+    }],
+    nodes: [{ metadata: {
+      uid: control, name: control, labels: { "node-role.kubernetes.io/control-plane": "true" },
+    } }],
+  };
+  for (const canListNodes of [true, false]) {
+    const snapshot = await collectKubernetes(async ([command, resource, ...flags]) => {
+      if (command === "config") return "lab";
+      assert.equal(command, "get");
+      if (resource === "nodes" && !canListNodes) throw new Error("Forbidden");
+      if (resource === "pods")
+        assert.ok(flags.includes("--field-selector=spec.nodeName=" + control));
+      return JSON.stringify({ items: rows[resource] ?? [] });
+    }, undefined, { ...query, worker: control });
+    assert.deepEqual(snapshot.nodes.filter(node => node.kind === "pod").map(node => node.name), replicas);
+    assert.deepEqual(snapshot.workerNames, [control]);
+    assert.equal(snapshot.workers, canListNodes ? 1 : undefined);
+    assert.equal(snapshot.notices.some(notice => notice.code === "worker-access"), !canListNodes);
+    assert.equal(snapshot.links.filter(link => link.kind === "endpoint").length, 8);
+  }
+});
+
 test("Kubernetes reads namespaced custom resources declared in the workspace", async (t) => {
   const root = await workspace(t, {
     "service.yaml":

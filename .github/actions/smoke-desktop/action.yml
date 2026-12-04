@@ -1,0 +1,55 @@
+name: Test the packaged desktop app
+description: Install or extract the native package and open the editor and DevOps map.
+inputs:
+  installer:
+    description: Path to the installer built for this runner.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install Windows package
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        INSTALLER: ${{ inputs.installer }}
+      run: |
+        $dest = Join-Path $env:RUNNER_TEMP 'Sreda'
+        $package = (Resolve-Path -LiteralPath $env:INSTALLER).Path
+        $setup = Start-Process -FilePath $package -ArgumentList "/S /D=$dest" -Wait -PassThru -WindowStyle Hidden
+        if ($setup.ExitCode -ne 0) { throw "Installer exit $($setup.ExitCode)" }
+        $exe = @((Join-Path $dest 'Sreda.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\sreda-ide\Sreda.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Sreda\Sreda.exe')) |
+          Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if (!$exe) { throw 'Sreda.exe missing after installation' }
+        "SREDA_PACKAGED_EXE=$exe" >> $env:GITHUB_ENV
+    - name: Install macOS package
+      if: runner.os == 'macOS'
+      shell: bash
+      env:
+        INSTALLER: ${{ inputs.installer }}
+      run: |
+        set -euo pipefail
+        mount="$RUNNER_TEMP/sreda-mounted"
+        hdiutil attach "$INSTALLER" -nobrowse -readonly -mountpoint "$mount"
+        trap 'hdiutil detach "$mount"' EXIT
+        ditto "$mount/Sreda.app" "$RUNNER_TEMP/Sreda.app"
+        echo "SREDA_PACKAGED_EXE=$RUNNER_TEMP/Sreda.app/Contents/MacOS/Sreda" >> "$GITHUB_ENV"
+    - name: Extract Linux AppImage
+      if: runner.os == 'Linux'
+      shell: bash
+      env:
+        INSTALLER: ${{ inputs.installer }}
+      run: |
+        set -euo pipefail
+        installer="$(realpath "$INSTALLER")"
+        chmod +x "$installer"
+        cd "$RUNNER_TEMP"
+        "$installer" --appimage-extract >/dev/null
+        echo "SREDA_PACKAGED_EXE=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
+    - name: Open editor and infrastructure map
+      shell: bash
+      run: |
+        if [ "$RUNNER_OS" = Linux ]; then
+          xvfb-run -a pnpm exec playwright test tests/e2e/assistant.spec.ts
+        else
+          pnpm exec playwright test tests/e2e/assistant.spec.ts
+        fi

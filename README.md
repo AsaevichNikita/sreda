@@ -6,20 +6,22 @@
 
 ## Установка
 
-Скачайте установщик из [последнего релиза Sreda](https://github.com/AsaevichNikita/sreda/releases/latest). Для версии 0.5.4 доступны следующие файлы.
+Откройте [последний релиз Sreda](https://github.com/AsaevichNikita/sreda/releases/latest) и выберите установщик в разделе **Assets**. Номер версии указан в имени файла.
 
 | Система | Установка |
 | --- | --- |
-| Windows x64 | Запустите [Sreda-0.5.4-win-x64.exe](https://github.com/AsaevichNikita/sreda/releases/download/v0.5.4/Sreda-0.5.4-win-x64.exe). |
-| macOS на Apple Silicon | Откройте [DMG для arm64](https://github.com/AsaevichNikita/sreda/releases/download/v0.5.4/Sreda-0.5.4-mac-arm64.dmg) и перетащите Sreda в Applications. |
-| macOS на Intel | Откройте [DMG для x64](https://github.com/AsaevichNikita/sreda/releases/download/v0.5.4/Sreda-0.5.4-mac-x64.dmg) и перетащите Sreda в Applications. |
-| Linux x64 | Скачайте [AppImage](https://github.com/AsaevichNikita/sreda/releases/download/v0.5.4/Sreda-0.5.4-linux-x64.AppImage), выполните `chmod +x Sreda-0.5.4-linux-x64.AppImage`, затем `./Sreda-0.5.4-linux-x64.AppImage`. Среда должна поддерживать AppImage/FUSE. |
+| Windows x64 | Запустите файл с окончанием `-win-x64.exe`. |
+| macOS на Apple Silicon | Откройте `-mac-arm64.dmg` и перетащите Sreda в Applications. |
+| macOS на Intel | Откройте `-mac-x64.dmg` и перетащите Sreda в Applications. |
+| Linux x64 | Скачайте `-linux-x64.AppImage`. Дайте файлу право на выполнение через свойства файла или командой `chmod +x` и запустите его. Для обычного запуска AppImage может потребоваться FUSE. |
 
-[Контрольные суммы SHA-256](https://github.com/AsaevichNikita/sreda/releases/download/v0.5.4/SHA256SUMS.txt) и [исходники версии 0.5.4](https://github.com/AsaevichNikita/sreda/archive/refs/tags/v0.5.4.zip) относятся к одному тегу. Сборки распространяются без коммерческой подписи и нотарификации Apple. На управляемом рабочем компьютере может потребоваться одобрение установщика вашим администратором.
+Для проверки загрузки сравните SHA-256 файла с соответствующей строкой в `SHA256SUMS.txt` из того же релиза. В PowerShell используйте `Get-FileHash`, на Linux — `sha256sum`, на macOS — `shasum -a 256`. Исходники доступны в **Source code (zip)** и **Source code (tar.gz)**. [Подробности установки и выпуска](docs/releases.md)
 
-Для просмотра работающего Kubernetes установите доступный Sreda `kubectl`, откройте папку с манифестами и выберите **DevOps → Запущенная инфраструктура → Kubernetes → Выбрать kubeconfig**. Выберите контекст и нажмите **Проверить подключение → Обновить**. Для Helm установите `helm`. Компиляторы и SDK для разработки устанавливаются отдельно.
+Для просмотра работающего Kubernetes установите `kubectl` и откройте папку с манифестами. В **DevOps → Запущенная инфраструктура** выберите Kubernetes. В **Настройки карты → Выбрать kubeconfig** укажите файл и проверьте подключение. Выберите контекст и namespace, затем нажмите **Обновить**. Если kubeconfig указывает на локальный порт SSH-туннеля, запустите туннель до подключения. Для Helm установите `helm`. Компиляторы и SDK для разработки устанавливаются отдельно.
 
 ## ИИ-чат в редакторе и на карте
+
+Для подсказок прямо в строке откройте **ИИ-чат → Подключение модели → Дополнять код при наборе**. В этой рабочей области модели будет отправляться фрагмент вокруг курсора. Если выбран внешний текстовый ресурс MCP, модель получит и его содержимое. **Tab** принимает подсказку, **Alt+\\** запрашивает её вручную. Обычный список членов, свойств и ключей доступен при наборе и по **Ctrl+Space**.
 
 Откройте **ИИ-чат → Подключение модели**. Подойдёт локальный Ollama с установленной моделью (например, `ollama run qwen2.5-coder:7b`) или совместимый с Chat Completions HTTPS API. Укажите базовый URL API и точное имя модели. Ключ хранится в памяти окна на время сеанса.
 
@@ -223,6 +225,8 @@ pnpm package
 ```
 
 `pnpm start` открывает уже собранное приложение. `pnpm package` создаёт распакованную сборку, `pnpm dist` — установочный пакет для текущей платформы. Неподписанная локальная сборка предназначена для личной проверки.
+
+На Windows можно включить публикацию сборок на рабочий стол для своей копии репозитория. После первой сборки запустите `scripts/publish-desktop.ps1` с параметрами `-Unpacked` (папка `win-unpacked`), `-Installer` (путь к установщику) и `-Enable`. Затем обычная команда `pnpm dist` обновляет ярлык **Sreda** на рабочем столе и установщик **Sreda/Sreda-Setup.exe**. Открытое окно продолжает работать со своей версией. Чтобы запустить новую, закройте его и откройте Sreda тем же ярлыком.
 
 Для воспроизведения текущего Windows-набора инструментов:
 

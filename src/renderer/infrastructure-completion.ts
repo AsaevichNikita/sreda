@@ -6,6 +6,7 @@ const snippets: Record<
   { label: string; body: string; description: string }[]
 > = {
   jenkins: [
+    {label:"stages", body:"stages {\n\t${1}\n}", description:"Pipeline stages"},
     {
       label: "pipeline",
       body: "pipeline {\n\tagent any\n\tstages {\n\t\tstage('${1:Build}') {\n\t\t\tsteps {\n\t\t\t\t${2:echo 'Build'}\n\t\t\t}\n\t\t}\n\t}\n}",
@@ -77,7 +78,7 @@ const snippets: Record<
   ],
 };
 export function registerInfrastructureCompletion() {
-  for (const language of ["groovy", "jenkins", "plaintext"])
+  for (const language of ["groovy", "jenkins", "logstash", "plaintext"])
     monaco.languages.registerCompletionItemProvider(language, {
       provideCompletionItems(model, position) {
         const profile = infrastructureProfile(

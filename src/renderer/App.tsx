@@ -35,7 +35,7 @@ import {
   Wrench,
   SunMoon,
   ListTree, Crosshair, ChevronsDownUp, TestTubeDiagonal, ArrowLeftRight, ScanSearch, Waypoints,
-  Code2, Network,
+  Code2, GitCompare, Network,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type {
@@ -1040,8 +1040,19 @@ export function App() {
           </button>
         )}
         {file && /\.ya?ml$/i.test(file.path) && mode==="developer" && <>
-          {file.saved!==file.content && <button onClick={()=>setDiff({path:file.path,original:file.saved,modified:file.content,staged:true,baseline:settings.locale==="ru"?"На диске → В редакторе":"On disk → Editor"})}>{settings.locale==="ru"?"Сравнить с файлом на диске":"Compare with disk"}</button>}
-          <button onClick={()=>{setCompareFile({path:file.path});setMode("devops");}}>{settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}</button></>}
+          {file.saved!==file.content && <button className="topbar-compare"
+            title={settings.locale==="ru"?"Сравнить с файлом на диске":"Compare with disk"}
+            aria-label={settings.locale==="ru"?"Сравнить с файлом на диске":"Compare with disk"}
+            onClick={()=>setDiff({path:file.path,original:file.saved,modified:file.content,staged:true,baseline:settings.locale==="ru"?"На диске → В редакторе":"On disk → Editor"})}>
+            <GitCompare size={15}/><span>{settings.locale==="ru"?"Сравнить с файлом на диске":"Compare with disk"}</span>
+          </button>}
+          <button className="topbar-compare"
+            title={settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}
+            aria-label={settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}
+            onClick={()=>{setCompareFile({path:file.path});setMode("devops");}}>
+            <Network size={15}/><span>{settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}</span>
+          </button>
+        </>}
         <div className="workbench-modes" role="group" aria-label={settings.locale==="ru"?"Режим работы":"Workbench mode"}>
           <button type="button" aria-pressed={mode==="developer"} onClick={()=>setMode("developer")}>
             <Code2 size={15}/><span>{settings.locale==="ru"?"Разработчик":"Developer"}</span>
@@ -1052,6 +1063,8 @@ export function App() {
         </div>
         <button
           className="command-search"
+          aria-label={t("findCommand")}
+          title={t("findCommand") + " · " + keyLabel("Ctrl+Shift+A")}
           onClick={() => {
             setModal("commands");
             setQuery("");

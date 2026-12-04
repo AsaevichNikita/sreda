@@ -12,6 +12,7 @@ export interface AssistantRequest {
   file?: AssistantFile;
   topology?: string;
   edit: boolean;
+  inline?: boolean;
   mcp?: { endpoint: string; uri: string };
 }
 

@@ -1,10 +1,14 @@
 import * as monaco from "monaco-editor";
 import EditorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import JsonWorker from "monaco-editor/language/json/json.worker.js?worker";
+import TypeScriptWorker from "monaco-editor/language/typescript/ts.worker.js?worker";
+import HtmlWorker from "monaco-editor/language/html/html.worker.js?worker";
+import CssWorker from "monaco-editor/language/css/css.worker.js?worker";
 import presetSchema from "../../resources/schemas/cmake-presets.json";
 import type { IDEApi } from "../shared/types";
 import { fileLanguage, languageNames, type LanguageId } from "../shared/languages";
 import {pathReference, type PathReference} from "../shared/path-reference";
+import { fallbackItems } from "./editor-completions";
 export const hasLanguageService = (file: string, language?: string) =>
   !!fileLanguage(file) || !!(language && language in languageNames);
 export const serverName = (file: string, language?: LanguageId) =>
@@ -28,8 +32,13 @@ export const displayLanguage = (file: string) =>
   fileLanguage(file) ? languageNames[fileLanguage(file)!] : languageId(file);
 
 self.MonacoEnvironment = {
-  getWorker: (_moduleId, label) =>
-    label === "json" ? new JsonWorker() : new EditorWorker(),
+  getWorker: (_moduleId, label) => {
+    if (label === "json") return new JsonWorker();
+    if (label === "typescript" || label === "javascript") return new TypeScriptWorker();
+    if (["html","handlebars","razor"].includes(label)) return new HtmlWorker();
+    if (["css","scss","less"].includes(label)) return new CssWorker();
+    return new EditorWorker();
+  },
 };
 export { monaco };
 export function formatSnapshot(model: monaco.editor.ITextModel) {
@@ -55,7 +64,16 @@ export const languageId = (file: string) => {
         json: "json",
         md: "markdown",
         js: "javascript",
+        mjs: "javascript",
+        cjs: "javascript",
+        jsx: "javascript",
         ts: "typescript",
+        tsx: "typescript",
+        html: "html",
+        htm: "html",
+        css: "css",
+        scss: "scss",
+        less: "less",
         sh: "shell",
         ps1: "powershell",
         psm1: "powershell",
@@ -64,6 +82,9 @@ export const languageId = (file: string) => {
         cmd: "bat",
         txt: "plaintext",
         xml: "xml",
+        csproj: "xml",
+        props: "xml",
+        targets: "xml",
         gradle: "groovy",
         groovy: "groovy",
         kts: "kotlin",
@@ -287,13 +308,37 @@ export function registerLanguages(api: IDEApi) {
       ),
     );
     if (language === "jenkins" || language === "logstash" || language === "alloy" || language === "plaintext" || language === "xml") continue;
+    // Keep a late semantic result for the active cursor. A second invocation can
+    // then enrich the open list without asking a cold server to index twice.
+    const completionCache = new WeakMap<monaco.editor.ITextModel, {
+      version: number; offset: number; result: any;
+    }>();
     disposables.push(
       monaco.languages.registerCompletionItemProvider(language, {
         triggerCharacters: [".", ">", ":", '"', "<", "/"],
-        async provideCompletionItems(model, cursor) {
-          const result = await api.lspRequest("textDocument/completion", {
+        async provideCompletionItems(model, cursor, _context, token) {
+          const version = model.getVersionId();
+          const offset = model.getOffsetAt(cursor);
+          const cached = completionCache.get(model);
+          const pending = cached?.version === version && cached.offset === offset
+            ? Promise.resolve(cached.result)
+            : api.lspRequest("textDocument/completion", {
             textDocument: textDocument(model),
             position: position(cursor),
+          }).catch(()=>null);
+          const local = await fallbackItems(model,cursor,token);
+          // A cold SDK can take seconds to index an imported folder. Keep local members usable meanwhile.
+          const indexing = Symbol("indexing");
+          const first = local.length ? await Promise.race([pending,new Promise<typeof indexing>(r=>setTimeout(()=>r(indexing),220))]) : await pending;
+          const result = first === indexing ? null : first;
+          if (token.isCancellationRequested || model.isDisposed()) return;
+          if (model.getVersionId()!==version) return {incomplete:true,suggestions:[]};
+          if (first === indexing) void pending.then(late => {
+            if (!late || model.isDisposed() || model.getVersionId() !== version) return;
+            completionCache.set(model, { version, offset, result: late });
+            const editor = monaco.editor.getEditors().find(e => e.getModel() === model && e.hasTextFocus());
+            if (editor?.getPosition()?.equals(cursor) && editor.getDomNode()?.querySelector(".suggest-widget.visible"))
+              editor.trigger("sreda", "editor.action.triggerSuggest", {});
           });
           const word = model.getWordUntilPosition(cursor);
           const defaultRange = new monaco.Range(
@@ -302,12 +347,9 @@ export function registerLanguages(api: IDEApi) {
             cursor.lineNumber,
             word.endColumn,
           );
-          return {
-            incomplete: result?.isIncomplete,
-            suggestions: (Array.isArray(result)
-              ? result
-              : (result?.items ?? [])
-            ).map((item: any) => ({
+          const nativeItems=Array.isArray(result)?result:(result?.items??[]);
+          const labels=new Set(nativeItems.map((item:any)=>item.label));
+          const suggestions=nativeItems.map((item: any) => ({
               _lsp: item,
               _uri: model.uri.toString(),
               label: item.label,
@@ -332,14 +374,16 @@ export function registerLanguages(api: IDEApi) {
                   text: edit.newText,
                 }),
               ),
-            })),
-          };
+            }));
+          return {incomplete:result?.isIncomplete??!result,suggestions:[...suggestions,...local.filter(i=>!labels.has(i.label))]};
         },
         async resolveCompletionItem(completion: any) {
+          if(!completion._lsp)return completion;
           const item = await api.lspRequest("completionItem/resolve", {
             uri: completion._uri,
             item: completion._lsp,
-          });
+          }).catch(()=>null);
+          if (!item) return completion;
           return {
             ...completion,
             detail: item.detail ?? completion.detail,
@@ -514,55 +558,92 @@ export function defineThemes() {
     base: "vs-dark",
     inherit: true,
     rules: [
-      { token: "comment", foreground: "8793A5" },
-      { token: "keyword", foreground: "B8A6F9" },
-      { token: "string", foreground: "A4C993" },
-      { token: "number", foreground: "E4BC84" },
+      { token: "comment", foreground: "82AC70" },
+      { token: "keyword", foreground: "60A7E0" },
+      { token: "keyword.control", foreground: "C586C0" },
+      { token: "string", foreground: "CE9178" },
+      { token: "number", foreground: "B5CEA8" },
+      { token: "type", foreground: "4EC9B0" },
+      { token: "type.identifier", foreground: "4EC9B0" },
+      { token: "tag", foreground: "569CD6" },
+      { token: "attribute.name", foreground: "9CDCFE" },
+      { token: "attribute.value", foreground: "CE9178" },
     ],
     colors: {
-      "editor.background": "#242832",
-      "diffEditor.insertedLineBackground": "#44b77c35",
-      "diffEditor.removedLineBackground": "#f6667335",
-      "diffEditor.insertedTextBackground": "#44b77c65",
-      "diffEditor.removedTextBackground": "#f6667365",
-      "editor.foreground": "#d9dfe9",
-      "editorLineNumber.foreground": "#657187",
-      "editorLineNumber.activeForeground": "#c3cede",
-      "editor.lineHighlightBackground": "#2c3240",
-      "editor.selectionBackground": "#40557c",
-      "editorGutter.background": "#242832",
-      "editorWidget.background": "#2b303c",
-      "editorWidget.border": "#414c62",
-      "menu.background": "#2b303c",
-      "menu.foreground": "#d9dfe9",
-      "menu.border": "#616f87",
-      "menu.separatorBackground": "#515c70",
-      "menu.selectionBorder": "#9aaeff",
-      "list.hoverBackground": "#43547a",
+      "editor.background": "#1e1e1e",
+      "diffEditor.insertedLineBackground": "#44b77c13",
+      "diffEditor.removedLineBackground": "#f6667312",
+      "diffEditor.insertedTextBackground": "#44b77c14",
+      "diffEditor.removedTextBackground": "#f6667316",
+      "diffEditorGutter.insertedLineBackground": "#294a37",
+      "diffEditorGutter.removedLineBackground": "#552f33",
+      "editor.foreground": "#d4d4d4",
+      "editorLineNumber.foreground": "#858585",
+      "editorLineNumber.activeForeground": "#d4d4d4",
+      "editor.lineHighlightBackground": "#252525",
+      "editor.selectionBackground": "#264f78",
+      "editorGutter.background": "#1e1e1e",
+      "editorWidget.background": "#252526",
+      "editorWidget.border": "#49494e",
+      "editorSuggestWidget.selectedBackground": "#254661",
+      "editorSuggestWidget.selectedForeground": "#e4e4e4",
+      "editorSuggestWidget.selectedIconForeground": "#e4e4e4",
+      "editorSuggestWidget.highlightForeground": "#82caff",
+      "editorSuggestWidget.focusHighlightForeground": "#82caff",
+      "focusBorder": "#82caff",
+      "menu.background": "#2d2d30",
+      "menu.foreground": "#e4e4e4",
+      "menu.border": "#5b5b60",
+      "menu.separatorBackground": "#49494e",
+      "menu.selectionBorder": "#82caff",
+      "list.hoverBackground": "#38383c",
       "list.hoverForeground": "#ffffff",
     },
   });
   monaco.editor.defineTheme("sreda-light", {
     base: "vs",
     inherit: true,
-    rules: [],
+    rules: [
+      { token: "keyword", foreground: "0000FF" },
+      { token: "keyword.control", foreground: "8F0884" },
+      { token: "string", foreground: "A31515" },
+      { token: "number", foreground: "006842" },
+      { token: "comment", foreground: "006D00" },
+      { token: "type", foreground: "17657B" },
+      { token: "type.identifier", foreground: "17657B" },
+      { token: "tag", foreground: "800000" },
+      { token: "attribute.name", foreground: "9A1D24" },
+      { token: "attribute.value", foreground: "0000FF" },
+    ],
     colors: {
       "editor.background": "#ffffff",
-      "diffEditor.insertedLineBackground": "#21834735",
-      "diffEditor.removedLineBackground": "#d12c4135",
-      "diffEditor.insertedTextBackground": "#21834765",
-      "diffEditor.removedTextBackground": "#d12c4165",
-      "editor.foreground": "#273349",
-      "editor.lineHighlightBackground": "#f2f5fb",
+      "diffEditor.insertedLineBackground": "#21834715",
+      "diffEditor.removedLineBackground": "#d12c4114",
+      "diffEditor.insertedTextBackground": "#2183471c",
+      "diffEditor.removedTextBackground": "#d12c411b",
+      "diffEditorGutter.insertedLineBackground": "#c3e1cf",
+      "diffEditorGutter.removedLineBackground": "#f2ccd1",
+      "editor.foreground": "#202124",
+      "editorLineNumber.foreground": "#64686e",
+      "editorLineNumber.activeForeground": "#303238",
+      "editor.lineHighlightBackground": "#f4f4f6",
       "editorGutter.background": "#ffffff",
-      "editor.selectionBackground": "#dbe5ff",
+      "editor.selectionBackground": "#add6ff",
+      "editorWidget.background": "#f5f5f7",
+      "editorWidget.border": "#bbc1c8",
+      "editorSuggestWidget.selectedBackground": "#d9edfc",
+      "editorSuggestWidget.selectedForeground": "#202124",
+      "editorSuggestWidget.selectedIconForeground": "#005e9a",
+      "editorSuggestWidget.highlightForeground": "#005e9a",
+      "editorSuggestWidget.focusHighlightForeground": "#005e9a",
+      "focusBorder": "#005e9a",
       "menu.background": "#ffffff",
-      "menu.foreground": "#273349",
-      "menu.border": "#8492a9",
-      "menu.separatorBackground": "#bbc5d4",
-      "menu.selectionBorder": "#3559ba",
-      "list.hoverBackground": "#dce5ff",
-      "list.hoverForeground": "#172647",
+      "menu.foreground": "#202124",
+      "menu.border": "#909399",
+      "menu.separatorBackground": "#cdd1d6",
+      "menu.selectionBorder": "#005e9a",
+      "list.hoverBackground": "#e8ebee",
+      "list.hoverForeground": "#202124",
     },
   });
 }

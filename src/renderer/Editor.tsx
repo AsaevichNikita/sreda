@@ -4,6 +4,9 @@ import { dotnetProjectRange } from "../shared/dotnet-project-help";
 import { pipEdit } from "../shared/pip-help";
 import { goModuleEdit } from "../shared/go-module-help";
 import { monaco, hasLanguageService, languageId } from "./monaco";
+import { vocabulary } from "./editor-vocabulary";
+import { infrastructureProfile } from "../shared/infrastructure";
+import { requestInlineAssistant } from "./inline-assistant";
 import type { Diagnostic, FileContent } from "../shared/types";
 import type { GoTestTarget } from "./go-test-targets";
 import { springPropertyRange } from "../shared/spring-property-fix";
@@ -123,8 +126,41 @@ export function Editor({
       tabSize: 4,
       renderLineHighlight: "all",
       fixedOverflowWidgets: true,
+      quickSuggestions: { other: "on", strings: "on", comments: "off" },
+      quickSuggestionsDelay: 100,
+      suggest: { snippetsPreventQuickSuggestions: false },
     });
     handle.editor = editor;
+    // Keep contextual completions responsive during indexing and inside words.
+    // Yield to a list Monaco has already opened, including native completions.
+    let suggestionTimer: number | undefined;
+    const clearPendingSuggestion = () => window.clearTimeout(suggestionTimer);
+    const cancelSuggestion = editor.onKeyDown(e => {
+      if (e.keyCode === monaco.KeyCode.Escape) clearPendingSuggestion();
+    });
+    const contextualSuggestion = editor.onDidChangeModelContent(event => {
+      clearPendingSuggestion();
+      if (event.isUndoing || event.isRedoing || event.changes.length !== 1) return;
+      const edit = event.changes[0], model = editor.getModel();
+      if (!model || edit.rangeLength || !/^[\w-]$/.test(edit.text)) return;
+      const lineNumber = edit.range.startLineNumber, at = edit.range.startColumn;
+      const line = model.getLineContent(lineNumber);
+      if (model.getValueLength() > 1_000_000) return;
+      suggestionTimer = window.setTimeout(() => {
+        const cursor = editor.getPosition();
+        if (!editor.hasTextFocus() || editor.getModel() !== model || model.getVersionId() !== event.versionId ||
+            cursor?.lineNumber !== lineNumber || cursor.column !== at + 1) return;
+        const displayed = editor.getDomNode()?.querySelector(".suggest-widget.visible");
+        if (displayed && !displayed.querySelector(".codicon-symbol-text")) return;
+        const choices = vocabulary(model.uri.fsPath, model.getLanguageId(), line.slice(0, at),
+          line.slice(at), model.getValue(), model.getOffsetAt(cursor));
+        if (choices?.prefix && choices.names.some(n => n.toLowerCase().startsWith(choices.prefix.toLowerCase())))
+          void editor.getAction("editor.action.triggerSuggest")?.run();
+      }, 160);
+    });
+    editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.Backslash, () => {
+      requestInlineAssistant(editor);
+    });
     const fixAction = editor.addAction({
       id: "sreda.quickFix",
       label: "Sreda · Alt+Enter",
@@ -216,6 +252,9 @@ export function Editor({
       change.dispose();
       cursor.dispose();
       mouse.dispose();
+      clearPendingSuggestion();
+      contextualSuggestion.dispose();
+      cancelSuggestion.dispose();
       opener.dispose();
       fixAction.dispose();
       editor.dispose();
@@ -252,6 +291,8 @@ export function Editor({
           .catch(latest.current.onError);
     }
     editor.setModel(model);
+    editor.updateOptions({wordBasedSuggestions: model.getLanguageId() === "yaml" &&
+      infrastructureProfile(file.path, model.getValue()) ? "off" : "matchingDocuments"});
     editor.restoreViewState(views.current.get(uri.toString()) ?? null);
     editor.focus();
     revealEditorLocation(handle);

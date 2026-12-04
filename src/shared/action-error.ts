@@ -146,11 +146,8 @@ export function actionError(error: unknown, locale: "ru" | "en") {
       ? "Декларация или объект изменились. Обновите карту и выберите ресурс заново."
       : "The resource changed. Refresh the map and select it again.";
   if (/TOOL_MISSING:/.test(message))
-    return (
-      (ru
-        ? "Укажите в настройках Sreda путь к инструменту "
-        : "Set the executable path in Sreda settings for ") +
-      message.split("TOOL_MISSING:").pop()
-    );
+    return ru
+      ? `Инструмент ${message.split("TOOL_MISSING:").pop()} не найден. Установите его и добавьте в PATH или укажите путь к файлу в настройках Sreda.`
+      : `${message.split("TOOL_MISSING:").pop()} was not found. Install it and add it to PATH, or set its executable path in Sreda settings.`;
   return message;
 }
