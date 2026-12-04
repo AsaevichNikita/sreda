@@ -78,6 +78,8 @@ test("one save writes every tab when helm-ls is unavailable", async ({}, info) =
     await page.keyboard.press("Backspace");
     await page.keyboard.type("# template edit");
     await open("README.txt");
+    await expect(page.locator(".editor-tab.selected")).toContainText("README.txt");
+    await expect(page.locator(".monaco-editor .view-line").getByText("initial", { exact: true })).toBeVisible();
     await editor.focus();
     await page.keyboard.press(documentEnd);
     await page.keyboard.type("second file edit");
