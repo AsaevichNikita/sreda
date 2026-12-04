@@ -33,7 +33,7 @@ export function yamlVocabulary(
     profile === "kubernetes" ||
     (!profile && !section && /^apiV/i.test(key[2]))
   ) {
-    if (!section) return ["apiVersion kind metadata spec", "Kubernetes"];
+    if (!section) return ["apiVersion kind metadata", "Kubernetes"];
     if (section === "metadata")
       return [
         "name namespace labels annotations generateName finalizers",

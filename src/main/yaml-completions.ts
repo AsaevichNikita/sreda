@@ -216,6 +216,11 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
         } };
       }
       const applicable = schemasAt(root, schema, target.path);
+      if (profile === "kubernetes" && schema.$ref && !value &&
+          applicable.some(field => field.properties) &&
+          applicable.every(field => !field.additionalProperties && !field.patternProperties)) {
+        exclusive = true;
+      }
       if (value) {
         for (const field of applicable) {
           const known = [field.const, ...(field.enum ?? []), field.default, ...(field.type === "boolean" ? [true, false] : [])]

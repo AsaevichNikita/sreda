@@ -41,6 +41,7 @@ for (const [file, language, before, after, choice] of [
     "server.port",
   ],
   [".editorconfig", "plaintext", "indent_st", "yle = space", "indent_style"],
+  ["grafana.ini", "ini", "  [auth", ".anonymous]", "auth.anonymous"],
   [".clang-tidy", "yaml", "WarningsAsErr", "ors: ''", "WarningsAsErrors"],
 ]) {
   test(
@@ -59,6 +60,11 @@ for (const [file, language, before, after, choice] of [
     },
   );
 }
+
+test("Kubernetes fallback offers only common headers before the resource schema loads", () => {
+  const text = "apiVersion: v1\nkind: ConfigMap\nsp";
+  assert.ok(!vocabulary("settings.yml", "yaml", "sp", "", text, text.length)?.names.includes("spec"));
+});
 
 test("C# fallback respects user-defined Console and explicit qualification", () => {
   const text =

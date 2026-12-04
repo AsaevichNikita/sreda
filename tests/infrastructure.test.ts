@@ -37,6 +37,11 @@ test("configuration completions use the current document and schema path", () =>
   }
   assert.equal(items("scratch.yml", "apiVersion: apps/v1\nki|")[0]?.textEdit.newText, "kind: ");
   assert.equal(items("scratch.yml", "apiVersion: apps/v1\nkind:Re|")[0]?.textEdit.newText, " ReplicaSet");
+  assert.equal(items("settings.yml", "apiVersion: v1\nkind: ConfigMap\nda|")[0]?.textEdit.newText, "data: ");
+  const configMap = "apiVersion: v1\nkind: ConfigMap\nsp";
+  assert.deepEqual(yamlSchemaCompletions("settings.yml", configMap, { line: 2, character: 2 }, false), {
+    exclusive: true, items: [],
+  });
   assert.equal(items("arbitrary.yml", "apiVersion: batch/v1\nkind: Cron|")[0]?.label, "CronJob");
   assert.deepEqual(items("arbitrary.yml", "kind: StatefulSet\napiVersion: ap|ps/v1").map(i => i.textEdit.newText), ["apps/v1"]);
   assert.deepEqual(items("arbitrary.yml", 'apiVersion: v1\nkind: Service\nspec:\n  type: "No|dePort" # valid').map(i => i.textEdit.newText), ["NodePort"]);

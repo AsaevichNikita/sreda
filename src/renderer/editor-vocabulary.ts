@@ -28,6 +28,26 @@ const springValues: Record<string, string> = {
   "spring.jpa.hibernate.ddl-auto": "none validate update create create-drop",
   "spring.main.allow-bean-definition-overriding": "true false",
 };
+const grafanaIni: Record<string, Record<string, string>> = {
+  paths: { data: "", logs: "", plugins: "", provisioning: "" },
+  server: {
+    protocol: "http https h2 socket socket_h2", min_tls_version: "TLS1.2 TLS1.3",
+    http_addr: "", http_port: "", domain: "",
+    root_url: "", serve_from_sub_path: "true false", cert_file: "", cert_key: "",
+  },
+  database: {
+    type: "sqlite3 mysql postgres", host: "", name: "", user: "", password: "",
+    path: "", url: "",
+  },
+  security: {
+    admin_user: "", admin_password: "", disable_gravatar: "true false",
+    cookie_secure: "true false", cookie_samesite: "lax strict none disabled",
+    allow_embedding: "true false",
+  },
+  "auth.anonymous": { enabled: "true false", org_name: "", org_role: "Viewer Editor Admin" },
+  smtp: { enabled: "true false", host: "", user: "", password: "", from_address: "", from_name: "" },
+  log: { mode: "console file syslog", level: "debug info warn error critical" },
+};
 function inGradleLiteralOrComment(text: string, offset: number) {
   const prefix = text.slice(0, offset);
   const open = /\/\/|\/\*|"""|'''|["']/g;
@@ -298,6 +318,21 @@ export function vocabulary(
       "root indent_style indent_size tab_width end_of_line charset trim_trailing_whitespace insert_final_newline",
       "EditorConfig", word, n => tail.trimStart().startsWith("=") ? n : n + " = ",
     );
+  }
+  if (name === "grafana.ini" || name.endsWith(".ini") &&
+      /^\[server\]/m.test(text) && /^\[auth\.anonymous\]/m.test(text)) {
+    const header = /^\s*\[([\w.-]*)$/.exec(before);
+    if (header) return result(Object.keys(grafanaIni).join(" "), "Grafana", header[1],
+      section => after.replace(/^[\w.-]*/, "").trimStart().startsWith("]") ? section : section + "]");
+    const section = [...text.slice(0, offset - before.length).matchAll(/^\s*\[([\w.-]+)\]\s*$/gm)].at(-1)?.[1];
+    if (section && Object.hasOwn(grafanaIni, section)) {
+      const settings = grafanaIni[section];
+      const setting = /^\s*(\w+)\s*=\s*[\w-]*$/.exec(before)?.[1];
+      if (setting && Object.hasOwn(settings, setting) && settings[setting])
+        return result(settings[setting], "Grafana");
+      if (/^\s*\w*$/.test(before)) return result(Object.keys(settings).join(" "), "Grafana", word,
+        key => tail.trimStart().startsWith("=") ? key : key + " = ");
+    }
   }
   return;
 }

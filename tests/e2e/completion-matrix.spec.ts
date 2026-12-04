@@ -164,6 +164,7 @@ const cases = [
   ["script.ps1", "Get-Location\n", "Get-ChildI", "Get-ChildItem"],
   ["script.cmd", "@echo off\n", "setlo", "setlocal"],
   [".editorconfig", "root = true\n[*]\nend_of_line = ", "crl", "crlf"],
+  ["grafana.ini", "[server]\nprotocol = ", "http", "https"],
   [".clang-tidy", "---\n", "WarningsAsErr", "WarningsAsErrors"],
   [
     "web.ts",
