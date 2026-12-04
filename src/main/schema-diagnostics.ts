@@ -7,34 +7,9 @@ import {
   type DiagnosticReference,
 } from "../shared/diagnostic-help";
 import { schemaFile } from "./infrastructure";
+import { dereference, type Schema } from "../shared/config-schema";
+export type { Schema } from "../shared/config-schema";
 
-export type Schema = {
-  $ref?: string;
-  description?: string;
-  markdownDescription?: string;
-  type?: string | string[];
-  properties?: Record<string, Schema>;
-  patternProperties?: Record<string, Schema>;
-  additionalProperties?: boolean | Schema;
-  items?: Schema;
-  oneOf?: Schema[];
-  anyOf?: Schema[];
-  allOf?: Schema[];
-  const?: unknown;
-  enum?: unknown[];
-  format?: string;
-  minimum?: number;
-  maximum?: number;
-  exclusiveMinimum?: number | boolean;
-  exclusiveMaximum?: number | boolean;
-  multipleOf?: number;
-  pattern?: string;
-  minLength?: number;
-  maxLength?: number;
-  title?: string;
-  required?: string[];
-  default?: unknown;
-};
 type Field = { schema: Schema; pointer: string; definition?: string };
 type PathPart = string | number;
 const cache = new Map<string, Schema>();
@@ -45,15 +20,6 @@ const own = <T>(
 ): T | undefined =>
   record && Object.hasOwn(record, key) ? record[key] : undefined;
 
-export function dereference(root: Schema, ref: string): Schema | undefined {
-  if (!ref.startsWith("#/")) return;
-  let current: any = root;
-  for (const encoded of ref.slice(2).split("/")) {
-    current = own(current, encoded.replaceAll("~1", "/").replaceAll("~0", "~"));
-    if (!current) return;
-  }
-  return current;
-}
 
 export function schemaSnapshot(file: string): Schema {
   let schema = cache.get(file);

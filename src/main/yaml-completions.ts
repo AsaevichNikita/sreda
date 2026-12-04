@@ -1,7 +1,9 @@
 import { isMap, isScalar, isSeq, parseDocument } from "yaml";
 import { infrastructureNames, infrastructureProfile } from "../shared/infrastructure";
 import { schemaFile } from "./infrastructure";
-import { dereference, schemaSnapshot, type Schema } from "./schema-diagnostics";
+import { schemaSnapshot } from "./schema-diagnostics";
+import { schemasAt, type Schema } from "../shared/config-schema";
+import { yamlCompletionOverlays, yamlCompletionSchemas } from "./config-completion-schemas";
 
 type Position = { line: number; character: number };
 type Path = (string | number)[];
@@ -54,39 +56,10 @@ function location(node: unknown, path: Path = []): { path: Path; siblings?: Set<
   }
 }
 
-function variants(root: Schema, node: Schema, seen = new Set<Schema>()): Schema[] {
-  if (seen.has(node)) return [];
-  seen.add(node);
-  const resolved = node.$ref && dereference(root, node.$ref);
-  return [
-    node,
-    ...(resolved ? variants(root, resolved, seen) : []),
-    ...[node.allOf, node.oneOf, node.anyOf].flatMap(branches =>
-      (branches ?? []).flatMap(branch => variants(root, branch, seen)),
-    ),
-  ];
-}
-
-function schemasAt(root: Schema, schema: Schema, path: Path) {
-  let definitions = [schema];
-  for (const part of path) {
-    definitions = [...new Set(definitions.flatMap(definition =>
-      variants(root, definition).flatMap(node => {
-        if (typeof part === "number") return node.items ? [node.items] : [];
-        if (node.properties && Object.hasOwn(node.properties, part)) return [node.properties[part]];
-        const patterns = Object.entries(node.patternProperties ?? {})
-          .filter(([pattern]) => new RegExp(pattern).test(part)).map(([, value]) => value);
-        if (patterns.length) return patterns;
-        return typeof node.additionalProperties === "object" ? [node.additionalProperties] : [];
-      }),
-    ))];
-    if (!definitions.length) break;
-  }
-  return definitions.flatMap(node => variants(root, node));
-}
 
 // The Kubernetes OpenAPI snapshot describes these enum values in prose.
 const protocols = ["TCP", "UDP", "SCTP"];
+const accessModes = ["ReadWriteOnce", "ReadOnlyMany", "ReadWriteMany", "ReadWriteOncePod"];
 const kubeFieldValues: Record<string, Record<string, string[]>> = {
   "core.v1.PodSpec": {
     restartPolicy: ["Always", "OnFailure", "Never"],
@@ -108,8 +81,8 @@ const kubeFieldValues: Record<string, Record<string, string[]>> = {
     operator: ["Equal", "Exists"],
     effect: ["NoSchedule", "PreferNoSchedule", "NoExecute"],
   },
-  "core.v1.PersistentVolumeClaimSpec": { volumeMode: ["Filesystem", "Block"] },
-  "core.v1.PersistentVolumeSpec": { volumeMode: ["Filesystem", "Block"], persistentVolumeReclaimPolicy: ["Retain", "Delete", "Recycle"] },
+  "core.v1.PersistentVolumeClaimSpec": { volumeMode: ["Filesystem", "Block"], accessModes },
+  "core.v1.PersistentVolumeSpec": { volumeMode: ["Filesystem", "Block"], persistentVolumeReclaimPolicy: ["Retain", "Delete", "Recycle"], accessModes },
   "apps.v1.DeploymentStrategy": { type: ["Recreate", "RollingUpdate"] },
   "apps.v1.DaemonSetUpdateStrategy": { type: ["OnDelete", "RollingUpdate"] },
   "apps.v1.StatefulSetUpdateStrategy": { type: ["OnDelete", "RollingUpdate"] },
@@ -134,7 +107,7 @@ function scalarText(value: Scalar, quote: string) {
     !/^(?:yes|no|on|off|true|false|null|[+-]?\d+(?:\.\d+)?)$/i.test(value) ? value : JSON.stringify(value);
 }
 
-export function yamlSchemaCompletions(file: string, text: string, position: Position, helm: boolean) {
+export function yamlSchemaCompletions(file: string, text: string, position: Position, helm: boolean, helmValues?: Schema) {
   if (text.length > 1_000_000) return;
   const lines = text.split(/\r?\n/);
   const line = lines[position.line];
@@ -142,10 +115,11 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
   const before = line.slice(0, position.character), after = line.slice(position.character);
   const value = /^ *(?:- +)?[\w."'-]+:([ \t]*)(["']?)([\w./-]*)$/.exec(before);
   const key = !value && /^ *(?:- +)?([\w.-]*)$/.exec(before);
-  if (!value && !key) return;
-  const quote = value?.[2] ?? "";
-  const prefix = value?.[3] ?? (key ? key[1] : "");
-  const trailing = (value ? /^[\w./-]*/ : /^[\w.-]*/).exec(after)![0];
+  const item = !value && /^ *- +(\x22|')?([\w./-]*)$/.exec(before);
+  if (!value && !key && !item) return;
+  const quote = value?.[2] ?? (item ? item[1] ?? "" : "");
+  const prefix = value?.[3] ?? (item ? item[2] : key ? key[1] : "");
+  const trailing = (value || item ? /^[\w./-]*/ : /^[\w.-]*/).exec(after)![0];
   const start = position.character - prefix.length, end = position.character + trailing.length;
   const hasColon = /^[ \t]*:/.test(line.slice(end));
   let from = position.line, to = position.line + 1;
@@ -161,22 +135,25 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
   const scope = lines.slice(from, to);
   const document = scope.join("\n");
   if (/yaml-language-server:\s*\$schema=|^\$schema:/m.test(document)) return;
-  const profile = infrastructureProfile(file, document)
-    ?? (/^apiVersion:/m.test(document) ? "kubernetes" : undefined);
+  const profile = (helmValues ? "helm-values" : infrastructureProfile(file, document))
+    ?? (/^apiVersion:/m.test(document) || key && /^ki(?:n(?:d)?)?$/i.test(prefix) &&
+      scope.every((row, i) => row.trim() === "" || i === position.line - from)
+      ? "kubernetes" : undefined);
   if (!profile) return;
-  const suffix = value
+  const scalarItem = !!item && !hasColon;
+  const suffix = value || scalarItem
     ? line.slice(end + (quote && line[end] === quote ? 1 : 0))
     : line.slice(end);
   const gap = value && !value[1] && !quote ? " " : "";
   scope[position.line - from] = line.slice(0, start - quote.length) +
-    (value ? (!value[1] ? " " : "") + JSON.stringify(marker) + suffix
+    (value || scalarItem ? (value && !value[1] ? " " : "") + JSON.stringify(marker) + suffix
       : marker + (hasColon ? "" : ": null") + suffix);
   const input = scope.join("\n");
   const parsed = parseDocument(helm ? input.replace(/{{-?[\s\S]*?-?}}/g, (template, offset) =>
     input.slice(input.lastIndexOf("\n", offset - 1) + 1, offset).trim() ? "sreda-template-value" : ""
   ) : input, { logLevel: "silent" });
   const target = location(parsed.contents);
-  if (!target || (!value && !target.siblings)) return;
+  if (!target || (!value && !scalarItem && !target.siblings)) return;
   const version = isMap(parsed.contents) ? parsed.get("apiVersion") : undefined;
   const kind = isMap(parsed.contents) ? parsed.get("kind") : undefined;
   const leaf = target.path.at(-1);
@@ -204,7 +181,8 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
         exclusive = apis.length > 0;
       }
     } else {
-      const root = schemaSnapshot(schemaFile(profile));
+      const root = profile === "helm-values" && helmValues ? helmValues
+        : Object.hasOwn(yamlCompletionSchemas, profile) ? yamlCompletionSchemas[profile] : schemaSnapshot(schemaFile(profile));
       let schema = root;
       if (profile === "kubernetes") {
         const ref = typeof kind === "string" && typeof version === "string" ? catalog(root).get(version)?.get(kind) : undefined;
@@ -215,13 +193,14 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
           metadata: { $ref: "#/definitions/io.k8s.apimachinery.pkg.apis.meta.v1.ObjectMeta" },
         } };
       }
-      const applicable = schemasAt(root, schema, target.path);
+      const overlay = Object.hasOwn(yamlCompletionOverlays, profile) ? yamlCompletionOverlays[profile] : undefined;
+      const applicable = [...schemasAt(root, schema, target.path), ...(overlay ? schemasAt(overlay, overlay, target.path) : [])];
       if (profile === "kubernetes" && schema.$ref && !value &&
           applicable.some(field => field.properties) &&
           applicable.every(field => !field.additionalProperties && !field.patternProperties)) {
         exclusive = true;
       }
-      if (value) {
+      if (value || scalarItem) {
         for (const field of applicable) {
           const known = [field.const, ...(field.enum ?? []), field.default, ...(field.type === "boolean" ? [true, false] : [])]
             .filter((v): v is Scalar => v === null || typeof v === "string" || typeof v === "boolean" || typeof v === "number");
@@ -231,19 +210,21 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
           const field = target.path.slice(2).join(".");
           if (Object.hasOwn(composeServiceValues, field)) candidates.push(...values(composeServiceValues[field]));
         }
-        if (profile === "kubernetes" && typeof leaf === "string") {
-          for (const parent of schemasAt(root, schema, target.path.slice(0, -1))) {
+        const yamlField = typeof leaf === "number" ? target.path.at(-2) : leaf;
+        if (profile === "kubernetes" && typeof yamlField === "string") {
+          for (const parent of schemasAt(root, schema, target.path.slice(0, typeof leaf === "number" ? -2 : -1))) {
             const fixed = parent.$ref?.split("/").at(-1)?.replace(/^io\.k8s\.api\./, "");
-            if (leaf === "restartPolicy" && fixed === "core.v1.PodSpec") {
+            if (yamlField === "restartPolicy" && fixed === "core.v1.PodSpec") {
               const accepted = kind === "Job" || kind === "CronJob" ? ["OnFailure", "Never"]
-                : kind === "Pod" || kind === "PodTemplate" ? kubeFieldValues[fixed][leaf] : ["Always"];
+                : kind === "Pod" || kind === "PodTemplate" ? kubeFieldValues[fixed][yamlField] : ["Always"];
               candidates.push(...values(accepted));
-            } else if (fixed && Object.hasOwn(kubeFieldValues, fixed) && Object.hasOwn(kubeFieldValues[fixed], leaf)) {
-              candidates.push(...values(kubeFieldValues[fixed][leaf]));
+            } else if (fixed && Object.hasOwn(kubeFieldValues, fixed) && Object.hasOwn(kubeFieldValues[fixed], yamlField)) {
+              candidates.push(...values(kubeFieldValues[fixed][yamlField]));
             }
           }
         }
-      } else for (const field of applicable) {
+      }
+      if (!value && !quote) for (const field of applicable) {
         for (const [label, child] of Object.entries(field.properties ?? {})) {
           if (target.siblings?.has(label)) continue;
           candidates.push({ label, insert: scalarText(label, "") + (hasColon ? "" : ": "), kind: 10,

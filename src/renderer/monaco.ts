@@ -62,6 +62,10 @@ export const languageId = (file: string) => {
         yaml: "yaml",
         yml: "yaml",
         json: "json",
+        jsonc: "json",
+        ini: "ini",
+        cfg: "ini",
+        toml: "ini",
         md: "markdown",
         js: "javascript",
         mjs: "javascript",
@@ -193,6 +197,13 @@ export function registerLanguages(api: IDEApi) {
     },
   });
   const json=monaco.json.jsonDefaults;
+  for (const service of [monaco.typescript.typescriptDefaults, monaco.typescript.javascriptDefaults]) {
+    service.setCompilerOptions({
+      ...service.getCompilerOptions(),
+      jsx: monaco.typescript.JsxEmit.ReactJSX,
+      moduleDetection: 3, // TypeScript ModuleDetectionKind.Force keeps file-local names out of the DOM global scope.
+    });
+  }
   json.setDiagnosticsOptions({...json.diagnosticsOptions, schemas:[
     ...(json.diagnosticsOptions.schemas ?? []),
     {uri:"sreda://schemas/cmake-presets",fileMatch:["**/CMakePresets.json","**/CMakeUserPresets.json"],schema:presetSchema},

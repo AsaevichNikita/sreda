@@ -167,6 +167,12 @@ const cases = [
   ["script.cmd", "@echo off\n", "setlo", "setlocal"],
   [".editorconfig", "root = true\n[*]\nend_of_line = ", "crl", "crlf"],
   ["grafana.ini", "[server]\nprotocol = ", "http", "https"],
+  [".clangd", "CompileFlags:\n  ", "Ad", "Add"],
+  ["inventory.ini", "[web]\nlocalhost ansible_con", "nec", "ansible_connection"],
+  ["action.yml", "name: example\nruns:\n  using: composite\n  steps:\n    - ", "ru", "run"],
+  ["local-schema.json", '{"$schema":"./service.schema.json","service":{"mode":"', "sa", "safe"],
+  ["client.jsx", "const name = 'review';\nname.", "toUpperC", "toUpperCase"],
+  ["client.tsx", "const name: string = 'review';\nname.", "toUpperC", "toUpperCase"],
   [".clang-tidy", "---\n", "WarningsAsErr", "WarningsAsErrors"],
   [
     "web.ts",
@@ -183,6 +189,9 @@ test("typing opens matching completions in imported language and infrastructure 
   await fs.mkdir(project, { recursive: true });
   for (const [name, content] of cases)
     await fs.writeFile(path.join(project, name), content);
+  await fs.writeFile(path.join(project, "service.schema.json"), JSON.stringify({
+    type: "object", properties: { service: { type: "object", properties: { mode: { enum: ["safe", "fast"] } } } },
+  }));
   const exe = process.env.SREDA_PACKAGED_EXE,
     app = await electron.launch({
       executablePath: exe,
@@ -204,7 +213,7 @@ test("typing opens matching completions in imported language and infrastructure 
         page.locator(`.monaco-editor[data-uri$="/${name}"]`),
       ).toBeVisible();
       await editor.focus();
-      await page.keyboard.press("ControlOrMeta+End");
+      await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
       await page.keyboard.type(prefix, { delay: 30 });
       const labels = page.locator(
         ".suggest-widget.visible .monaco-list-row .label-name",

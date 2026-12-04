@@ -6,7 +6,7 @@ import { FramedConnection } from "./rpc";
 import { prepareAnalysisDatabase } from "./analysis-database";
 import { languageSpec } from "./language-spec";
 import { fileLanguage, type LanguageId } from "../shared/languages";
-import { schemaForDocument, identifyLanguage } from "./infrastructure";
+import { schemaForDocument, identifyLanguage, helmValuesSchema } from "./infrastructure";
 import { checkRuff, pythonQuickFixes, ruffDiagnostics } from "./python-fixes";
 import { javaQuickFixes } from "./java-fixes";
 import { goCommaFix } from "../shared/go-comma-fix";
@@ -265,7 +265,8 @@ export class LanguageService {
     if ((this.language === "yaml" || this.language === "helm") && method === "textDocument/completion") {
       const uri = params.textDocument.uri, key = documentKey(uri), doc = this.documents.get(key);
       const file = fileURLToPath(uri);
-      const schema = doc && yamlSchemaCompletions(file, doc.text, params.position, this.language === "helm");
+      const schema = doc && yamlSchemaCompletions(file, doc.text, params.position, this.language === "helm",
+        this.language === "yaml" ? await helmValuesSchema(this.workspace.root, file) : undefined);
       const ansible = doc && this.language === "yaml" ? ansibleCompletions(file, doc.text, params.position) : [];
       if (schema?.exclusive) return { items: schema.items, isIncomplete: false };
       const local = [...ansible, ...(schema?.items ?? [])];

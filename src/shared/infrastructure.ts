@@ -15,6 +15,9 @@ export function infrastructureProfile(
   const normalized = file.replaceAll("\\", "/").toLowerCase(),
     name = normalized.split("/").at(-1)!;
   if (/^[._]clang-format$/.test(name)) return "clang-format";
+  if (name === ".clang-tidy") return "clang-tidy";
+  if (name === ".clangd") return "clangd";
+  if (name === "kubeconfig" || (/^apiVersion:[ \t]*['"]?v1\b/m.test(content) && /^kind:[ \t]*['"]?Config\b/m.test(content))) return "kubeconfig";
   if (
     /^(dockerfile|containerfile)(\.|$)/.test(name) ||
     /\.(dockerfile|containerfile)$/.test(name)
@@ -34,6 +37,9 @@ export function infrastructureProfile(
   )
     return "logstash";
   if (!/\.ya?ml$/.test(name) && name.includes(".")) return undefined;
+  if (/^action\.ya?ml$/.test(name)) return "github-action";
+  if (/^\.?actionlint\.ya?ml$/.test(name)) return "actionlint";
+  if (/^\.?hadolint\.ya?ml$/.test(name)) return "hadolint";
   const monitoring=monitoringProfile(content);
   if (monitoring) return monitoring;
   if (/\/\.github\/workflows\//.test("/"+normalized) || (/^jobs:\s*/m.test(content) && /^['"]?on['"]?:/m.test(content))) return "github-workflow";
@@ -44,6 +50,7 @@ export function infrastructureProfile(
   if (apiGroup?.startsWith("kustomize.config.k8s.io/") ||
       /^kustomization(?:\.ya?ml)?$/.test(name) && !apiGroup?.includes("toolkit.fluxcd.io/")) return "kustomize";
   if (/^helmfile/.test(name)) return "helmfile";
+  if (/^envoy(?:[.-][\w-]+)?\.ya?ml$/.test(name) || /^static_resources:/m.test(content)) return "envoy";
   if (
     /^(?:docker-)?compose(?:[.-].*)?\.ya?ml$/.test(name) ||
     (!/^(?:spring|apiVersion|kind):/m.test(content) && /^services:[ \t]*(?:#.*)?\r?\n[ \t]+[\w.-]+:[ \t]*(?:#.*)?(?:\r?\n|\{)/m.test(content))
@@ -110,6 +117,14 @@ export function infrastructureProfile(
 }
 export const infrastructureNames: Record<string, string> = {
   "clang-format": "clang-format",
+  "clang-tidy": "clang-tidy",
+  clangd: "clangd",
+  kubeconfig: "Kubernetes kubeconfig",
+  envoy: "Envoy",
+  "github-action": "GitHub Action",
+  actionlint: "actionlint",
+  hadolint: "Hadolint",
+  "helm-values": "Helm values",
   kubernetes: "Kubernetes",
   kustomize: "Kustomize",
   compose: "Docker Compose",

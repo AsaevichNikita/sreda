@@ -1,7 +1,9 @@
 import { yamlVocabulary } from "./yaml-vocabulary";
-type Vocabulary = {
+import { configTextVocabulary } from "./text-config-vocabulary";
+export type Vocabulary = {
   names: string[];
   prefix: string;
+  suffix?: RegExp;
   insert?: (name: string) => string;
   source: string;
 };
@@ -27,26 +29,6 @@ const springValues: Record<string, string> = {
   "spring.main.web-application-type": "none servlet reactive",
   "spring.jpa.hibernate.ddl-auto": "none validate update create create-drop",
   "spring.main.allow-bean-definition-overriding": "true false",
-};
-const grafanaIni: Record<string, Record<string, string>> = {
-  paths: { data: "", logs: "", plugins: "", provisioning: "" },
-  server: {
-    protocol: "http https h2 socket socket_h2", min_tls_version: "TLS1.2 TLS1.3",
-    http_addr: "", http_port: "", domain: "",
-    root_url: "", serve_from_sub_path: "true false", cert_file: "", cert_key: "",
-  },
-  database: {
-    type: "sqlite3 mysql postgres", host: "", name: "", user: "", password: "",
-    path: "", url: "",
-  },
-  security: {
-    admin_user: "", admin_password: "", disable_gravatar: "true false",
-    cookie_secure: "true false", cookie_samesite: "lax strict none disabled",
-    allow_embedding: "true false",
-  },
-  "auth.anonymous": { enabled: "true false", org_name: "", org_role: "Viewer Editor Admin" },
-  smtp: { enabled: "true false", host: "", user: "", password: "", from_address: "", from_name: "" },
-  log: { mode: "console file syslog", level: "debug info warn error critical" },
 };
 export function inGroovyLiteralOrComment(text: string, offset: number) {
   const prefix = text.slice(0, offset);
@@ -86,6 +68,8 @@ export function vocabulary(
     prefix = word,
     insert?: Vocabulary["insert"],
   ): Vocabulary => ({ names: words(names), source, prefix, insert });
+  const config = configTextVocabulary(file, before, after, text, offset);
+  if (config?.names.length) return config;
   if (language === "yaml") {
     const vocabulary = yamlVocabulary(file, text, offset, before);
     if (vocabulary)
@@ -93,6 +77,8 @@ export function vocabulary(
         /^[\w-]*\s*:/.test(after) ? n : n + ": ",
       );
   }
+  if (language === "dockerfile" && /^\s*RUN\s+(?:--\S+\s+)*--network=[\w-]*$/i.test(before))
+    return result("default none host", "Dockerfile · RUN --network");
   if (language === "dockerfile" && /^\s*\w+\s+(?:--\S+\s+)*--[\w-]*$/.test(before)) {
     const directive = before.trimStart().split(/\s/, 1)[0].toUpperCase();
     const flags = dockerFlags[directive];
@@ -138,6 +124,10 @@ export function vocabulary(
         ? result("Handle HandleFunc ListenAndServe ListenAndServeTLS NewServeMux NewRequest Serve ServeFile Error Redirect NotFound", "Go · net/http")
         : result("Println Print Printf Fprint Fprintf Fprintln Sprint Sprintf Sprintln Errorf Scan Scanf Scanln", "Go · fmt");
   }
+  if ((name === "cmakelists.txt" || name.endsWith(".cmake")) &&
+      /(?:^\s*set\(\s*CMAKE_BUILD_TYPE\s+|(?:^|\s)-DCMAKE_BUILD_TYPE(?::STRING)?=)[\w-]*$/.test(before) &&
+      !inGroovyLiteralOrComment(text, offset))
+    return result("Debug Release RelWithDebInfo MinSizeRel", "CMake · Build type");
   if (
     (name === "cmakelists.txt" || name.endsWith(".cmake")) &&
     /^\s*\w*$/.test(before)
@@ -158,13 +148,19 @@ export function vocabulary(
       word,
       (n) => (tail.startsWith(")") ? n : n + ")"),
     );
-  if (name === "go.mod" && /^\s*\w*$/.test(before))
-    return result(
+  if (name === "go.mod") {
+    const moduleToken = /[\w.+/-]*$/.exec(before)![0];
+    if (/^\s*(?:replace|exclude|require)\s+[\w.+/-]*$/.test(before)) {
+      const modules = new Set([...text.matchAll(/^\s*(?:module\s+|require\s+)?([\w.+/-]+\.[\w.+/-]+\/\S+)(?=\s+v\d|\s*$)/gm)].map(match => match[1]));
+      if (modules.size) return { names: [...modules], prefix: moduleToken, source: "Go modules in this file", suffix: /^[\w.+/-]*/ };
+    }
+    if (/^\s*\w*$/.test(before)) return result(
       "module go require replace exclude retract toolchain tool godebug",
       "Go modules",
       word,
       (n) => n + " ",
     );
+  }
   if (
     (name.endsWith(".gradle") || name.endsWith(".gradle.kts")) &&
     /^\s*(?:[\w.]+\s*\{\s*)*[\w-]*$/.test(before) &&
@@ -175,6 +171,19 @@ export function vocabulary(
       "Gradle",
     );
   if (name === "pom.xml" || /\.(?:csproj|props|targets)$/.test(name)) {
+    const maven = name === "pom.xml";
+    if (!maven && /<(?:\w+:)?OutputType>\s*\w*$/.test(before))
+      return result("Exe WinExe Library Module AppContainerExe WinMDObj", "MSBuild · OutputType");
+    if (maven && /<(?:\w+:)?scope>\s*\w*$/.test(before))
+      return result("compile provided runtime test system import", "Maven · Dependency scope");
+    if (maven && /<(?:\w+:)?packaging>\s*\w*$/.test(before))
+      return result("jar war ear ejb rar pom maven-plugin", "Maven · Packaging");
+    const attribute = !maven && /<(PackageReference|ProjectReference|Compile|Content|None|EmbeddedResource)\b[^<>]*\s([\w-]*)$/.exec(before);
+    if (attribute && !inGroovyLiteralOrComment(text, offset))
+      return result(attribute[1] === "PackageReference"
+        ? "Include Update Remove Version Condition PrivateAssets IncludeAssets ExcludeAssets GeneratePathProperty"
+        : "Include Update Remove Exclude Condition Link", "MSBuild · " + attribute[1], attribute[2],
+      n => /^\s*=/.test(tail) ? n : n + '="$0"');
     if (!/<[\w.-]*$/.test(before)) return;
     return result(
       name === "pom.xml"
@@ -185,6 +194,12 @@ export function vocabulary(
       (n) =>
         /^\s*(?:\/?>|[\w:.-]+\s*=)/.test(tail) ? n : n + ">$0</" + n + ">",
     );
+  }
+  if (language === "xml" && /<[\w.-]*$/.test(before) && !/<!--(?:(?!-->)[\s\S])*$/.test(text.slice(0, offset))) {
+    const names = new Set([...text.matchAll(/<([\w.-]+)(?=[\s>])/g)].map(match => match[1]));
+    if (/<settings(?:\s[^>]*)?>[^]*<[\w.-]*$/.test(before)) names.add("option");
+    if (names.size) return { names: [...names], prefix: word, source: "XML · Elements",
+      insert: n => /^\s*\/?\s*>/.test(tail) ? n : n + ">$0</" + n + ">" };
   }
   if (/^application(?:-[\w-]+)?\.properties$/.test(name)) {
     const setting = /^\s*([\w.-]+)\s*[=:]\s*[\w-]*$/.exec(before)?.[1];
@@ -285,6 +300,9 @@ export function vocabulary(
       "include template define end if else with range default quote required toYaml fromYaml nindent indent printf list dict lookup",
       "Helm",
     );
+  if (name.endsWith(".psd1") && /^\s*\w*$/.test(before) && /^\s*@\{/m.test(text))
+    return result("RootModule ModuleVersion GUID Author CompanyName Copyright Description PowerShellVersion CompatiblePSEditions RequiredModules NestedModules FunctionsToExport CmdletsToExport VariablesToExport AliasesToExport PrivateData HelpInfoURI",
+      "PowerShell module manifest", word, n => /^\s*=/.test(tail) ? n : n + " = ");
   if (
     language === "powershell" &&
     /(?:^|[;|{])\s*[A-Za-z][A-Za-z-]*$/.test(before)
@@ -318,21 +336,6 @@ export function vocabulary(
       "root indent_style indent_size tab_width end_of_line charset trim_trailing_whitespace insert_final_newline",
       "EditorConfig", word, n => tail.trimStart().startsWith("=") ? n : n + " = ",
     );
-  }
-  if (name === "grafana.ini" || name.endsWith(".ini") &&
-      /^\[server\]/m.test(text) && /^\[auth\.anonymous\]/m.test(text)) {
-    const header = /^\s*\[([\w.-]*)$/.exec(before);
-    if (header) return result(Object.keys(grafanaIni).join(" "), "Grafana", header[1],
-      section => after.replace(/^[\w.-]*/, "").trimStart().startsWith("]") ? section : section + "]");
-    const section = [...text.slice(0, offset - before.length).matchAll(/^\s*\[([\w.-]+)\]\s*$/gm)].at(-1)?.[1];
-    if (section && Object.hasOwn(grafanaIni, section)) {
-      const settings = grafanaIni[section];
-      const setting = /^\s*(\w+)\s*=\s*[\w-]*$/.exec(before)?.[1];
-      if (setting && Object.hasOwn(settings, setting) && settings[setting])
-        return result(settings[setting], "Grafana");
-      if (/^\s*\w*$/.test(before)) return result(Object.keys(settings).join(" "), "Grafana", word,
-        key => tail.trimStart().startsWith("=") ? key : key + " = ");
-    }
   }
   return;
 }

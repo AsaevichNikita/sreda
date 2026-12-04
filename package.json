@@ -1,6 +1,6 @@
 {
   "name": "sreda-ide",
-  "version": "0.5.16",
+  "version": "0.5.17",
   "private": true,
   "description": "Personal cross-platform programming workbench",
   "author": "Sreda",
@@ -25,7 +25,7 @@
     "afterPack": "./scripts/verify-packaged-resources.cjs",
     "afterAllArtifactBuild": "./scripts/after-desktop-build.cjs",
     "directories": {
-      "output": "release-0.5.16"
+      "output": "release-0.5.17"
     },
     "files": [
       "dist/**/*",
@@ -64,6 +64,7 @@
     "ajv": "8.20.0",
     "bash-language-server": "5.8.1",
     "dockerfile-language-server-nodejs": "0.15.0",
+    "jsonc-parser": "3.3.1",
     "lucide-react": "1.80.0",
     "monaco-editor": "0.58.0",
     "pyright": "1.1.414",

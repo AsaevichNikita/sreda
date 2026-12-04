@@ -26,7 +26,8 @@ export function catalogVocabulary(
 ) {
   const prefix = /[\w.]*$/.exec(before)![0];
   if (language === "alloy") {
-    if (!/^\s*[\w.]*$/.test(before)) return;
+    const value = /^\s*([\w.]+)\s*=\s*(["`]?)([\w.-]*)$/.exec(before);
+    if (!value && !/^\s*[\w.]*$/.test(before)) return;
     let blocks = alloyBody(text).blocks;
     const parents: string[] = [];
     for (;;) {
@@ -40,12 +41,24 @@ export function catalogVocabulary(
       blocks = block.blocks;
     }
     const component = parents.shift();
+    if (component === "logging" && !parents.length) {
+      if (value) {
+        const [, field, quote, partial] = value;
+        const names = field === "level" ? ["debug", "info", "warn", "error"] : field === "format" ? ["logfmt", "json"]
+          : field === "destination" ? ["stderr", "windows_event_log"] : [];
+        return { source: "Grafana Alloy · logging", prefix: partial, names,
+          insert: (n: string) => quote ? n + (/^[\w.-]*["`]/.test(after) ? "" : quote) : JSON.stringify(n) };
+      }
+      return { source: "Grafana Alloy · logging", prefix, names: ["level", "format", "destination", "write_to"],
+        insert: (n: string) => n + (after.trimStart().startsWith("=") ? "" : " = ") };
+    }
+    if (value) return;
     if (!component)
       return {
         source: "Grafana Alloy",
-        names: [...alloyCatalog.keys()],
+        names: ["logging", ...alloyCatalog.keys()],
         prefix,
-        insert: (n: string) => n + ' "${1:default}" {\n\t$0\n}',
+        insert: (n: string) => n === "logging" ? "logging {\n\t$0\n}" : n + ' "${1:default}" {\n\t$0\n}',
       };
     const sites = alloyCatalog.get(component)?.sites,
       site = sites?.[parents.join(".")];

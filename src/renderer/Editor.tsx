@@ -5,7 +5,7 @@ import { pipEdit } from "../shared/pip-help";
 import { goModuleEdit } from "../shared/go-module-help";
 import { monaco, hasLanguageService, languageId } from "./monaco";
 import { vocabulary } from "./editor-vocabulary";
-import { infrastructureProfile } from "../shared/infrastructure";
+import { usesStructuredSuggestions } from "./text-config-vocabulary";
 import { requestInlineAssistant } from "./inline-assistant";
 import type { Diagnostic, FileContent } from "../shared/types";
 import type { GoTestTarget } from "./go-test-targets";
@@ -142,7 +142,7 @@ export function Editor({
       clearPendingSuggestion();
       if (event.isUndoing || event.isRedoing || event.changes.length !== 1) return;
       const edit = event.changes[0], model = editor.getModel();
-      if (!model || edit.rangeLength || !/^[\w-]$/.test(edit.text)) return;
+      if (!model || edit.rangeLength || !/^[\w.-]$/.test(edit.text)) return;
       const lineNumber = edit.range.startLineNumber, at = edit.range.startColumn;
       const line = model.getLineContent(lineNumber);
       if (model.getValueLength() > 1_000_000) return;
@@ -152,9 +152,11 @@ export function Editor({
             cursor?.lineNumber !== lineNumber || cursor.column !== at + 1) return;
         const displayed = editor.getDomNode()?.querySelector(".suggest-widget.visible");
         if (displayed && !displayed.querySelector(".codicon-symbol-text")) return;
-        const choices = vocabulary(model.uri.fsPath, model.getLanguageId(), line.slice(0, at),
-          line.slice(at), model.getValue(), model.getOffsetAt(cursor));
-        if (choices?.prefix && choices.names.some(n => n.toLowerCase().startsWith(choices.prefix.toLowerCase())))
+        const content = model.getValue(), language = model.getLanguageId();
+        const choices = vocabulary(model.uri.fsPath, language, line.slice(0, at),
+          line.slice(at), content, model.getOffsetAt(cursor));
+        const structured = ["yaml", "json", "helm", "alloy"].includes(language) && !/^\s*(?:#|\/\/|\/\*|\*)/.test(line);
+        if (choices?.prefix && choices.names.some(n => n.toLowerCase().startsWith(choices.prefix.toLowerCase())) || !displayed && structured)
           void editor.getAction("editor.action.triggerSuggest")?.run();
       }, 160);
     });
@@ -292,8 +294,7 @@ export function Editor({
     }
     editor.setModel(model);
     const language = model.getLanguageId();
-    const structured = language === "jenkins" || language === "logstash" ||
-      language === "yaml" && infrastructureProfile(file.path, model.getValue());
+    const structured = usesStructuredSuggestions(file.path, language, model.getValue());
     editor.updateOptions({ wordBasedSuggestions: structured ? "off" : "matchingDocuments" });
     editor.restoreViewState(views.current.get(uri.toString()) ?? null);
     editor.focus();

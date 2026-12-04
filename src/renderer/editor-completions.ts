@@ -2,6 +2,7 @@ import { monaco } from "./monaco";
 import { infrastructureProfile } from "../shared/infrastructure";
 
 import { vocabulary } from "./editor-vocabulary";
+import { jsonConfigItems } from "./json-config";
 
 export async function fallbackItems(
   model: monaco.editor.ITextModel,
@@ -13,6 +14,11 @@ export async function fallbackItems(
   const language = model.getLanguageId(),
     file = model.uri.fsPath,
     line = model.getLineContent(pos.lineNumber);
+  if (language === "json") {
+    const version = model.getVersionId();
+    const items = await jsonConfigItems(model, pos);
+    return cancel.isCancellationRequested || model.isDisposed() || model.getVersionId() !== version ? [] : items;
+  }
   const before = line.slice(0, pos.column - 1),
     after = line.slice(pos.column - 1);
   const text = model.getValue(),
@@ -33,7 +39,7 @@ export async function fallbackItems(
       pos.column - v.prefix.length,
       pos.lineNumber,
       pos.column +
-        (v.names.some((n) => n.includes(".")) ? /^[\w.-]*/ : /^[\w-]*/).exec(
+        (v.suffix ?? (v.names.some((n) => n.includes(".")) ? /^[\w.-]*/ : /^[\w-]*/)).exec(
           after,
         )![0].length,
     );
@@ -64,9 +70,10 @@ export function registerEditorCompletions() {
       "cmake",
       "powershell",
       "bat",
+      "json",
     ],
     {
-      triggerCharacters: [".", "<", "@", "$"],
+      triggerCharacters: [".", "<", "@", "$", '"'],
       async provideCompletionItems(model, pos, _context, cancel) {
         return { suggestions: await fallbackItems(model, pos, cancel) };
       },

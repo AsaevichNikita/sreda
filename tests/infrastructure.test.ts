@@ -51,6 +51,13 @@ test("configuration completions use the current document and schema path", () =>
   assert.equal(items("example.yml", "services:\n  api:\n    deploy:\n      restart_policy:\n        condition: on-fa|")[0]?.textEdit.newText, "on-failure");
   assert.equal(items("example.yml", "on: push\njobs:\n  build:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: wr|")[0]?.textEdit.newText, "write");
   assert.equal(items("templates/imported.tpl", "apiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: {{ .Release.Name }}\nspec:\n  serviceNa|", true)[0]?.textEdit.newText, "serviceName: ");
+  assert.equal(items("pvc.yml", "apiVersion: v1\nkind: PersistentVolumeClaim\nspec:\n  accessModes:\n    - ReadW|")[0]?.textEdit.newText, "ReadWriteOnce");
+  assert.equal(items("action.yml", "name: example\nruns:\n  using: composite\n  steps:\n    - ru|")[0]?.textEdit.newText, "run: ");
+  assert.equal(items("loki.yaml", "auth_enabled: false\nschema_config:\n  configs:\n    - from: 2025-01-01\n      object_s|")[0]?.textEdit.newText, "object_store: ");
+  assert.equal(items("loki.yaml", "auth_enabled: tr|")[0]?.textEdit.newText, "true");
+  assert.equal(items("listener.yaml", "static_resources:\n  clusters:\n    - name: test\n      type: STRICT|")[0]?.textEdit.newText, "STRICT_DNS");
+  assert.equal(items(".clang-tidy", "Checks: '*'\nCheckOptions:\n  - ke|")[0]?.textEdit.newText, "key: ");
+  assert.equal(items("config.yml", "apiVersion: v1\nkind: Config\nclusters:\n  - cluster:\n      ser|")[0]?.textEdit.newText, "server: ");
 });
 
 test("Kubernetes quick fix splits pasted manifests without changing either resource", () => {

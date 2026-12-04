@@ -187,7 +187,7 @@ export const buildSystemNames: Record<BuildSystem, string> = {
 export function fileLanguage(file: string): LanguageId | undefined {
   const normalized = file.replaceAll("\\", "/"),
     name = normalized.split("/").at(-1)!;
-  if (/^[._]clang-format$/i.test(name) || name === ".clang-tidy" || name==="kustomization") return "yaml";
+  if (/^[._]clang-format$/i.test(name) || /^\.(?:clang-tidy|clangd)$/i.test(name) || name==="kustomization" || name.toLowerCase() === "kubeconfig") return "yaml";
   if (/^jenkinsfile(?:\.|$)/i.test(name)) return "jenkins";
   if (/\.alloy$/i.test(name)) return "alloy";
   if (

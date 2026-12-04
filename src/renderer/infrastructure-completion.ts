@@ -55,6 +55,19 @@ export function registerInfrastructureCompletion() {
         if (profile !== "jenkins" || inGroovyLiteralOrComment(content, model.getOffsetAt(position)))
           return { suggestions: [] };
         const word = model.getWordUntilPosition(position);
+        const before = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+        if (/^\s*agent\s+\w*$/.test(before)) {
+          const names = [["any", "any"], ["none", "none"], ["label", "label '${1:linux}'"],
+            ["docker", "docker {\n\timage '${1:alpine}'\n}"], ["dockerfile", "dockerfile true"]];
+          return {
+            suggestions: names.map(([label, insertText]) => ({
+              label, insertText, detail: "Jenkins · agent", kind: monaco.languages.CompletionItemKind.Value,
+              range: new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber,
+                position.column + /^\w*/.exec(model.getLineContent(position.lineNumber).slice(position.column - 1))![0].length),
+              insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+            })),
+          };
+        }
         return {
           suggestions: snippets[profile].map((item) => ({
             label: item.label,

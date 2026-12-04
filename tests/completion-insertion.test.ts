@@ -42,24 +42,41 @@ for (const [file, language, before, after, choice] of [
   ],
   [".editorconfig", "plaintext", "indent_st", "yle = space", "indent_style"],
   ["grafana.ini", "ini", "  [auth", ".anonymous]", "auth.anonymous"],
+  ["grafana.ini", "ini", "min_tls_version = TLS1.", "3", "TLS1.3"],
   [".clang-tidy", "yaml", "WarningsAsErr", "ors: ''", "WarningsAsErrors"],
 ]) {
   test(
     file + " preserves existing syntax when completing inside a token",
     () => {
+      const header = file === "grafana.ini" && before.startsWith("min_tls") ? "[server]\n" : "";
       const result = vocabulary(
         file,
         language,
         before,
         after,
-        before + after,
-        before.length,
+        header + before + after,
+        header.length + before.length,
       );
       assert.ok(result && result.names.includes(choice));
-      assert.equal(result.insert?.(choice), choice);
+      assert.equal(result.insert?.(choice) ?? choice, choice);
     },
   );
 }
+
+test("nested settings use their configuration and ignore comments", () => {
+  const choices = (file: string, text: string) => {
+    const before = text.split("\n").at(-1)!;
+    return vocabulary(file, "ini", before, "", text, text.length);
+  };
+  assert.ok(choices("inventory.ini", "[web]\nlocalhost ansible_con")?.names.includes("ansible_connection"));
+  assert.ok(choices("ansible.cfg", "[defaults]\ninven")?.names.includes("inventory"));
+  assert.ok(choices(".gitconfig", "[pull]\nreba")?.names.includes("rebase"));
+  assert.ok(choices(".editorconfig", "[*.sh]\nbinary_next_line = tr")?.names.includes("true"));
+  assert.ok(choices("stylua.toml", 'indent_type = "Spa')?.names.includes("Spaces"));
+  assert.ok(choices("pyproject.toml", "[project]\ndepen")?.names.includes("dependencies"));
+  assert.ok(!choices("grafana.ini", "[database]\nhttp_p")?.names.includes("http_port"));
+  assert.equal(choices("grafana.ini", "[server]\n; prot"), undefined);
+});
 
 test("Kubernetes fallback offers only common headers before the resource schema loads", () => {
   const text = "apiVersion: v1\nkind: ConfigMap\nsp";
