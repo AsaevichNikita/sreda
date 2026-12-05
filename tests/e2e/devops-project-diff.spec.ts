@@ -24,6 +24,8 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
   });
   const current = deployment("api", "nginx:1.26");
   const next = deployment("api", "nginx:1.28");
+  const sidecar = { name: "redis-sidecar", image: "redis:7.2" };
+  next.spec.template.spec.containers.push(sidecar);
   const newRedis = deployment("new-redis", "redis:7.4");
   const file = path.join(workspace, "workloads.yaml");
   await fs.writeFile(file, stringify(current));
@@ -40,11 +42,14 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
       },
     } },
   };
+  let podUpdated = false;
   const pod = (name: string, scope: string, owner?: string) => ({
     metadata: { uid: name, name, namespace: scope, ownerReferences: owner ? [{
       apiVersion: "apps/v1", kind: "Deployment", name: owner, uid: "deployment-" + owner, controller: true,
     }] : [] },
-    spec: { nodeName: "desktop-worker" },
+    spec: { nodeName: "desktop-worker", containers: owner === "api"
+      ? [{ name: "api", image: "nginx:1.26" }, ...(podUpdated ? [sidecar] : [])]
+      : [] },
     status: { phase: "Running" },
   });
   const groupVersion = { groupVersion: "apps/v1", version: "v1" };
@@ -115,6 +120,21 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     const api = button("Pod api-123");
     const redis = button("Deployment new-redis");
     await expect(api).toBeVisible();
+    await expect(api.locator(".devops-node-containers")).toHaveText("+ redis-sidecar · YAML");
+    const search = page.getByRole("textbox", { name: "Найти ресурс" });
+    await search.fill("redis-sidecar");
+    await expect(api).toBeVisible();
+    await search.clear();
+    const card = page.locator(".devops-detail");
+    await api.click();
+    await expect(card.getByRole("heading", { name: "Добавлены в локальный YAML" })).toBeVisible();
+    await expect(card.getByText("redis:7.2", { exact: true })).toBeVisible();
+    await button(`Сравнить с кластером · ${context}`).click();
+    const diff = page.locator(".diff-view");
+    await expect(diff.locator(".modified .view-lines")).toContainText("redis-sidecar");
+    await expect(diff.locator(".original .view-lines")).not.toContainText("redis-sidecar");
+    await diff.getByRole("button", { name: "×" }).click();
+    await button("DevOps").click();
     await expect(redis).toHaveAttribute("data-added", "true");
     await expect(button("Pod unrelated")).toHaveCount(0);
     await expect(button("Pod local-path-provisioner-123")).toHaveCount(0);
@@ -124,11 +144,9 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await expect(button("Pod unrelated")).toBeVisible();
     await expect(button("Pod local-path-provisioner-123")).toHaveCount(0);
     await redis.click();
-    const card = page.locator(".devops-detail");
     await expect(card).toContainText("Не развёрнут");
     await expect(card.getByText("Логи и причины")).toHaveCount(0);
     await button(`Сравнить с кластером · ${context}`).click();
-    const diff = page.locator(".diff-view");
     await expect(diff.locator(".modified .view-lines")).toContainText("redis:7.4");
     await expect(diff.locator(".original .view-lines")).not.toContainText("new-redis");
     await diff.getByRole("button", { name: "×" }).click();
@@ -143,8 +161,18 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await expect(diff.locator(".original .view-lines")).not.toContainText(/progressDeadlineSeconds|imagePullPolicy|ClusterFirst|revision:/);
     expect(await fs.readFile(file, "utf8")).toBe(stringify(current));
     await diff.getByRole("button", { name: "×" }).click();
-    denyDeploymentListing = true;
     await button("DevOps").click();
+    live.spec.template.spec.containers.push({ ...sidecar, imagePullPolicy: "IfNotPresent" });
+    await button("Обновить").click();
+    await expect(api.locator(".devops-node-containers")).toHaveText("redis-sidecar · шаблон");
+    await api.click();
+    await expect(card.getByRole("heading", { name: "В шаблоне, ещё не в этом Pod" })).toBeVisible();
+    podUpdated = true;
+    await button("Обновить").click();
+    await expect(api.locator(".devops-node-containers")).toHaveText("api, redis-sidecar");
+    await expect(card.getByText("redis:7.2", { exact: true })).toBeVisible();
+    await expect(card.getByRole("heading", { name: "В шаблоне, ещё не в этом Pod" })).toHaveCount(0);
+    denyDeploymentListing = true;
     await button("Обновить").click();
     await expect(page.getByText("Не удалось проверить", { exact: false })).toBeVisible();
     await expect(redis).toHaveCount(0);

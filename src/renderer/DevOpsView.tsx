@@ -37,7 +37,8 @@ import {
   mapLayout,
   workloadKey,
 } from "./devops-layout";
-import { plannedMap, platformNode, projectNode } from "./devops-project-view";
+import { plannedMap, platformNode, projectNode, workloadContainerPreviews } from "./devops-project-view";
+import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
 import { kindHue } from "./kind-hue";
 import { PodInspector } from "./PodInspector";
 
@@ -598,7 +599,7 @@ export function DevOpsView({
   }, [visible, auto, applied]);
   useEffect(() => {
     if (!visible || origin !== "live" || !hasProject ||
-        applied?.runtime !== "kubernetes" || applied.worker) return;
+        applied?.runtime !== "kubernetes") return;
     let active = true;
     const timer = setTimeout(() => {
       void window.sreda.compareDevOpsMap({ kind: "local", drafts, valuesFile, overlay }, applied)
@@ -644,7 +645,8 @@ export function DevOpsView({
   const inventory = snapshot?.nodes ?? emptyNodes;
   const clusterView = origin === "live" && applied?.runtime === "kubernetes";
   const planSnapshot = clusterView && plan?.query === applied ? plan.snapshot : null;
-  const preview = useMemo(() => plannedMap(inventory, planSnapshot), [inventory, planSnapshot]);
+  const preview = useMemo(() => plannedMap(inventory, applied?.worker ? null : planSnapshot), [inventory, planSnapshot, applied?.worker]);
+  const containerPreviews = useMemo(() => workloadContainerPreviews(inventory, planSnapshot), [inventory, planSnapshot]);
   const canScopeToProject = clusterView && (inventory.some(projectNode) || preview.nodes.length > 0);
   const projectScope = projectOnly && canScopeToProject;
   const allLinks = useMemo(() => preview.links.length
@@ -669,6 +671,9 @@ export function DevOpsView({
       () => (onlyObserved ? allLinks.filter(isObserved) : allLinks),
       [allLinks, onlyObserved],
     );
+  const selectedContainers = node && containerPreviews.get(node.id);
+  const compareNode = selectedContainers?.manifest ??
+    (node?.id.startsWith('["k8s"') && (origin !== "live" || preview.planned.has(node.id)) ? node : undefined);
   const found = search.trim().toLowerCase(),
     seenByTraffic = onlyObserved
       ? new Set(liveLinks.flatMap((link) => [link.from, link.to]))
@@ -699,6 +704,9 @@ export function DevOpsView({
             item.owner,
             item.resourceKind,
             ...(item.images ?? []),
+            ...(item.containers ?? []).map(container => container.name),
+            ...(containerPreviews.get(item.id)?.local ?? []).flatMap(container => [container.name, container.image]),
+            ...(containerPreviews.get(item.id)?.template ?? []).map(container => container.name),
           ].some((v) => v?.toLowerCase().includes(found))),
     );
     const shownIds = new Set(shown.map((n) => n.id));
@@ -706,7 +714,7 @@ export function DevOpsView({
       (l) => shownIds.has(l.from) && shownIds.has(l.to),
     );
     return { shown, links, graph: mapLayout(shown, links, size.w) };
-  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved]);
+  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved, containerPreviews]);
   const padX = Math.max(800,window.innerWidth),
     padY = Math.max(600,window.innerHeight);
   function frame(scale: number, center: boolean) {
@@ -824,6 +832,18 @@ export function DevOpsView({
         sourcesRef.current?.querySelector("button")?.focus(),
       );
   }
+  const containerList = (containers: KubeContainer[]) => (
+    <ul className="devops-images">
+      {containers.map(container => (
+        <li key={containerKey(container)}>
+          <strong>{container.name}</strong>
+          {container.kind === "init" && " · init"}
+          {container.kind === "ephemeral" && (ru ? " · отладочный" : " · ephemeral")}
+          {container.image && <code>{container.image}</code>}
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className="devops-view" data-expanded={expanded} hidden={!visible} aria-label={t.title}>
       <div className="devops-heading">
@@ -1303,7 +1323,7 @@ export function DevOpsView({
           )}
         </div>
       )}
-      {clusterView && !applied?.worker && planError && (
+      {clusterView && planError && (
         <div className="devops-feedback" role="status">
           {ru ? "Локальные изменения: " : "Local changes: "}{planError}
         </div>
@@ -1573,6 +1593,14 @@ export function DevOpsView({
                   {shown.map((item) => {
                     const { x, y } = graph.positions.get(item.id)!,
                       Icon = icons[item.kind];
+                    const pending = containerPreviews.get(item.id);
+                    const pendingKind = pending?.local.length ? "local" : pending?.template.length ? "template" : undefined;
+                    const names = (pendingKind && pending ? pending[pendingKind] : item.containers ?? []).map(container => container.name);
+                    const caption = pendingKind === "local" ? "+ " : "";
+                    const status = pendingKind === "local" ? " · YAML" : pendingKind === "template" ? (ru ? " · шаблон" : " · template") : "";
+                    const containerDescription = names.length ? caption + names.join(", ") + status : undefined;
+                    const shownNames = names.slice(0, pendingKind ? 1 : 2);
+                    const hiddenNames = names.length - shownNames.length;
                     return (
                       <button
                         key={item.id}
@@ -1581,8 +1609,9 @@ export function DevOpsView({
                         className={`devops-node ${selected === item.id ? "selected" : ""}`}
                         style={{ left: x, top: y, width, height, "--kind-hue":kindHue(item.resourceKind??item.kind) } as React.CSSProperties}
                         aria-label={`${item.resourceKind ?? t.kinds[item.kind]} ${item.name}`}
+                        aria-description={containerDescription}
                         aria-pressed={selected === item.id}
-                        title={item.name}
+                        title={containerDescription ? item.name + "\n" + containerDescription : item.name}
                         onClick={() => setSelected(item.id)}
                         onDoubleClick={() => open(item)}
                       >
@@ -1606,6 +1635,11 @@ export function DevOpsView({
                               ? (ru ? " · Не развёрнут" : " · Not deployed")
                               : item.state && ` · ${item.state}`}
                           </small>
+                          {names.length > 0 && (
+                            <small className="devops-node-containers" data-preview={pendingKind}>
+                              {caption}{shownNames.join(", ")}{hiddenNames > 0 && ` +${hiddenNames}`}{status}
+                            </small>
+                          )}
                         </span>
                         {!!item.sources.length && (
                           <Code2 size={14} className="devops-source-marker" />
@@ -1630,11 +1664,11 @@ export function DevOpsView({
                   onClick={() => setSelected("")}><X size={15}/></button>
               </div>
               <h2>{node.name}</h2>
-              {node.id.startsWith('["k8s"') && (origin !== "live" || preview.planned.has(node.id)) && (
+              {compareNode && (
                 <button
                   className="devops-resource-compare"
                   disabled={comparing}
-                  onClick={() => void compare(node, origin === "github" ? "github" : "local")}
+                  onClick={() => void compare(compareNode, origin === "github" ? "github" : "local")}
                 >
                   {ru ? "Сравнить с кластером" : "Compare with cluster"} ·{" "}
                   {query.context || t.current}
@@ -1669,7 +1703,25 @@ export function DevOpsView({
               {!!node.addresses?.length && (
                 <code>{node.addresses.join(", ")}</code>
               )}
-              {!!node.images?.length && (
+              {!!node.containers?.length && (
+                <div className="devops-detail-block">
+                  <h3>{ru ? "Контейнеры" : "Containers"}</h3>
+                  {containerList(node.containers)}
+                </div>
+              )}
+              {selectedContainers && selectedContainers.local.length > 0 && (
+                <div className="devops-detail-block devops-container-draft">
+                  <h3>{ru ? "Добавлены в локальный YAML" : "Added in local YAML"}</h3>
+                  {containerList(selectedContainers.local)}
+                </div>
+              )}
+              {selectedContainers && selectedContainers.template.length > 0 && (
+                <div className="devops-detail-block">
+                  <h3>{ru ? "В шаблоне, ещё не в этом Pod" : "Template containers not yet in this Pod"}</h3>
+                  {containerList(selectedContainers.template)}
+                </div>
+              )}
+              {!node.containers?.length && !!node.images?.length && (
                 <ul className="devops-images">
                   {node.images.map((image, index) => (
                     <li key={index}>

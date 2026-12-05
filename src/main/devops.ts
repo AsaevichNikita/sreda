@@ -9,6 +9,7 @@ import type {
   DevOpsQuery,
   DevOpsSnapshot,
 } from "../shared/devops";
+import { kubeContainers } from "../shared/kubernetes-containers";
 
 type Command = (
   args: string[],
@@ -589,8 +590,8 @@ export async function collectKubernetes(
     const id = item.metadata.uid,
       pod = kind === "pod",
       service = kind === "service";
-    const containers = values(item.spec?.containers),
-      status =
+    const containers = pod ? kubeContainers(item.spec) : [];
+    const status =
         [
           ...(item.status?.initContainerStatuses ?? []),
           ...(item.status?.containerStatuses ?? []),
@@ -634,7 +635,8 @@ export async function collectKubernetes(
       addresses,
       host: item.spec?.nodeName,
       resourceKind: item.kind,
-      images: pod ? containers.map((c) => c.image) : undefined,
+      images: pod ? containers.flatMap(c => c.image ? [c.image] : []) : undefined,
+      containers: pod ? containers : undefined,
       ...source,
     });
     if (service)

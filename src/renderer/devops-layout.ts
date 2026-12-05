@@ -1,11 +1,11 @@
 import type { DevOpsNode, DevOpsLink } from "../shared/devops";
 
 export const cardWidth = 208,
-  cardHeight = 62;
+  cardHeight = 70;
 export function workloadKey(node: DevOpsNode) {
   const name =
     node.owner ??
-    (/^(Deployment|StatefulSet|DaemonSet|Job|CronJob|ReplicaSet|ReplicationController)$/.test(
+    (/^(Deployment|StatefulSet|DaemonSet|Job|CronJob|ReplicaSet|ReplicationController|Rollout)$/.test(
       node.resourceKind ?? "",
     )
       ? node.resourceKind + "/" + node.name

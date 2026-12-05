@@ -1,5 +1,12 @@
 import type { DevOpsLink, DevOpsNode, DevOpsSnapshot } from "../shared/devops";
 import { workloadKey } from "./devops-layout";
+import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
+
+type ContainerPreview = {
+  manifest: DevOpsNode;
+  local: KubeContainer[];
+  template: KubeContainer[];
+};
 
 const resourceKey = (node: DevOpsNode) =>
   JSON.stringify([node.scope ?? "default", node.resourceKind, node.name]);
@@ -13,6 +20,33 @@ export function platformNode(node: DevOpsNode) {
     (node.scope === "local-path-storage" &&
       (node.owner === "Deployment/local-path-provisioner" || /^local-path-provisioner(?:-|$)/.test(node.name))) ||
     (node.scope === "default" && node.resourceKind === "Service" && node.name === "kubernetes");
+}
+
+export function workloadContainerPreviews(live: DevOpsNode[], plan: DevOpsSnapshot | null) {
+  const result = new Map<string, ContainerPreview>();
+  const verified = plan?.comparison?.workloadContainers;
+  if (!plan || !verified?.length) return result;
+  const declared = new Map<string, DevOpsNode | undefined>();
+  const templateById = new Map(verified.map(({ id, containers }) => [id, new Set(containers.map(containerKey))]));
+  for (const manifest of plan.nodes) {
+    if (!templateById.has(manifest.id)) continue;
+    const key = workloadKey(manifest) || resourceKey(manifest);
+    declared.set(key, declared.has(key) ? undefined : manifest);
+  }
+  for (const pod of live) {
+    if (pod.kind !== "pod") continue;
+    const manifest = declared.get(workloadKey(pod) || resourceKey(pod));
+    if (!manifest) continue;
+    const podKeys = new Set((pod.containers ?? []).map(containerKey));
+    const templateKeys = templateById.get(manifest.id)!;
+    const missing = (manifest.containers ?? []).filter(container => !podKeys.has(containerKey(container)));
+    if (missing.length) result.set(pod.id, {
+      manifest,
+      local: missing.filter(container => !templateKeys.has(containerKey(container))),
+      template: missing.filter(container => templateKeys.has(containerKey(container))),
+    });
+  }
+  return result;
 }
 
 export function plannedMap(live: DevOpsNode[], plan: DevOpsSnapshot | null) {

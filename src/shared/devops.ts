@@ -1,3 +1,5 @@
+import type { KubeContainer, KubeContainerRef } from "./kubernetes-containers";
+
 export type DevOpsRuntime = "docker" | "kubernetes";
 
 export interface DevOpsQuery {
@@ -81,6 +83,7 @@ export interface DevOpsNode {
   state?: string;
   addresses?: string[];
   images?: string[];
+  containers?: KubeContainer[];
   owner?: string;
   host?: string;
   resourceKind?: string;
@@ -118,6 +121,7 @@ export interface DevOpsSnapshot {
     baseline: "disk" | "cluster";
     added: string[];
     unverified: string[];
+    workloadContainers?: { id: string; containers: KubeContainerRef[] }[];
   };
   notices: {
     code:

@@ -303,6 +303,8 @@ svg {
 .devops-node > span, .devops-source-button > span { display: grid; min-width: 0; gap: 3px; }
 .devops-node :is(strong,small), .devops-source-button :is(strong,small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .devops-node small, .devops-source-button small { color: var(--muted); font-size: 11px; }
+.devops-node .devops-node-containers[data-preview="local"], .devops-container-draft h3 { color: var(--green); }
+.devops-node .devops-node-containers[data-preview="template"] { color: var(--accent); }
 .devops-node .devops-source-marker { margin-left: auto; color: var(--green); }
 .devops-node[data-added] { background:color-mix(in srgb,var(--green) 15%,var(--raised)); border-color:color-mix(in srgb,var(--green) 46%,var(--line)); }
 .map-added-key,.map-added-sign { color:var(--green); font-weight:650; }
@@ -328,6 +330,8 @@ svg {
 .devops-empty { margin: 24px; width: fit-content; color: var(--muted); }
 .devops-detail-block { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
 .devops-images { margin: 6px 0; padding-left: 14px; }
+.devops-images > li { overflow-wrap: anywhere; }
+.devops-images > li > strong ~ code { display: block; color: var(--muted); }
 .devops-source-button { width: 100%; min-height: 41px; margin-bottom: 4px; justify-content: flex-start; text-align: left;
   padding: 4px 6px; border-color: var(--line); border-radius: 5px;
 }

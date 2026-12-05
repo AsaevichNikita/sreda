@@ -1,8 +1,22 @@
-import type { DevOpsConfigQuery, DevOpsQuery } from "../shared/devops";
+import type { DevOpsConfigQuery, DevOpsQuery, DevOpsSnapshot } from "../shared/devops";
 import type { ToolRegistry } from "./tools";
 import { devopsConfiguration } from "./devops-config";
 import { checkDevOpsQuery, devopsCommand } from "./devops";
 import { kubernetesDiff } from "./kubernetes-diff";
+import { kubeContainerFields, kubeContainerKinds, type KubeContainerRef } from "../shared/kubernetes-containers";
+
+function containerColumns(kind: string) {
+  const spec = kind === "Pod" ? ".spec" : kind === "CronJob"
+    ? ".spec.jobTemplate.spec.template.spec" : ".spec.template.spec";
+  return kubeContainerKinds.map(role => `${role}:${spec}.${kubeContainerFields[role]}[*].name`);
+}
+
+function parseContainerColumns(columns: string[]): KubeContainerRef[] {
+  return kubeContainerKinds.flatMap((kind, index) =>
+    columns[index].split(",").filter(name => name !== "<none>" && !!name)
+      .map(name => ({ kind, name })),
+  );
+}
 
 async function comparisonKube(query: DevOpsQuery, cwd: string, tools: ToolRegistry) {
   const args = ["--request-timeout=8s"];
@@ -82,7 +96,7 @@ export async function compareConfigurationMap(
   const declarations = new Map<string, Record<string, any>>();
   const groups = new Map<
     string,
-    { scope: string; type: string; nodes: { id: string; name: string }[] }
+    { scope: string; type: string; kind: string; nodes: { id: string; name: string }[] }
   >();
   const graph = await devopsConfiguration(config, root, tools, (id, doc) => {
     if (!declarations.has(id)) declarations.set(id, doc);
@@ -101,6 +115,8 @@ export async function compareConfigurationMap(
   const namespace = await contextNamespace(cmd, query);
   const added: string[] = [],
     unverified: string[] = [];
+  const workloadContainers: NonNullable<NonNullable<DevOpsSnapshot["comparison"]>["workloadContainers"]> = [];
+  const withContainers = new Set(graph.nodes.filter(node => node.containers?.length).map(node => node.id));
   for (const [id, declaration] of declarations) {
     let resource: ReturnType<typeof identity>;
     try {
@@ -115,23 +131,34 @@ export async function compareConfigurationMap(
     const key = JSON.stringify([scope, type]);
     const group = groups.get(key);
     if (group) group.nodes.push({ id, name });
-    else groups.set(key, { scope, type, nodes: [{ id, name }] });
+    else groups.set(key, { scope, type, kind: declaration.kind, nodes: [{ id, name }] });
   }
   const jobs = [...groups.values()];
   for (let i = 0; i < jobs.length; i += 4) {
     await Promise.all(
       jobs.slice(i, i + 4).map(async (g) => {
         try {
+          const columns = ["NAME:.metadata.name"];
+          if (g.nodes.some(node => withContainers.has(node.id))) columns.push(...containerColumns(g.kind));
           const result = await cmd([
             "get",
             g.type,
             "--namespace=" + g.scope,
             "-o",
-            "custom-columns=NAME:.metadata.name",
+            "custom-columns=" + columns.join(","),
             "--no-headers",
           ]);
-          const names = new Set(result.split(/\s+/));
-          for (const n of g.nodes) if (!names.has(n.name)) added.push(n.id);
+          const rows = new Map(result.trim().split(/\r?\n/).map(line => {
+            const [name, ...values] = line.trim().split(/\s+/);
+            return [name, values];
+          }));
+          for (const node of g.nodes) {
+            const names = rows.get(node.name);
+            if (!names) added.push(node.id);
+            else if (withContainers.has(node.id) && names.length === kubeContainerKinds.length) {
+              workloadContainers.push({ id: node.id, containers: parseContainerColumns(names) });
+            }
+          }
         } catch (error) {
           unverified.push(
             g.scope +
@@ -152,6 +179,6 @@ export async function compareConfigurationMap(
     graph.nodes = graph.nodes.filter(node => resolvedScopes.has(node.id));
     graph.links = graph.links.filter(link => resolvedScopes.has(link.from) && resolvedScopes.has(link.to));
   }
-  graph.comparison = { baseline: "cluster", added, unverified };
+  graph.comparison = { baseline: "cluster", added, unverified, workloadContainers };
   return graph;
 }

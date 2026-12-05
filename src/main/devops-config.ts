@@ -21,6 +21,8 @@ import {
   type RenderedChart,
 } from "./devops-config-helm";
 
+import { kubeContainers } from "../shared/kubernetes-containers";
+
 type Fields = Record<string, any>;
 const fields = (value: unknown): Fields =>
   value && typeof value === "object" && !Array.isArray(value)
@@ -176,6 +178,7 @@ export function configurationGraph(
       name,
       scope: space,
       resourceKind: kind,
+      containers: workload ? kubeContainers(pod) : undefined,
       images: workload
         ? array(pod.containers)
             .map((container) => string(container?.image))
