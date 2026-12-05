@@ -447,7 +447,7 @@ export function registerLanguages(api: IDEApi) {
       }),
     );
     disposables.push(
-      monaco.languages.registerDefinitionProvider(language, {
+      monaco.languages.registerDefinitionProvider({ language, scheme: "file" }, {
         async provideDefinition(model, cursor) {
           const result = await api.lspRequest("textDocument/definition", {
             textDocument: textDocument(model),

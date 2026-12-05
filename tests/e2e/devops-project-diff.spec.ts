@@ -140,8 +140,15 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     const diff = page.locator(".diff-view");
     await expect(diff.locator(".modified .view-lines")).toContainText("redis-sidecar");
     await expect(diff.locator(".original .view-lines")).not.toContainText("redis-sidecar");
-    await diff.locator(".modified .view-lines").getByText("redis-sidecar", { exact: true }).hover();
-    await page.waitForTimeout(600); // Monaco waits before asking hover providers for a result.
+    for (const [side, token] of [["original", "nginx:1.26"], ["modified", "redis-sidecar"]]) {
+      const code = diff.locator(`.${side} .view-lines`).getByText(token, { exact: true });
+      await code.click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.press("ControlOrMeta+c");
+      await page.keyboard.press("ControlOrMeta+End");
+      await code.hover();
+      await page.waitForTimeout(600); // Monaco waits before asking hover providers for a result.
+    }
     expect(invalidSchemeErrors).toEqual([]);
     await diff.getByRole("button", { name: "×" }).click();
     await button("DevOps").click();
