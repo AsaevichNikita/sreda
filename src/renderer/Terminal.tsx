@@ -1,7 +1,22 @@
 import { useEffect, useRef } from "react";
-import { Terminal as XTerm } from "@xterm/xterm";
+import { Terminal as XTerm, type ITheme } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
+
+const darkPalette: ITheme = {
+  background: "#19191d", foreground: "#ededf0", cursor: "#c7b1f2", selectionBackground: "#514367",
+  black: "#838390", red: "#f27779", green: "#89b965", yellow: "#d7ad66",
+  blue: "#85baf1", magenta: "#c9a1e4", cyan: "#74c7c7", white: "#dedce2",
+  brightBlack: "#a4a2af", brightRed: "#ffa0a1", brightGreen: "#a9d681", brightYellow: "#efd38b",
+  brightBlue: "#a9cdfb", brightMagenta: "#e1bbf4", brightCyan: "#99dfdf", brightWhite: "#ffffff",
+};
+const lightPalette: ITheme = {
+  background: "#fbfafc", foreground: "#25232a", cursor: "#5d398e", selectionBackground: "#e4d7f2",
+  black: "#25232a", red: "#a7212c", green: "#276529", yellow: "#755200",
+  blue: "#17538c", magenta: "#733679", cyan: "#0c6667", white: "#56505b",
+  brightBlack: "#544d5b", brightRed: "#be2936", brightGreen: "#327631", brightYellow: "#856000",
+  brightBlue: "#245fa5", brightMagenta: "#89488e", brightCyan: "#137374", brightWhite: "#656069",
+};
 
 export function Terminal({
   visible,
@@ -30,6 +45,7 @@ export function Terminal({
       cursorBlink: true,
       scrollback: 5000,
       allowProposedApi: false,
+      minimumContrastRatio: 4.5,
     });
     const addon = new FitAddon();
     fit.current = addon;
@@ -62,9 +78,7 @@ export function Terminal({
   }, [workspace]);
   useEffect(() => {
     if (terminal.current)
-      terminal.current.options.theme = dark
-        ? { background: "#19191d", foreground: "#ededf0", cursor: "#c7b1f2", selectionBackground: "#514367" }
-        : { background: "#fbfafc", foreground: "#25232a", cursor: "#5d398e", selectionBackground: "#e4d7f2" };
+      terminal.current.options.theme = dark ? darkPalette : lightPalette;
   }, [dark, workspace]);
   useEffect(() => {
     if (!visible) return;

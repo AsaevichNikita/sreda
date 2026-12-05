@@ -11,6 +11,7 @@ test("copy terminal selection without interrupting the shell or losing multiline
   const first = "Ошибка в строке 42";
   const last = "second line";
   await fs.writeFile(path.join(root, "sample.txt"), first + "\n" + last + "\n");
+  await fs.writeFile(path.join(root, "ansi.txt"), "\x1b[93mBright ANSI yellow\x1b[0m\n\x1b[97mBright ANSI white\x1b[0m\n");
   const executablePath = process.env.SREDA_PACKAGED_EXE;
   const app = await electron.launch({ executablePath, args: executablePath ? [] : ["."],
     cwd: executablePath ? path.dirname(executablePath) : process.cwd(),
@@ -38,6 +39,16 @@ test("copy terminal selection without interrupting the shell or losing multiline
     await expect(terminal).toBeVisible();
     const rows = terminal.locator(".xterm-rows > div");
     await expect(rows.filter({ hasText: windows ? "PS " : /[$#]/ }).last()).toBeVisible({ timeout: 20000 });
+    await page.keyboard.type(windows ? "Get-Content -Encoding UTF8 ansi.txt" : "cat ansi.txt");
+    await page.keyboard.press("Enter");
+    for (const [theme, yellow, white] of [
+      ["light", "rgb(133, 96, 0)", "rgb(101, 96, 105)"],
+      ["dark", "rgb(239, 211, 139)", "rgb(255, 255, 255)"],
+    ] as const) {
+      await app.evaluate(({ nativeTheme }, value) => { nativeTheme.themeSource = value; }, theme);
+      await expect(terminal.getByText("Bright ANSI yellow", { exact: true })).toHaveCSS("color", yellow);
+      await expect(terminal.getByText("Bright ANSI white", { exact: true })).toHaveCSS("color", white);
+    }
     await page.keyboard.type(windows ? "Get-Content -Encoding UTF8 sample.txt; Start-Sleep 90; New-Item finished" : "cat sample.txt && sleep 90 && touch finished");
     await page.keyboard.press("Enter");
     const firstRow = rows.filter({ hasText: first }), lastRow = rows.filter({ hasText: last });
