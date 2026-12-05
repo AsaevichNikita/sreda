@@ -1183,19 +1183,9 @@ svg {
 .notification button {
   padding: 1px;
 }
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: #0d122266;
-  z-index: 30;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 30px;
-}
 .modal {
   width: 520px;
-  max-width: 100%;
+  max-width: calc(100% - 60px);
   max-height: 85vh;
   overflow: auto;
   background: var(--raised);
@@ -1203,6 +1193,10 @@ svg {
   border-radius: 10px;
   box-shadow: var(--shadow);
   padding: 22px 24px;
+  color: var(--text);
+}
+.modal::backdrop {
+  background: #0d122266;
 }
 .modal-heading {
   display: flex;

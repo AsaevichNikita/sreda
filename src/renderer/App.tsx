@@ -94,6 +94,7 @@ import { diagnosticExample } from "../shared/diagnostic-example";
 import { javaTemplate } from "../shared/project-options";
 import { DiagnosticExplanation } from "./DiagnosticExplanation";
 import { DevOpsView } from "./DevOpsView";
+import { WorkbenchDialog } from "./WorkbenchDialog";
 import { version as appVersion } from "../../package.json";
 
 type Tab = FileContent & { saved: string };
@@ -372,7 +373,7 @@ export function App() {
           });
       }
       setModal(null);
-      handle.current.editor?.focus();
+      requestAnimationFrame(() => handle.current.editor?.focus());
     } finally {
       setFixLoading(false);
     }
@@ -796,6 +797,8 @@ export function App() {
   latest.current = {
     settings,
     tabs,
+    pending,
+    modal,
     debug,
     workspace,
     actions,
@@ -931,6 +934,7 @@ export function App() {
       }
     });
     const keyboard = (event: KeyboardEvent) => {
+      if (latest.current.pending || latest.current.modal) return;
       if(event.target instanceof Element && event.target.closest(".assistant-chat")) return;
       const editor = handle.current.editor;
       const editorKey = editorKeys.find((binding) =>
@@ -1913,18 +1917,13 @@ export function App() {
         />
       )}
       {modal && (
-        <div
-          className="modal-overlay"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setModal(null);
-          }}
+        <WorkbenchDialog
+          key={modal}
+          label={t(modal)}
+          className={modal === "settings" ? "settings-modal" : modal === "commands" ? "command-modal" : ""}
+          dismissOnBackdrop
+          onDismiss={() => setModal(null)}
         >
-          <section
-            role="dialog"
-            aria-modal="true"
-            aria-label={t(modal === "args" ? "args" : modal)}
-            className={`modal ${modal === "settings" ? "settings-modal" : ""} ${modal === "commands" ? "command-modal" : ""}`}
-          >
             <div className="modal-heading">
               <h2>{t(modal === "args" ? "args" : modal)}</h2>
               <IconButton
@@ -2027,7 +2026,7 @@ export function App() {
                 <label>
                   {t("packageName")}
                   <input
-                    autoFocus
+                    data-dialog-focus
                     required
                     value={packageName}
                     onChange={(event) => setPackageName(event.target.value)}
@@ -2210,7 +2209,7 @@ export function App() {
             {modal === "commands" && (
               <>
                 <input
-                  autoFocus
+                  data-dialog-focus
                   placeholder={t("findCommand")}
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
@@ -2273,7 +2272,7 @@ export function App() {
                 <label>
                   {t("name")}
                   <input
-                    autoFocus
+                    data-dialog-focus
                     value={projectName}
                     onChange={(event) => setProjectName(event.target.value)}
                     pattern="[a-zA-Z][a-zA-Z0-9_-]{0,63}"
@@ -2382,7 +2381,7 @@ export function App() {
                 <label>
                   {t(modal === "newDirectory" ? "directoryName" : "fileName")}
                   <input
-                    autoFocus
+                    data-dialog-focus
                     value={newFileName}
                     onChange={(event) => setNewFileName(event.target.value)}
                     required
@@ -2401,7 +2400,7 @@ export function App() {
               <>
                 <textarea
                   className="args-input"
-                  autoFocus
+                  data-dialog-focus
                   value={runArgs}
                   onChange={(event) => setRunArgs(event.target.value)}
                 />
@@ -2412,12 +2411,13 @@ export function App() {
                 </div>
               </>
             )}
-          </section>
-        </div>
+        </WorkbenchDialog>
       )}
       {pending && (
-        <div className="modal-overlay">
-          <section className="modal" role="dialog" aria-modal="true">
+        <WorkbenchDialog
+          label={t("unsaved")}
+          onDismiss={() => setPending(null)}
+        >
             <h2>{t("unsaved")}</h2>
             <div className="modal-actions">
               <button onClick={() => setPending(null)}>{t("cancel")}</button>
@@ -2444,8 +2444,7 @@ export function App() {
                 {t("saveClose")}
               </button>
             </div>
-          </section>
-        </div>
+        </WorkbenchDialog>
       )}
     </div>
   );

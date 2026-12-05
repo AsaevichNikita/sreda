@@ -104,6 +104,22 @@ public sealed class WorkspaceSummary
       await page.screenshot({ path: info.outputPath(`editor-${theme}.png`) });
     }
 
+    const newProject = button("Новый проект");
+    await newProject.focus();
+    await page.keyboard.press("Enter");
+    const create = page.getByRole("dialog", { name: "Новый проект" });
+    await expect(create.getByRole("textbox").first()).toBeFocused();
+    const firstControl = create.getByRole("button").first();
+    const lastControl = create.getByRole("button").last();
+    await lastControl.focus();
+    await page.keyboard.press("Tab");
+    await expect(firstControl).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(lastControl).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(create).toBeHidden();
+    await expect(newProject).toBeFocused();
+
     await page.getByRole("textbox", { name: "Code editor" }).focus();
     await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
     await page.keyboard.type("System.Console.WriteL");
@@ -132,6 +148,19 @@ public sealed class WorkspaceSummary
       await page.screenshot({ path: info.outputPath(`diff-${theme}.png`) });
     }
     await page.locator(".diff-toolbar").getByRole("button", { name: "×" }).click();
+
+    await newProject.focus();
+    await page.keyboard.press("Enter");
+    const unsaved = page.getByRole("dialog", { name: "Есть несохранённые изменения" });
+    const cancel = unsaved.getByRole("button", { name: "Отмена" });
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press("Alt+F12");
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(unsaved).toBeHidden();
+    await expect(newProject).toBeFocused();
+    await expect(page.locator('.monaco-editor[data-uri$="/compose.yaml"]').getByText("# Added comment", { exact: true })).toBeVisible();
+    expect(await fs.readFile(path.join(project, "compose.yaml"), "utf8")).not.toContain("# Added comment");
 
     await app.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()[0].setSize(900, 600);
@@ -194,8 +223,11 @@ public sealed class WorkspaceSummary
     await expect(
       page.locator(".devops-node").getByText("app", { exact: true }),
     ).toBeVisible();
+    await setAppearance("light");
+    await expect(map).toHaveCSS("background-color", "rgb(255, 255, 255)");
     await page.screenshot({ path: info.outputPath("devops-light.png") });
     await setAppearance("dark");
+    await expect(map).toHaveCSS("background-color", "rgb(30, 30, 30)");
     await page.screenshot({ path: info.outputPath("devops-dark.png") });
     await compare.click();
     await button("Сравнить YAML с кластером").click();
