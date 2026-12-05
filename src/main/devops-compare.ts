@@ -1,28 +1,19 @@
-import type { DevOpsConfigQuery, DevOpsQuery, DevOpsSnapshot } from "../shared/devops";
+import type { DevOpsConfigQuery, DevOpsQuery, DevOpsSnapshot, KubernetesSettingsPreview } from "../shared/devops";
 import type { ToolRegistry } from "./tools";
 import { devopsConfiguration } from "./devops-config";
 import { checkDevOpsQuery, devopsCommand } from "./devops";
 import { kubernetesDiff } from "./kubernetes-diff";
-import { kubeContainerFields, kubeContainerKinds, kubePodSpecPath, type KubeContainer } from "../shared/kubernetes-containers";
+import { kubeContainers } from "../shared/kubernetes-containers";
+import { kubernetesPodSpec, kubernetesSettings } from "./kubernetes-settings";
 
-function containerColumns(kind: string) {
-  const spec = "." + kubePodSpecPath(kind).join(".");
-  return kubeContainerKinds.flatMap(role => {
-    const field = `${spec}.${kubeContainerFields[role]}[*]`;
-    return [`${role}:${field}.name`, `${role}Image:${field}.image`];
-  });
-}
-
-function parseContainerColumns(columns: string[]): KubeContainer[] {
-  return kubeContainerKinds.flatMap((kind, index) => {
-    const names = columns[index * 2].split(",");
-    const images = columns[index * 2 + 1].split(",");
-    return names.flatMap((name, position) => name && name !== "<none>" ? [{
-      kind,
-      name,
-      image: names.length === images.length && images[position] !== "<none>" ? images[position] : undefined,
-    }] : []);
-  });
+function kubeList(output: string): Record<string, any>[] | undefined {
+  try {
+    const items = JSON.parse(output)?.items;
+    if (Array.isArray(items)) return items;
+  } catch {
+    // The subprocess keeps a bounded output buffer. A truncated list is not
+    // evidence of missing resources and must not be used as a baseline.
+  }
 }
 
 async function comparisonKube(query: DevOpsQuery, cwd: string, tools: ToolRegistry) {
@@ -123,6 +114,7 @@ export async function compareConfigurationMap(
   const added: string[] = [],
     unverified: string[] = [];
   const workloadContainers: NonNullable<NonNullable<DevOpsSnapshot["comparison"]>["workloadContainers"]> = [];
+  const settings: KubernetesSettingsPreview[] = [];
   const withContainers = new Set(graph.nodes.filter(node => node.containers !== undefined).map(node => node.id));
   for (const [id, declaration] of declarations) {
     let resource: ReturnType<typeof identity>;
@@ -145,26 +137,28 @@ export async function compareConfigurationMap(
     await Promise.all(
       jobs.slice(i, i + 4).map(async (g) => {
         try {
-          const columns = ["NAME:.metadata.name"];
-          if (g.nodes.some(node => withContainers.has(node.id))) columns.push(...containerColumns(g.kind));
-          const result = await cmd([
-            "get",
-            g.type,
-            "--namespace=" + g.scope,
-            "-o",
-            "custom-columns=" + columns.join(","),
-            "--no-headers",
-          ]);
-          const rows = new Map(result.trim().split(/\r?\n/).map(line => {
-            const [name, ...values] = line.trim().split(/\s+/);
-            return [name, values];
-          }));
+          const args = ["get", g.type, "--namespace=" + g.scope, "-o"];
+          const previewSettings = g.kind === "Service" || g.nodes.some(node => withContainers.has(node.id));
+          const items = previewSettings ? kubeList(await cmd([...args, "json"])) : undefined;
+          if (previewSettings && !items) unverified.push("DEVOPS_SETTINGS_BASELINE " + g.scope + "/" + g.type);
+          const rows = new Map((items ?? []).flatMap(item =>
+            typeof item?.metadata?.name === "string" ? [[item.metadata.name, item] as const] : [],
+          ));
+          const names = items ? rows : new Set(
+            (await cmd([...args, "custom-columns=NAME:.metadata.name", "--no-headers"]))
+              .split(/\r?\n/).map(name => name.trim()).filter(Boolean),
+          );
+          const counts = new Map<string, number>();
+          for (const { name } of g.nodes) counts.set(name, (counts.get(name) ?? 0) + 1);
           for (const node of g.nodes) {
-            const names = rows.get(node.name);
-            if (!names) added.push(node.id);
-            else if (withContainers.has(node.id) && names.length === kubeContainerKinds.length * 2) {
-              workloadContainers.push({ id: node.id, containers: parseContainerColumns(names) });
-            }
+            if (!names.has(node.name)) added.push(node.id);
+            const live = rows.get(node.name), desired = declarations.get(node.id);
+            if (!live || !desired || counts.get(node.name) !== 1) continue;
+            if (withContainers.has(node.id)) workloadContainers.push({
+              id: node.id, containers: kubeContainers(kubernetesPodSpec(live, g.kind)),
+            });
+            const change = kubernetesSettings(node.id, desired, live);
+            if (change.fields.length || change.replicas) settings.push(change);
           }
         } catch (error) {
           unverified.push(
@@ -186,6 +180,6 @@ export async function compareConfigurationMap(
     graph.nodes = graph.nodes.filter(node => resolvedScopes.has(node.id));
     graph.links = graph.links.filter(link => resolvedScopes.has(link.from) && resolvedScopes.has(link.to));
   }
-  graph.comparison = { baseline: "cluster", added, unverified, workloadContainers };
+  graph.comparison = { baseline: "cluster", added, unverified, workloadContainers, kubernetesSettings: settings };
   return graph;
 }

@@ -37,7 +37,7 @@ import {
   mapLayout,
   workloadKey,
 } from "./devops-layout";
-import { plannedMap, platformNode, projectNode, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
+import { kubernetesSettingsPreviews, plannedMap, platformNode, projectNode, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
 import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
 import { kindHue } from "./kind-hue";
 import { PodInspector } from "./PodInspector";
@@ -648,21 +648,29 @@ export function DevOpsView({
   const planSnapshot = clusterView && plan?.query === applied ? plan.snapshot : null;
   const preview = useMemo(() => plannedMap(inventory, applied?.worker ? null : planSnapshot), [inventory, planSnapshot, applied?.worker]);
   const containerPreviews = useMemo(() => workloadContainerPreviews(inventory, planSnapshot), [inventory, planSnapshot]);
-  const canScopeToProject = clusterView && (inventory.some(projectNode) || preview.nodes.length > 0);
+  const settingsPlan = planSnapshot ?? (snapshot?.comparison?.baseline === "cluster" ? snapshot : null);
+  const settings = useMemo(
+    () => kubernetesSettingsPreviews(inventory, settingsPlan, !!planSnapshot && !applied?.worker),
+    [inventory, settingsPlan, planSnapshot, applied?.worker],
+  );
+  const canScopeToProject = clusterView && (inventory.some(node => projectNode(node) || settings.byNode.has(node.id)) ||
+    preview.nodes.length > 0 || settings.unrepresented.length > 0);
   const projectScope = projectOnly && canScopeToProject;
   const allLinks = useMemo(() => preview.links.length
     ? [...(snapshot?.links ?? emptyLinks), ...preview.links]
     : snapshot?.links ?? emptyLinks, [snapshot, preview]);
   const nodes = useMemo(() => {
     if (!clusterView) return inventory;
-    const projectIds = new Set([...inventory.filter(projectNode), ...preview.nodes].map(node => node.id));
+    const projectIds = new Set([...inventory.filter(node => projectNode(node) || settings.byNode.has(node.id)),
+      ...preview.nodes].map(node => node.id));
     const related = new Set(projectIds);
     for (const link of allLinks) {
       if (projectIds.has(link.from)) related.add(link.to);
       if (projectIds.has(link.to)) related.add(link.from);
     }
-    return [...inventory.filter(node => !platformNode(node) && (!projectScope || related.has(node.id))), ...preview.nodes];
-  }, [inventory, clusterView, projectScope, preview, allLinks]);
+    return [...inventory.filter(node => !platformNode(node) && (!projectScope || related.has(node.id))),
+      ...preview.nodes, ...settings.unrepresented];
+  }, [inventory, clusterView, projectScope, preview, allLinks, settings]);
   const byId = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
     [nodes],
@@ -673,7 +681,8 @@ export function DevOpsView({
       [allLinks, onlyObserved],
     );
   const selectedContainers = node && containerPreviews.get(node.id);
-  const compareNode = selectedContainers?.manifest ??
+  const selectedSettings = node && settings.byNode.get(node.id);
+  const compareNode = selectedSettings?.manifest ?? selectedContainers?.manifest ??
     (node?.id.startsWith('["k8s"') && (origin !== "live" || preview.planned.has(node.id)) ? node : undefined);
   const found = search.trim().toLowerCase(),
     seenByTraffic = onlyObserved
@@ -710,6 +719,7 @@ export function DevOpsView({
               ...(containerPreviews.get(item.id)?.local ?? []),
               ...(containerPreviews.get(item.id)?.template ?? []),
             ].flatMap(({ container, previousImage }) => [container.name, container.image, previousImage]),
+            ...(settings.byNode.get(item.id)?.change.fields ?? []).flatMap(field => [field.name, field.before, field.after]),
           ].some((v) => v?.toLowerCase().includes(found))),
     );
     const shownIds = new Set(shown.map((n) => n.id));
@@ -717,7 +727,7 @@ export function DevOpsView({
       (l) => shownIds.has(l.from) && shownIds.has(l.to),
     );
     return { shown, links, graph: mapLayout(shown, links, size.w) };
-  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved, containerPreviews]);
+  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved, containerPreviews, settings]);
   const padX = Math.max(800,window.innerWidth),
     padY = Math.max(600,window.innerHeight);
   function frame(scale: number, center: boolean) {
@@ -861,6 +871,13 @@ export function DevOpsView({
       ))}
     </ul>
   );
+  const portLabel = ru ? "Порты" : "Ports";
+  const environmentLabel = ru ? "Окружение" : "Environment";
+  const replicaLabel = ru ? "Реплики" : "Replicas";
+  const fieldLabel = (category: "port" | "environment") =>
+    category === "port" ? portLabel : environmentLabel;
+  const previewLabel = origin === "github" ? "GitHub" : (ru ? "Локальный YAML" : "Local YAML");
+  const envValue = ru ? "значение в YAML" : "value in YAML";
   return (
     <section className="devops-view" data-expanded={expanded} hidden={!visible} aria-label={t.title}>
       <div className="devops-heading">
@@ -1532,7 +1549,10 @@ export function DevOpsView({
                     transform: "scale(" + zoom + ")",
                   }}
                 >
-                  {graph.frames.map((f) => (
+                  {graph.frames.map((f) => {
+                    const replicas = settings.byWorkload.get(f.key)?.change.replicas;
+                    const replicaSummary = replicas ? `${replicaLabel} ${replicas.before} → ${replicas.after}` : "";
+                    return (
                     <div
                       key={f.key}
                       className="map-frame"
@@ -1545,17 +1565,20 @@ export function DevOpsView({
                       } as React.CSSProperties}
                     >
                       <button
-                        title={`${f.key} · ${f.count} — ${ru ? "Показать приложение" : "Focus workload"}`}
+                        title={`${f.key} · ${f.count}${replicaSummary ? " · " + replicaSummary + " · " + previewLabel : ""} — ${ru ? "Показать приложение" : "Focus workload"}`}
                         aria-label={`${f.key} · ${f.count}`}
+                        aria-description={replicaSummary ? replicaSummary + " · " + previewLabel : undefined}
                         onClick={() => focusWorkload(f.key)}
                       >
                         <span className="map-frame-prefix">{f.key.slice(0, f.key.lastIndexOf("/"))}</span>
                         <span aria-hidden="true">/</span>
                         <span className="map-frame-name">{f.key.slice(f.key.lastIndexOf("/") + 1)}</span>
-                        <span className="map-frame-count">· {f.count}</span>
+                        {replicas ? <span className="map-frame-count map-replica-change">· {replicaSummary}</span>
+                          : <span className="map-frame-count">· {f.count}</span>}
                       </button>
                     </div>
-                  ))}
+                    );
+                  })}
                   <svg
                     className="devops-wires"
                     width={graph.width}
@@ -1611,6 +1634,8 @@ export function DevOpsView({
                     const { x, y } = graph.positions.get(item.id)!,
                       Icon = icons[item.kind];
                     const pending = containerPreviews.get(item.id);
+                    const fieldChanges = settings.byNode.get(item.id)?.change.fields ?? [];
+                    const fieldSummary = [...new Set(fieldChanges.map(field => fieldLabel(field.kind)))].join(" · ");
                     const pendingKind = pending?.local.length ? "local" : pending?.template.length ? "template" : undefined;
                     const changes = pendingKind && pending ? pending[pendingKind] : [];
                     const names = (item.containers ?? []).map(container => container.name);
@@ -1619,7 +1644,8 @@ export function DevOpsView({
                       const sign = pendingKind === "template" && change.action === "add" ? "" : containerSigns[change.action] + " ";
                       return sign + change.container.name;
                     });
-                    const containerDescription = labels.length ? labels.join(", ") + status : names.join(", ");
+                    const containerDescription = [labels.length ? labels.join(", ") + status : names.join(", "),
+                      fieldSummary ? fieldSummary + " · " + previewLabel : ""].filter(Boolean).join(" · ");
                     const changeSummary = labels.length > 1
                       ? (Object.keys(containerSigns) as ContainerChange["action"][]).flatMap(action => {
                           const count = changes.filter(change => change.action === action).length;
@@ -1654,7 +1680,7 @@ export function DevOpsView({
                         <Icon size={20} />
                         <span>
                           <strong>{item.name}</strong>
-                          <small>
+                          {fieldSummary ? <small className="devops-node-settings">{fieldSummary} · {origin === "github" ? "GitHub" : "YAML"}</small> : <small>
                             {item.scope ??
                               item.resourceKind ??
                               t.kinds[item.kind]}
@@ -1662,7 +1688,7 @@ export function DevOpsView({
                             {preview.planned.has(item.id)
                               ? (ru ? " · Не развёрнут" : " · Not deployed")
                               : item.state && ` · ${item.state}`}
-                          </small>
+                          </small>}
                           {containerSummary && (
                             <small className="devops-node-containers" data-preview={pendingKind}
                               data-change={changes.length === 1 ? changes[0].action : undefined}>
@@ -1705,7 +1731,7 @@ export function DevOpsView({
               )}
               {visible &&
                 origin === "live" &&
-                !preview.planned.has(node.id) &&
+                !preview.planned.has(node.id) && !settings.unrepresented.some(item => item.id === node.id) &&
                 applied?.runtime === "kubernetes" && (
                   <PodInspector
                     key={node.id}
@@ -1738,10 +1764,33 @@ export function DevOpsView({
                   {containerList(node.containers)}
                 </div>
               )}
-              {selectedContainers && selectedContainers.local.length > 0 && (
+              {((selectedContainers?.local.length ?? 0) > 0 || selectedSettings) && (
                 <div className="devops-detail-block devops-container-draft">
-                  <h3>{ru ? "Изменения в локальном YAML" : "Changes in local YAML"}</h3>
-                  {containerChangeList(selectedContainers.local)}
+                  <h3>{origin === "github" ? (ru ? "Изменения на GitHub" : "Changes on GitHub")
+                    : (ru ? "Изменения в локальном YAML" : "Changes in local YAML")}</h3>
+                  {!!selectedContainers?.local.length && containerChangeList(selectedContainers.local)}
+                  {selectedSettings?.change.replicas && <p className="devops-replica-preview">
+                    <strong>{replicaLabel} {selectedSettings.change.replicas.before} → {selectedSettings.change.replicas.after}</strong>
+                  </p>}
+                  {(["port", "environment"] as const).map(category => {
+                    const changes = selectedSettings?.change.fields.filter(field => field.kind === category);
+                    if (!changes?.length) return null;
+                    return <section key={category} className="devops-settings-preview">
+                      <h4>{fieldLabel(category)}</h4>
+                      <ul className="devops-images">{changes.map((field, i) => {
+                        const action = field.before === undefined && field.after !== undefined ? "add"
+                          : field.before !== undefined && field.after === undefined ? "remove" : "image";
+                        const detail = field.order ? (ru ? "Порядок изменён" : "Order changed")
+                          : field.before === "" && field.after === "" ? (ru ? "Значение изменено" : "Value changed")
+                          : [field.before, field.after].filter(value => value !== undefined).map(value => value || envValue).join(" → ");
+                        return <li key={i} data-change={action}>
+                          <strong>{containerSigns[action]} {field.name}</strong>
+                          {field.container && <span> · {field.container.name}{field.container.kind === "app" ? "" : ` (${field.container.kind})`}</span>}
+                          {detail && <code>{detail}</code>}
+                        </li>;
+                      })}</ul>
+                    </section>;
+                  })}
                 </div>
               )}
               {selectedContainers && selectedContainers.template.length > 0 && (

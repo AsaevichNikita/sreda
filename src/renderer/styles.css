@@ -271,6 +271,9 @@ svg {
 .map-frame-prefix, .map-frame-name { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .map-frame-prefix { flex-shrink:10000; }
 .map-frame-count { flex:none; margin-inline-start:.35em; }
+.map-frame-count.map-replica-change, .devops-node .devops-node-settings { color:var(--accent); }
+.devops-settings-preview h4 { font-size:12px; margin:10px 0 2px; }
+.devops-replica-preview { color:var(--accent); }
 .pod-report-text { white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
 .pod-log-console { margin-top:10px; background:var(--log-bg); border:1px solid var(--line); border-radius:6px; overflow:hidden; min-width:0; }
 .pod-log-console header,.pod-log-tools { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:4px 8px; gap:4px; background:var(--raised); border-bottom:1px solid var(--line); }

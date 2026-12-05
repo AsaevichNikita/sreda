@@ -27,6 +27,11 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
   const sidecar = { name: "redis-sidecar", image: "redis:7.2" };
   next.spec.template.spec.containers.push(sidecar);
   const newRedis = deployment("new-redis", "redis:7.4");
+  const idle = deployment("idle", "nginx:1.28");
+  const webService = {
+    apiVersion: "v1", kind: "Service", metadata: { name: "web", namespace },
+    spec: { ports: [{ name: "http", port: 80, targetPort: "http" }] },
+  };
   const file = path.join(workspace, "workloads.yaml");
   await fs.writeFile(file, stringify(current));
   const live = {
@@ -61,7 +66,8 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     const list = (items: unknown[], kind = "List", apiVersion = "v1") => ({ kind, apiVersion, items, metadata: {} });
     const resources: Record<string, unknown> = {
       "/api": { kind: "APIVersions", apiVersion: "v1", versions: ["v1"] },
-      "/api/v1": { kind: "APIResourceList", apiVersion: "v1", groupVersion: "v1", resources: [] },
+      "/api/v1": { kind: "APIResourceList", apiVersion: "v1", groupVersion: "v1",
+        resources: [{ name: "services", singularName: "service", namespaced: true, kind: "Service", verbs: ["get", "list"] }] },
       "/apis": { kind: "APIGroupList", apiVersion: "v1", groups: [{ name: "apps", versions: [groupVersion], preferredVersion: groupVersion }] },
       "/apis/apps/v1": { kind: "APIResourceList", apiVersion: "v1", groupVersion: "apps/v1",
         resources: [{ name: "deployments", singularName: "deployment", namespaced: true, kind: "Deployment", verbs: ["get", "list"] }] },
@@ -71,8 +77,9 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
         pod("dns", "kube-system"),
       ]),
       "/apis/apps/v1/deployments": list([live], "DeploymentList", "apps/v1"),
-      [`/apis/apps/v1/namespaces/${namespace}/deployments`]: list([live], "DeploymentList", "apps/v1"),
+      [`/apis/apps/v1/namespaces/${namespace}/deployments`]: list([live, { ...idle, spec: { ...idle.spec, replicas: 0 } }], "DeploymentList", "apps/v1"),
       [`/apis/apps/v1/namespaces/${namespace}/deployments/api`]: live,
+      [`/api/v1/namespaces/${namespace}/services`]: list([webService], "ServiceList"),
     };
     if (url.pathname.endsWith("/deployments/new-redis")) {
       response.statusCode = 404;
@@ -208,6 +215,42 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await expect(api.locator(".devops-node-containers")).toHaveText("↻ api · YAML");
     await api.click();
     await expect(card.getByText("nginx:1.28 → nginx:1.29", { exact: true })).toBeVisible();
+    Object.assign(live.spec.template.spec.containers[0], {
+      ports: [{ name: "http", containerPort: 80, protocol: "TCP" }, { name: "metrics", containerPort: 9090 }],
+      env: [{ name: "LOG_LEVEL", value: "private-old-test" }, { name: "REMOVED", value: "private-removed-test" }],
+    });
+    const settingsDraft = {
+      ...replacement, spec: { ...replacement.spec, replicas: 3, template: {
+        ...replacement.spec.template, spec: { containers: [{
+          ...replacement.spec.template.spec.containers[0],
+          ports: [{ name: "http", containerPort: 8080 }],
+          env: [{ name: "LOG_LEVEL", value: "private-new-test" }, {
+            name: "TOKEN", valueFrom: { secretKeyRef: { name: "app-secret", key: "token" } },
+          }],
+        }, sidecar] },
+      } },
+    };
+    const serviceDraft = { ...webService, spec: { ports: [{ name: "http", port: 443, targetPort: "http" }] } };
+    const idleDraft = { ...idle, spec: { ...idle.spec, replicas: 2 } };
+    await button("Разработчик").click();
+    await pasteDraft([settingsDraft, serviceDraft, idleDraft].map(value => stringify(value)).join("---\n"));
+    await button("DevOps").click();
+    await expect(api.locator(".devops-node-settings")).toHaveText("Порты · Окружение · YAML");
+    const replicaChanges = page.locator(".map-replica-change");
+    await expect(replicaChanges.filter({ hasText: "Реплики 1 → 3" })).toBeVisible();
+    await expect(replicaChanges.filter({ hasText: "Реплики 0 → 2" })).toBeVisible();
+    await api.click();
+    await expect(card.getByText("80/TCP → 8080/TCP", { exact: true })).toBeVisible();
+    await expect(card.getByText("− metrics", { exact: true })).toBeVisible();
+    await expect(card.getByText("− REMOVED", { exact: true })).toBeVisible();
+    await expect(card.getByText("Значение изменено", { exact: true })).toBeVisible();
+    await expect(card.getByText("Secret/app-secret:token", { exact: true })).toBeVisible();
+    await expect(card).not.toContainText(/private-(old|new|removed)-test/);
+    await button("Service web").click();
+    await expect(card.getByText("80/TCP (targetPort http) → 443/TCP (targetPort http)", { exact: true })).toBeVisible();
+    await button("Deployment idle").click();
+    await expect(card.getByText("Реплики 0 → 2", { exact: true })).toBeVisible();
+    expect(await fs.readFile(file, "utf8")).toBe(stringify(current));
     denyDeploymentListing = true;
     await button("Обновить").click();
     await expect(page.getByText("Не удалось проверить", { exact: false })).toBeVisible();

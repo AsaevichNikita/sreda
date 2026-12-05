@@ -28,7 +28,7 @@ function clean(document: Fields, includeNamespace: boolean): Fields {
   };
 }
 
-function previousDeclaration(live: Fields): Fields | undefined {
+export function previousDeclaration(live: Fields): Fields | undefined {
   const metadata = object(live.metadata);
   const raw = object(metadata?.annotations)?.[lastAppliedKey];
   if (typeof raw !== "string") return;
@@ -44,14 +44,41 @@ function previousDeclaration(live: Fields): Fields | undefined {
   }
 }
 
-function templateContainerBaseline(live: Fields): Fields | undefined {
-  if (typeof live.kind !== "string" || live.kind === "Pod") return;
+function settingsPortBaseline(ports: unknown, service: boolean) {
+  if (!Array.isArray(ports)) return;
+  return ports.map(port => {
+    const { protocol, targetPort, nodePort, ...declared } = object(port) ?? {};
+    return {
+      ...declared,
+      ...(protocol && protocol !== "TCP" ? { protocol } : {}),
+      ...(service && targetPort !== undefined && targetPort !== declared.port ? { targetPort } : {}),
+    };
+  });
+}
+
+function templateContainerBaseline(live: Fields, desired: Fields): Fields | undefined {
+  if (live.kind === "Service") {
+    const ports = settingsPortBaseline(object(live.spec)?.ports, true);
+    return ports && { spec: { ports } };
+  }
+  if (typeof live.kind !== "string") return;
   const path = kubePodSpecPath(live.kind);
   const spec = path.reduce<Fields | undefined>((value, key) => object(value?.[key]), live);
   if (!spec) return;
-  const lists: Record<string, { name: string; image?: string }[]> = {};
+  const desiredSpec = path.reduce<Fields | undefined>((value, key) => object(value?.[key]), desired);
+  const declaredContainers = new Set(kubeContainers(desiredSpec).map(({ kind, name }) => kind + "/" + name));
+  const lists: Record<string, Fields[]> = {};
   for (const { kind, name, image } of kubeContainers(spec)) {
-    (lists[kubeContainerFields[kind]] ??= []).push({ name, image });
+    const key = kubeContainerFields[kind];
+    const list = spec[key];
+    const container = Array.isArray(list) ? list.find(item => object(item)?.name === name) : undefined;
+    const { ports: livePorts, env, envFrom } = object(container) ?? {};
+    const ports = settingsPortBaseline(livePorts, false);
+    const settings = { ...(ports ? { ports } : {}),
+      ...(Array.isArray(env) ? { env } : {}), ...(Array.isArray(envFrom) ? { envFrom } : {}) };
+    // A standalone Pod may have containers injected by admission.
+    if (live.kind === "Pod" && !declaredContainers.has(kind + "/" + name)) continue;
+    (lists[key] ??= []).push({ name, ...(live.kind === "Pod" ? {} : { image }), ...settings });
   }
   // A controller template provides the container baseline even for Helm or SSA
   // objects that have no kubectl last-applied annotation.
@@ -89,7 +116,7 @@ export function kubernetesDiff(desired: Fields, live?: Fields) {
   const previous = live && previousDeclaration(live);
   const actual = live && declaredValues(
     clean(live, includeNamespace), declared,
-    previous ? clean(previous, includeNamespace) : templateContainerBaseline(live),
+    previous ? clean(previous, includeNamespace) : templateContainerBaseline(live, declared),
   );
   const yaml = (value: unknown) => stringify(value, { sortMapEntries: true });
   return { original: live ? yaml(actual) : "", modified: yaml(declared) };

@@ -1,4 +1,4 @@
-import type { DevOpsLink, DevOpsNode, DevOpsSnapshot } from "../shared/devops";
+import type { DevOpsLink, DevOpsNode, DevOpsSnapshot, KubernetesSettingsPreview } from "../shared/devops";
 import { workloadKey } from "./devops-layout";
 import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
 
@@ -37,7 +37,7 @@ function containerChanges(
 }
 
 const resourceKey = (node: DevOpsNode) =>
-  JSON.stringify([node.scope ?? "default", node.resourceKind, node.name]);
+  JSON.stringify([node.scope ?? "default", node.resourceKind ?? (node.kind === "pod" ? "Pod" : node.kind === "service" ? "Service" : ""), node.name]);
 
 export function projectNode(node: DevOpsNode) {
   return node.sources.some(source => !!source.path);
@@ -76,6 +76,41 @@ export function workloadContainerPreviews(live: DevOpsNode[], plan: DevOpsSnapsh
     if (local.length || inTemplate.length) result.set(pod.id, { manifest, local, template: inTemplate });
   }
   return result;
+}
+
+export function kubernetesSettingsPreviews(live: DevOpsNode[], plan: DevOpsSnapshot | null, showUnrepresented: boolean) {
+  const declarations = new Map((plan?.nodes ?? []).map(node => [node.id, node]));
+  type Preview = { manifest: DevOpsNode; change: KubernetesSettingsPreview };
+  const byWorkload = new Map<string, Preview>();
+  const byResource = new Map<string, Preview>();
+  const byNode = new Map<string, Preview>();
+  const represented = new Set<string>();
+  const unrepresented: DevOpsNode[] = [];
+  for (const change of plan?.comparison?.kubernetesSettings ?? []) {
+    const manifest = declarations.get(change.id);
+    if (!manifest || platformNode(manifest)) continue;
+    const preview = { manifest, change }, key = workloadKey(manifest);
+    (key ? byWorkload : byResource).set(key || resourceKey(manifest), preview);
+  }
+  for (const node of live) {
+    const key = workloadKey(node);
+    const preview = byResource.get(resourceKey(node)) ?? byWorkload.get(key);
+    if (!preview) continue;
+    byNode.set(node.id, preview);
+    represented.add(preview.manifest.id);
+  }
+  if (showUnrepresented) {
+    for (const preview of [...byWorkload.values(), ...byResource.values()]) {
+      const { manifest } = preview;
+      if (represented.has(manifest.id)) continue;
+      unrepresented.push({
+        ...manifest, kind: manifest.kind === "service" ? "service" : "resource",
+        containers: undefined, images: undefined,
+      });
+      byNode.set(manifest.id, preview);
+    }
+  }
+  return { byNode, byWorkload, unrepresented };
 }
 
 export function plannedMap(live: DevOpsNode[], plan: DevOpsSnapshot | null) {

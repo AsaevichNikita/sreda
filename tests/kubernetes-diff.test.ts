@@ -83,3 +83,22 @@ test("controller template diff retains deleted containers without last-applied",
   ]);
   assert.deepEqual(parse(diff.modified), desired);
 });
+
+test("the YAML diff keeps removed ports and environment declarations without last-applied", () => {
+  const { kind, apiVersion, metadata } = api;
+  const manifest = (container: object) => ({
+    kind, apiVersion, metadata,
+    spec: { template: { spec: { containers: [{ name: "web", image: "nginx:1.28", ...container }] } } },
+  });
+  const desired = manifest({ ports: [{ name: "http", containerPort: 8080 }] });
+  const live = manifest({
+    ports: [{ name: "http", containerPort: 80, protocol: "TCP" }, { name: "health", containerPort: 9090 }],
+    envFrom: [{ configMapRef: { name: "legacy" } }],
+  });
+  const diff = kubernetesDiff(desired, live);
+  assert.deepEqual(parse(diff.original), manifest({
+    ports: [{ name: "http", containerPort: 80 }, { name: "health", containerPort: 9090 }],
+    envFrom: [{ configMapRef: { name: "legacy" } }],
+  }));
+  assert.deepEqual(parse(diff.modified), desired);
+});

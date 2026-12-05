@@ -87,6 +87,11 @@ export function actionError(error: unknown, locale: "ru" | "en") {
     return ru
       ? "В проекте нет деклараций Kubernetes. Откройте папку с манифестами или Helm-чартом."
       : "No Kubernetes declarations found. Open a manifest or Helm chart folder.";
+  if (message.startsWith("DEVOPS_SETTINGS_BASELINE "))
+    return (ru
+      ? "Кластер вернул слишком большой или неполный список. Изменения настроек для этих ресурсов скрыты. Откройте YAML diff для нужного ресурса. "
+      : "The cluster returned an oversized or incomplete list. Open the YAML diff for an individual resource to see its settings. ") +
+      message.slice("DEVOPS_SETTINGS_BASELINE ".length);
   if (
     /Runtime request timed out|Unable to connect to the server|connection refused|TLS handshake timeout/i.test(
       message,

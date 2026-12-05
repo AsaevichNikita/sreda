@@ -1,4 +1,19 @@
-import type { KubeContainer } from "./kubernetes-containers";
+import type { KubeContainer, KubeContainerRef } from "./kubernetes-containers";
+
+export type KubernetesSettingChange = {
+  kind: "port" | "environment";
+  name: string;
+  container?: KubeContainerRef;
+  before?: string;
+  after?: string;
+  order?: true;
+};
+
+export interface KubernetesSettingsPreview {
+  id: string;
+  fields: KubernetesSettingChange[];
+  replicas?: { before: number; after: number };
+}
 
 export type DevOpsRuntime = "docker" | "kubernetes";
 
@@ -123,6 +138,7 @@ export interface DevOpsSnapshot {
     added: string[];
     unverified: string[];
     workloadContainers?: { id: string; containers: KubeContainer[] }[];
+    kubernetesSettings?: KubernetesSettingsPreview[];
   };
   notices: {
     code:
