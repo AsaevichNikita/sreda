@@ -13,11 +13,31 @@ test("the project configuration map opens a CronJob declaration without deployin
     env:{...terminalTestEnvironment(),SREDA_WORKSPACE:workspace,SREDA_USER_DATA:path.join(base,"settings")}});
   try{
     const page=await app.firstWindow();
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0].setSize(900, 600);
+    });
     await page.getByRole("button",{name:"DevOps",exact:true}).click();
     await page.getByLabel("Источник карты").selectOption("local");
     const cron=page.getByRole("button",{name:"CronJob archive",exact:true});
     await cron.click();
     await expect(page.locator(".devops-detail")).toContainText("web");
+    const compare = page.getByRole("button", {
+      name: "Сравнить с кластером · Текущий контекст CLI",
+      exact: true,
+    });
+    await expect(compare).toBeVisible();
+    const labelFits = await compare.evaluate((button) => {
+      const card = button.closest(".devops-detail")!;
+      const cardBounds = card.getBoundingClientRect();
+      const buttonBounds = button.getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(button);
+      return [...label.getClientRects()].every((line) =>
+        line.left >= buttonBounds.left && line.right <= buttonBounds.right &&
+        line.left >= cardBounds.left && line.right <= cardBounds.right,
+      ) && card.scrollWidth === card.clientWidth;
+    });
+    expect(labelFits).toBe(true);
     await cron.dblclick();
     await expect(page.locator(".editor-tab.selected")).toContainText("workloads.yaml");
   }finally{await app.close();}
@@ -141,9 +161,20 @@ test("the DevOps map opens a deployment at its container declaration and keeps a
     await expect(page.locator(".statusbar")).toContainText("Ln 9, Col 11");
     expect(await fs.readFile(manifest, "utf8")).toBe(content);
     await page.getByRole("button", { name: "DevOps", exact: true }).click();
+    await view.getByRole("button", { name: "Закрыть карточку ресурса" }).click();
+    await expect(pod).toHaveAttribute("aria-pressed", "false");
     await pod.focus();
     await page.keyboard.press("Enter");
+    await expect(view).toBeVisible();
+    await expect(pod).toBeFocused();
+    await expect(pod).toHaveAttribute("aria-pressed", "true");
+    const source = view.getByRole("button", {
+      name: "Открыть в редакторе deployment.yaml:9",
+    });
+    await expect(source).toBeVisible();
+    await source.press("Enter");
     await expect(view).toBeHidden();
+    await expect(page.locator(".statusbar")).toContainText("Ln 9, Col 11");
     expect(errors).toEqual([]);
     await page.keyboard.press("ControlOrMeta+S");
   } finally {

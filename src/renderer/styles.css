@@ -323,6 +323,15 @@ svg {
 .devops-node.selected { background: var(--selected); border-color: var(--accent); }
 .devops-detail { overflow: auto; border-left: 1px solid var(--line); background: var(--side); padding: 18px 15px; }
 .devops-detail h2 { margin: 4px 0 9px; font-size: 17px; overflow-wrap: anywhere; }
+.devops-resource-compare {
+  display: block;
+  max-inline-size: 100%;
+  min-height: 34px;
+  line-height: 1.35;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .devops-detail h3 { margin: 0 0 8px; font-size: 13px; }
 .devops-detail p, .devops-detail-kind { margin: 7px 0; color: var(--muted); overflow-wrap: anywhere; }
 .devops-detail-kind { display:flex; align-items:center; justify-content:space-between; }

@@ -1508,10 +1508,7 @@ export function DevOpsView({
                         aria-label={`${item.resourceKind ?? t.kinds[item.kind]} ${item.name}`}
                         aria-pressed={selected === item.id}
                         title={item.name}
-                        onClick={(event) => {
-                          setSelected(item.id);
-                          if (event.detail === 0) open(item);
-                        }}
+                        onClick={() => setSelected(item.id)}
                         onDoubleClick={() => open(item)}
                       >
                         {added.has(item.id) && (
@@ -1556,6 +1553,7 @@ export function DevOpsView({
               <h2>{node.name}</h2>
               {origin !== "live" && node.id.startsWith('["k8s"') && (
                 <button
+                  className="devops-resource-compare"
                   disabled={comparing}
                   onClick={() => void compare(node, origin)}
                 >
