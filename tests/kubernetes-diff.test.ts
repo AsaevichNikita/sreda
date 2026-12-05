@@ -65,3 +65,21 @@ test("a manifest outside kubectl apply compares declared fields and ignores the 
   });
   assert.equal(diff.original, diff.modified);
 });
+
+test("controller template diff retains deleted containers without last-applied", () => {
+  const desired = {
+    ...api, spec: { template: { spec: { containers: [{ name: "web", image: "nginx:1.28" }] } } },
+  };
+  const live = {
+    ...api, spec: { template: { spec: { containers: [
+      { name: "web", image: "nginx:1.27", imagePullPolicy: "IfNotPresent" },
+      { name: "cache", image: "redis:7.4", imagePullPolicy: "IfNotPresent" },
+    ] } } },
+  };
+  const diff = kubernetesDiff(desired, live);
+  assert.deepEqual(parse(diff.original).spec.template.spec.containers, [
+    { name: "web", image: "nginx:1.27" },
+    { name: "cache", image: "redis:7.4" },
+  ]);
+  assert.deepEqual(parse(diff.modified), desired);
+});

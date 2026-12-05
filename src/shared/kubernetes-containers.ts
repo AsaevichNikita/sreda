@@ -16,6 +16,13 @@ export interface KubeContainer extends KubeContainerRef {
 export const kubeContainerKinds = Object.keys(kubeContainerFields) as KubeContainerKind[];
 export const containerKey = ({ kind, name }: KubeContainerRef) => kind + "/" + name;
 
+export function kubePodSpecPath(kind: string) {
+  if (kind === "Pod") return ["spec"];
+  return kind === "CronJob"
+    ? ["spec", "jobTemplate", "spec", "template", "spec"]
+    : ["spec", "template", "spec"];
+}
+
 export function kubeContainers(spec: unknown): KubeContainer[] {
   if (!spec || typeof spec !== "object") return [];
   return kubeContainerKinds.flatMap(kind => {

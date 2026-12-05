@@ -33,7 +33,6 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     ...current,
     metadata: { ...current.metadata, uid: "deployment-api", annotations: {
       "deployment.kubernetes.io/revision": "3",
-      "kubectl.kubernetes.io/last-applied-configuration": JSON.stringify(current),
     } },
     spec: { ...current.spec, replicas: 1, progressDeadlineSeconds: 600, template: {
       ...current.spec.template, spec: {
@@ -48,7 +47,7 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
       apiVersion: "apps/v1", kind: "Deployment", name: owner, uid: "deployment-" + owner, controller: true,
     }] : [] },
     spec: { nodeName: "desktop-worker", containers: owner === "api"
-      ? [{ name: "api", image: "nginx:1.26" }, ...(podUpdated ? [sidecar] : [])]
+      ? [{ name: "api", image: podUpdated ? "nginx:1.28" : "nginx:1.26" }, ...(podUpdated ? [sidecar] : [])]
       : [] },
     status: { phase: "Running" },
   });
@@ -108,27 +107,31 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await page.locator(".tree-item").getByText("workloads.yaml", { exact: true }).click();
     const editor = page.getByRole("textbox", { name: "Code editor" });
-    await editor.focus();
-    await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
-    await editor.evaluate((input, manifest) => {
-      const clipboardData = new DataTransfer();
-      clipboardData.setData("text/plain", manifest);
-      input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
-    }, stringify(next) + "---\n" + stringify(newRedis));
+    const pasteDraft = async (manifest: string) => {
+      await editor.focus();
+      await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
+      await editor.evaluate((input, text) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", text);
+        input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+      }, manifest);
+    };
+    await pasteDraft(stringify(next) + "---\n" + stringify(newRedis));
     await expect(page.locator(".dirty-dot")).toBeVisible();
     await button("DevOps").click();
     const api = button("Pod api-123");
     const redis = button("Deployment new-redis");
     await expect(api).toBeVisible();
-    await expect(api.locator(".devops-node-containers")).toHaveText("+ redis-sidecar · YAML");
+    await expect(api.locator(".devops-node-containers")).toHaveText("+1 ↻1 · YAML");
     const search = page.getByRole("textbox", { name: "Найти ресурс" });
     await search.fill("redis-sidecar");
     await expect(api).toBeVisible();
     await search.clear();
     const card = page.locator(".devops-detail");
     await api.click();
-    await expect(card.getByRole("heading", { name: "Добавлены в локальный YAML" })).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Изменения в локальном YAML" })).toBeVisible();
     await expect(card.getByText("redis:7.2", { exact: true })).toBeVisible();
+    await expect(card.getByText("nginx:1.26 → nginx:1.28", { exact: true })).toBeVisible();
     await button(`Сравнить с кластером · ${context}`).click();
     const diff = page.locator(".diff-view");
     await expect(diff.locator(".modified .view-lines")).toContainText("redis-sidecar");
@@ -163,15 +166,34 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await diff.getByRole("button", { name: "×" }).click();
     await button("DevOps").click();
     live.spec.template.spec.containers.push({ ...sidecar, imagePullPolicy: "IfNotPresent" });
+    live.spec.template.spec.containers[0].image = "nginx:1.28";
     await button("Обновить").click();
-    await expect(api.locator(".devops-node-containers")).toHaveText("redis-sidecar · шаблон");
+    await expect(api.locator(".devops-node-containers")).toHaveText("+1 ↻1 · шаблон");
     await api.click();
-    await expect(card.getByRole("heading", { name: "В шаблоне, ещё не в этом Pod" })).toBeVisible();
+    const templateChanges = card.getByRole("heading", { name: "Изменения шаблона, которых ещё нет в Pod" });
+    await expect(templateChanges).toBeVisible();
     podUpdated = true;
     await button("Обновить").click();
     await expect(api.locator(".devops-node-containers")).toHaveText("api, redis-sidecar");
     await expect(card.getByText("redis:7.2", { exact: true })).toBeVisible();
-    await expect(card.getByRole("heading", { name: "В шаблоне, ещё не в этом Pod" })).toHaveCount(0);
+    await expect(templateChanges).toHaveCount(0);
+    await button("Разработчик").click();
+    await pasteDraft(stringify(deployment("api", "nginx:1.28")));
+    await button("DevOps").click();
+    await expect(api.locator(".devops-node-containers")).toHaveText("− redis-sidecar · YAML");
+    await api.click();
+    await expect(card.getByText("− redis-sidecar", { exact: true })).toBeVisible();
+    await button(`Сравнить с кластером · ${context}`).click();
+    await expect(diff.locator(".original .view-lines")).toContainText("redis-sidecar");
+    await expect(diff.locator(".modified .view-lines")).not.toContainText("redis-sidecar");
+    await diff.getByRole("button", { name: "×" }).click();
+    const replacement = deployment("api", "nginx:1.29");
+    replacement.spec.template.spec.containers.push(sidecar);
+    await pasteDraft(stringify(replacement));
+    await button("DevOps").click();
+    await expect(api.locator(".devops-node-containers")).toHaveText("↻ api · YAML");
+    await api.click();
+    await expect(card.getByText("nginx:1.28 → nginx:1.29", { exact: true })).toBeVisible();
     denyDeploymentListing = true;
     await button("Обновить").click();
     await expect(page.getByText("Не удалось проверить", { exact: false })).toBeVisible();

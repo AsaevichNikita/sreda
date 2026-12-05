@@ -218,6 +218,7 @@ interface KubeObject {
   };
   spec?: {
     containers?: { name: string; image: string }[];
+    template?: { spec?: unknown };
     nodeName?: string;
     hostNetwork?: boolean;
     clusterIPs?: string[];
@@ -555,6 +556,7 @@ export async function collectKubernetes(
       actual = live;
     }
     let ancestor = item;
+    let revisionContainers: DevOpsNode["revisionContainers"];
     const seenOwners = new Set<string>();
     while (!seenOwners.has(ancestor.metadata.uid)) {
       seenOwners.add(ancestor.metadata.uid);
@@ -562,10 +564,15 @@ export async function collectKubernetes(
       if (!ref) break;
       owner = ref.kind + "/" + ref.name;
       const next = objects.get(ref.uid);
-      if (!next) break;
+      if (!next || namespace(next) !== namespace(item) ||
+          next.kind !== ref.kind || next.metadata.name !== ref.name) break;
+      if (ancestor === item && item.kind === "Pod" &&
+          (next.kind === "ReplicaSet" || next.kind === "Job") && next.spec?.template?.spec) {
+        revisionContainers = kubeContainers(next.spec.template.spec);
+      }
       ancestor = next;
     }
-    return { sources: located, owner };
+    return { sources: located, owner, revisionContainers };
   }
   const serviceIds = new Map<string, string>();
   const podIds = new Set(pods.map((item) => item.metadata.uid));

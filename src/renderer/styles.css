@@ -305,6 +305,9 @@ svg {
 .devops-node small, .devops-source-button small { color: var(--muted); font-size: 11px; }
 .devops-node .devops-node-containers[data-preview="local"], .devops-container-draft h3 { color: var(--green); }
 .devops-node .devops-node-containers[data-preview="template"] { color: var(--accent); }
+.devops-node .devops-node-containers[data-preview="local"][data-change="image"] { color: var(--accent); }
+.devops-node .devops-node-containers[data-preview="local"][data-change="remove"],
+.devops-container-draft [data-change="remove"] strong { color: var(--red); }
 .devops-node .devops-source-marker { margin-left: auto; color: var(--green); }
 .devops-node[data-added] { background:color-mix(in srgb,var(--green) 15%,var(--raised)); border-color:color-mix(in srgb,var(--green) 46%,var(--line)); }
 .map-added-key,.map-added-sign { color:var(--green); font-weight:650; }

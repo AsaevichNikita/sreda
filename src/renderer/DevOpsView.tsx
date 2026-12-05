@@ -37,7 +37,7 @@ import {
   mapLayout,
   workloadKey,
 } from "./devops-layout";
-import { plannedMap, platformNode, projectNode, workloadContainerPreviews } from "./devops-project-view";
+import { plannedMap, platformNode, projectNode, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
 import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
 import { kindHue } from "./kind-hue";
 import { PodInspector } from "./PodInspector";
@@ -187,6 +187,7 @@ const icons = {
 };
 const emptyNodes: DevOpsNode[] = [];
 const emptyLinks: DevOpsLink[] = [];
+const containerSigns = { add: "+", remove: "−", image: "↻" } as const;
 const initial: DevOpsQuery = {
   runtime: "docker",
   context: "",
@@ -705,8 +706,10 @@ export function DevOpsView({
             item.resourceKind,
             ...(item.images ?? []),
             ...(item.containers ?? []).map(container => container.name),
-            ...(containerPreviews.get(item.id)?.local ?? []).flatMap(container => [container.name, container.image]),
-            ...(containerPreviews.get(item.id)?.template ?? []).map(container => container.name),
+            ...[
+              ...(containerPreviews.get(item.id)?.local ?? []),
+              ...(containerPreviews.get(item.id)?.template ?? []),
+            ].flatMap(({ container, previousImage }) => [container.name, container.image, previousImage]),
           ].some((v) => v?.toLowerCase().includes(found))),
     );
     const shownIds = new Set(shown.map((n) => n.id));
@@ -840,6 +843,20 @@ export function DevOpsView({
           {container.kind === "init" && " · init"}
           {container.kind === "ephemeral" && (ru ? " · отладочный" : " · ephemeral")}
           {container.image && <code>{container.image}</code>}
+        </li>
+      ))}
+    </ul>
+  );
+  const containerChangeList = (changes: ContainerChange[]) => (
+    <ul className="devops-images">
+      {changes.map(({ action, container, previousImage }) => (
+        <li key={containerKey(container)} data-change={action}>
+          <strong>{containerSigns[action]} {container.name}</strong>
+          {container.kind === "init" && " · init"}
+          {container.kind === "ephemeral" && (ru ? " · отладочный" : " · ephemeral")}
+          {action === "remove" && (ru ? " · удалён" : " · removed")}
+          {action === "image" && (ru ? " · образ изменён" : " · image changed")}
+          {container.image && <code>{previousImage ? previousImage + " → " : ""}{container.image}</code>}
         </li>
       ))}
     </ul>
@@ -1595,12 +1612,23 @@ export function DevOpsView({
                       Icon = icons[item.kind];
                     const pending = containerPreviews.get(item.id);
                     const pendingKind = pending?.local.length ? "local" : pending?.template.length ? "template" : undefined;
-                    const names = (pendingKind && pending ? pending[pendingKind] : item.containers ?? []).map(container => container.name);
-                    const caption = pendingKind === "local" ? "+ " : "";
+                    const changes = pendingKind && pending ? pending[pendingKind] : [];
+                    const names = (item.containers ?? []).map(container => container.name);
                     const status = pendingKind === "local" ? " · YAML" : pendingKind === "template" ? (ru ? " · шаблон" : " · template") : "";
-                    const containerDescription = names.length ? caption + names.join(", ") + status : undefined;
-                    const shownNames = names.slice(0, pendingKind ? 1 : 2);
-                    const hiddenNames = names.length - shownNames.length;
+                    const labels = changes.map(change => {
+                      const sign = pendingKind === "template" && change.action === "add" ? "" : containerSigns[change.action] + " ";
+                      return sign + change.container.name;
+                    });
+                    const containerDescription = labels.length ? labels.join(", ") + status : names.join(", ");
+                    const changeSummary = labels.length > 1
+                      ? (Object.keys(containerSigns) as ContainerChange["action"][]).flatMap(action => {
+                          const count = changes.filter(change => change.action === action).length;
+                          return count ? [containerSigns[action] + count] : [];
+                        }).join(" ")
+                      : labels[0];
+                    const containerSummary = changeSummary
+                      ? changeSummary + status
+                      : names.slice(0, 2).join(", ") + (names.length > 2 ? ` +${names.length - 2}` : "");
                     return (
                       <button
                         key={item.id}
@@ -1635,9 +1663,10 @@ export function DevOpsView({
                               ? (ru ? " · Не развёрнут" : " · Not deployed")
                               : item.state && ` · ${item.state}`}
                           </small>
-                          {names.length > 0 && (
-                            <small className="devops-node-containers" data-preview={pendingKind}>
-                              {caption}{shownNames.join(", ")}{hiddenNames > 0 && ` +${hiddenNames}`}{status}
+                          {containerSummary && (
+                            <small className="devops-node-containers" data-preview={pendingKind}
+                              data-change={changes.length === 1 ? changes[0].action : undefined}>
+                              {containerSummary}
                             </small>
                           )}
                         </span>
@@ -1711,14 +1740,14 @@ export function DevOpsView({
               )}
               {selectedContainers && selectedContainers.local.length > 0 && (
                 <div className="devops-detail-block devops-container-draft">
-                  <h3>{ru ? "Добавлены в локальный YAML" : "Added in local YAML"}</h3>
-                  {containerList(selectedContainers.local)}
+                  <h3>{ru ? "Изменения в локальном YAML" : "Changes in local YAML"}</h3>
+                  {containerChangeList(selectedContainers.local)}
                 </div>
               )}
               {selectedContainers && selectedContainers.template.length > 0 && (
                 <div className="devops-detail-block">
-                  <h3>{ru ? "В шаблоне, ещё не в этом Pod" : "Template containers not yet in this Pod"}</h3>
-                  {containerList(selectedContainers.template)}
+                  <h3>{ru ? "Изменения шаблона, которых ещё нет в Pod" : "Template changes not yet in the Pod"}</h3>
+                  {containerChangeList(selectedContainers.template)}
                 </div>
               )}
               {!node.containers?.length && !!node.images?.length && (

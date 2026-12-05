@@ -3,19 +3,26 @@ import type { ToolRegistry } from "./tools";
 import { devopsConfiguration } from "./devops-config";
 import { checkDevOpsQuery, devopsCommand } from "./devops";
 import { kubernetesDiff } from "./kubernetes-diff";
-import { kubeContainerFields, kubeContainerKinds, type KubeContainerRef } from "../shared/kubernetes-containers";
+import { kubeContainerFields, kubeContainerKinds, kubePodSpecPath, type KubeContainer } from "../shared/kubernetes-containers";
 
 function containerColumns(kind: string) {
-  const spec = kind === "Pod" ? ".spec" : kind === "CronJob"
-    ? ".spec.jobTemplate.spec.template.spec" : ".spec.template.spec";
-  return kubeContainerKinds.map(role => `${role}:${spec}.${kubeContainerFields[role]}[*].name`);
+  const spec = "." + kubePodSpecPath(kind).join(".");
+  return kubeContainerKinds.flatMap(role => {
+    const field = `${spec}.${kubeContainerFields[role]}[*]`;
+    return [`${role}:${field}.name`, `${role}Image:${field}.image`];
+  });
 }
 
-function parseContainerColumns(columns: string[]): KubeContainerRef[] {
-  return kubeContainerKinds.flatMap((kind, index) =>
-    columns[index].split(",").filter(name => name !== "<none>" && !!name)
-      .map(name => ({ kind, name })),
-  );
+function parseContainerColumns(columns: string[]): KubeContainer[] {
+  return kubeContainerKinds.flatMap((kind, index) => {
+    const names = columns[index * 2].split(",");
+    const images = columns[index * 2 + 1].split(",");
+    return names.flatMap((name, position) => name && name !== "<none>" ? [{
+      kind,
+      name,
+      image: names.length === images.length && images[position] !== "<none>" ? images[position] : undefined,
+    }] : []);
+  });
 }
 
 async function comparisonKube(query: DevOpsQuery, cwd: string, tools: ToolRegistry) {
@@ -116,7 +123,7 @@ export async function compareConfigurationMap(
   const added: string[] = [],
     unverified: string[] = [];
   const workloadContainers: NonNullable<NonNullable<DevOpsSnapshot["comparison"]>["workloadContainers"]> = [];
-  const withContainers = new Set(graph.nodes.filter(node => node.containers?.length).map(node => node.id));
+  const withContainers = new Set(graph.nodes.filter(node => node.containers !== undefined).map(node => node.id));
   for (const [id, declaration] of declarations) {
     let resource: ReturnType<typeof identity>;
     try {
@@ -155,7 +162,7 @@ export async function compareConfigurationMap(
           for (const node of g.nodes) {
             const names = rows.get(node.name);
             if (!names) added.push(node.id);
-            else if (withContainers.has(node.id) && names.length === kubeContainerKinds.length) {
+            else if (withContainers.has(node.id) && names.length === kubeContainerKinds.length * 2) {
               workloadContainers.push({ id: node.id, containers: parseContainerColumns(names) });
             }
           }

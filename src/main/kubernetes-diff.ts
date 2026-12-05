@@ -1,4 +1,5 @@
 import { stringify } from "yaml";
+import { kubeContainerFields, kubeContainers, kubePodSpecPath } from "../shared/kubernetes-containers";
 
 type Fields = Record<string, unknown>;
 const object = (value: unknown): Fields | undefined =>
@@ -43,6 +44,20 @@ function previousDeclaration(live: Fields): Fields | undefined {
   }
 }
 
+function templateContainerBaseline(live: Fields): Fields | undefined {
+  if (typeof live.kind !== "string" || live.kind === "Pod") return;
+  const path = kubePodSpecPath(live.kind);
+  const spec = path.reduce<Fields | undefined>((value, key) => object(value?.[key]), live);
+  if (!spec) return;
+  const lists: Record<string, { name: string; image?: string }[]> = {};
+  for (const { kind, name, image } of kubeContainers(spec)) {
+    (lists[kubeContainerFields[kind]] ??= []).push({ name, image });
+  }
+  // A controller template provides the container baseline even for Helm or SSA
+  // objects that have no kubectl last-applied annotation.
+  return path.reduceRight<Fields>((value, key) => ({ [key]: value }), lists);
+}
+
 // Use the paths declared now or in the last applied manifest. Keep the actual
 // values from the API, including drift and removals of previously declared fields.
 function declaredValues(live: unknown, desired: unknown, previous: unknown): unknown {
@@ -73,7 +88,8 @@ export function kubernetesDiff(desired: Fields, live?: Fields) {
   const declared = clean(desired, includeNamespace);
   const previous = live && previousDeclaration(live);
   const actual = live && declaredValues(
-    clean(live, includeNamespace), declared, previous && clean(previous, includeNamespace),
+    clean(live, includeNamespace), declared,
+    previous ? clean(previous, includeNamespace) : templateContainerBaseline(live),
   );
   const yaml = (value: unknown) => stringify(value, { sortMapEntries: true });
   return { original: live ? yaml(actual) : "", modified: yaml(declared) };
