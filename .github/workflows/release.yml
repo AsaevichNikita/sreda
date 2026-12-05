@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - docs/releases/**
       - .github/workflows/release.yml
       - .github/actions/smoke-desktop/**
