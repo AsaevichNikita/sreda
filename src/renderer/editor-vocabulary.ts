@@ -202,7 +202,7 @@ export function vocabulary(
       insert: n => /^\s*\/?\s*>/.test(tail) ? n : n + ">$0</" + n + ">" };
   }
   if (/^application(?:-[\w-]+)?\.properties$/.test(name)) {
-    const setting = /^\s*([\w.-]+)\s*[=:]\s*[\w-]*$/.exec(before)?.[1];
+    const setting = /^\s*([\w.-]+)(?:[ \t\f]+[=:]?[ \t\f]*|[=:][ \t\f]*)[\w-]*$/.exec(before)?.[1];
     const values = setting && (setting.startsWith("logging.level.")
       ? "TRACE DEBUG INFO WARN ERROR FATAL OFF" : springValues[setting]);
     if (values) return result(values, "Spring Boot");

@@ -1,4 +1,11 @@
 import {isMap,parseAllDocuments} from "yaml";
+import builtinAnsibleModules from "./ansible-modules.json" with { type: "json" };
+
+export function isHelmfile(file: string) {
+  const normalized = file.replaceAll("\\", "/");
+  return /(?:^|\/)helmfile(?:[.-][\w-]+)?\.ya?ml(?:\.gotmpl)?$/i.test(normalized) ||
+    /(?:^|\/)helmfile\.d\/.+\.ya?ml(?:\.gotmpl)?$/i.test(normalized);
+}
 
 function monitoringProfile(content:string) {
   if(!content.includes("monitoring.coreos.com/v1") || !/PrometheusRule|ServiceMonitor|PodMonitor/.test(content))return;
@@ -17,7 +24,10 @@ export function infrastructureProfile(
   if (/^[._]clang-format$/.test(name)) return "clang-format";
   if (name === ".clang-tidy") return "clang-tidy";
   if (name === ".clangd") return "clangd";
-  if (name === "kubeconfig" || (/^apiVersion:[ \t]*['"]?v1\b/m.test(content) && /^kind:[ \t]*['"]?Config\b/m.test(content))) return "kubeconfig";
+  const declaredKind = /^kind:[ \t]*['"]?([\w-]+)/m.exec(content)?.[1];
+  const declaredApi = /^apiVersion:[ \t]*['"]?([^'"\s#]+)/m.exec(content)?.[1];
+  if (declaredKind === "Config" && declaredApi === "v1" || name === "kubeconfig" &&
+      (!declaredApi || declaredApi === "v1") && (!declaredKind || "Config".startsWith(declaredKind))) return "kubeconfig";
   if (
     /^(dockerfile|containerfile)(\.|$)/.test(name) ||
     /\.(dockerfile|containerfile)$/.test(name)
@@ -36,6 +46,7 @@ export function infrastructureProfile(
       /\b(input|filter|output)\s*\{/.test(content))
   )
     return "logstash";
+  if (isHelmfile(file)) return "helmfile";
   if (!/\.ya?ml$/.test(name) && name.includes(".")) return undefined;
   if (/^action\.ya?ml$/.test(name)) return "github-action";
   if (/^\.?actionlint\.ya?ml$/.test(name)) return "actionlint";
@@ -46,7 +57,7 @@ export function infrastructureProfile(
   if (/^\.gitlab-ci/.test(name) || /^stages:\s*(?:\n|\[)/m.test(content))
     return "gitlab-ci";
   if (name === "chart.yaml") return "chart";
-  const apiGroup=/^apiVersion:\s*['"]?([^'"\s#]+)/m.exec(content)?.[1];
+  const apiGroup=declaredApi;
   if (apiGroup?.startsWith("kustomize.config.k8s.io/") ||
       /^kustomization(?:\.ya?ml)?$/.test(name) && !apiGroup?.includes("toolkit.fluxcd.io/")) return "kustomize";
   if (/^helmfile/.test(name)) return "helmfile";
@@ -70,6 +81,9 @@ export function infrastructureProfile(
       /^['"]?schema_config['"]?:/m.test(content) &&
         /^['"]?(?:auth_enabled|limits_config|storage_config|ingester|common)['"]?:/m.test(content))
     return "loki";
+  if (/^(?:otelcol|otel-collector|opentelemetry-collector)(?:[.-][\w-]+)?\.ya?ml$/.test(name) ||
+      /^receivers:/m.test(content) && /^exporters:/m.test(content) && /^[ \t]+pipelines:/m.test(content)) return "opentelemetry";
+  if (/^traefik(?:[.-][\w-]+)?\.ya?ml$/.test(name) || /^entryPoints:/m.test(content) && /^providers:/m.test(content)) return "traefik";
   if (/^tests:\s*/m.test(content) && (/^(?:rule_files|evaluation_interval|group_eval_order|fuzzy_compare):/m.test(content) ||
       /^\s+(?:-\s*)?(?:input_series|promql_expr_test|alert_rule_test):/m.test(content))) return "prometheus-tests";
   if (/^groups:\s*/m.test(content) && !/^apiVersion:/m.test(content) &&
@@ -96,10 +110,17 @@ export function infrastructureProfile(
     return "kibana";
   if (/^logstash\.ya?ml$/.test(name)) return "logstash-settings";
   if (/^pipelines\.ya?ml$/.test(name)) return "logstash-pipelines";
+  if (!/^\s*-/m.test(content) && !/^plugin:/m.test(content) && (
+    /^(?:inventory|hosts)(?:[._-][\w.-]+)?\.ya?ml$/.test(name) ||
+    /^all:[ \t]*(?:#.*)?\r?\n[ \t]+(?:hosts|vars|children):/m.test(content)
+  )) return "ansible-inventory";
   if (/\/(tasks|handlers)\//.test(normalized)) return "ansible-tasks";
   if (/^\s*-\s/m.test(content) &&
       /^\s*(?:-\s+)?(?:ansible\.(?:builtin|posix|windows)|community\.(?:general|docker)|kubernetes\.core)\.[a-z_][a-z0-9_]*\s*:/mi.test(content) &&
       !/^\s*(?:-\s+)?hosts\s*:/m.test(content)) return "ansible-tasks";
+  if (/^-[ \t]+name[ \t]*:/m.test(content) && !/^[ \t]*(?:-[ \t]+)?hosts[ \t]*:/m.test(content) &&
+      [...content.matchAll(/^[ \t]+([a-z][\w]*)[ \t]*:/gm)].some(m => Object.hasOwn(builtinAnsibleModules, m[1])))
+    return "ansible-tasks";
   if (
     /\/(playbooks|ansible)\//.test(normalized) ||
     /^\s*-?\s*hosts:/m.test(content) ||
@@ -134,6 +155,7 @@ export const infrastructureNames: Record<string, string> = {
   helmfile: "Helmfile",
   "ansible-playbook": "Ansible",
   "ansible-tasks": "Ansible Tasks",
+  "ansible-inventory": "Ansible Inventory",
   "github-workflow": "GitHub Actions",
   "gitlab-ci": "GitLab CI",
   jenkins: "Jenkins Pipeline",
@@ -146,6 +168,8 @@ export const infrastructureNames: Record<string, string> = {
   "grafana-datasources": "Grafana Data Sources",
   "grafana-dashboards": "Grafana Dashboards",
   loki: "Grafana Loki",
+  opentelemetry: "OpenTelemetry Collector",
+  traefik: "Traefik",
   elasticsearch: "Elasticsearch",
   kibana: "Kibana",
   logstash: "Logstash",

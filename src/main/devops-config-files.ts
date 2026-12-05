@@ -47,6 +47,7 @@ export function configLocation(
 export async function readProjectConfigs(
   root: string,
   drafts: DevOpsDraft[],
+  fileSizeLimit = maxFileSize,
 ): Promise<ConfigInventory> {
   const files: ConfigFile[] = [],
     edited = new Map<string, string>();
@@ -56,7 +57,7 @@ export async function readProjectConfigs(
     if (typeof draft?.path !== "string" || typeof draft.content !== "string")
       continue;
     const checked = await within(root, draft.path).catch(() => undefined);
-    if (checked && Buffer.byteLength(draft.content) <= maxFileSize)
+    if (checked && Buffer.byteLength(draft.content) <= fileSizeLimit)
       edited.set(key(checked), draft.content);
   }
   let limited = drafts.length > 50,
@@ -100,7 +101,7 @@ export async function readProjectConfigs(
       const size = (await fs.stat(checked).catch(() => undefined))?.size;
       if (
         size === undefined ||
-        (size > maxFileSize && !edited.has(key(checked)))
+        (size > fileSizeLimit && !edited.has(key(checked)))
       ) {
         limited = true;
         continue;

@@ -24,6 +24,7 @@ export type Schema = {
   title?: string;
   required?: string[];
   default?: unknown;
+  "x-kubernetes-preserve-unknown-fields"?: boolean;
 };
 
 const own = <T>(

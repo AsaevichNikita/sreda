@@ -51,7 +51,8 @@ import {usesDockerDesktop} from "./docker-desktop-context";
 import { workloadActions, workloadMarkers } from "./kubernetes-workload";
 import {kustomizeActions,kustomizeMarkers} from "./kustomize-diagnostics";
 import { ansibleActions, ansibleCompletions, ansibleMarkers } from "./ansible-arguments";
-import { yamlSchemaCompletions } from "./yaml-completions";
+import { yamlCompletionInComment, yamlSchemaCompletions } from "./yaml-completions";
+import { KubernetesCompletionSchemas } from "./kubernetes-completion-schemas";
 import {lokiActions, lokiMarkers} from "./loki-diagnostics";
 import type { ToolRegistry } from "./tools";
 import type { IDEEvent, Workspace } from "../shared/types";
@@ -77,6 +78,7 @@ export class LanguageService {
     private tools: ToolRegistry,
     private emit: (event: IDEEvent) => void,
     private language: LanguageId = "cpp",
+    private kubernetesSchemas = new KubernetesCompletionSchemas(workspace.root),
   ) {}
   async start(): Promise<void> {
     if (this.starting) return this.starting;
@@ -110,7 +112,7 @@ export class LanguageService {
       async (method, params) => {
         if (method === "custom/schema/request") {
           const uri = Array.isArray(params) ? params[0] : params;
-          return schemaForDocument(uri, this.documents.get(documentKey(uri))?.text ?? "");
+          return schemaForDocument(this.workspace.root, uri, this.documents.get(documentKey(uri))?.text ?? "");
         }
         if (method === "workspace/configuration")
           return (params?.items ?? []).map((item: any) =>
@@ -264,9 +266,16 @@ export class LanguageService {
     if (method === "completionItem/resolve" && (params.data?.sredaAnsible || params.data?.sredaYamlSchema)) return params;
     if ((this.language === "yaml" || this.language === "helm") && method === "textDocument/completion") {
       const uri = params.textDocument.uri, key = documentKey(uri), doc = this.documents.get(key);
+      if (doc && yamlCompletionInComment(doc.text, params.position)) return { items: [], isIncomplete: false };
       const file = fileURLToPath(uri);
-      const schema = doc && yamlSchemaCompletions(file, doc.text, params.position, this.language === "helm",
-        this.language === "yaml" ? await helmValuesSchema(this.workspace.root, file) : undefined);
+      const helm = this.language === "helm";
+      const values = doc && !helm ? await helmValuesSchema(this.workspace.root, file) : undefined;
+      let schema = doc && yamlSchemaCompletions(file, doc.text, params.position, helm, values);
+      if (schema?.lookupCustom) {
+        const resources = await this.kubernetesSchemas.get();
+        if (doc !== this.documents.get(key)) return [];
+        schema = yamlSchemaCompletions(file, doc.text, params.position, helm, values, resources);
+      }
       const ansible = doc && this.language === "yaml" ? ansibleCompletions(file, doc.text, params.position) : [];
       if (schema?.exclusive) return { items: schema.items, isIncomplete: false };
       const local = [...ansible, ...(schema?.items ?? [])];
@@ -487,6 +496,7 @@ export class LanguageService {
     this.ruffTimers.set(key,timer);
   }
   async notify(method: string, params: any) {
+    if (method === "textDocument/didSave" && (this.language === "yaml" || this.language === "helm")) this.kubernetesSchemas.invalidate();
     if (method === "textDocument/didSave" && !this.connection) return;
     await this.start().catch(error => {
       if (this.language !== "helm" || error?.message !== "TOOL_MISSING:helm_ls") throw error;
@@ -535,6 +545,7 @@ export class LanguageService {
 }
 
 export class LanguageManager {
+  private readonly kubernetesSchemas: KubernetesCompletionSchemas;
   private sessions = new Map<LanguageId, LanguageService | LocalDiagnosticSession>();
   private documentUris = new Map<string, string>();
   private documentLanguages = new Map<string, LanguageId>();
@@ -553,7 +564,9 @@ export class LanguageManager {
     private workspace: Workspace,
     private tools: ToolRegistry,
     private emit: (event: IDEEvent) => void,
-  ) {}
+  ) {
+    this.kubernetesSchemas = new KubernetesCompletionSchemas(workspace.root);
+  }
   session(language: LanguageId) {
     const key = language === "c" ? "cpp" : language;
     let session = this.sessions.get(key);
@@ -561,7 +574,7 @@ export class LanguageManager {
       session = key === "jenkins" ? new JenkinsSession(this.emit) : key === "logstash" ?
         new LocalDiagnosticSession(logstashSource,logstashIssues,this.emit,logstashCompletions) :
         key === "alloy" ? new LocalDiagnosticSession(alloySource,alloyIssues,this.emit) :
-        new LanguageService(this.workspace, this.tools, this.emit, key);
+        new LanguageService(this.workspace, this.tools, this.emit, key, this.kubernetesSchemas);
       this.sessions.set(key, session);
     }
     return session;

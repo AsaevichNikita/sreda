@@ -65,6 +65,60 @@ const shfmt: Settings = {
   shell_variant: "bash posix mksh bats", binary_next_line: "true false", switch_case_indent: "true false",
   space_redirects: "true false", keep_padding: "true false", function_next_line: "true false",
 };
+const systemd: Sections = {
+  Unit: { Description: "", Documentation: "", After: "", Before: "", Wants: "", Requires: "", Conflicts: "" },
+  Service: { Type: "simple exec forking oneshot dbus notify notify-reload idle", ExecStart: "", ExecStartPre: "", ExecStartPost: "",
+    ExecStop: "", ExecReload: "", User: "", Group: "", Environment: "", EnvironmentFile: "", WorkingDirectory: "",
+    Restart: "no on-success on-failure on-abnormal on-watchdog on-abort always", RestartSec: "", RemainAfterExit: "yes no" },
+  Timer: { OnCalendar: "", OnBootSec: "", OnUnitActiveSec: "", Persistent: "yes no", AccuracySec: "", Unit: "" },
+  Socket: { ListenStream: "", ListenDatagram: "", ListenSequentialPacket: "", Accept: "yes no", Service: "", SocketMode: "" },
+  Mount: { What: "", Where: "", Type: "", Options: "", TimeoutSec: "" },
+  Path: { PathExists: "", PathExistsGlob: "", PathChanged: "", PathModified: "", DirectoryNotEmpty: "", Unit: "" },
+  Install: { WantedBy: "", RequiredBy: "", Also: "", Alias: "", DefaultInstance: "" },
+};
+const unitType: Record<string, string> = { service: "Service", timer: "Timer", socket: "Socket", mount: "Mount", path: "Path", target: "" };
+const nginx: Record<string, string> = {
+  "": "user worker_processes pid error_log events http stream include", events: "worker_connections multi_accept use",
+  http: "server upstream map include log_format access_log sendfile keepalive_timeout gzip client_max_body_size",
+  server: "listen server_name location include root index return error_page ssl_certificate ssl_certificate_key access_log client_max_body_size",
+  location: "proxy_pass proxy_set_header try_files root alias index return rewrite include internal add_header",
+  upstream: "server keepalive zone least_conn ip_hash hash", stream: "server upstream include log_format access_log",
+};
+const terraform: Record<string, string> = {
+  "": "terraform provider resource data variable output module locals import moved removed check ephemeral",
+  terraform: "required_version required_providers backend cloud experiments", variable: "type default description sensitive nullable validation ephemeral",
+  output: "value description sensitive depends_on precondition ephemeral", resource: "count for_each depends_on provider lifecycle provisioner connection",
+  data: "count for_each depends_on provider lifecycle", module: "source version count for_each providers depends_on",
+  lifecycle: "create_before_destroy prevent_destroy ignore_changes replace_triggered_by precondition postcondition",
+};
+const packer: Record<string, string> = {
+  "": "packer source build variable locals local data", packer: "required_version required_plugins", build: "name sources source provisioner post-processor post-processors",
+  variable: "type default description sensitive validation", local: "expression sensitive",
+};
+
+function nginxFile(file: string) {
+  return /(?:^|[\\/])nginx\.conf$/i.test(file) || /[\\/]nginx[\\/].+\.conf$/i.test(file);
+}
+
+function blockAt(text: string): string | undefined {
+  const blocks: string[] = [];
+  let head = "", first = true;
+  const tokens = /\/\*[\s\S]*?(?:\*\/|$)|(?:\/\/|#)[^\r\n]*|"(?:[^"\\]|\\.)*(?:"|$)|'(?:[^'\\]|\\.)*(?:'|$)|[a-z_]\w*(?:-\w+)*|[{};=\r\n]/gi;
+  for (const [token] of text.matchAll(tokens)) {
+    if (token.startsWith("/*") && !token.endsWith("*/")) return;
+    if (token === "{") blocks.push(head || "\0");
+    else if (token === "}") blocks.pop();
+    if (/^[{};\r\n]$/.test(token)) {
+      head = "";
+      first = true;
+    } else if (token === "=") head = "";
+    else if (first && /^[a-z_]/i.test(token)) {
+      head = token;
+      first = false;
+    }
+  }
+  return blocks.at(-1) ?? "";
+}
 
 const fileName = (file: string) => file.split(/[\\/]/).at(-1)?.toLowerCase() ?? "";
 function sectionAt(text: string) {
@@ -81,11 +135,25 @@ function fileSettings(name: string, file: string, text: string) {
   if (name === "pyproject.toml") return { sections: python, source: "Python project" };
   if (/^\.?stylua\.toml$/.test(name)) return { sections: { "": stylua, sort_requires: { enabled: "true false" } }, source: "StyLua" };
   if (name === ".shellcheckrc") return { sections: { "": { disable: "", enable: "", shell: "sh bash dash ksh busybox", "external-sources": "true false", "source-path": "" } }, source: "ShellCheck" };
+  const suffix = name.split(".").at(-1)!;
+  if (name.includes(".") && Object.hasOwn(unitType, suffix)) {
+    const type = unitType[suffix];
+    return { sections: { Unit: systemd.Unit, ...(type ? { [type]: systemd[type] } : {}), Install: systemd.Install }, source: "systemd" };
+  }
 }
 
 export function configTextVocabulary(file: string, before: string, after: string, text: string, offset: number): Vocabulary | undefined {
   const name = fileName(file), preceding = text.slice(0, offset - before.length), section = sectionAt(preceding) ?? "";
   if (/^\s*[;#]/.test(before)) return;
+  const nginxConfig = nginxFile(file), packerConfig = name.endsWith(".pkr.hcl"), terraformConfig = name.endsWith(".tf");
+  if (nginxConfig || packerConfig || terraformConfig) {
+    const match = /^\s*([\w-]*)$/.exec(before), block = blockAt(preceding);
+    const sections = nginxConfig ? nginx : packerConfig ? packer : terraform;
+    const names = block !== undefined && Object.hasOwn(sections, block) && sections[block];
+    if (names && match) return values(names, match[1], nginxConfig ? "NGINX" : packerConfig ? "Packer" : "Terraform",
+      name => name + (/^[\w-]*\s*\S/.test(after) ? "" : " "));
+    return;
+  }
   const known = fileSettings(name, file, text);
   const sectionName = known?.source === "Git" ? section.split(/[ \t]/, 1)[0].toLowerCase() : section;
   const header = /^\s*\[([\w.*-]*)$/.exec(before);
@@ -111,7 +179,7 @@ export function configTextVocabulary(file: string, before: string, after: string
   if (!match) return;
   const hasEqual = /^[\w.-]*\s*=/.test(after);
   if (settings && source) return values(Object.keys(settings).join(" "), match[1], source,
-    n => hasEqual ? n : n + (isInventory ? "=" : " = "));
+    n => hasEqual ? n : n + (isInventory || source === "systemd" ? "=" : " = "));
 
   // Generic files have no prescribed vocabulary. Complete keys already used
   // in the same section and offer reusable key/value snippets in a settings block.
@@ -128,7 +196,7 @@ export function configTextVocabulary(file: string, before: string, after: string
 
 export function usesStructuredSuggestions(file: string, language: string, text: string) {
   const name = fileName(file);
-  return /\.(?:ini|cfg|toml|conf|properties|json|xml|props|targets|csproj|psd1)$/i.test(name)
+  return /\.(?:ini|cfg|toml|conf|properties|json|xml|props|targets|csproj|psd1|tf|pkr\.hcl)$/i.test(name)
     || ["yaml", "jenkins", "logstash", "alloy", "helm"].includes(language)
     || [".editorconfig", ".gitconfig", ".shellcheckrc", "go.mod", "build.ninja", "cmakelists.txt"].includes(name)
     || !!fileSettings(name, file, text);

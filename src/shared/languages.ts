@@ -1,4 +1,4 @@
-import { infrastructureProfile } from "./infrastructure";
+import { infrastructureProfile, isHelmfile } from "./infrastructure";
 export type ProgrammingLanguage =
   "c" | "cpp" | "python" | "go" | "java" | "csharp" | "lua";
 export type ProjectLanguage = ProgrammingLanguage | "devops";
@@ -188,6 +188,7 @@ export function fileLanguage(file: string): LanguageId | undefined {
   const normalized = file.replaceAll("\\", "/"),
     name = normalized.split("/").at(-1)!;
   if (/^[._]clang-format$/i.test(name) || /^\.(?:clang-tidy|clangd)$/i.test(name) || name==="kustomization" || name.toLowerCase() === "kubeconfig") return "yaml";
+  if (name.endsWith(".gotmpl") && isHelmfile(file)) return "yaml";
   if (/^jenkinsfile(?:\.|$)/i.test(name)) return "jenkins";
   if (/\.alloy$/i.test(name)) return "alloy";
   if (

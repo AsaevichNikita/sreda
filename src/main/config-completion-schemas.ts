@@ -10,6 +10,77 @@ const list = (items: Schema): Schema => ({ type: "array", items });
 const object = (properties: Record<string, Schema>): Schema => ({ type: "object", properties });
 const named = (key: string, value: Schema) => list(object({ name: str, [key]: value }));
 
+const inventoryGroupRef = { $ref: "#/$defs/group" };
+const inventoryVariables = object({ ansible_host: str, ansible_user: str, ansible_port: int, ansible_connection: str,
+  ansible_ssh_private_key_file: str, ansible_become: bool, ansible_become_user: str, ansible_become_method: str,
+  ansible_python_interpreter: str });
+const inventory = {
+  ...object({ all: inventoryGroupRef }),
+  additionalProperties: inventoryGroupRef,
+  $defs: { group: object({
+    hosts: { additionalProperties: inventoryVariables },
+    vars: inventoryVariables,
+    children: { additionalProperties: inventoryGroupRef },
+  }) },
+};
+
+const resource = (spec: Schema) => object({ spec });
+const ref = object({ name: str, namespace: str, group: str, kind: str });
+const routeRef = { ...ref, properties: { ...ref.properties, sectionName: str, port: int } };
+const routeBackend = { ...ref, properties: { ...ref.properties, port: int, weight: int } };
+const retry = object({ retries: int });
+const helmValuesFrom = list(object({ kind: choice("ConfigMap", "Secret"), name: str, valuesKey: str, targetPath: str, optional: bool }));
+const istioDestination = object({ host: str, subset: str, port: object({ number: int }) });
+const istioMatch = object({ exact: str, prefix: str, regex: str });
+
+export const bundledCustomResources: Readonly<Record<string, Record<string, Schema>>> = {
+  "cert-manager.io/v1": {
+    Certificate: resource(object({ secretName: str, issuerRef: ref, commonName: str, dnsNames: list(str), ipAddresses: list(str),
+      uris: list(str), emailAddresses: list(str), duration: str, renewBefore: str, isCA: bool, usages: list(str),
+      privateKey: object({ algorithm: choice("RSA", "ECDSA", "Ed25519"), encoding: choice("PKCS1", "PKCS8"),
+        rotationPolicy: choice("Never", "Always"), size: int }), secretTemplate: object({ labels: map, annotations: map }),
+    })),
+  },
+  "helm.toolkit.fluxcd.io/v2": {
+    HelmRelease: resource(object({ interval: str, releaseName: str, targetNamespace: str, storageNamespace: str,
+      serviceAccountName: str, suspend: bool, timeout: str, dependsOn: list(ref), chartRef: ref,
+      chart: object({ spec: object({ chart: str, version: str, sourceRef: ref, interval: str, valuesFiles: list(str), reconcileStrategy: choice("ChartVersion", "Revision") }) }),
+      install: object({ createNamespace: bool, remediation: retry, timeout: str }),
+      upgrade: object({ remediation: retry, force: bool, cleanupOnFail: bool, timeout: str }),
+      values: map, valuesFrom: helmValuesFrom, driftDetection: object({ mode: choice("disabled", "warn", "enabled"), ignore: list(map) }),
+    })),
+  },
+  "gateway.networking.k8s.io/v1": {
+    GatewayClass: resource(object({ controllerName: str, parametersRef: ref, description: str })),
+    Gateway: resource(object({ gatewayClassName: str, addresses: list(object({ type: str, value: str })),
+      listeners: list(object({ name: str, hostname: str, port: int, protocol: choice("HTTP", "HTTPS", "TLS", "TCP", "UDP"),
+        tls: object({ mode: choice("Terminate", "Passthrough"), certificateRefs: list(ref), options: map }),
+        allowedRoutes: object({ kinds: list(object({ group: str, kind: str })), namespaces: object({ from: choice("All", "Selector", "Same"), selector: map }) }),
+      })),
+    })),
+    HTTPRoute: resource(object({ parentRefs: list(routeRef), hostnames: list(str), rules: list(object({
+      name: str, matches: list(object({ path: object({ type: choice("Exact", "PathPrefix", "RegularExpression"), value: str }),
+        headers: list(object({ type: choice("Exact", "RegularExpression"), name: str, value: str })),
+        queryParams: list(object({ type: choice("Exact", "RegularExpression"), name: str, value: str })),
+        method: choice("GET", "HEAD", "POST", "PUT", "DELETE", "CONNECT", "OPTIONS", "TRACE", "PATCH"),
+      })), backendRefs: list(routeBackend), filters: list(object({ type: choice("RequestHeaderModifier", "ResponseHeaderModifier",
+        "RequestMirror", "RequestRedirect", "URLRewrite", "ExtensionRef"), requestHeaderModifier: map, responseHeaderModifier: map,
+        requestMirror: map, requestRedirect: map, urlRewrite: map, extensionRef: ref })),
+      timeouts: object({ request: str, backendRequest: str }),
+    })) })),
+  },
+  "networking.istio.io/v1": {
+    VirtualService: resource(object({ hosts: list(str), gateways: list(str), exportTo: list(str), tcp: list(map), tls: list(map),
+      http: list(object({ name: str, match: list(object({ uri: istioMatch, scheme: istioMatch, method: istioMatch,
+        authority: istioMatch, headers: { additionalProperties: istioMatch }, port: int, gateways: list(str), name: str })),
+        route: list(object({ destination: istioDestination, weight: int, headers: map })), redirect: map,
+        rewrite: object({ uri: str, authority: str }), timeout: str, retries: object({ attempts: int, perTryTimeout: str, retryOn: str }),
+        fault: map, mirror: istioDestination, headers: map,
+      })),
+    })),
+  },
+};
+
 // Extra fields and enum values from the tools' manuals. These enrich completion
 // without treating a partial catalog as the tool's validation schema.
 const envoyAddress = object({
@@ -23,7 +94,7 @@ const envoy = object({
     clusters: list(object({
       name: str, type: choice("STATIC", "STRICT_DNS", "LOGICAL_DNS", "EDS", "ORIGINAL_DST"),
       connect_timeout: str, lb_policy: choice("ROUND_ROBIN", "LEAST_REQUEST", "RING_HASH", "RANDOM", "MAGLEV", "CLUSTER_PROVIDED", "LOAD_BALANCING_POLICY"),
-      transport_socket: map, load_assignment: object({
+      transport_socket: object({ name: str, typed_config: map }), load_assignment: object({
         cluster_name: str, endpoints: list(object({ locality: map, lb_endpoints: list(object({ endpoint: object({ address: envoyAddress }), health_status: str, load_balancing_weight: int })) })),
       }),
     })),
@@ -42,6 +113,41 @@ const loki = object({
     row_shards: int,
   })) }),
 });
+const endpoint = object({ endpoint: str, tls: object({ ca_file: str, cert_file: str, key_file: str, insecure: bool, insecure_skip_verify: bool }) });
+const telemetryPipeline = object({ receivers: list(str), processors: list(str), exporters: list(str) });
+const otlpReceiver = object({ protocols: object({ grpc: endpoint, http: endpoint }) });
+const otlpExporter = object({ ...endpoint.properties, compression: choice("none", "gzip"), headers: map, timeout: str,
+  retry_on_failure: object({ enabled: bool, initial_interval: str, max_interval: str, max_elapsed_time: str }),
+  sending_queue: object({ enabled: bool, num_consumers: int, queue_size: int }),
+});
+const opentelemetry = object({
+  receivers: { ...object({ otlp: otlpReceiver, prometheus: object({ config: map }), hostmetrics: object({ collection_interval: str, scrapers: map }) }),
+    patternProperties: { "^otlp/": otlpReceiver } },
+  processors: object({ batch: object({ timeout: str, send_batch_size: int, send_batch_max_size: int }),
+    memory_limiter: object({ check_interval: str, limit_mib: int, spike_limit_mib: int }) }),
+  exporters: { ...object({ otlp: otlpExporter, otlphttp: otlpExporter, debug: object({ verbosity: choice("basic", "normal", "detailed") }) }),
+    patternProperties: { "^otlp(?:http)?/": otlpExporter } },
+  extensions: map, connectors: map,
+  service: object({ extensions: list(str), telemetry: object({ logs: object({ level: choice("debug", "info", "warn", "error"), encoding: choice("console", "json") }), metrics: map }),
+    pipelines: { ...object({ traces: telemetryPipeline, metrics: telemetryPipeline, logs: telemetryPipeline }),
+      additionalProperties: telemetryPipeline },
+  }),
+});
+const traefik = object({
+  entryPoints: { additionalProperties: object({ address: str, asDefault: bool, reusePort: bool,
+    forwardedHeaders: object({ trustedIPs: list(str), insecure: bool }),
+    http: object({ redirections: object({ entryPoint: object({ to: str, scheme: choice("http", "https"), permanent: bool }) }),
+      tls: object({ certResolver: str, options: str, domains: list(map) }), middlewares: list(str) }),
+  }) },
+  providers: object({ file: object({ filename: str, directory: str, watch: bool }),
+    docker: object({ endpoint: str, exposedByDefault: bool, network: str, watch: bool }),
+    kubernetesIngress: object({ namespaces: list(str), ingressClass: str, allowEmptyServices: bool }),
+    kubernetesCRD: object({ namespaces: list(str), ingressClass: str, allowCrossNamespace: bool, allowEmptyServices: bool }),
+  }),
+  api: object({ dashboard: bool, insecure: bool, debug: bool }),
+  log: object({ level: choice("TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL", "PANIC"), format: choice("common", "json"), filePath: str }),
+  accessLog: map, metrics: map, tracing: map, certificatesResolvers: map,
+});
 for (const { path, kind } of lokiOptions.values()) {
   const parts = path.split(".");
   const key = parts.pop()!;
@@ -58,6 +164,9 @@ for (const { path, kind } of lokiOptions.values()) {
 export const yamlCompletionSchemas: Record<string, Schema> = {
   envoy,
   loki,
+  opentelemetry,
+  traefik,
+  "ansible-inventory": inventory,
   "github-action": object({
     name: str, author: str, description: str, inputs: { additionalProperties: object({ description: str, required: bool, default: str, deprecationMessage: str }) },
     outputs: { additionalProperties: object({ description: str, value: str }) },
@@ -113,6 +222,10 @@ export const yamlCompletionSchemas: Record<string, Schema> = {
 };
 
 export const yamlCompletionOverlays: Record<string, Schema> = {
+  "grafana-datasources": object({ datasources: list(object({ jsonData: object({
+    httpMethod: choice("GET", "POST"), timeInterval: str, prometheusType: choice("Prometheus", "Mimir", "Cortex", "Thanos"),
+    prometheusVersion: str, tlsSkipVerify: bool, tlsAuth: bool, tlsAuthWithCACert: bool, httpHeaderName1: str,
+  }) })) }),
   "clang-format": object({ BasedOnStyle: choice("LLVM", "Google", "Chromium", "Mozilla", "WebKit", "Microsoft", "GNU", "InheritParentConfig") }),
   kibana: object({ "server.ssl.enabled": bool, "server.ssl.supportedProtocols": list(choice("TLSv1.1", "TLSv1.2", "TLSv1.3")),
     server: object({ ssl: object({ enabled: bool, certificate: str, key: str }) }) }),

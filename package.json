@@ -1,6 +1,6 @@
 {
   "name": "sreda-ide",
-  "version": "0.5.17",
+  "version": "0.5.18",
   "private": true,
   "description": "Personal cross-platform programming workbench",
   "author": "Sreda",
@@ -25,7 +25,7 @@
     "afterPack": "./scripts/verify-packaged-resources.cjs",
     "afterAllArtifactBuild": "./scripts/after-desktop-build.cjs",
     "directories": {
-      "output": "release-0.5.17"
+      "output": "release-0.5.18"
     },
     "files": [
       "dist/**/*",

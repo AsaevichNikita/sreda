@@ -76,6 +76,11 @@ test("nested settings use their configuration and ignore comments", () => {
   assert.ok(choices("pyproject.toml", "[project]\ndepen")?.names.includes("dependencies"));
   assert.ok(!choices("grafana.ini", "[database]\nhttp_p")?.names.includes("http_port"));
   assert.equal(choices("grafana.ini", "[server]\n; prot"), undefined);
+  assert.ok(choices("application.properties", "spring.main.banner-mode cons")?.names.includes("console"));
+  assert.equal(choices("network.service", "[Service]\nExecS")?.insert?.("ExecStart"), "ExecStart=");
+  assert.ok(choices("nginx.conf", "http {\n  server {\n    lis")?.names.includes("listen"));
+  assert.ok(choices("main.tf", "terraform {\n  required_p")?.names.includes("required_providers"));
+  assert.ok(choices("build.pkr.hcl", "sour")?.names.includes("source"));
 });
 
 test("Kubernetes fallback offers only common headers before the resource schema loads", () => {

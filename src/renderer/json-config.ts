@@ -43,9 +43,51 @@ const docker = object({
   proxies: { additionalProperties: object({ httpProxy: str, httpsProxy: str, noProxy: str, allProxy: str, ftpProxy: str }) },
   HttpHeaders: strings, detachKeys: str, psFormat: str, imagesFormat: str, plugins: { type: "object" },
 });
+const integer: Schema = { type: "integer" };
+const untyped: Schema = { type: "object" };
+const renovate = object({
+  extends: list(str), enabled: bool, baseBranchPatterns: list(str), labels: list(str), schedule: list(str), timezone: str,
+  automerge: bool, dependencyDashboard: bool, prHourlyLimit: integer, prConcurrentLimit: integer,
+  enabledManagers: list(str), ignorePaths: list(str), includePaths: list(str),
+  packageRules: list(object({ description: str, enabled: bool, extends: list(str), matchManagers: list(str),
+    matchDatasources: list(str), matchPackageNames: list(str), matchUpdateTypes: list(choice("major", "minor", "patch", "pin", "digest", "replacement", "rollback", "bump", "pinDigest", "lockFileMaintenance")),
+    groupName: str, automerge: bool, labels: list(str), schedule: list(str), versioning: str,
+  })), lockFileMaintenance: object({ enabled: bool, schedule: list(str) }),
+});
+const dashboardDatasource = object({ type: str, uid: str });
+const dashboardGrid = object({ x: integer, y: integer, w: integer, h: integer });
+const dashboardPanel = object({ id: integer, title: str, description: str, type: str, datasource: dashboardDatasource,
+  gridPos: dashboardGrid, targets: list(untyped), fieldConfig: object({ defaults: untyped, overrides: list(untyped) }),
+  options: untyped, links: list(untyped), transparent: bool, pluginVersion: str, repeat: str,
+});
+const classicDashboard = object({
+  title: str, uid: str, description: str, tags: list(str), timezone: str, schemaVersion: integer, version: integer,
+  editable: bool, refresh: str, graphTooltip: { enum: [0, 1, 2] }, time: object({ from: str, to: str }),
+  panels: list(dashboardPanel), links: list(untyped), timepicker: untyped,
+  templating: object({ list: list(object({ name: str, label: str, type: str, datasource: dashboardDatasource, query: str, multi: bool, includeAll: bool })) }),
+  annotations: object({ list: list(object({ name: str, datasource: dashboardDatasource, enable: bool, hide: bool, iconColor: str, type: str })) }),
+});
+const grafanaLayouts = choice("GridLayout", "AutoGridLayout", "RowsLayout", "TabsLayout");
+const dashboardV2 = object({ title: str, description: str, tags: list(str), cursorSync: choice("Off", "Crosshair", "Tooltip"),
+  layout: object({ kind: grafanaLayouts, spec: untyped }),
+  elements: { additionalProperties: object({ kind: choice("Panel", "LibraryPanel"), spec: object({ id: integer,
+    title: str, description: str, links: list(untyped), data: untyped,
+    vizConfig: object({ kind: choice("VizConfig"), group: str, version: str, spec: untyped }),
+  }) }) },
+  variables: list(untyped), annotations: list(untyped), links: list(untyped),
+  timeSettings: object({ timezone: str, from: str, to: str, autoRefresh: str, autoRefreshIntervals: list(str), hideTimepicker: bool }),
+});
 
-function builtIn(file: string, prefix: string, path: (string | number)[]): [string, Schema] | undefined {
+function builtIn(file: string, prefix: string, path: (string | number)[], config: unknown): [string, Schema] | undefined {
   const name = file.replaceAll("\\", "/").toLowerCase();
+  const document = config && typeof config === "object" && !Array.isArray(config) ? config as Record<string, unknown> : undefined;
+  if (typeof document?.apiVersion === "string" && document.apiVersion.startsWith("dashboard.grafana.app/") && document.kind === "Dashboard") {
+    return ["Grafana dashboard", object({ apiVersion: str, kind: choice("Dashboard"), metadata: object({ name: str, namespace: str,
+      labels: strings, annotations: strings }), spec: /\/v2/.test(document.apiVersion) ? dashboardV2 : classicDashboard })];
+  }
+  if (/\/grafana\/(?:[^/]+\/)*dashboards\/.+\.json$/.test(name) || /(?:\/dashboard|\.dashboard)\.json$/.test(name) ||
+      Array.isArray(document?.panels) && typeof document.schemaVersion === "number") return ["Grafana dashboard", classicDashboard];
+  if (/\/(?:\.renovaterc|renovate)\.json$/.test(name)) return ["Renovate", renovate];
   if (/\/package\.json$/.test(name)) return ["npm package.json", npmManifest];
   if (/\/(?:tsconfig|jsconfig)(?:\.[\w.-]+)?\.json$/.test(name)) return ["TypeScript configuration", tsconfig];
   if (/\/cmake(?:user)?presets\.json$/.test(name)) return ["CMake Presets", presets];
@@ -79,9 +121,8 @@ export async function jsonConfigItems(model: monaco.editor.ITextModel, cursor: m
   if (!/^[\w.\/-]*$/.test(prefix)) return [];
   const config = parse(text);
   const declaration = config && Object.hasOwn(config, "$schema") && config.$schema;
-  const chosen = declaration
-    ? await localSchema(model.uri, declaration).then(schema => schema ? ["Local JSON schema", schema] as const : undefined).catch(() => undefined)
-    : builtIn(model.uri.fsPath, prefix, path);
+  const supplied = declaration ? await localSchema(model.uri, declaration).catch(() => undefined) : undefined;
+  const chosen = supplied ? ["Local JSON schema", supplied] as const : builtIn(model.uri.fsPath, prefix, path, config);
   if (!chosen) return [];
   const [detail, schema] = chosen;
   const range = monaco.Range.fromPositions(model.getPositionAt(start), model.getPositionAt(end));

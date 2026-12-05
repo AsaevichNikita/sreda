@@ -13,7 +13,9 @@ import { parseAllDocuments } from "yaml";
 import { formatDocument } from "../src/main/format";
 import { documentLanguage } from "../src/shared/languages";
 import type { IDEEvent } from "../src/shared/types";
-import { yamlSchemaCompletions } from "../src/main/yaml-completions";
+import { yamlCompletionInComment, yamlSchemaCompletions } from "../src/main/yaml-completions";
+import { KubernetesCompletionSchemas } from "../src/main/kubernetes-completion-schemas";
+import { helmValuesSchema } from "../src/main/infrastructure";
 import { workloadActions, workloadMarkers } from "../src/main/kubernetes-workload";
 
 const tools = new ToolRegistry(() => ({
@@ -58,6 +60,77 @@ test("configuration completions use the current document and schema path", () =>
   assert.equal(items("listener.yaml", "static_resources:\n  clusters:\n    - name: test\n      type: STRICT|")[0]?.textEdit.newText, "STRICT_DNS");
   assert.equal(items(".clang-tidy", "Checks: '*'\nCheckOptions:\n  - ke|")[0]?.textEdit.newText, "key: ");
   assert.equal(items("config.yml", "apiVersion: v1\nkind: Config\nclusters:\n  - cluster:\n      ser|")[0]?.textEdit.newText, "server: ");
+  assert.equal(items("pod.yaml", "apiVersion: v1\nkind: Pod\nmetadata: { name: demo, ann| }")[0]?.textEdit.newText, "annotations: ");
+  assert.equal(items("pod.yaml", 'apiVersion: v1\nkind: Pod\nspec:\n  "con|tainers": []')[0]?.textEdit.newText, '"containers"');
+  assert.equal(items("pvc.yaml", "apiVersion: v1\nkind: PersistentVolumeClaim\nspec: { accessModes: [ReadOnlyMany, ReadW|] }")[0]?.textEdit.newText, "ReadWriteOnce");
+  assert.equal(items("svc.yaml", 'apiVersion: v1\nkind: Service\nspec: {\n  type: "No|dePort" }')[0]?.textEdit.newText, "NodePort");
+  assert.equal(items("compose.yaml", 'services: { app: { image: "example:tag,{value}", depe| } }')[0]?.textEdit.newText, "depends_on: ");
+  assert.deepEqual(items("pod.yaml", "apiVersion: v1\nkind: Pod\nmetadata: { name: demo, # ann| }"), []);
+  const isComment = (line: string) => yamlCompletionInComment(line, { line: 0, character: line.length });
+  assert.equal(isComment('name: "# included" # comment'), true);
+  assert.equal(isComment('name: "# included"'), false);
+  const compose = "services:\n  db: {image: postgres}\n  web:\n";
+  assert.deepEqual(items("compose.yaml", compose + "    depends_on: [d|]").map(item => item.label), ["db"]);
+  assert.deepEqual(items("compose.yaml", compose + "    depends_on:\n      d|").map(item => item.textEdit.newText), ["db: "]);
+  assert.deepEqual(items("compose.yaml", compose + "    depends_on:\n      db: {condition: service_healthy}\n      |").map(item => item.label), []);
+  assert.deepEqual(items("compose.yaml", compose + "    volumes:\n      - type: volume\n        source: da|\nvolumes:\n  data: {}").map(item => item.label), ["data"]);
+  assert.deepEqual(items("compose.yaml", compose + "    volumes:\n      - type: bind\n        source: da|\nvolumes:\n  data: {}").map(item => item.label), []);
+  assert.deepEqual(items("compose.yaml", compose + "    ports: [{target: 80, protocol: t|}]").map(item => item.label), ["tcp"]);
+});
+
+test("Helm values overrides inherit the closest chart schema or its actual defaults", async context => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-completion-values-"));
+  context.after(() => fs.rm(root, { recursive: true, force: true }));
+  const chart = path.join(root, "chart"), directory = path.join(chart, "values", "dev");
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(chart, "Chart.yaml"), "apiVersion: v2\nname: test\nversion: 0.1.0\n");
+  await fs.writeFile(path.join(chart, "values.yaml"), "queues:\n  - active: true\n    queueName: demo\n");
+  const file = path.join(directory, "stage.yaml");
+  const items = (text: string, schema: Awaited<ReturnType<typeof helmValuesSchema>>) => {
+    const lines = text.split("\n");
+    return yamlSchemaCompletions(file, text, { line: lines.length - 1, character: lines.at(-1)!.length }, false, schema)?.items.map(item => item.label);
+  };
+  assert.deepEqual(items("queues:\n  - queueN", await helmValuesSchema(root, file)), ["queueName"]);
+  assert.deepEqual(items("queues:\n  - active: f", await helmValuesSchema(root, file)), ["false"]);
+  assert.equal(await helmValuesSchema(root, path.join(chart, "crds", "values.yaml")), undefined);
+  await fs.writeFile(path.join(chart, "values.schema.json"), '{"type":"object","properties":{"configured":{"type":"boolean"}}}');
+  assert.deepEqual(items("conf", await helmValuesSchema(root, file)), ["configured"]);
+  assert.deepEqual(items("qu", await helmValuesSchema(root, file)), []);
+});
+
+test("workspace CRDs provide scoped completions for every served resource version", async context => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "sreda-completion-crd-"));
+  context.after(() => fs.rm(root, { recursive: true, force: true }));
+  const definition = path.join(root, "definitions.yaml");
+  const version = (name: string, served: boolean, property: string) => ({
+    name, served, schema: { openAPIV3Schema: { type: "object", properties: { spec: {
+      type: "object", properties: { [property]: { type: "string", enum: ["Fast", "Stable"] } },
+    } } } },
+  });
+  const crd = { apiVersion: "apiextensions.k8s.io/v1", kind: "CustomResourceDefinition", spec: {
+    group: "demo.test", names: { kind: "WorkQueue" }, versions: [
+      version("v1", true, "delivery"), version("v2", true, "dispatch"), version("v3", false, "disabled"),
+    ],
+  } };
+  await fs.writeFile(definition, JSON.stringify(crd));
+  const index = new KubernetesCompletionSchemas(root);
+  const schemas = await index.get();
+  assert.deepEqual([...schemas.keys()], ["demo.test/v1", "demo.test/v2"]);
+  const suggest = (text: string, resources = schemas) => {
+    const lines = text.split("\n");
+    return yamlSchemaCompletions("imported/deploy.yaml", text, {
+      line: lines.length - 1, character: lines.at(-1)!.length,
+    }, false, undefined, resources)?.items.map(item => item.label);
+  };
+  assert.deepEqual(suggest("apiVersion: demo.test/v1\nkind: Work"), ["WorkQueue"]);
+  assert.deepEqual(suggest("kind: WorkQueue\napiVersion: demo.test/"), ["demo.test/v1", "demo.test/v2"]);
+  assert.deepEqual(suggest("apiVersion: demo.test/v2\nkind: WorkQueue\nspec:\n  di"), ["dispatch"]);
+  assert.deepEqual(suggest("apiVersion: demo.test/v1\nkind: WorkQueue\nspec:\n  di"), []);
+  assert.deepEqual(suggest("apiVersion: demo.test/v1\nkind: WorkQueue\nspec:\n  delivery: F"), ["Fast"]);
+  assert.deepEqual(suggest("apiVersion: demo.test/v1\nkind: WorkQueue\nmetadata:\n  ann"), ["annotations"]);
+  await fs.writeFile(definition, JSON.stringify({ ...crd, spec: { ...crd.spec, versions: [version("v1", true, "destination")] } }));
+  index.invalidate();
+  assert.deepEqual(suggest("apiVersion: demo.test/v1\nkind: WorkQueue\nspec:\n  de", await index.get()), ["destination"]);
 });
 
 test("Kubernetes quick fix splits pasted manifests without changing either resource", () => {
