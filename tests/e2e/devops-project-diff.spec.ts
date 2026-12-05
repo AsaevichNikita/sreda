@@ -104,6 +104,10 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
       env: { ...terminalTestEnvironment(), KUBECONFIG: kubeconfig, SREDA_WORKSPACE: workspace, SREDA_USER_DATA: profile },
     });
     const page = await app.firstWindow();
+    const invalidSchemeErrors: string[] = [];
+    page.on("pageerror", (error) => {
+      if (error.message.includes("ERR_INVALID_URL_SCHEME")) invalidSchemeErrors.push(error.message);
+    });
     const button = (name: string) => page.getByRole("button", { name, exact: true });
     await page.locator(".tree-item").getByText("workloads.yaml", { exact: true }).click();
     const editor = page.getByRole("textbox", { name: "Code editor" });
@@ -136,6 +140,9 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     const diff = page.locator(".diff-view");
     await expect(diff.locator(".modified .view-lines")).toContainText("redis-sidecar");
     await expect(diff.locator(".original .view-lines")).not.toContainText("redis-sidecar");
+    await diff.locator(".modified .view-lines").getByText("redis-sidecar", { exact: true }).hover();
+    await page.waitForTimeout(600); // Monaco waits before asking hover providers for a result.
+    expect(invalidSchemeErrors).toEqual([]);
     await diff.getByRole("button", { name: "×" }).click();
     await button("DevOps").click();
     await expect(redis).toHaveAttribute("data-added", "true");
@@ -200,6 +207,7 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await expect(redis).toHaveCount(0);
     expect(methods.length).toBeGreaterThan(0);
     expect(methods.every(method => method === "GET")).toBe(true);
+    expect(invalidSchemeErrors).toEqual([]);
   } finally {
     await app?.evaluate(({ app }) => app.exit(0)).catch(() => {});
     await app?.close().catch(() => {});

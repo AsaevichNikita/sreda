@@ -417,7 +417,7 @@ export function registerLanguages(api: IDEApi) {
       }),
     );
     disposables.push(
-      monaco.languages.registerHoverProvider(language, {
+      monaco.languages.registerHoverProvider({ language, scheme: "file" }, {
         async provideHover(model, cursor) {
           const result = await api.lspRequest("textDocument/hover", {
             textDocument: textDocument(model),
