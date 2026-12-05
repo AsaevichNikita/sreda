@@ -1,6 +1,6 @@
 {
   "name": "sreda-ide",
-  "version": "0.5.21",
+  "version": "0.5.22",
   "private": true,
   "description": "Personal cross-platform programming workbench",
   "author": "Sreda",
@@ -22,10 +22,11 @@
   "build": {
     "appId": "local.sreda.ide",
     "productName": "Sreda",
+    "icon": "resources/sreda-icon.png",
     "afterPack": "./scripts/verify-packaged-resources.cjs",
     "afterAllArtifactBuild": "./scripts/after-desktop-build.cjs",
     "directories": {
-      "output": "release-0.5.21"
+      "output": "release-0.5.22"
     },
     "files": [
       "dist/**/*",
@@ -44,7 +45,7 @@
     },
     "win": {
       "target": "nsis",
-      "signAndEditExecutable": false
+      "signExecutable": false
     },
     "linux": {
       "target": "AppImage",

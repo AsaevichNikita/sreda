@@ -95,6 +95,7 @@ import { javaTemplate } from "../shared/project-options";
 import { DiagnosticExplanation } from "./DiagnosticExplanation";
 import { DevOpsView } from "./DevOpsView";
 import { WorkbenchDialog } from "./WorkbenchDialog";
+import appIcon from "../../resources/sreda-icon.png";
 import { version as appVersion } from "../../package.json";
 
 type Tab = FileContent & { saved: string };
@@ -1038,7 +1039,7 @@ export function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">s</span>
+          <img className="brand-mark" src={appIcon} width={25} height={25} alt="" />
           <strong>Sreda</strong>
           <span className="version">{appVersion}</span>
         </div>

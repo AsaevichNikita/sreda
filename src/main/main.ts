@@ -518,6 +518,7 @@ app.whenReady().then(async () => {
     minWidth: 900,
     minHeight: 600,
     title: "Sreda",
+    icon: path.join(app.getAppPath(), "resources", "sreda-icon.png"),
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#29292e" : "#eeedf3",
     show: false,
     webPreferences: {

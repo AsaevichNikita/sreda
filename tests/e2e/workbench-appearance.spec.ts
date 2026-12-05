@@ -60,6 +60,14 @@ public sealed class WorkspaceSummary
     await app.evaluate(({ BrowserWindow }) => {
       BrowserWindow.getAllWindows()[0].setSize(1400, 880);
     });
+    const appIcon = page.locator(".brand img");
+    await expect(appIcon).toBeVisible();
+    await expect.poll(() =>
+      appIcon.evaluate(image => (image as HTMLImageElement).naturalWidth),
+    ).toBeGreaterThan(0);
+    const favicon = page.locator('link[rel="icon"]');
+    expect(await favicon.evaluate(link => (link as HTMLLinkElement).href))
+      .toBe(await appIcon.evaluate(image => (image as HTMLImageElement).src));
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     const setAppearance = async (value: "dark" | "light") => {
@@ -168,6 +176,7 @@ public sealed class WorkspaceSummary
     await expect(page.locator(".topbar .toolbar-actions")).toBeInViewport({
       ratio: 1,
     });
+    await expect(appIcon).toBeInViewport({ ratio: 1 });
     const toolbar = page.locator(".topbar");
     const accessibleSettings = toolbar.locator(".toolbar-actions button").last();
     await accessibleSettings.focus();

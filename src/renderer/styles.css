@@ -167,19 +167,6 @@ svg {
   font-size: 15px;
   font-weight: 650;
 }
-.brand-mark {
-  width: 25px;
-  height: 25px;
-  border-radius: 7px 7px 7px 2px;
-  background: var(--accent);
-  color: var(--bg);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 22px;
-  text-align: center;
-  font-family: Georgia, serif;
-  font-style: italic;
-}
 .version {
   color: var(--muted);
   font-size: 10px;

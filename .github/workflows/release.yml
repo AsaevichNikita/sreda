@@ -102,7 +102,7 @@ jobs:
             if ([string]::IsNullOrWhiteSpace($setting.Value)) { throw "Missing Windows signing setting: $($setting.Key)" }
           }
           $config = (Get-Content -Raw -LiteralPath 'package.json' | ConvertFrom-Json -AsHashtable).build
-          $config.win.signAndEditExecutable = $true
+          $config.win.signExecutable = $true
           $config.win.forceCodeSigning = $true
           $config.win.azureSignOptions = $signing
           $config | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'windows-signing.json' -Encoding utf8
