@@ -14,6 +14,8 @@
 2. Отправьте проверенный коммит в `main`. [Desktop release](https://github.com/AsaevichNikita/sreda/actions/workflows/release.yml) запускается автоматически и берёт исходники конкретного коммита.
 3. Actions собирает Windows x64, Linux x64, macOS Apple Silicon и macOS Intel. На каждом раннере открывает редактор и карту из собранного пакета. После успешных проверок создаёт тег и публикует установщики, заметки и SHA-256 в GitHub Releases.
 
+После успешной публикации патча Actions удаляет из GitHub Releases выпуски с меньшим номером патча в той же серии. Например, выпуск `v0.5.28` удалит релизы `v0.5.1`–`v0.5.27` вместе с их установщиками. Базовый выпуск `v0.5.0`, релизы других серий и все Git-теги сохраняются.
+
 Опубликованную версию можно повторно проверить через [Test published installers](https://github.com/AsaevichNikita/sreda/actions/workflows/installed-release.yml). Он скачивает файлы с GitHub и проверяет их SHA-256 перед запуском. При сбое выпуска откройте журнал Desktop release и повторите упавшие задания. Изменения после публикации получают следующий номер версии.
 
 ## Подпись Windows через Microsoft Artifact Signing

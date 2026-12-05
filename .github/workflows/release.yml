@@ -10,6 +10,8 @@ on:
       - .github/workflows/release.yml
       - .github/actions/smoke-desktop/**
       - tests/e2e/rapid-save.spec.ts
+      - scripts/release-retention.mjs
+      - tests/release-retention.test.mjs
   workflow_dispatch:
 
 permissions:
@@ -143,6 +145,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/release-retention.test.mjs
       - uses: actions/download-artifact@v4
         with:
           pattern: sreda-*
@@ -184,3 +190,27 @@ jobs:
             gh release create "$tag" assets/* --target "$GITHUB_SHA" \
               --title "Sreda $tag" --notes-file "docs/releases/$tag.md"
           fi
+      - name: Remove superseded patch releases
+        if: ${{ !endsWith(needs.prepare.outputs.version, '.0') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/releases"
+          obsolete=$(gh api --paginate --slurp "$endpoint?per_page=100" \
+            | node scripts/release-retention.mjs "v$VERSION")
+          if [[ -z "$obsolete" ]]; then
+            exit 0
+          fi
+          printf '### Superseded patch releases\n' >> "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r id tag; do
+            if ! gh api --method DELETE "$endpoint/$id"; then
+              # Another successful release job may already have removed this ID.
+              remaining=$(gh api --paginate "$endpoint?per_page=100" --jq ".[] | select(.id == $id) | .id")
+              if [[ -n "$remaining" ]]; then
+                exit 1
+              fi
+            fi
+            printf -- '- %s\n' "$tag" >> "$GITHUB_STEP_SUMMARY"
+          done <<< "$obsolete"
