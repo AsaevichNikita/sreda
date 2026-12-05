@@ -128,7 +128,7 @@ export function App() {
   const [systemDark, setSystemDark] = useState(true);
   const [platform, setPlatform] = useState("win32");
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
-  const [compareFile,setCompareFile]=useState<{path:string}|null>(null);
+  const [compareFile,setCompareFile]=useState<{path:string; line:number}|null>(null);
   const [mode, setMode] = useState<"developer"|"devops">("developer");
   const [tree, setTree] = useState<FileEntry[]>([]);
   const [treeRevision, setTreeRevision] = useState(0);
@@ -143,6 +143,9 @@ export function App() {
   const [chatOpen,setChatOpen]=useState(false);
   const [chatMap,setChatMap]=useState<DevOpsSnapshot|null>(null);
   const [tabs, setTabs] = useState<Tab[]>([]);
+  const devOpsDrafts = useMemo(() => tabs
+    .filter(tab => tab.content !== tab.saved && /\.(?:ya?ml|json|tpl)$/i.test(tab.path))
+    .map(tab => ({ path: tab.path, content: tab.content })), [tabs]);
   const [active, setActive] = useState("");
   const [side, setSide] = useState<Side>("project");
   const [dockWidth, setDockWidth] = useState(dockSize.initial);
@@ -1071,7 +1074,7 @@ export function App() {
           <button className="topbar-compare"
             title={settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}
             aria-label={settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}
-            onClick={()=>{setCompareFile({path:file.path});setMode("devops");}}>
+            onClick={()=>{setCompareFile({path:file.path,line:cursor.line});setMode("devops");}}>
             <Network size={15}/><span>{settings.locale==="ru"?"Сравнить YAML с кластером":"Compare YAML with cluster"}</span>
           </button>
         </>}
@@ -1122,7 +1125,7 @@ export function App() {
       {settingsReady && <DevOpsView preferences={settings.devops} onRemember={async devops => {
         const updated = await api.settings({ devops });
         setSettings(current => ({ ...current, devops: updated.devops }));
-      }} onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={tabs.filter(tab=>tab.content!==tab.saved && /\.ya?ml$|\.json$|\.tpl$/i.test(tab.path)).map(tab=>({path:tab.path,content:tab.content}))} onOpen={source=>safely(async()=>{
+      }} onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} hasProject={!!workspace} drafts={devOpsDrafts} onOpen={source=>safely(async()=>{
         if(source.path===undefined){await api.openDevOpsSource(source.url);return;}
         setMode("developer");
         setSide("project");

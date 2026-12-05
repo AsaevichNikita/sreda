@@ -30,12 +30,14 @@ import type {
 } from "../shared/devops";
 import type { Locale } from "../shared/types";
 import { actionError } from "../shared/action-error";
+import { errorMessage } from "../shared/error-message";
 import {
   cardWidth as width,
   cardHeight as height,
   mapLayout,
   workloadKey,
 } from "./devops-layout";
+import { plannedMap, platformNode, projectNode } from "./devops-project-view";
 import { kindHue } from "./kind-hue";
 import { PodInspector } from "./PodInspector";
 
@@ -209,6 +211,7 @@ export function DevOpsView({
   locale,
   onOpen,
   drafts,
+  hasProject,
   onCompare,
   compareFile,
   consumeCompareFile,
@@ -219,7 +222,7 @@ export function DevOpsView({
   preferences?: DevOpsPreferences;
   onRemember: (preferences: DevOpsPreferences) => Promise<void>;
   onSnapshot?:(snapshot:DevOpsSnapshot|null)=>void;
-  compareFile: { path: string } | null;
+  compareFile: { path: string; line: number } | null;
   consumeCompareFile: () => void;
   onCompare: (
     file: string,
@@ -227,6 +230,7 @@ export function DevOpsView({
     baseline: string,
   ) => void;
   drafts: import("../shared/devops").DevOpsDraft[];
+  hasProject: boolean;
   visible: boolean;
   locale: Locale;
   onOpen: (source: DeploymentSource) => void;
@@ -276,6 +280,9 @@ export function DevOpsView({
       : ({ kind, repository: repo, ref, folder, valuesFile, overlay } as const);
   const [owner, setOwner] = useState(""),
     [connection, setConnection] = useState("");
+  const [projectOnly, setProjectOnly] = useState(true);
+  const [plan, setPlan] = useState<{ query: DevOpsQuery; snapshot: DevOpsSnapshot } | null>(null);
+  const [planError, setPlanError] = useState("");
   const [picker, setPicker] = useState<DevOpsNode[] | null>(null);
   const [pick, setPick] = useState("");
   const pickRevision = useRef(0);
@@ -345,7 +352,7 @@ export function DevOpsView({
       if (id === request.current) setBusy(false);
     }
   }
-  async function chooseComparison(path?: string) {
+  async function chooseComparison(path?: string, line?: number) {
     const id = ++pickRevision.current;
     setFailure("");
     setComparing(true);
@@ -377,7 +384,11 @@ export function DevOpsView({
             ? "В выбранных файлах нет ресурсов Kubernetes для сравнения. Проверьте apiVersion, kind и metadata.name или откройте папку чарта."
             : "No Kubernetes resources to compare. Check apiVersion, kind and metadata.name, or open the chart folder.",
         );
-      setPick(options[0].id);
+      const nearest = line === undefined ? undefined : options.flatMap(node =>
+        node.sources.filter(source => source.path === path && source.line <= line)
+          .map(source => ({ id: node.id, line: source.line })),
+      ).sort((a, b) => b.line - a.line)[0];
+      setPick(nearest?.id ?? options.find(node => preview.planned.has(node.id))?.id ?? options[0].id);
       setPicker(options);
     } catch (e) {
       if (id === pickRevision.current) setFailure(actionError(e, locale));
@@ -388,7 +399,7 @@ export function DevOpsView({
   useEffect(() => {
     if (compareFile) {
       consumeCompareFile();
-      void chooseComparison(compareFile.path);
+      void chooseComparison(compareFile.path, compareFile.line);
     }
   }, [compareFile]);
 
@@ -405,6 +416,8 @@ export function DevOpsView({
     connectionRevision.current++;
     setConnection("");
     setSnapshot(null);
+    setPlan(null);
+    setPlanError("");
     setBusy(false);
     setApplied(null);
     setSelected("");
@@ -533,7 +546,7 @@ export function DevOpsView({
         namespaceList.current = [
           ...new Set([
             ...namespaceList.current,
-            ...result.nodes.map((n) => n.scope).filter((v): v is string => !!v),
+            ...result.nodes.filter(n => !platformNode(n)).map(n => n.scope).filter((v): v is string => !!v),
             ...(next.namespace ? [next.namespace] : []),
           ]),
         ].sort();
@@ -583,6 +596,29 @@ export function DevOpsView({
     }, 15000);
     return () => clearInterval(interval);
   }, [visible, auto, applied]);
+  useEffect(() => {
+    if (!visible || origin !== "live" || !hasProject ||
+        applied?.runtime !== "kubernetes" || applied.worker) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      void window.sreda.compareDevOpsMap({ kind: "local", drafts, valuesFile, overlay }, applied)
+        .then(snapshot => {
+          if (active) {
+            setPlan({ query: applied, snapshot });
+            setPlanError("");
+          }
+        })
+        .catch(error => {
+          if (!active) return;
+          setPlan(null);
+          setPlanError(errorMessage(error) === "DEVOPS_NO_DECLARATIONS" ? "" : actionError(error, locale));
+        });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [visible, origin, applied, snapshot?.sampledAt, hasProject, drafts, overlay, valuesFile, locale]);
   function apply(event: React.FormEvent) {
     event.preventDefault();
     const relay = observations === "hubble" ? query.relay.trim() : "";
@@ -605,8 +641,25 @@ export function DevOpsView({
     void refresh(next);
   }
   useEffect(()=>{onSnapshot?.(snapshot);},[snapshot,onSnapshot]);
-  const allLinks = snapshot?.links ?? emptyLinks,
-    nodes = snapshot?.nodes ?? emptyNodes;
+  const inventory = snapshot?.nodes ?? emptyNodes;
+  const clusterView = origin === "live" && applied?.runtime === "kubernetes";
+  const planSnapshot = clusterView && plan?.query === applied ? plan.snapshot : null;
+  const preview = useMemo(() => plannedMap(inventory, planSnapshot), [inventory, planSnapshot]);
+  const canScopeToProject = clusterView && (inventory.some(projectNode) || preview.nodes.length > 0);
+  const projectScope = projectOnly && canScopeToProject;
+  const allLinks = useMemo(() => preview.links.length
+    ? [...(snapshot?.links ?? emptyLinks), ...preview.links]
+    : snapshot?.links ?? emptyLinks, [snapshot, preview]);
+  const nodes = useMemo(() => {
+    if (!clusterView) return inventory;
+    const projectIds = new Set([...inventory.filter(projectNode), ...preview.nodes].map(node => node.id));
+    const related = new Set(projectIds);
+    for (const link of allLinks) {
+      if (projectIds.has(link.from)) related.add(link.to);
+      if (projectIds.has(link.to)) related.add(link.from);
+    }
+    return [...inventory.filter(node => !platformNode(node) && (!projectScope || related.has(node.id))), ...preview.nodes];
+  }, [inventory, clusterView, projectScope, preview, allLinks]);
   const byId = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
     [nodes],
@@ -686,7 +739,11 @@ export function DevOpsView({
     },
     [padX, padY, zoom],
   );
-  const added = useMemo(() => new Set(snapshot?.comparison?.added), [snapshot]);
+  const comparison = planSnapshot?.comparison ?? snapshot?.comparison;
+  const added = useMemo(
+    () => planSnapshot ? preview.planned : new Set(comparison?.added),
+    [planSnapshot, preview, comparison],
+  );
   const hasNodes = shown.length > 0;
   useEffect(() => {
     const el = viewport.current;
@@ -753,7 +810,8 @@ export function DevOpsView({
   const backLabel = owner ? (ru ? "Назад ко всем приложениям" : "Back to all workloads")
     : onWorker ? (ru ? "Назад ко всем нодам" : "Back to all nodes") : (ru ? "Назад к карте" : "Back to map");
   const touches = node
-    ? allLinks.filter((link) => link.from === node.id || link.to === node.id)
+    ? allLinks.filter(link => (link.from === node.id || link.to === node.id) &&
+        byId.has(link.from) && byId.has(link.to))
     : [];
   const linkKinds = [
     ...new Set((snapshot ? liveLinks : []).map((link) => link.kind)),
@@ -1070,6 +1128,16 @@ export function DevOpsView({
               {ru ? "Применить наблюдение" : "Apply observation settings"}
             </button>
           )}
+          {canScopeToProject && (
+            <label className="devops-auto">
+              <input type="checkbox" checked={projectOnly} onChange={(event) => {
+                setProjectOnly(event.target.checked);
+                setOwner("");
+                setSelected("");
+              }} />
+              {ru ? "Только ресурсы проекта" : "Project resources only"}
+            </label>
+          )}
           <label className="devops-auto">
             <input
               type="checkbox"
@@ -1206,32 +1274,38 @@ export function DevOpsView({
           </span>
         )}
         <span className="devops-total">
+          {projectScope && (ru ? "Проект · " : "Project · ")}
           {t.inventory} {shown.length}/{nodes.length}
         </span>
       </div>
-      {snapshot?.comparison && (
+      {comparison && (!planSnapshot || added.size > 0 || comparison.unverified.length > 0) && (
         <div className="devops-feedback">
           <span className="map-added-key">+ {added.size}</span>
-          {snapshot.comparison.baseline === "disk"
+          {comparison.baseline === "disk"
             ? ru
               ? "Новые ресурсы относительно файла на диске"
               : "New resources compared with disk"
-            : (ru
-                ? "Новые ресурсы относительно кластера"
-                : "New resources compared with cluster") +
+            : (planSnapshot
+                ? (ru ? "Локальные ресурсы, которых нет в кластере" : "Local resources missing from the cluster")
+                : (ru ? "Новые ресурсы относительно кластера" : "New resources compared with cluster")) +
               " · " +
               (query.context || t.current)}
-          {!!snapshot.comparison.unverified.length && (
+          {!!comparison.unverified.length && (
             <details>
               <summary>
                 {ru ? "Не удалось проверить" : "Could not verify"} ·{" "}
-                {snapshot.comparison.unverified.length}
+                {comparison.unverified.length}
               </summary>
-              {snapshot.comparison.unverified.map((msg) => (
+              {comparison.unverified.map((msg) => (
                 <p key={msg}>{actionError(msg, locale)}</p>
               ))}
             </details>
           )}
+        </div>
+      )}
+      {clusterView && !applied?.worker && planError && (
+        <div className="devops-feedback" role="status">
+          {ru ? "Локальные изменения: " : "Local changes: "}{planError}
         </div>
       )}
       {picker && (
@@ -1247,6 +1321,7 @@ export function DevOpsView({
                 <option key={n.id} value={n.id}>
                   {[n.scope, n.resourceKind, n.name].join("/")} ·{" "}
                   {n.sources[0]?.relativePath}
+                  {preview.planned.has(n.id) && (ru ? " · Не развёрнут" : " · Not deployed")}
                 </option>
               ))}
             </select>
@@ -1527,7 +1602,9 @@ export function DevOpsView({
                               item.resourceKind ??
                               t.kinds[item.kind]}
                             {item.host && ` · ${item.host}`}
-                            {item.state && ` · ${item.state}`}
+                            {preview.planned.has(item.id)
+                              ? (ru ? " · Не развёрнут" : " · Not deployed")
+                              : item.state && ` · ${item.state}`}
                           </small>
                         </span>
                         {!!item.sources.length && (
@@ -1546,16 +1623,18 @@ export function DevOpsView({
             <>
               <div className="devops-detail-kind">
                 {node.resourceKind ?? t.kinds[node.kind]}{" "}
-                {node.state && `· ${node.state}`}
+                {preview.planned.has(node.id)
+                  ? (ru ? "· Не развёрнут" : "· Not deployed")
+                  : node.state && `· ${node.state}`}
                 <button type="button" aria-label={ru ? "Закрыть карточку ресурса" : "Close resource details"}
                   onClick={() => setSelected("")}><X size={15}/></button>
               </div>
               <h2>{node.name}</h2>
-              {origin !== "live" && node.id.startsWith('["k8s"') && (
+              {node.id.startsWith('["k8s"') && (origin !== "live" || preview.planned.has(node.id)) && (
                 <button
                   className="devops-resource-compare"
                   disabled={comparing}
-                  onClick={() => void compare(node, origin)}
+                  onClick={() => void compare(node, origin === "github" ? "github" : "local")}
                 >
                   {ru ? "Сравнить с кластером" : "Compare with cluster"} ·{" "}
                   {query.context || t.current}
@@ -1563,6 +1642,7 @@ export function DevOpsView({
               )}
               {visible &&
                 origin === "live" &&
+                !preview.planned.has(node.id) &&
                 applied?.runtime === "kubernetes" && (
                   <PodInspector
                     key={node.id}
@@ -1574,7 +1654,7 @@ export function DevOpsView({
                         : touches
                             .filter((l) => l.kind === "endpoint")
                             .map((l) => byId.get(l.to))
-                            .filter((p): p is DevOpsNode => p?.kind === "pod")
+                            .filter((p): p is DevOpsNode => p?.kind === "pod" && !preview.planned.has(p.id))
                             .filter(
                               (p, i, all) =>
                                 all.findIndex((v) => v.id === p.id) === i,

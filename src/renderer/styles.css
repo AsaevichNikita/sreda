@@ -250,7 +250,7 @@ svg {
 .devops-find { display: flex; align-items: center; gap: 7px; width: min(250px,100%); }
 .devops-find input { padding: 0; border: 0; min-width: 0; width: 100%; background: transparent; }
 .devops-total { margin-left: auto; }
-.devops-feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; color: var(--muted); font-size: 12px; }
+.devops-feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .devops-error { color: var(--red); }
 .devops-body { display: grid; grid-template-columns: minmax(0,1fr) clamp(220px,25vw,340px); flex: 1; min-height: 0; }
 .devops-map { position: relative; overflow: auto; min-height: 0;

@@ -1,0 +1,158 @@
+import { _electron as electron, expect, test } from "@playwright/test";
+import fs from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import { stringify } from "yaml";
+import { ToolRegistry } from "../../src/main/tools";
+import { terminalTestEnvironment } from "./terminal-environment";
+
+test("the Kubernetes map previews project drafts and compares declared YAML without platform defaults", async ({}, info) => {
+  const tools = new ToolRegistry(() => ({ tools: {}, theme: "system", locale: "ru", fontSize: 14, recent: [] }));
+  test.skip(!await tools.find("kubectl"), "requires kubectl to exercise the loopback Kubernetes API");
+  const workspace = info.outputPath("project");
+  const profile = info.outputPath("profile");
+  await Promise.all([fs.mkdir(workspace, { recursive: true }), fs.mkdir(profile, { recursive: true })]);
+  const namespace = "map-lab";
+  const deployment = (name: string, image: string) => ({
+    apiVersion: "apps/v1",
+    kind: "Deployment",
+    metadata: { name, namespace },
+    spec: { selector: { matchLabels: { app: name } }, template: {
+      metadata: { labels: { app: name } }, spec: { containers: [{ name, image }] },
+    } },
+  });
+  const current = deployment("api", "nginx:1.26");
+  const next = deployment("api", "nginx:1.28");
+  const newRedis = deployment("new-redis", "redis:7.4");
+  const file = path.join(workspace, "workloads.yaml");
+  await fs.writeFile(file, stringify(current));
+  const live = {
+    ...current,
+    metadata: { ...current.metadata, uid: "deployment-api", annotations: {
+      "deployment.kubernetes.io/revision": "3",
+      "kubectl.kubernetes.io/last-applied-configuration": JSON.stringify(current),
+    } },
+    spec: { ...current.spec, replicas: 1, progressDeadlineSeconds: 600, template: {
+      ...current.spec.template, spec: {
+        dnsPolicy: "ClusterFirst",
+        containers: [{ name: "api", image: "nginx:1.26", imagePullPolicy: "IfNotPresent" }],
+      },
+    } },
+  };
+  const pod = (name: string, scope: string, owner?: string) => ({
+    metadata: { uid: name, name, namespace: scope, ownerReferences: owner ? [{
+      apiVersion: "apps/v1", kind: "Deployment", name: owner, uid: "deployment-" + owner, controller: true,
+    }] : [] },
+    spec: { nodeName: "desktop-worker" },
+    status: { phase: "Running" },
+  });
+  const groupVersion = { groupVersion: "apps/v1", version: "v1" };
+  const methods: string[] = [];
+  let denyDeploymentListing = false;
+  const server = createServer((request, response) => {
+    methods.push(request.method ?? "");
+    response.setHeader("Content-Type", "application/json");
+    const url = new URL(request.url!, "http://127.0.0.1");
+    const list = (items: unknown[], kind = "List", apiVersion = "v1") => ({ kind, apiVersion, items, metadata: {} });
+    const resources: Record<string, unknown> = {
+      "/api": { kind: "APIVersions", apiVersion: "v1", versions: ["v1"] },
+      "/api/v1": { kind: "APIResourceList", apiVersion: "v1", groupVersion: "v1", resources: [] },
+      "/apis": { kind: "APIGroupList", apiVersion: "v1", groups: [{ name: "apps", versions: [groupVersion], preferredVersion: groupVersion }] },
+      "/apis/apps/v1": { kind: "APIResourceList", apiVersion: "v1", groupVersion: "apps/v1",
+        resources: [{ name: "deployments", singularName: "deployment", namespaced: true, kind: "Deployment", verbs: ["get", "list"] }] },
+      "/api/v1/pods": list([
+        pod("api-123", namespace, "api"), pod("unrelated", namespace),
+        pod("local-path-provisioner-123", "local-path-storage", "local-path-provisioner"),
+        pod("dns", "kube-system"),
+      ]),
+      "/apis/apps/v1/deployments": list([live], "DeploymentList", "apps/v1"),
+      [`/apis/apps/v1/namespaces/${namespace}/deployments`]: list([live], "DeploymentList", "apps/v1"),
+      [`/apis/apps/v1/namespaces/${namespace}/deployments/api`]: live,
+    };
+    if (url.pathname.endsWith("/deployments/new-redis")) {
+      response.statusCode = 404;
+      response.end(JSON.stringify({ kind: "Status", apiVersion: "v1", code: 404, reason: "NotFound" }));
+    } else if (denyDeploymentListing && url.pathname === `/apis/apps/v1/namespaces/${namespace}/deployments`) {
+      response.statusCode = 403;
+      response.end(JSON.stringify({ kind: "Status", apiVersion: "v1", code: 403, reason: "Forbidden", message: "listing denied by fixture" }));
+    } else {
+      response.end(JSON.stringify(resources[url.pathname] ?? list([])));
+    }
+  });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const kubeconfig = info.outputPath("kubeconfig.yaml");
+  const context = "docker-desktop-test";
+  const serverUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await fs.writeFile(kubeconfig, stringify({
+    apiVersion: "v1", kind: "Config", "current-context": context,
+    clusters: [{ name: "test", cluster: { server: serverUrl } }],
+    contexts: [{ name: context, context: { cluster: "test", namespace } }],
+  }));
+  await fs.writeFile(path.join(profile, "settings.json"), JSON.stringify({
+    locale: "ru", devops: { runtime: "kubernetes", kubernetes: { context, namespace: "", kubeconfig } },
+  }));
+  const exe = process.env.SREDA_PACKAGED_EXE;
+  let app;
+  try {
+    app = await electron.launch({
+      executablePath: exe, args: exe ? [] : ["."],
+      env: { ...terminalTestEnvironment(), KUBECONFIG: kubeconfig, SREDA_WORKSPACE: workspace, SREDA_USER_DATA: profile },
+    });
+    const page = await app.firstWindow();
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    await page.locator(".tree-item").getByText("workloads.yaml", { exact: true }).click();
+    const editor = page.getByRole("textbox", { name: "Code editor" });
+    await editor.focus();
+    await page.keyboard.press(process.platform === "darwin" ? "Meta+A" : "Control+A");
+    await editor.evaluate((input, manifest) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", manifest);
+      input.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+    }, stringify(next) + "---\n" + stringify(newRedis));
+    await expect(page.locator(".dirty-dot")).toBeVisible();
+    await button("DevOps").click();
+    const api = button("Pod api-123");
+    const redis = button("Deployment new-redis");
+    await expect(api).toBeVisible();
+    await expect(redis).toHaveAttribute("data-added", "true");
+    await expect(button("Pod unrelated")).toHaveCount(0);
+    await expect(button("Pod local-path-provisioner-123")).toHaveCount(0);
+    await button("Настройки карты").click();
+    await page.getByRole("checkbox", { name: "Только ресурсы проекта" }).uncheck();
+    await page.keyboard.press("Escape");
+    await expect(button("Pod unrelated")).toBeVisible();
+    await expect(button("Pod local-path-provisioner-123")).toHaveCount(0);
+    await redis.click();
+    const card = page.locator(".devops-detail");
+    await expect(card).toContainText("Не развёрнут");
+    await expect(card.getByText("Логи и причины")).toHaveCount(0);
+    await button(`Сравнить с кластером · ${context}`).click();
+    const diff = page.locator(".diff-view");
+    await expect(diff.locator(".modified .view-lines")).toContainText("redis:7.4");
+    await expect(diff.locator(".original .view-lines")).not.toContainText("new-redis");
+    await diff.getByRole("button", { name: "×" }).click();
+    await button("Сравнить YAML с кластером").click();
+    const picker = page.getByLabel("Локальный ресурс");
+    await expect(picker.locator("option:checked")).toContainText("new-redis");
+    const apiOption = await picker.locator("option").filter({ hasText: "Deployment/api" }).getAttribute("value");
+    await picker.selectOption(apiOption!);
+    await button(`Показать diff · ${context}`).click();
+    await expect(diff.locator(".original .view-lines")).toContainText("nginx:1.26");
+    await expect(diff.locator(".modified .view-lines")).toContainText("nginx:1.28");
+    await expect(diff.locator(".original .view-lines")).not.toContainText(/progressDeadlineSeconds|imagePullPolicy|ClusterFirst|revision:/);
+    expect(await fs.readFile(file, "utf8")).toBe(stringify(current));
+    await diff.getByRole("button", { name: "×" }).click();
+    denyDeploymentListing = true;
+    await button("DevOps").click();
+    await button("Обновить").click();
+    await expect(page.getByText("Не удалось проверить", { exact: false })).toBeVisible();
+    await expect(redis).toHaveCount(0);
+    expect(methods.length).toBeGreaterThan(0);
+    expect(methods.every(method => method === "GET")).toBe(true);
+  } finally {
+    await app?.evaluate(({ app }) => app.exit(0)).catch(() => {});
+    await app?.close().catch(() => {});
+    server.close();
+  }
+});
