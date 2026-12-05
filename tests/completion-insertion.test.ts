@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inGroovyLiteralOrComment, vocabulary } from "../src/renderer/editor-vocabulary";
+import { inGroovyLiteralOrComment, jenkinsCompletionScope, vocabulary } from "../src/renderer/editor-vocabulary";
 
 for (const [file, language, before, after, choice] of [
   ["pom.xml", "xml", "<depend", "encies>", "dependencies"],
@@ -94,6 +94,16 @@ test("Groovy completion distinguishes comments and quoted literals from code", (
   }
   const code = "pipeline {\n  // example\n  stag";
   assert.ok(!inGroovyLiteralOrComment(code, code.length));
+});
+
+test("Jenkins completion keeps directives in their enclosing declarative blocks", () => {
+  const scope = (text: string) => jenkinsCompletionScope(text, text.length);
+  assert.equal(scope("pipeline {\n  stag"), "pipeline");
+  assert.equal(scope("pipeline {\n  stages {\n    stag"), "stages");
+  assert.equal(scope('pipeline {\n  stages {\n    stage("review } {") {\n      ste'), "stage");
+  assert.equal(scope("pipeline {\n  post {\n    success {\n      sh"), "steps");
+  assert.equal(scope("pipeline {\n  // stag"), undefined);
+  assert.equal(scope("node {\n  stag"), "scripted");
 });
 
 test("C# fallback respects user-defined Console and explicit qualification", () => {

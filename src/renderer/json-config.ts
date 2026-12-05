@@ -125,6 +125,8 @@ export async function jsonConfigItems(model: monaco.editor.ITextModel, cursor: m
   const chosen = supplied ? ["Local JSON schema", supplied] as const : builtIn(model.uri.fsPath, prefix, path, config);
   if (!chosen) return [];
   const [detail, schema] = chosen;
+  // Monaco already supplies keys from the bundled CMake Presets schema.
+  if (key && detail === "CMake Presets") return [];
   const range = monaco.Range.fromPositions(model.getPositionAt(start), model.getPositionAt(end));
   const fields = schemasAt(schema, schema, path);
   const create = (label: string, insertText: string, kind: monaco.languages.CompletionItemKind) => ({

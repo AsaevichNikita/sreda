@@ -78,20 +78,21 @@ async function cachedValues(root: string, file: string, explicit: boolean) {
     const text = await fs.readFile(checked, "utf8");
     const document = explicit ? JSON.parse(text) : parseDocument(text).toJS({ maxAliasCount: 30 });
     const schema = document && typeof document === "object" && !Array.isArray(document)
-      ? explicit ? document as Schema : schemaFromValues(document, 0) : undefined;
+      ? explicit ? document as Schema : schemaFromValues(document, 0, yamlCompletionSchemas["helm-values"]) : undefined;
     if (valuesCache.size >= 32) valuesCache.delete(valuesCache.keys().next().value!);
     valuesCache.set(checked, { stamp, schema });
     return schema;
   } catch { /* An absent or unfinished schema can still use chart conventions. */ }
 }
 
-function schemaFromValues(value: unknown, depth: number): Schema {
+function schemaFromValues(value: unknown, depth: number, conventional?: Schema): Schema {
   if (depth >= 16) return {};
   if (Array.isArray(value)) return { type: "array", items: { anyOf: value.slice(0, 12).map(item => schemaFromValues(item, depth + 1)) } };
   if (value && typeof value === "object") return { type: "object", properties: Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, schemaFromValues(item, depth + 1)]),
+    Object.entries(value).map(([key, item]) => [key, schemaFromValues(item, depth + 1,
+      conventional?.properties && Object.hasOwn(conventional.properties, key) ? conventional.properties[key] : undefined)]),
   ) };
-  return value == null ? {} : { type: typeof value };
+  return value == null ? conventional ?? {} : { type: typeof value };
 }
 
 export async function helmValuesSchema(root: string, file: string): Promise<Schema | undefined> {

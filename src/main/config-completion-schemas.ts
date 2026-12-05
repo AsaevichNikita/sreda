@@ -148,6 +148,39 @@ const traefik = object({
   log: object({ level: choice("TRACE", "DEBUG", "INFO", "WARN", "ERROR", "FATAL", "PANIC"), format: choice("common", "json"), filePath: str }),
   accessLog: map, metrics: map, tracing: map, certificatesResolvers: map,
 });
+const traefikRouter = { rule: str, entryPoints: list(str), middlewares: list(str), service: str, priority: int };
+const traefikRouterTls = { options: str, certResolver: str, domains: list(object({ main: str, sans: list(str) })) };
+const traefikWeighted = object({ services: list(object({ name: str, weight: int })) });
+const traefikDynamic = object({
+  http: object({
+    routers: { additionalProperties: object({ ...traefikRouter, tls: object(traefikRouterTls), observability: object({ accessLogs: bool, metrics: bool, tracing: bool }) }) },
+    services: { additionalProperties: object({
+      loadBalancer: object({ servers: list(object({ url: str, weight: int })), passHostHeader: bool, serversTransport: str,
+        healthCheck: object({ path: str, scheme: choice("http", "https"), method: str, hostname: str, port: int,
+          interval: str, timeout: str, followRedirects: bool, status: int, headers: map }),
+        sticky: object({ cookie: object({ name: str, secure: bool, httpOnly: bool, sameSite: choice("none", "lax", "strict") }) }),
+      }),
+      weighted: traefikWeighted, mirroring: object({ service: str, mirrors: list(object({ name: str, percent: int })), mirrorBody: bool, maxBodySize: int }),
+    }) },
+    middlewares: { additionalProperties: object({ addPrefix: object({ prefix: str }), stripPrefix: object({ prefixes: list(str) }),
+      redirectScheme: object({ scheme: choice("http", "https"), port: str, permanent: bool }),
+      headers: map, chain: object({ middlewares: list(str) }), compress: map, rateLimit: map, retry: map, forwardAuth: map, ipAllowList: map,
+    }) },
+    serversTransports: { additionalProperties: object({ serverName: str, insecureSkipVerify: bool, rootCAs: list(str), maxIdleConnsPerHost: int }) },
+  }),
+  tcp: object({
+    routers: { additionalProperties: object({ ...traefikRouter, tls: object({ ...traefikRouterTls, passthrough: bool }) }) },
+    services: { additionalProperties: object({ loadBalancer: object({ servers: list(object({ address: str, tls: bool })), serversTransport: str }), weighted: traefikWeighted }) },
+    middlewares: { additionalProperties: object({ ipAllowList: object({ sourceRange: list(str) }), inFlightConn: object({ amount: int }) }) },
+  }),
+  udp: object({
+    routers: { additionalProperties: object({ entryPoints: list(str), service: str }) },
+    services: { additionalProperties: object({ loadBalancer: object({ servers: list(object({ address: str })) }), weighted: traefikWeighted }) },
+  }),
+  tls: object({ certificates: list(object({ certFile: str, keyFile: str, stores: list(str) })), stores: map,
+    options: { additionalProperties: object({ minVersion: str, maxVersion: str, sniStrict: bool, cipherSuites: list(str), alpnProtocols: list(str), clientAuth: map }) },
+  }),
+});
 for (const { path, kind } of lokiOptions.values()) {
   const parts = path.split(".");
   const key = parts.pop()!;
@@ -166,6 +199,7 @@ export const yamlCompletionSchemas: Record<string, Schema> = {
   loki,
   opentelemetry,
   traefik,
+  "traefik-dynamic": traefikDynamic,
   "ansible-inventory": inventory,
   "github-action": object({
     name: str, author: str, description: str, inputs: { additionalProperties: object({ description: str, required: bool, default: str, deprecationMessage: str }) },

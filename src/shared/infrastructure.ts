@@ -15,6 +15,14 @@ function monitoringProfile(content:string) {
   if(types.includes("PrometheusRule"))return "prometheus-operator";
 }
 
+function gitlabJobFragment(content: string) {
+  if (content.length > 1_000_000 || !/^[ \t]+(?:script|trigger):/m.test(content) ||
+      !/^[ \t]+(?:stage|rules|artifacts|needs|extends|before_script|after_script):/m.test(content)) return false;
+  return parseAllDocuments(content, { logLevel: "silent" }).some(({ contents }) => isMap(contents) &&
+    contents.items.some(({ value }) => isMap(value) && (value.has("script") || value.has("trigger")) &&
+      ["stage", "rules", "artifacts", "needs", "extends", "before_script", "after_script"].some(key => value.has(key))));
+}
+
 export function infrastructureProfile(
   file: string,
   content = "",
@@ -54,7 +62,8 @@ export function infrastructureProfile(
   const monitoring=monitoringProfile(content);
   if (monitoring) return monitoring;
   if (/\/\.github\/workflows\//.test("/"+normalized) || (/^jobs:\s*/m.test(content) && /^['"]?on['"]?:/m.test(content))) return "github-workflow";
-  if (/^\.gitlab-ci/.test(name) || /^stages:\s*(?:\n|\[)/m.test(content))
+  if (/^\.gitlab-ci/.test(name) || /\/\.gitlab\/ci\//.test("/" + normalized) ||
+      /^stages:\s*(?:\n|\[)/m.test(content))
     return "gitlab-ci";
   if (name === "chart.yaml") return "chart";
   const apiGroup=declaredApi;
@@ -64,7 +73,9 @@ export function infrastructureProfile(
   if (/^envoy(?:[.-][\w-]+)?\.ya?ml$/.test(name) || /^static_resources:/m.test(content)) return "envoy";
   if (
     /^(?:docker-)?compose(?:[.-].*)?\.ya?ml$/.test(name) ||
-    (!/^(?:spring|apiVersion|kind):/m.test(content) && /^services:[ \t]*(?:#.*)?\r?\n[ \t]+[\w.-]+:[ \t]*(?:#.*)?(?:\r?\n|\{)/m.test(content))
+    (!/^(?:spring|apiVersion|kind):/m.test(content) &&
+      (/^services:[ \t]*(?:#.*)?\r?\n[ \t]+["']?[\w.-]+["']?[ \t]*:[ \t]*(?:#.*)?(?:\r?\n|\{)/m.test(content) ||
+       /^services:[ \t]*\{[ \t]*["']?[\w.-]+["']?[ \t]*:[ \t]*\{/m.test(content)))
   )
     return "compose";
   if (/^apiVersion:\s*['"]?argoproj\.io\//m.test(content)) {
@@ -75,6 +86,7 @@ export function infrastructureProfile(
   }
   if (/^apiVersion:\s*['"]?[a-z]/m.test(content) && /^kind:\s*/m.test(content))
     return "kubernetes";
+  if (gitlabJobFragment(content)) return "gitlab-ci";
   if (/alertmanager/.test(name) || /^route:\s*$/m.test(content))
     return "alertmanager";
   if (/^loki(?:[.-](?:local(?:-config)?|config))?\.ya?ml$/.test(name) ||
@@ -83,7 +95,12 @@ export function infrastructureProfile(
     return "loki";
   if (/^(?:otelcol|otel-collector|opentelemetry-collector)(?:[.-][\w-]+)?\.ya?ml$/.test(name) ||
       /^receivers:/m.test(content) && /^exporters:/m.test(content) && /^[ \t]+pipelines:/m.test(content)) return "opentelemetry";
-  if (/^traefik(?:[.-][\w-]+)?\.ya?ml$/.test(name) || /^entryPoints:/m.test(content) && /^providers:/m.test(content)) return "traefik";
+  const traefikFile = /^traefik(?:[.-][\w-]+)?\.ya?ml$/.test(name);
+  if (/^(?:http|tcp|udp):[ \t]*(?:#.*)?\r?\n[ \t]+(?:routers|services|middlewares):/m.test(content) ||
+      /^tls:[ \t]*(?:#.*)?\r?\n[ \t]+(?:certificates|options|stores):/m.test(content) ||
+      /(?:^|\/)traefik\/dynamic(?:\/|\.ya?ml$)/.test(normalized) ||
+      traefikFile && (/^traefik[.-]dynamic\.ya?ml$/.test(name) || /^(?:http|tcp|udp|tls):/m.test(content))) return "traefik-dynamic";
+  if (traefikFile || /^entryPoints:/m.test(content) && /^providers:/m.test(content)) return "traefik";
   if (/^tests:\s*/m.test(content) && (/^(?:rule_files|evaluation_interval|group_eval_order|fuzzy_compare):/m.test(content) ||
       /^\s+(?:-\s*)?(?:input_series|promql_expr_test|alert_rule_test):/m.test(content))) return "prometheus-tests";
   if (/^groups:\s*/m.test(content) && !/^apiVersion:/m.test(content) &&
@@ -118,9 +135,13 @@ export function infrastructureProfile(
   if (/^\s*-\s/m.test(content) &&
       /^\s*(?:-\s+)?(?:ansible\.(?:builtin|posix|windows)|community\.(?:general|docker)|kubernetes\.core)\.[a-z_][a-z0-9_]*\s*:/mi.test(content) &&
       !/^\s*(?:-\s+)?hosts\s*:/m.test(content)) return "ansible-tasks";
-  if (/^-[ \t]+name[ \t]*:/m.test(content) && !/^[ \t]*(?:-[ \t]+)?hosts[ \t]*:/m.test(content) &&
-      [...content.matchAll(/^[ \t]+([a-z][\w]*)[ \t]*:/gm)].some(m => Object.hasOwn(builtinAnsibleModules, m[1])))
-    return "ansible-tasks";
+  if (!/^[ \t]*(?:-[ \t]+)?hosts[ \t]*:/m.test(content)) {
+    const rootTask = [...content.matchAll(/^-[ \t]+([a-z]\w*)[ \t]*:/gm)]
+      .some(([, key]) => Object.hasOwn(builtinAnsibleModules, key));
+    const namedTask = /^-[ \t]+name[ \t]*:/m.test(content) &&
+      [...content.matchAll(/^[ \t]+([a-z]\w*)[ \t]*:/gm)].some(([, key]) => Object.hasOwn(builtinAnsibleModules, key));
+    if (rootTask || namedTask) return "ansible-tasks";
+  }
   if (
     /\/(playbooks|ansible)\//.test(normalized) ||
     /^\s*-?\s*hosts:/m.test(content) ||
@@ -170,6 +191,7 @@ export const infrastructureNames: Record<string, string> = {
   loki: "Grafana Loki",
   opentelemetry: "OpenTelemetry Collector",
   traefik: "Traefik",
+  "traefik-dynamic": "Traefik routing",
   elasticsearch: "Elasticsearch",
   kibana: "Kibana",
   logstash: "Logstash",

@@ -9,12 +9,17 @@ import type { KubernetesSchemas } from "./kubernetes-completion-schemas";
 type Position = { line: number; character: number };
 type Path = (string | number)[];
 type Scalar = string | boolean | number | null;
-type Candidate = { label: string; insert: string; description?: string; kind: number };
+type Candidate = { label: string; insert: string; description?: string; kind: number; unquote?: boolean };
 
 const marker = "__sreda_completion__";
 const separator = /^(?:---|\.\.\.)(?:[ \t]|$)/;
 const resourceVersion = /^apiVersion:[ \t]*['"]?(?:[\w.-]+\/)?v\d/i;
 const definitions = new Map<string, Map<string, string>>();
+
+function kubernetesProfile(profile: string | undefined) {
+  return profile === "kubernetes" || profile === "kustomize" || profile === "prometheus-monitors" ||
+    !!profile?.startsWith("argocd-") || !!profile?.startsWith("prometheus-oper");
+}
 
 function flowEntry(previous: string[], line: string) {
   if (!/[{\[]/.test(line) && !previous.some(row => /\{[^}]*$|\[[^\]]*$/.test(row))) return;
@@ -207,10 +212,14 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
   const replaceQuotedKey = !value && !scalarItem && !!quote;
   const document = scope.join("\n");
   if (/yaml-language-server:\s*\$schema=|^\$schema:/m.test(document)) return;
-  const profile = (helmValues ? "helm-values" : infrastructureProfile(file, document))
-    ?? (/^apiVersion:/m.test(document) || key && /^ki(?:n(?:d)?)?$/i.test(prefix) &&
-      scope.every((row, i) => row.trim() === "" || i === position.line - from)
-      ? "kubernetes" : undefined);
+  let profile = helmValues ? "helm-values" : infrastructureProfile(file, document);
+  if (!profile && /^apiVersion:/m.test(document)) profile = "kubernetes";
+  if (!profile && key && scope.every((row, i) => row.trim() === "" || i === position.line - from)) {
+    let previous = from - 2;
+    while (previous >= 0 && !separator.test(lines[previous])) previous--;
+    const adjacent = from > 1 && kubernetesProfile(infrastructureProfile(file, lines.slice(previous + 1, from - 1).join("\n")));
+    if (adjacent || /^ki(?:n(?:d)?)?$/i.test(prefix) || prefix.length >= 4 && "apiversion".startsWith(prefix.toLowerCase())) profile = "kubernetes";
+  }
   if (!profile) return;
   const suffix = line.slice(end + closingQuote);
   const gap = value && !value[1] && !quote ? " " : "";
@@ -226,12 +235,16 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
   const version = isMap(parsed.contents) ? parsed.get("apiVersion") : undefined;
   const kind = isMap(parsed.contents) ? parsed.get("kind") : undefined;
   const leaf = target.path.at(-1);
-  const values = (items: Scalar[], description?: string): Candidate[] => items.map(item =>
-    ({ label: String(item), insert: gap + scalarText(item, quote), kind: 12, description }));
+  const values = (items: Scalar[], description?: string): Candidate[] => items.map(item => {
+    const unquote = !!quote && typeof item !== "string";
+    const addQuote = !!quote && !closingQuote && !unquote;
+    const space = unquote && value && !value[1] ? " " : gap;
+    return { label: String(item), insert: space + scalarText(item, unquote ? "" : quote) + (addQuote ? quote : ""),
+      kind: 12, description, unquote };
+  });
   const source = infrastructureNames[profile] ?? "Kubernetes";
   const candidates: Candidate[] = [];
-  const kubernetes = profile === "kubernetes" || profile.startsWith("argocd-") || profile.startsWith("prometheus-oper") ||
-    profile === "prometheus-monitors" || profile === "kustomize";
+  const kubernetes = kubernetesProfile(profile);
   const bundled = typeof version === "string" && Object.hasOwn(bundledCustomResources, version) ? bundledCustomResources[version] : undefined;
   const custom = profile === "kubernetes" && typeof version === "string" && typeof kind === "string"
     ? customResources?.get(version)?.get(kind) ?? (bundled && Object.hasOwn(bundled, kind) ? bundled[kind] : undefined) : undefined;
@@ -277,8 +290,10 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
       const applicable = [...schemasAt(root, schema, target.path), ...(overlay ? schemasAt(overlay, overlay, target.path) : [])];
       const monitor = profile === "prometheus-monitors" && (kind === "ServiceMonitor" || kind === "PodMonitor")
         ? schemaSnapshot(schemaFile(kind === "ServiceMonitor" ? "servicemonitors-spec" : "podmonitors-spec")) : undefined;
-      if (monitor && target.path[0] === "spec") applicable.push(...schemasAt(monitor, monitor, target.path.slice(1)));
-      if (profile === "kubernetes" && (schema.$ref || custom) && !value &&
+      const monitorSpec = monitor && target.path[0] === "spec";
+      if (monitorSpec) applicable.push(...schemasAt(monitor, monitor, target.path.slice(1)));
+      const kubernetesKeys = profile === "kubernetes" && (schema.$ref || custom || !target.path.length || target.path[0] === "metadata");
+      if ((monitorSpec || kubernetesKeys) && !value &&
           applicable.some(field => field.properties) &&
           applicable.every(field => !field.additionalProperties && !field.patternProperties && !field["x-kubernetes-preserve-unknown-fields"])) {
         exclusive = true;
@@ -335,19 +350,21 @@ export function yamlSchemaCompletions(file: string, text: string, position: Posi
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
     throw error;
   }
-  const range = { start: { line: position.line, character: start - (replaceQuotedKey ? 1 : 0) },
-    end: { line: position.line, character: end + (replaceQuotedKey ? closingQuote : 0) } };
+  const range = (replaceQuotes: boolean) => ({
+    start: { line: position.line, character: start - (replaceQuotes ? 1 : 0) },
+    end: { line: position.line, character: end + (replaceQuotes ? closingQuote : 0) },
+  });
   const matches = candidates.filter(item => item.label.toLowerCase().startsWith(prefix.toLowerCase()));
   return {
     exclusive,
     ...(lookupCustom ? { lookupCustom } : {}),
     items: [...new Map(matches.map(item => [item.label, item])).values()].map(item => ({
       label: item.label,
-      filterText: replaceQuotedKey ? quote + item.label : undefined,
+      filterText: replaceQuotedKey || item.unquote ? quote + item.label : undefined,
       kind: item.kind,
       detail: source,
       documentation: item.description,
-      textEdit: { range, newText: item.insert },
+      textEdit: { range: range(replaceQuotedKey || !!item.unquote), newText: item.insert },
       data: { sredaYamlSchema: true },
     })),
   };

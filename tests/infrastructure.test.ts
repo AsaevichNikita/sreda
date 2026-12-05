@@ -38,7 +38,17 @@ test("configuration completions use the current document and schema path", () =>
     assert.ok(!kinds.includes("ResourceQuota"));
   }
   assert.equal(items("scratch.yml", "apiVersion: apps/v1\nki|")[0]?.textEdit.newText, "kind: ");
+  for (const file of ["service.yaml", "bundle.yaml"]) {
+    const text = "apiVersion: v1\nkind: Service\nmetadata: {name: payments}\n---\napiVer";
+    const response = yamlSchemaCompletions(file, text, { line: 4, character: 6 }, false);
+    assert.ok(response?.exclusive, `${file} filters the Kubernetes type catalog at a document header`);
+    assert.deepEqual(response.items.map(item => item.label), ["apiVersion"]);
+  }
   assert.equal(items("scratch.yml", "apiVersion: apps/v1\nkind:Re|")[0]?.textEdit.newText, " ReplicaSet");
+  const podMonitor = "apiVersion: monitoring.coreos.com/v1\nkind: PodMonitor\nspec:\n  endp";
+  assert.deepEqual(yamlSchemaCompletions("monitor.yaml", podMonitor, { line: 3, character: 6 }, false), {
+    exclusive: true, items: [],
+  });
   assert.equal(items("settings.yml", "apiVersion: v1\nkind: ConfigMap\nda|")[0]?.textEdit.newText, "data: ");
   const configMap = "apiVersion: v1\nkind: ConfigMap\nsp";
   assert.deepEqual(yamlSchemaCompletions("settings.yml", configMap, { line: 2, character: 2 }, false), {
@@ -47,6 +57,11 @@ test("configuration completions use the current document and schema path", () =>
   assert.equal(items("arbitrary.yml", "apiVersion: batch/v1\nkind: Cron|")[0]?.label, "CronJob");
   assert.deepEqual(items("arbitrary.yml", "kind: StatefulSet\napiVersion: ap|ps/v1").map(i => i.textEdit.newText), ["apps/v1"]);
   assert.deepEqual(items("arbitrary.yml", 'apiVersion: v1\nkind: Service\nspec:\n  type: "No|dePort" # valid').map(i => i.textEdit.newText), ["NodePort"]);
+  assert.equal(items("svc.yaml", 'apiVersion: v1\nkind: Service\nspec:\n  type: "No|')[0]?.textEdit.newText, 'NodePort"');
+  const boolean = items("loki.yaml", 'auth_enabled: "tr|"')[0]?.textEdit;
+  assert.deepEqual(boolean, {
+    newText: "true", range: { start: { line: 0, character: 14 }, end: { line: 0, character: 18 } },
+  });
   assert.equal(items("arbitrary.yaml", "apiVersion: apps/v1\nkind: StatefulSet\nspec:\n  volumeClaimT|: []")[0]?.textEdit.newText, "volumeClaimTemplates");
   assert.equal(items("arbitrary.yaml", "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nspec:\n  ingress:\n    - from:\n        - namespaceSel|")[0]?.textEdit.newText, "namespaceSelector: ");
   assert.equal(items("arbitrary.yaml", "apiVersion: v1\nkind: Service\nspec:\n  ports:\n    - protocol: T|")[0]?.label, "TCP");
@@ -93,6 +108,11 @@ test("Helm values overrides inherit the closest chart schema or its actual defau
   assert.deepEqual(items("queues:\n  - queueN", await helmValuesSchema(root, file)), ["queueName"]);
   assert.deepEqual(items("queues:\n  - active: f", await helmValuesSchema(root, file)), ["false"]);
   assert.equal(await helmValuesSchema(root, path.join(chart, "crds", "values.yaml")), undefined);
+  const defaultsFile = path.join(chart, "values.yaml");
+  await fs.writeFile(defaultsFile, "service:\n  ");
+  assert.deepEqual(items("service:\n  po", await helmValuesSchema(root, defaultsFile)), ["port"]);
+  await fs.writeFile(defaultsFile, "service: disabled\n");
+  assert.deepEqual(items("service:\n  po", await helmValuesSchema(root, defaultsFile)), []);
   await fs.writeFile(path.join(chart, "values.schema.json"), '{"type":"object","properties":{"configured":{"type":"boolean"}}}');
   assert.deepEqual(items("conf", await helmValuesSchema(root, file)), ["configured"]);
   assert.deepEqual(items("qu", await helmValuesSchema(root, file)), []);
@@ -251,11 +271,17 @@ test(
         "ports",
       ],
       ["compose.yaml", "services:\n  web:\n    ", "image"],
+      ["local-stack.yaml", 'services: { "web": { ima', "image"],
       [".clang-format", "BasedOnStyle: LLVM\n", "IndentWidth"],
       ["_clang-format", "IndentWidth: 2\n", "UseTab"],
       [".github/workflows/ci.yaml", "name: CI\n", "jobs"],
       [".gitlab-ci.yml", "", "stages"],
+      ["ci/jobs/build.yml", "package_image:\n  stage: build\n  script:\n    - echo build\n  arti", "artifacts"],
       ["playbooks/site.yaml", "- hosts: localhost\n  ", "tasks"],
+      ["configure.yml", "- copy:\n    des", "dest"],
+      ["routers.yaml", "http:\n  routers:\n    web:\n      ru", "rule"],
+      ["traefik-dynamic.yaml", "http:\n  ro", "routers"],
+      ["traefik.yaml", "http:\n  services:\n    web:\n      loadBalancer:\n        healthCheck:\n          followRedirects: fa", "false"],
       ["prometheus.yaml", "global:\n  ", "scrape_interval"],
       [
         "grafana/provisioning/datasources/source.yaml",

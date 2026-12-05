@@ -1,6 +1,17 @@
 import { monaco } from "./monaco";
 import { infrastructureProfile } from "../shared/infrastructure";
-import { inGroovyLiteralOrComment } from "./editor-vocabulary";
+import { jenkinsCompletionScope } from "./editor-vocabulary";
+
+const allowed: Record<string, string[]> = {
+  pipeline: ["agent", "environment", "post", "stages"],
+  stage: ["agent", "environment", "post", "stages", "steps"],
+  stages: ["stage"],
+  parallel: ["stage"],
+  matrix: ["stages"],
+  steps: ["sh", "withCredentials"],
+  root: ["pipeline", "stage", "sh", "withCredentials"],
+  scripted: ["stage", "sh", "withCredentials"],
+};
 
 const snippets: Record<
   string,
@@ -52,36 +63,34 @@ export function registerInfrastructureCompletion() {
       provideCompletionItems(model, position) {
         const content = model.getValue();
         const profile = infrastructureProfile(model.uri.fsPath, content);
-        if (profile !== "jenkins" || inGroovyLiteralOrComment(content, model.getOffsetAt(position)))
-          return { suggestions: [] };
+        if (profile !== "jenkins") return { suggestions: [] };
+        const scope = jenkinsCompletionScope(content, model.getOffsetAt(position));
+        if (!scope || !Object.hasOwn(allowed, scope)) return { suggestions: [] };
         const word = model.getWordUntilPosition(position);
-        const before = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
-        if (/^\s*agent\s+\w*$/.test(before)) {
+        const line = model.getLineContent(position.lineNumber), before = line.slice(0, position.column - 1);
+        const suffix = /^\w*/.exec(line.slice(position.column - 1))![0];
+        const end = position.column + suffix.length;
+        const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, end);
+        if (allowed[scope].includes("agent") && /^\s*agent\s+\w*$/.test(before)) {
           const names = [["any", "any"], ["none", "none"], ["label", "label '${1:linux}'"],
             ["docker", "docker {\n\timage '${1:alpine}'\n}"], ["dockerfile", "dockerfile true"]];
           return {
             suggestions: names.map(([label, insertText]) => ({
               label, insertText, detail: "Jenkins · agent", kind: monaco.languages.CompletionItemKind.Value,
-              range: new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber,
-                position.column + /^\w*/.exec(model.getLineContent(position.lineNumber).slice(position.column - 1))![0].length),
+              range,
               insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
             })),
           };
         }
         return {
-          suggestions: snippets[profile].map((item) => ({
+          suggestions: snippets[profile].filter(item => allowed[scope].includes(item.label)).map((item) => ({
             label: item.label,
             detail: item.description,
             kind: monaco.languages.CompletionItemKind.Snippet,
-            insertText: item.body,
+            insertText: line.slice(end - 1).trim() ? item.label : item.body,
             insertTextRules:
               monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-            range: new monaco.Range(
-              position.lineNumber,
-              word.startColumn,
-              position.lineNumber,
-              word.endColumn,
-            ),
+            range,
           })),
         };
       },

@@ -30,7 +30,7 @@ const springValues: Record<string, string> = {
   "spring.jpa.hibernate.ddl-auto": "none validate update create create-drop",
   "spring.main.allow-bean-definition-overriding": "true false",
 };
-export function inGroovyLiteralOrComment(text: string, offset: number) {
+export function inGroovyLiteralOrComment(text: string, offset: number, onOpaque?: (start: number, end: number) => void) {
   const prefix = text.slice(0, offset);
   const open = /\/\/|\/\*|"""|'''|["']/g;
   for (let match; (match = open.exec(prefix));) {
@@ -47,8 +47,30 @@ export function inGroovyLiteralOrComment(text: string, offset: number) {
     }
     if (end === -1) return true;
     open.lastIndex = end + close.length;
+    onOpaque?.(match.index, open.lastIndex);
   }
   return false;
+}
+
+export function jenkinsCompletionScope(text: string, offset: number): string | undefined {
+  const parts: string[] = [];
+  let start = 0;
+  if (inGroovyLiteralOrComment(text, offset, (from, to) => {
+    parts.push(text.slice(start, from), " ");
+    start = to;
+  })) return;
+  parts.push(text.slice(start, offset));
+  const blocks: string[] = [];
+  for (const [token, name] of parts.join("").matchAll(/\b([\w]+)[ \t]*(?:\([^()]*\)[ \t]*)?\{|[{}]/g)) {
+    if (token === "}") blocks.pop();
+    else blocks.push(name ?? "");
+  }
+  if (!blocks.length) return "root";
+  if (!blocks.includes("pipeline") || blocks.includes("script")) return "scripted";
+  if (blocks.includes("steps")) return "steps";
+  const current = blocks.at(-1);
+  if (blocks.at(-2) === "post" && current && /^(?:always|changed|fixed|regression|aborted|failure|success|unstable|unsuccessful|cleanup)$/.test(current)) return "steps";
+  return current;
 }
 export function vocabulary(
   file: string,
