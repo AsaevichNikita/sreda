@@ -19,7 +19,25 @@ test("workbench themes and compact DevOps controls", async ({}, info) => {
   await fs.writeFile(kubeconfig, "apiVersion: v1\nkind: Config\n");
   await fs.writeFile(
     path.join(project, "Demo.cs"),
-    '// Readable comment\npublic class Demo {\n    public string Name = "Sreda";\n    public int Count = 42;\n}\n',
+    `using System;
+
+namespace Demo;
+
+public sealed class WorkspaceSummary
+{
+    // Readable comment
+    public string Name { get; set; } = "Sreda";
+    public int Count { get; set; } = 42;
+
+    public void Print()
+    {
+        if (Count > 0)
+        {
+            Console.WriteLine($"{Name}: {Count} files");
+        }
+    }
+}
+`,
   );
   await fs.writeFile(
     path.join(project, "compose.yaml"),
@@ -39,6 +57,9 @@ test("workbench themes and compact DevOps controls", async ({}, info) => {
   });
   try {
     const page = await app.firstWindow();
+    await app.evaluate(({ BrowserWindow }) => {
+      BrowserWindow.getAllWindows()[0].setSize(1400, 880);
+    });
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
     const setAppearance = async (value: "dark" | "light") => {
@@ -53,9 +74,22 @@ test("workbench themes and compact DevOps controls", async ({}, info) => {
       .click();
     const editor = page.locator('.monaco-editor[data-uri$="/Demo.cs"]');
     await expect(editor).toBeVisible();
+    const dock = page.getByRole("complementary", { name: "Рабочие панели" });
+    const divider = page.getByRole("separator", { name: "Ширина рабочих панелей" });
+    const main = (await page.locator(".main-area").boundingBox())!;
+    expect((await dock.boundingBox())!.x).toBeGreaterThanOrEqual(main.x + main.width - 1);
+    await divider.focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(divider).toHaveAttribute("aria-valuenow", "306");
+    await page.keyboard.press("ArrowRight");
+    await expect(divider).toHaveAttribute("aria-valuenow", "290");
+    await dock.getByRole("button", { name: "Git", exact: true }).click();
+    await expect(dock.getByRole("button", { name: "Git", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await dock.getByRole("button", { name: "Проект", exact: true }).click();
+    await expect(dock.getByRole("button", { name: "Проект", exact: true })).toHaveAttribute("aria-pressed", "true");
     for (const [theme, background, comment, keyword] of [
-      ["dark", "rgb(30, 30, 30)", "rgb(130, 172, 112)", "rgb(96, 167, 224)"],
-      ["light", "rgb(255, 255, 255)", "rgb(0, 109, 0)", "rgb(0, 0, 255)"],
+      ["dark", "rgb(30, 30, 30)", "rgb(104, 166, 88)", "rgb(86, 156, 214)"],
+      ["light", "rgb(255, 255, 255)", "rgb(0, 112, 0)", "rgb(0, 0, 192)"],
     ] as const) {
       await setAppearance(theme);
       await expect(
@@ -71,26 +105,26 @@ test("workbench themes and compact DevOps controls", async ({}, info) => {
     }
 
     await page.getByRole("textbox", { name: "Code editor" }).focus();
-    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
     await page.keyboard.type("System.Console.WriteL");
     await page.keyboard.press("Control+Space");
     const activeSuggestion = page.locator(".suggest-widget.visible .monaco-list-row.focused");
     await expect(activeSuggestion).toContainText("WriteLine");
-    await expect(activeSuggestion).toHaveCSS("color", "rgb(32, 33, 36)");
-    await expect(activeSuggestion.locator(".label-name .highlight").first()).toHaveCSS("color", "rgb(0, 94, 154)");
+    await expect(activeSuggestion).toHaveCSS("color", "rgb(37, 35, 42)");
+    await expect(activeSuggestion.locator(".label-name .highlight").first()).toHaveCSS("color", "rgb(93, 57, 142)");
     await page.screenshot({ path: info.outputPath("completion-light.png") });
     await page.keyboard.press("Escape");
 
     await page.locator(".tree-item").getByText("compose.yaml", { exact: true }).click();
     await expect(page.locator('.monaco-editor[data-uri$="/compose.yaml"]')).toBeVisible();
     await page.getByRole("textbox", { name: "Code editor" }).focus();
-    await page.keyboard.press("ControlOrMeta+End");
+    await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+End");
     await page.keyboard.type("# Added comment");
     await button("Сравнить с файлом на диске").click();
     const diff = page.locator(".diff-view .modified");
     for (const [theme, color] of [
-      ["dark", "rgb(130, 172, 112)"],
-      ["light", "rgb(0, 109, 0)"],
+      ["dark", "rgb(104, 166, 88)"],
+      ["light", "rgb(0, 112, 0)"],
     ] as const) {
       await setAppearance(theme);
       await expect(diff.getByText("# Added comment", { exact: true })).toHaveCSS("color", color);

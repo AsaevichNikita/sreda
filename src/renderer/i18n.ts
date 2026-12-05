@@ -2,6 +2,9 @@ import type { Locale } from "../shared/types";
 
 const ru = {
   project: "Проект",
+  toolWindows: "Рабочие панели",
+  resizeToolWindows: "Ширина рабочих панелей",
+  panelTools: "Терминал и проблемы",
   projectActions: "Действия с проектом",
   newDirectory: "Новая папка",
   directoryName: "Имя папки",
@@ -192,6 +195,9 @@ const ru = {
 };
 const en: Record<keyof typeof ru, string> = {
   project: "Project",
+  toolWindows: "Tool windows",
+  resizeToolWindows: "Tool window width",
+  panelTools: "Terminal and problems",
   projectActions: "Project actions",
   newDirectory: "New folder",
   directoryName: "Folder name",

@@ -25,7 +25,7 @@ export function Terminal({
   }
   useEffect(() => {
     const term = new XTerm({
-      fontFamily: "Cascadia Code, Consolas, monospace",
+      fontFamily: "Consolas, Cascadia Mono, monospace",
       fontSize: 13,
       cursorBlink: true,
       scrollback: 5000,
@@ -63,8 +63,8 @@ export function Terminal({
   useEffect(() => {
     if (terminal.current)
       terminal.current.options.theme = dark
-        ? { background: "#1e1e1e", foreground: "#d4d4d4", cursor: "#82caff", selectionBackground: "#264f78" }
-        : { background: "#ffffff", foreground: "#202124", cursor: "#005e9a", selectionBackground: "#add6ff" };
+        ? { background: "#19191d", foreground: "#ededf0", cursor: "#c7b1f2", selectionBackground: "#514367" }
+        : { background: "#fbfafc", foreground: "#25232a", cursor: "#5d398e", selectionBackground: "#e4d7f2" };
   }, [dark, workspace]);
   useEffect(() => {
     if (!visible) return;

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import {
   FolderOpen,
   Files,
@@ -99,6 +99,7 @@ import { version as appVersion } from "../../package.json";
 type Tab = FileContent & { saved: string };
 type Panel = "output" | "problems" | "terminal" | "languageLog";
 type Side = "project" | "git" | "debug";
+const dockSize = { min: 228, initial: 290, max: 420 };
 type Modal =
   | "settings"
   | "shortcuts"
@@ -142,6 +143,8 @@ export function App() {
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [active, setActive] = useState("");
   const [side, setSide] = useState<Side>("project");
+  const [dockWidth, setDockWidth] = useState(dockSize.initial);
+  const dockDrag = useRef<{ pointerId: number; x: number; width: number } | null>(null);
   const [panel, setPanel] = useState<Panel>("output");
   const [panelOpen, setPanelOpen] = useState(true);
   const [panelMaximized, setPanelMaximized] = useState(false);
@@ -1025,6 +1028,7 @@ export function App() {
     platform === "darwin"
       ? value?.replaceAll("Ctrl", "⌘").replaceAll("Alt", "⌥")
       : value;
+  const resizeDock = (width: number) => setDockWidth(Math.min(dockSize.max, Math.max(dockSize.min, width)));
 
   return (
     <div className="app-shell">
@@ -1096,6 +1100,13 @@ export function App() {
             onClick={() => command("shortcuts")}
           />
           <IconButton
+            icon={SunMoon}
+            title={t("theme")}
+            onClick={() => safely(() => updateSettings({
+              theme: settings.theme === "system" ? "dark" : settings.theme === "dark" ? "light" : "system",
+            }))}
+          />
+          <IconButton
             icon={Settings2}
             title={t("settings")}
             onClick={() => command("settings")}
@@ -1113,422 +1124,110 @@ export function App() {
         await openFile(source.path,source.line,source.column);
         requestAnimationFrame(()=>handle.current.editor?.focus());
       })}/>}
-      <div className="workbench" hidden={mode==="devops"}>
-        <nav className="activity-bar">
-          {(
-            [
-              ["project", Files],
-              ["git", GitBranch],
-              ["debug", Bug],
-            ] as const
-          ).map(([id, Icon]) => (
-            <button
-              key={id}
-              className={side === id ? "active" : ""}
-              title={t(id)}
-              aria-label={t(id)}
-              onClick={() => {
-                setSide(id);
-                if (id === "git" && workspace) safely(refreshGit);
-              }}
-            >
-              <Icon size={21} />
-              {id === "git" && git.files.length > 0 && (
-                <span className="activity-badge">{git.files.length}</span>
-              )}
-            </button>
-          ))}
-          <div className="activity-spacer" />
-          {workspace && ([
-            ["terminal", TerminalSquare, "toggleTerminal"],
-            ["problems", CircleAlert, "toggleProblems"],
-          ] as const).map(([id, Icon, label]) => (
-            <button key={id} title={t(label)} aria-label={t(label)}
-              aria-pressed={panelOpen && panel === id}
-              className={panelOpen && panel === id ? "active" : ""}
-              onClick={() => {
-                setPanelOpen(!(panelOpen && panel === id));
-                setPanel(id);
-              }}>
-              <Icon size={20} />
-            </button>
-          ))}
-          <button
-            title={t("settings")}
-            aria-label={t("settings")}
-            onClick={() => command("settings")}
-          >
-            <Wrench size={21} />
-          </button>
-          <button
-            title={t("theme")}
-            aria-label={t("theme")}
-            onClick={() =>
-              safely(() =>
-                updateSettings({
-                  theme:
-                    settings.theme === "system"
-                      ? "dark"
-                      : settings.theme === "dark"
-                        ? "light"
-                        : "system",
-                }),
-              )
-            }
-          >
-            <SunMoon size={21} />
-          </button>
-        </nav>
-        <aside
-          className="sidebar"
-          onContextMenu={(event) => showTreeMenu(event)}
-        >
-          <div className="section-heading">
-            <strong>{t(side)}</strong>
-            <div>
-              {side === "project" && workspace && (
-                <>
-                <IconButton icon={Crosshair} title={t("revealFile")} disabled={!file} onClick={()=>{
-                  if(file){setRevealDirectory(file.path);setTreeRevision(r=>r+1);}
-                }} />
-                <IconButton icon={ChevronsDownUp} title={t("collapseTree")} onClick={()=>{
-                  setRevealDirectory("");setTreeGeneration(n=>n+1);
-                }} />
-                <IconButton
-                  icon={FilePlus}
-                  title={t("newFile")}
-                  onClick={() => newItem("newFile", workspace.root)}
-                />
-                </>
-              )}
-              <IconButton
-                icon={RefreshCw}
-                title={t("refresh")}
-                disabled={!workspace}
-                onClick={() =>
-                  safely(side === "git" ? refreshGit : refreshTree)
-                }
-              />
-            </div>
-          </div>
-          {!workspace ? (
-            <div className="sidebar-empty">
-              <FolderOpen size={26} />
-              <p>{t("open")}</p>
-              <button onClick={() => command("open")}>{t("open")}</button>
-            </div>
-          ) : side === "project" ? (
-            <>
-              <div className="project-root">
-                <ChevronDown size={14} />
-                <strong>{workspace.name}</strong>
-                <span>{buildSystemNames[workspace.buildSystem]}</span>
-              </div>
-              <div className="file-tree">
-                {tree.map((entry) => (
-                  <TreeNode
-                    key={treeGeneration+":"+entry.path}
-                    entry={entry}
-                    depth={0}
-                    active={active}
-                    open={(path) => safely(() => openFile(path))}
-                    onError={error}
-                    contextMenu={showTreeMenu}
-                    revision={treeRevision}
-                    revealDirectory={revealDirectory}
-                  />
-                ))}
-              </div>
-              <div className="sidebar-footer">
-                <span className="status-dot" />
-                {buildSystemNames[workspace.buildSystem]}
-                <button
-                  onClick={() => safely(configure)}
-                  title={t("configure")}
-                >
-                  <RefreshCw size={13} />
-                </button>
-              </div>
-            </>
-          ) : side === "git" ? (
-            <div className="git-panel">
-              <div className="branch-label">
-                <GitBranch size={14} />
-                {git.branch || "Git"}
-              </div>
-              {git.error ? (
-                <p className="muted">{t("notRepo")}</p>
-              ) : (
-                <>
-                  <textarea
-                    value={commitMessage}
-                    onChange={(event) => setCommitMessage(event.target.value)}
-                    placeholder={t("commitMessage")}
-                    aria-label={t("commitMessage")}
-                  />
-                  <button
-                    className="primary wide"
-                    disabled={
-                      !commitMessage.trim() ||
-                      !git.files.some(
-                        (item) => item.index !== " " && item.index !== "?",
-                      )
-                    }
-                    onClick={() =>
-                      safely(async () => {
-                        const message = await api.gitCommit(commitMessage);
-                        setOutput((value) => value + message);
-                        setCommitMessage("");
-                        await refreshGit();
-                      })
-                    }
-                  >
-                    <Check size={15} />
-                    {t("commit")}
-                  </button>
-                  {[true, false].map((staged) => (
-                    <div key={String(staged)} className="git-group">
-                      <div className="subheading">
-                        {t(staged ? "staged" : "changes")}
-                        <span>
-                          {
-                            git.files.filter((item) =>
-                              staged
-                                ? item.index !== " " && item.index !== "?"
-                                : item.worktree !== " ",
-                            ).length
-                          }
-                        </span>
-                      </div>
-                      {git.files
-                        .filter((item) =>
-                          staged
-                            ? item.index !== " " && item.index !== "?"
-                            : item.worktree !== " ",
-                        )
-                        .map((item) => (
-                          <div className="git-file" key={item.path}>
-                            <button
-                              onClick={() =>
-                                safely(() => showDiff(item.path, staged))
-                              }
-                              title={item.path}
-                            >
-                              <FileCode2 size={14} />
-                              <span>{basename(item.path)}</span>
-                              <em>{staged ? item.index : item.worktree}</em>
-                            </button>
-                            <IconButton
-                              icon={staged ? Minus : Plus}
-                              title={t(staged ? "unstage" : "stage")}
-                              onClick={() =>
-                                safely(() => stage(item.path, staged))
-                              }
-                            />
-                          </div>
-                        ))}
-                    </div>
-                  ))}
-                  {!git.files.length && (
-                    <div className="muted small">{t("noChanges")}</div>
-                  )}
-                  <button
-                    className="text-button"
-                    onClick={() =>
-                      safely(async () =>
-                        setHistory(history ? "" : await api.gitHistory()),
-                      )
-                    }
-                  >
-                    {t("history")}
-                  </button>
-                  {history && <pre className="git-history">{history}</pre>}
-                </>
-              )}
-            </div>
-          ) : (
-            <div className="debug-sidebar">
-              <div className={`debug-state ${debug.status}`}>
-                <span className="status-dot" />
-                {t(debug.status === "running" ? "running" : debug.status)}
-              </div>
-              <div className="debug-controls">
-                <IconButton
-                  icon={debug.status === "paused" ? Play : Pause}
-                  title={t(debug.status === "paused" ? "continue" : "pause")}
-                  disabled={debug.status === "idle"}
-                  onClick={() =>
-                    safely(() =>
-                      api.debugCommand(
-                        debug.status === "paused" ? "continue" : "pause",
-                      ),
-                    )
-                  }
-                />
-                <IconButton
-                  icon={StepForward}
-                  title={t("stepOver")}
-                  disabled={debug.status !== "paused"}
-                  onClick={() => safely(() => api.debugCommand("next"))}
-                />
-                <IconButton
-                  icon={ArrowDown}
-                  title={t("stepInto")}
-                  disabled={debug.status !== "paused"}
-                  onClick={() => safely(() => api.debugCommand("stepIn"))}
-                />
-                <IconButton
-                  icon={ArrowUp}
-                  title={t("stepOut")}
-                  disabled={debug.status !== "paused"}
-                  onClick={() => safely(() => api.debugCommand("stepOut"))}
-                />
-                <IconButton
-                  icon={Square}
-                  title={t("stop")}
-                  onClick={() => safely(() => api.debugCommand("stop"))}
-                />
-              </div>
-              {debug.status === "idle" && (
-                <p className="muted small">{t("debugHint")}</p>
-              )}
-              <div className="subheading">{t("variables")}</div>
-              {debug.variables.map((variable, index) => (
-                <Variable
-                  key={`${index}-${variable.name}`}
-                  variable={variable}
-                  onError={error}
-                />
-              ))}
-              <div className="subheading">{t("stack")}</div>
-              {debug.frames.map((frame) => (
-                <button
-                  className="stack-frame"
-                  key={frame.id}
-                  onClick={() =>
-                    safely(async () => {
-                      const variables = await api.debugFrame(frame.id);
-                      setDebug((value) => ({ ...value, variables }));
-                      if (frame.source?.path)
-                        await openFile(frame.source.path, frame.line);
-                    })
-                  }
-                >
-                  <span>{frame.name}</span>
-                  <small>
-                    {frame.source?.path && basename(frame.source.path)}:
-                    {frame.line}
-                  </small>
-                </button>
-              ))}
-              <div className="subheading">{t("breakpoints")}</div>
-              {Object.entries(breakpoints).flatMap(([path, lines]) =>
-                lines.map((line) => (
-                  <button
-                    className="breakpoint-row"
-                    key={`${path}:${line}`}
-                    onClick={() => safely(() => openFile(path, line))}
-                  >
-                    <span className="red-dot" />
-                    {basename(path)}
-                    <span>{line}</span>
-                  </button>
-                )),
-              )}
-            </div>
-          )}
-        </aside>
-        <main className="main-area">
-          <div className="runbar">
-            <div className="run-target">
-              {!!workspace?.configurePresets?.length && (
-                <select aria-label={t("cmakePreset")} title={t("cmakePreset")} disabled={!!busy}
-                  value={workspace.cmakePreset ?? ""} onChange={event=>{const name=event.target.value;safely(()=>configure(name));}}>
-                  <option value="">{t("cmakeDefault")}</option>
-                  {workspace.configurePresets.map(name=><option key={name} value={name}>{name}</option>)}
-                </select>
-              )}
-              <span className="target-label">{t("target")}</span>
-              <select
-                aria-label={t("target")}
-                value={target}
-                onChange={(event) => setTarget(event.target.value)}
-                disabled={!workspace || !!busy}
-              >
-                {!workspace?.targets.length && (
-                  <option value="">{t("noTarget")}</option>
-                )}
-                {workspace?.targets.map((item) => (
-                  <option value={item.name} key={item.name}>
-                    {item.kind === "NINJA_DEFAULT" ? t("ninjaDefault") : item.kind === "MAKE_DEFAULT" ? t("makeDefault") + (item.buildTask ? " · "+item.buildTask : "") : item.name}
-                    {item.kind === "EXECUTABLE" ? " ▸" : ""}
-                  </option>
-                ))}
+      <div className="workbench" hidden={mode==="devops"} style={{ "--dock-width": `${dockWidth}px` } as CSSProperties}>
+        <div className="runbar">
+          <div className="run-target">
+            {!!workspace?.configurePresets?.length && (
+              <select aria-label={t("cmakePreset")} title={t("cmakePreset")} disabled={!!busy}
+                value={workspace.cmakePreset ?? ""} onChange={event=>{const name=event.target.value;safely(()=>configure(name));}}>
+                <option value="">{t("cmakeDefault")}</option>
+                {workspace.configurePresets.map(name=><option key={name} value={name}>{name}</option>)}
               </select>
-              {(workspace?.buildSystem === "make" || workspace?.buildSystem === "ninja") && (
-                <IconButton
-                  icon={FolderOpen}
-                  title={t("chooseExecutable")}
-                  onClick={() =>
-                    safely(async () =>
-                      setWorkspaceState(await api.chooseExecutable(target)),
-                    )
-                  }
-                />
+            )}
+            <span className="target-label">{t("target")}</span>
+            <select
+              aria-label={t("target")}
+              value={target}
+              onChange={(event) => setTarget(event.target.value)}
+              disabled={!workspace || !!busy}
+            >
+              {!workspace?.targets.length && (
+                <option value="">{t("noTarget")}</option>
               )}
+              {workspace?.targets.map((item) => (
+                <option value={item.name} key={item.name}>
+                  {item.kind === "NINJA_DEFAULT" ? t("ninjaDefault") : item.kind === "MAKE_DEFAULT" ? t("makeDefault") + (item.buildTask ? " · "+item.buildTask : "") : item.name}
+                  {item.kind === "EXECUTABLE" ? " ▸" : ""}
+                </option>
+              ))}
+            </select>
+            {(workspace?.buildSystem === "make" || workspace?.buildSystem === "ninja") && (
               <IconButton
-                icon={SlidersHorizontal}
-                title={t("args")}
-                disabled={!workspace}
-                onClick={() => setModal("args")}
-              />
-            </div>
-            <div className="run-buttons">
-              {(goTestFile || (workspace && ["go","maven","gradle","python","dotnet"].includes(workspace.buildSystem))) && (
-                <IconButton icon={TestTubeDiagonal} title={goTestFile ? t("contextTest")+" ("+keyLabel("Ctrl+Shift+F10")+")" : t("test")}
-                  disabled={!!busy || status==="running" || debug.status!=="idle"}
-                  onClick={()=>goTestFile?command("contextTest"):command("test")} />
-              )}
-              <IconButton
-                icon={Hammer}
-                title={`${t("build")} (${keyLabel("Ctrl+F9")})`}
-                disabled={!workspace || !!busy}
-                onClick={() => command("build")}
-              />
-              <button
-                className="run-button"
-                title="Shift+F10"
-                disabled={
-                  !workspace ||
-                  !!busy ||
-                  status === "running" ||
-                  debug.status !== "idle"
-                }
-                onClick={() => command("run")}
-              >
-                <Play size={14} fill="currentColor" />
-                {t("run")}
-              </button>
-              {(inspector) && <IconButton icon={ScanSearch} title={t(inspector.label)} disabled={!!busy} onClick={()=>safely(inspectFile)} />}
-              <IconButton
-                icon={Bug}
-                title={`${t("debug")} (Shift+F9)`}
-                disabled={!workspace || !!busy || debug.status !== "idle"}
-                onClick={() => command("debug")}
-              />
-              <IconButton
-                icon={Square}
-                title={t("stop")}
-                disabled={!workspace}
+                icon={FolderOpen}
+                title={t("chooseExecutable")}
                 onClick={() =>
-                  safely(async () => {
-                    await api.stop();
-                    setStatus("ready");
-                  })
+                  safely(async () =>
+                    setWorkspaceState(await api.chooseExecutable(target)),
+                  )
                 }
               />
-            </div>
+            )}
+            <IconButton
+              icon={SlidersHorizontal}
+              title={t("args")}
+              disabled={!workspace}
+              onClick={() => setModal("args")}
+            />
           </div>
+          <div className="run-buttons">
+            {(goTestFile || (workspace && ["go","maven","gradle","python","dotnet"].includes(workspace.buildSystem))) && (
+              <IconButton icon={TestTubeDiagonal} title={goTestFile ? t("contextTest")+" ("+keyLabel("Ctrl+Shift+F10")+")" : t("test")}
+                disabled={!!busy || status==="running" || debug.status!=="idle"}
+                onClick={()=>goTestFile?command("contextTest"):command("test")} />
+            )}
+            <IconButton
+              icon={Hammer}
+              title={`${t("build")} (${keyLabel("Ctrl+F9")})`}
+              disabled={!workspace || !!busy}
+              onClick={() => command("build")}
+            />
+            <button
+              className="run-button"
+              title="Shift+F10"
+              disabled={
+                !workspace ||
+                !!busy ||
+                status === "running" ||
+                debug.status !== "idle"
+              }
+              onClick={() => command("run")}
+            >
+              <Play size={14} fill="currentColor" />
+              {t("run")}
+            </button>
+            {(inspector) && <IconButton icon={ScanSearch} title={t(inspector.label)} disabled={!!busy} onClick={()=>safely(inspectFile)} />}
+            <IconButton
+              icon={Bug}
+              title={`${t("debug")} (Shift+F9)`}
+              disabled={!workspace || !!busy || debug.status !== "idle"}
+              onClick={() => command("debug")}
+            />
+            <IconButton
+              icon={Square}
+              title={t("stop")}
+              disabled={!workspace}
+              onClick={() =>
+                safely(async () => {
+                  await api.stop();
+                  setStatus("ready");
+                })
+              }
+            />
+          </div>
+          {workspace && <div className="run-utility" aria-label={t("panelTools")} role="group">
+            {([
+              ["terminal", TerminalSquare, "toggleTerminal"],
+              ["problems", CircleAlert, "toggleProblems"],
+            ] as const).map(([id, Icon, label]) => (
+              <IconButton key={id} icon={Icon} title={t(label)} pressed={panelOpen && panel === id}
+                onClick={() => {
+                  setPanelOpen(!(panelOpen && panel === id));
+                  setPanel(id);
+                }} />
+            ))}
+          </div>}
+        </div>
+        <main className="main-area">
           {!workspace ? (
             <div className="welcome">
               <div className="welcome-symbol">s</div>
@@ -1567,11 +1266,6 @@ export function App() {
                   ))}
                 </div>
               )}
-              <div className="welcome-foot">
-                <span>C / C++</span>
-                <span>CMake & Make</span>
-                <span>C · C++ · Python · Go · Java · C# · Lua</span>
-              </div>
             </div>
           ) : (
             <>
@@ -1847,6 +1541,311 @@ export function App() {
             </>
           )}
         </main>
+        <aside
+          className="sidebar" id="tool-windows" aria-label={t("toolWindows")}
+          onContextMenu={(event) => showTreeMenu(event)}
+        >
+          <div className="dock-resizer" role="separator" tabIndex={0} aria-orientation="vertical"
+            aria-label={t("resizeToolWindows")} aria-controls="tool-windows"
+            aria-valuemin={dockSize.min} aria-valuemax={dockSize.max} aria-valuenow={dockWidth}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              dockDrag.current = { pointerId: event.pointerId, x: event.clientX, width: dockWidth };
+              event.currentTarget.focus();
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              const drag = dockDrag.current;
+              if (drag?.pointerId === event.pointerId) resizeDock(drag.width + drag.x - event.clientX);
+            }}
+            onLostPointerCapture={() => { dockDrag.current = null; }}
+            onDoubleClick={() => resizeDock(dockSize.initial)}
+            onKeyDown={(event) => {
+              if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+              event.preventDefault();
+              resizeDock(event.key === "Home" ? dockSize.min : event.key === "End" ? dockSize.max :
+                dockWidth + (event.key === "ArrowLeft" ? 16 : -16));
+            }} />
+          <nav className="dock-tabs" aria-label={t("toolWindows")}>
+            {(
+              [
+                ["project", Files, t("project")],
+                ["git", GitBranch, "Git"],
+                ["debug", Bug, t("debug")],
+              ] as const
+            ).map(([id, Icon, label]) => (
+              <button
+                key={id}
+                aria-pressed={side === id}
+                title={label}
+                aria-label={label}
+                onClick={() => {
+                  setSide(id);
+                  if (id === "git" && workspace) safely(refreshGit);
+                }}
+              >
+                <Icon size={15} aria-hidden="true" />
+                <span>{label}</span>
+                {id === "git" && git.files.length > 0 && (
+                  <span className="dock-badge" aria-hidden="true">{git.files.length}</span>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="section-heading">
+            <div>
+              {side === "project" && workspace && (
+                <>
+                <IconButton icon={Crosshair} title={t("revealFile")} disabled={!file} onClick={()=>{
+                  if(file){setRevealDirectory(file.path);setTreeRevision(r=>r+1);}
+                }} />
+                <IconButton icon={ChevronsDownUp} title={t("collapseTree")} onClick={()=>{
+                  setRevealDirectory("");setTreeGeneration(n=>n+1);
+                }} />
+                <IconButton
+                  icon={FilePlus}
+                  title={t("newFile")}
+                  onClick={() => newItem("newFile", workspace.root)}
+                />
+                </>
+              )}
+              <IconButton
+                icon={RefreshCw}
+                title={t("refresh")}
+                disabled={!workspace}
+                onClick={() =>
+                  safely(side === "git" ? refreshGit : refreshTree)
+                }
+              />
+            </div>
+          </div>
+          {!workspace ? (
+            <div className="sidebar-empty">
+              <FolderOpen size={26} />
+              <p>{t("open")}</p>
+              <button onClick={() => command("open")}>{t("open")}</button>
+            </div>
+          ) : side === "project" ? (
+            <>
+              <div className="project-root">
+                <ChevronDown size={14} />
+                <strong>{workspace.name}</strong>
+                <span>{buildSystemNames[workspace.buildSystem]}</span>
+              </div>
+              <div className="file-tree">
+                {tree.map((entry) => (
+                  <TreeNode
+                    key={treeGeneration+":"+entry.path}
+                    entry={entry}
+                    depth={0}
+                    active={active}
+                    open={(path) => safely(() => openFile(path))}
+                    onError={error}
+                    contextMenu={showTreeMenu}
+                    revision={treeRevision}
+                    revealDirectory={revealDirectory}
+                  />
+                ))}
+              </div>
+              <div className="sidebar-footer">
+                <span className="status-dot" />
+                {buildSystemNames[workspace.buildSystem]}
+                <button
+                  onClick={() => safely(configure)}
+                  title={t("configure")}
+                >
+                  <RefreshCw size={13} />
+                </button>
+              </div>
+            </>
+          ) : side === "git" ? (
+            <div className="git-panel">
+              <div className="branch-label">
+                <GitBranch size={14} />
+                {git.branch || "Git"}
+              </div>
+              {git.error ? (
+                <p className="muted">{t("notRepo")}</p>
+              ) : (
+                <>
+                  <textarea
+                    value={commitMessage}
+                    onChange={(event) => setCommitMessage(event.target.value)}
+                    placeholder={t("commitMessage")}
+                    aria-label={t("commitMessage")}
+                  />
+                  <button
+                    className="primary wide"
+                    disabled={
+                      !commitMessage.trim() ||
+                      !git.files.some(
+                        (item) => item.index !== " " && item.index !== "?",
+                      )
+                    }
+                    onClick={() =>
+                      safely(async () => {
+                        const message = await api.gitCommit(commitMessage);
+                        setOutput((value) => value + message);
+                        setCommitMessage("");
+                        await refreshGit();
+                      })
+                    }
+                  >
+                    <Check size={15} />
+                    {t("commit")}
+                  </button>
+                  {[true, false].map((staged) => (
+                    <div key={String(staged)} className="git-group">
+                      <div className="subheading">
+                        {t(staged ? "staged" : "changes")}
+                        <span>
+                          {
+                            git.files.filter((item) =>
+                              staged
+                                ? item.index !== " " && item.index !== "?"
+                                : item.worktree !== " ",
+                            ).length
+                          }
+                        </span>
+                      </div>
+                      {git.files
+                        .filter((item) =>
+                          staged
+                            ? item.index !== " " && item.index !== "?"
+                            : item.worktree !== " ",
+                        )
+                        .map((item) => (
+                          <div className="git-file" key={item.path}>
+                            <button
+                              onClick={() =>
+                                safely(() => showDiff(item.path, staged))
+                              }
+                              title={item.path}
+                            >
+                              <FileCode2 size={14} />
+                              <span>{basename(item.path)}</span>
+                              <em>{staged ? item.index : item.worktree}</em>
+                            </button>
+                            <IconButton
+                              icon={staged ? Minus : Plus}
+                              title={t(staged ? "unstage" : "stage")}
+                              onClick={() =>
+                                safely(() => stage(item.path, staged))
+                              }
+                            />
+                          </div>
+                        ))}
+                    </div>
+                  ))}
+                  {!git.files.length && (
+                    <div className="muted small">{t("noChanges")}</div>
+                  )}
+                  <button
+                    className="text-button"
+                    onClick={() =>
+                      safely(async () =>
+                        setHistory(history ? "" : await api.gitHistory()),
+                      )
+                    }
+                  >
+                    {t("history")}
+                  </button>
+                  {history && <pre className="git-history">{history}</pre>}
+                </>
+              )}
+            </div>
+          ) : (
+            <div className="debug-sidebar">
+              <div className={`debug-state ${debug.status}`}>
+                <span className="status-dot" />
+                {t(debug.status === "running" ? "running" : debug.status)}
+              </div>
+              <div className="debug-controls">
+                <IconButton
+                  icon={debug.status === "paused" ? Play : Pause}
+                  title={t(debug.status === "paused" ? "continue" : "pause")}
+                  disabled={debug.status === "idle"}
+                  onClick={() =>
+                    safely(() =>
+                      api.debugCommand(
+                        debug.status === "paused" ? "continue" : "pause",
+                      ),
+                    )
+                  }
+                />
+                <IconButton
+                  icon={StepForward}
+                  title={t("stepOver")}
+                  disabled={debug.status !== "paused"}
+                  onClick={() => safely(() => api.debugCommand("next"))}
+                />
+                <IconButton
+                  icon={ArrowDown}
+                  title={t("stepInto")}
+                  disabled={debug.status !== "paused"}
+                  onClick={() => safely(() => api.debugCommand("stepIn"))}
+                />
+                <IconButton
+                  icon={ArrowUp}
+                  title={t("stepOut")}
+                  disabled={debug.status !== "paused"}
+                  onClick={() => safely(() => api.debugCommand("stepOut"))}
+                />
+                <IconButton
+                  icon={Square}
+                  title={t("stop")}
+                  onClick={() => safely(() => api.debugCommand("stop"))}
+                />
+              </div>
+              {debug.status === "idle" && (
+                <p className="muted small">{t("debugHint")}</p>
+              )}
+              <div className="subheading">{t("variables")}</div>
+              {debug.variables.map((variable, index) => (
+                <Variable
+                  key={`${index}-${variable.name}`}
+                  variable={variable}
+                  onError={error}
+                />
+              ))}
+              <div className="subheading">{t("stack")}</div>
+              {debug.frames.map((frame) => (
+                <button
+                  className="stack-frame"
+                  key={frame.id}
+                  onClick={() =>
+                    safely(async () => {
+                      const variables = await api.debugFrame(frame.id);
+                      setDebug((value) => ({ ...value, variables }));
+                      if (frame.source?.path)
+                        await openFile(frame.source.path, frame.line);
+                    })
+                  }
+                >
+                  <span>{frame.name}</span>
+                  <small>
+                    {frame.source?.path && basename(frame.source.path)}:
+                    {frame.line}
+                  </small>
+                </button>
+              ))}
+              <div className="subheading">{t("breakpoints")}</div>
+              {Object.entries(breakpoints).flatMap(([path, lines]) =>
+                lines.map((line) => (
+                  <button
+                    className="breakpoint-row"
+                    key={`${path}:${line}`}
+                    onClick={() => safely(() => openFile(path, line))}
+                  >
+                    <span className="red-dot" />
+                    {basename(path)}
+                    <span>{line}</span>
+                  </button>
+                )),
+              )}
+            </div>
+          )}
+        </aside>
       </div>
       <footer className="statusbar">
         <div>

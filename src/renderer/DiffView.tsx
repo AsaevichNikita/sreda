@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { monaco, languageId } from "./monaco";
+import { monaco, languageId, editorFontFamily } from "./monaco";
 import type { Locale } from "../shared/types";
 
 export function DiffView({
@@ -37,7 +37,9 @@ export function DiffView({
       renderIndicators: true,
       ignoreTrimWhitespace: false,
       minimap: { enabled: false },
+      fontFamily: editorFontFamily,
       fontSize: 13,
+      bracketPairColorization: { enabled: false },
       originalEditable: false,
     });
     editor.current = instance;

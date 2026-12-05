@@ -80,7 +80,7 @@ test("right-click on a selection keeps editor commands readable and usable in bo
       }, theme);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
       const surface =
-        theme === "dark" ? "rgb(43, 48, 60)" : "rgb(255, 255, 255)";
+        theme === "dark" ? "rgb(52, 52, 59)" : "rgb(255, 255, 255)";
       await line.click({ position: { x: 24, y: 8 } });
       await page.keyboard.press("ControlOrMeta+a");
       await line.click({ button: "right", position: { x: 24, y: 8 } });
@@ -98,7 +98,7 @@ test("right-click on a selection keeps editor commands readable and usable in bo
       await expect(command.locator("..")).toHaveClass(/focused/);
       await expect(command).toHaveCSS(
         "background-color",
-        theme === "dark" ? "rgb(67, 84, 122)" : "rgb(220, 229, 255)",
+        theme === "dark" ? "rgb(66, 66, 75)" : "rgb(226, 222, 236)",
       );
       expect(
         await textContrast(command.locator(".action-label")),

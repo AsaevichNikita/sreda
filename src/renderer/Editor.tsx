@@ -3,7 +3,7 @@ import { savedSharedArrayEdit, sharedArraySample } from "../shared/cpp-shared-ar
 import { dotnetProjectRange } from "../shared/dotnet-project-help";
 import { pipEdit } from "../shared/pip-help";
 import { goModuleEdit } from "../shared/go-module-help";
-import { monaco, hasLanguageService, languageId } from "./monaco";
+import { monaco, hasLanguageService, languageId, editorFontFamily } from "./monaco";
 import { vocabulary } from "./editor-vocabulary";
 import { usesStructuredSuggestions } from "./text-config-vocabulary";
 import { requestInlineAssistant } from "./inline-assistant";
@@ -112,17 +112,17 @@ export function Editor({
       model: null,
       ariaLabel: "Code editor",
       theme: dark ? "sreda-dark" : "sreda-light",
-      fontFamily: "Cascadia Code, JetBrains Mono, Consolas, monospace",
+      fontFamily: editorFontFamily,
       fontSize,
-      lineHeight: 23,
+      lineHeight: Math.ceil(fontSize * 1.55),
       automaticLayout: true,
       minimap: { enabled: false },
       glyphMargin: true,
-      padding: { top: 16 },
+      padding: { top: 9 },
       scrollBeyondLastLine: false,
       smoothScrolling: true,
       cursorBlinking: "smooth",
-      bracketPairColorization: { enabled: true },
+      bracketPairColorization: { enabled: false },
       tabSize: 4,
       renderLineHighlight: "all",
       fixedOverflowWidgets: true,
@@ -434,7 +434,7 @@ export function Editor({
     };
   }, [file?.content, file?.path, file?.stamp, file?.saved, buildDiagnostics, locale]);
   useEffect(() => {
-    handle.editor?.updateOptions({ fontSize });
+    handle.editor?.updateOptions({ fontSize, lineHeight: Math.ceil(fontSize * 1.55) });
   }, [fontSize]);
   useEffect(() => {
     monaco.editor.setTheme(dark ? "sreda-dark" : "sreda-light");
