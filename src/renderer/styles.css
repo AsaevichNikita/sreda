@@ -243,8 +243,6 @@ svg {
 .devops-profile-kubeconfig label { flex:1 1 200px; min-width:0; }
 .devops-environment-dialog :is(input:not([type="checkbox"]),textarea) { width:100%; min-width:0; }
 .devops-environment-dialog textarea { resize:vertical; }
-.devops-environment-dialog label.devops-profile-tunnel-toggle { display:flex; flex-direction:row; align-items:center; }
-.devops-tunnel button { min-height:25px; padding-block:2px; }
 .devops-profile-remove { margin-inline-end:auto; }
 .devops-view { display: flex; flex: 1; min-height: 0; flex-direction: column; background: var(--editor); }
 .devops-heading, .devops-controls, .devops-tools, .devops-feedback, .devops-legend {

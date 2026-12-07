@@ -5,7 +5,7 @@ import type {
   LanguageId,
 } from "./languages";
 import type { JavaProjectOptions } from "./project-options";
-import type { DevOpsConfigQuery, DevOpsConnection, DevOpsKubeconfig, DevOpsPreferences, DevOpsQuery, DevOpsSnapshot, DevOpsTunnelStatus } from "./devops";
+import type { DevOpsConfigQuery, DevOpsConnection, DevOpsKubeconfig, DevOpsPreferences, DevOpsQuery, DevOpsSnapshot } from "./devops";
 export type Theme = "system" | "light" | "dark";
 export type Locale = "ru" | "en";
 export type ToolName =
@@ -18,7 +18,6 @@ export type ToolName =
   | "lldb-dap"
   | "codelldb"
   | "git"
-  | "ssh"
   | "cc"
   | "cxx"
   | LanguageToolName;
@@ -218,7 +217,6 @@ export interface IDEApi {
   devopsTopology(query: DevOpsQuery, useProject?: boolean): Promise<DevOpsSnapshot>;
   devopsConfiguration(query: DevOpsConfigQuery, target?: DevOpsQuery): Promise<DevOpsSnapshot>;
   chooseDevOpsKubeconfig(): Promise<DevOpsKubeconfig | null>;
-  devopsTunnel(id: string, action?: "start" | "stop"): Promise<DevOpsTunnelStatus>;
   listDevOpsKubeContexts(query: DevOpsQuery): Promise<string[]>;
   testDevOpsKubeConnection(query: DevOpsQuery): Promise<DevOpsConnection>;
   openDevOpsSource(url: string): Promise<void>;

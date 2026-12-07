@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { Plus, Settings2, X } from "lucide-react";
-import type { DevOpsEnvironment, DevOpsPreferences, DevOpsTunnel, DevOpsTunnelStatus } from "../shared/devops";
+import type { DevOpsEnvironment, DevOpsPreferences } from "../shared/devops";
 import { DevOpsView } from "./DevOpsView";
 import { actionError } from "../shared/action-error";
 
@@ -120,7 +120,6 @@ export function DevOpsWorkspace({
             {ru ? "Настроить профиль" : "Edit profile"}
           </button>}
         </div>}
-        {env?.tunnel && shown && <EnvironmentTunnel profile={env} locale={props.locale} />}
         <DevOpsView {...props} environment={env} visible={shown} hasProject={hasProject}
           onOpenProject={() => onOpenProject(env?.workspace?.root)}
           preferences={env ? { runtime: "kubernetes", kubernetes: env.connection } : settings}
@@ -136,59 +135,6 @@ export function DevOpsWorkspace({
       onClose={() => setEditing(undefined)} onSave={saveProfile} onRemove={removeProfile} />}
   </section>;
 }
-
-function EnvironmentTunnel({ profile, locale }: { profile: DevOpsEnvironment; locale: Props["locale"] }) {
-  const ru = locale === "ru";
-  const [status, setStatus] = useState<DevOpsTunnelStatus>("stopped");
-  const [error, setError] = useState("");
-  const request = useRef(0);
-  const labels: Record<DevOpsTunnelStatus, string> = {
-    stopped: ru ? "Остановлен" : "Stopped",
-    starting: ru ? "Подключение…" : "Connecting…",
-    listening: ru ? "Локальный порт открыт" : "Local port listening",
-    "host-key": ru ? "Проверьте ключ SSH-сервера в known_hosts" : "Check the SSH host key in known_hosts",
-    authentication: ru ? "Проверьте пользователя и ключ SSH или ssh-agent" : "Check the SSH user and key or ssh-agent",
-    "port-in-use": ru ? "Локальный порт занят. Укажите другой порт в профиле" : "The local port is in use. Choose another port in the profile",
-    "connection-failed": ru ? "Проверьте адрес SSH-сервера и разрешение на проброс порта" : "Check the SSH server address and forwarding permissions",
-  };
-  useEffect(() => {
-    let active = true;
-    const poll = () => {
-      const current = request.current;
-      void window.sreda.devopsTunnel(profile.id).then(result => {
-        if (active && request.current === current) setStatus(result);
-      }).catch(() => { /* An explicit action reports its error. */ });
-    };
-    poll();
-    const timer = setInterval(poll, 1500);
-    return () => { active = false; clearInterval(timer); };
-  }, [profile.id, profile.tunnel]);
-  function toggle() {
-    const id = ++request.current;
-    const action = status === "starting" || status === "listening" ? "stop" : "start";
-    setError("");
-    if (action === "start") setStatus("starting");
-    void window.sreda.devopsTunnel(profile.id, action).then(result => {
-      if (request.current === id) setStatus(result);
-    }).catch(failure => {
-      if (request.current !== id) return;
-      setStatus("stopped");
-      setError(actionError(failure, locale));
-    });
-  }
-  return <div className="devops-feedback devops-tunnel">
-    <span>SSH · 127.0.0.1:{profile.tunnel?.localPort}</span>
-    <span role="status">{error || labels[status]}</span>
-    <button type="button" onClick={toggle}>
-      {status === "starting" || status === "listening"
-        ? (ru ? "Остановить туннель" : "Stop tunnel") : (ru ? "Запустить туннель" : "Start tunnel")}
-    </button>
-  </div>;
-}
-
-const defaultTunnel: DevOpsTunnel = {
-  destination: "", sshPort: 22, localPort: 16443, remoteHost: "127.0.0.1", remotePort: 6443,
-};
 
 function EnvironmentDialog({ environment, root, branch, locale, existing, onClose, onSave, onRemove }: {
   environment: DevOpsEnvironment;
@@ -304,32 +250,6 @@ function EnvironmentDialog({ environment, root, branch, locale, existing, onClos
       <label>Kustomization YAML
         <input value={profile.overlay ?? ""} onChange={event => update({ overlay: event.target.value })} />
       </label>
-      <label className="devops-profile-tunnel-toggle">
-        <input type="checkbox" checked={!!profile.tunnel}
-          onChange={event => update({ tunnel: event.target.checked ? { ...defaultTunnel } : undefined })} />
-        {ru ? "SSH-туннель" : "SSH tunnel"}
-      </label>
-      {profile.tunnel && <div className="devops-profile-fields">
-        <label>{ru ? "SSH-сервер" : "SSH server"}
-          <input required value={profile.tunnel.destination} placeholder="user@bastion.example"
-            onChange={event => update({ tunnel: { ...profile.tunnel!, destination: event.target.value.trim() } })} />
-        </label>
-        <label>{ru ? "Хост Kubernetes со стороны SSH-сервера" : "Kubernetes host from the SSH server"}
-          <input required value={profile.tunnel.remoteHost}
-            onChange={event => update({ tunnel: { ...profile.tunnel!, remoteHost: event.target.value.trim() } })} />
-        </label>
-        {([
-          ["sshPort", ru ? "Порт SSH" : "SSH port"],
-          ["localPort", ru ? "Локальный порт" : "Local port"],
-          ["remotePort", ru ? "Порт Kubernetes" : "Kubernetes port"],
-        ] as const).map(([field, label]) => <label key={field}>{label}
-          <input required type="number" min={1} max={65535} value={profile.tunnel![field] || ""}
-            onChange={event => update({ tunnel: { ...profile.tunnel!, [field]: Number(event.target.value) } })} />
-        </label>)}
-      </div>}
-      {profile.tunnel && <p className="muted small">{ru
-        ? "Для этого туннеля используйте kubeconfig с адресом API 127.0.0.1 и указанным локальным портом."
-        : "Use a kubeconfig whose API address is 127.0.0.1 and the selected local port."}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <div className="modal-actions">
         {existing && <button type="button" disabled={pending} className="devops-profile-remove"

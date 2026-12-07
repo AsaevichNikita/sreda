@@ -10,9 +10,9 @@ import { terminalTestEnvironment } from "./terminal-environment";
 
 test("environment tabs isolate kubeconfigs, namespaces, snapshots, Helm sources and diffs", async ({}, info) => {
   const tools = new ToolRegistry(() => ({ tools: {}, theme: "system", locale: "ru", fontSize: 14, recent: [] }));
-  const [kubectl, helm, git, ssh] = await Promise.all(["kubectl", "helm", "git", "ssh"].map(
-    name => tools.find(name as "kubectl" | "helm" | "git" | "ssh"),
-  ));
+  const [kubectl, helm, git] = await Promise.all(
+    (["kubectl", "helm", "git"] as const).map(name => tools.find(name)),
+  );
   test.skip(!kubectl || !helm || !git, "requires kubectl, Helm and Git");
   const workspace = info.outputPath("repository");
   const profile = info.outputPath("profile");
@@ -88,12 +88,12 @@ spec:
       clusters: [{ name: "c", cluster: { server: "http://127.0.0.1:" + port } }],
       contexts: [{ name: "shared-context", context: { cluster: "c", namespace } }],
     }));
-    return { server, namespace, kubeconfig, port };
+    return { server, namespace, kubeconfig };
   }
   const stage = await cluster("stage"), prod = await cluster("prod");
   const settings = () => fs.readFile(path.join(profile, "settings.json"), "utf8").then(JSON.parse);
   await fs.writeFile(path.join(profile, "settings.json"), JSON.stringify({
-    locale: "ru", tools: { kubectl, helm, git, ...(ssh && { ssh }) },
+    locale: "ru", tools: { kubectl, helm, git },
   }));
   const exe = process.env.SREDA_PACKAGED_EXE;
   const launch = () => electron.launch({ executablePath: exe, args: exe ? [] : ["."],
@@ -120,20 +120,11 @@ spec:
       await dialog.getByLabel("Каталог чарта").fill("chart");
       await dialog.getByLabel("Имя Helm-релиза").fill("test");
       await dialog.getByLabel("Файлы values по порядку, по одному пути на строку").fill(`values/base.yaml\nvalues/${name}.yaml`);
-      if (name === "stage" && ssh) {
-        await dialog.getByLabel("SSH-туннель").check();
-        await dialog.getByLabel("SSH-сервер", { exact: true }).fill("localhost");
-        await dialog.getByLabel("Локальный порт", { exact: true }).fill(String(cluster.port));
-      }
       await dialog.getByRole("button", { name: "Сохранить" }).click();
       await expect(page.getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
       await expect(button("Pod " + name + "-pod")).toBeVisible();
     };
     await createProfile("BandHelper Stage", stage, "stage");
-    if (ssh) {
-      await button("Запустить туннель").click();
-      await expect(page.getByRole("status").filter({ hasText: "Локальный порт занят" })).toBeVisible();
-    }
     await button("Pod stage-pod").click();
     const details = page.locator(".devops-detail").filter({ visible: true });
     await expect(details).toContainText("Совпадение с рендером выбранного профиля");
@@ -181,11 +172,22 @@ spec:
     expect(requests.some(entry => entry.cluster === "prod" && entry.path.endsWith("/prod-ns/deployments/test-api"))).toBe(true);
     expect(requests.every(entry => !entry.path.includes("/" + (entry.cluster === "stage" ? "prod" : "stage") + "-ns/"))).toBe(true);
     await app.close();
+    const legacy = await settings();
+    legacy.devops.environments[1].tunnel = {
+      destination: "user@legacy.example", sshPort: 22, localPort: 16443,
+      remoteHost: "127.0.0.1", remotePort: 6443,
+    };
+    await fs.writeFile(path.join(profile, "settings.json"), JSON.stringify(legacy));
     app = await launch();
     const reopened = await app.firstWindow();
     await reopened.getByRole("button", { name: "DevOps", exact: true }).click();
     await expect(reopened.getByRole("tab", { name: "BandHelper Production" })).toHaveAttribute("aria-selected", "true");
     await expect(reopened.getByRole("button", { name: "Pod prod-pod" })).toBeVisible();
+    const restored = await reopened.evaluate(async () => (await window.sreda.bootstrap()).settings.devops);
+    expect(restored?.environments?.[1]).toEqual(stored.environments[1]);
+    await reopened.getByRole("button", { name: "Профиль", exact: true }).click();
+    await expect(reopened.getByRole("dialog").getByLabel("kubeconfig", { exact: true })).toHaveValue(prod.kubeconfig);
+    await expect(reopened.getByRole("dialog").getByLabel("SSH-туннель")).toHaveCount(0);
   } finally {
     releaseStage?.();
     await app?.evaluate(({ app }) => app.exit(0)).catch(() => {});

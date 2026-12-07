@@ -46,7 +46,6 @@ import { IssueReports,githubReportRequest,hasGitHubSession } from "./issue-repor
 import { ReportDiagnostics } from "./report-diagnostics";
 import { captureReportImage } from "./report-screenshot";
 import {compareConfiguration,compareConfigurationMap,renderConfigurationForCluster} from "./devops-compare";
-import { DevOpsTunnels, validatedTunnel } from "./devops-tunnels";
 import { inspectDevOpsKubeconfig, listDevOpsKubeContexts, testDevOpsKubeConnection } from "./devops-kube-connection";
 import type { DevOpsEnvironment, DevOpsPreferences, DevOpsQuery, KubernetesConnection } from "../shared/devops";
 import type { IDEApi, IDEEvent, Settings, Workspace } from "../shared/types";
@@ -176,7 +175,6 @@ async function runInspection<T>(work:(signal:AbortSignal)=>Promise<T>){
 }
 
 const selectedKubeconfigs = new Set<string>();
-const tunnels = new DevOpsTunnels();
 function requireKubeconfig(query: DevOpsQuery) {
   if (query?.kubeconfig !== undefined && !selectedKubeconfigs.has(query.kubeconfig))
     throw new Error("DEVOPS_KUBE_CONFIG_UNSELECTED");
@@ -206,7 +204,7 @@ function devOpsPreferences(value: DevOpsPreferences, restoring = false): DevOpsP
     if (!Array.isArray(environments)) throw new Error("DEVOPS_PROFILE_INPUT");
     const profiles: DevOpsEnvironment[] = [];
     for (const profile of environments) {
-      const { id, name, workspace, chart, release, valuesFiles, overlay, tunnel } = profile;
+      const { id, name, workspace, chart, release, valuesFiles, overlay } = profile;
       if (!valid(id, 64) || !/^[a-z0-9-]+$/.test(id) || ids.has(id) ||
           !valid(name, 100) || !name.trim() ||
           !Array.isArray(valuesFiles) || valuesFiles.some(file => !valid(file, 1000)) ||
@@ -217,7 +215,7 @@ function devOpsPreferences(value: DevOpsPreferences, restoring = false): DevOpsP
       ids.add(id);
       profiles.push({ id, name: name.trim(), connection: connection(profile.connection),
         workspace: workspace ? { root: workspace.root, branch: workspace.branch } : undefined,
-        chart, release, valuesFiles: [...valuesFiles], overlay, tunnel: tunnel ? validatedTunnel(tunnel) : undefined });
+        chart, release, valuesFiles: [...valuesFiles], overlay });
     }
     if (profiles.length) preferences.environments = profiles;
     if (activeEnvironment && ids.has(activeEnvironment)) preferences.activeEnvironment = activeEnvironment;
@@ -256,10 +254,7 @@ const handlers: Omit<IDEApi, "onEvent"> = {
     unavailableWorkspace,
   }),
   settings: async (patch) => {
-    if (patch.devops !== undefined) {
-      settings.devops = devOpsPreferences(patch.devops);
-      tunnels.reconcile(settings.devops.environments ?? []);
-    }
+    if (patch.devops !== undefined) settings.devops = devOpsPreferences(patch.devops);
     if (patch.theme && ["system", "dark", "light"].includes(patch.theme))
       settings.theme = patch.theme;
     if (patch.locale && ["ru", "en"].includes(patch.locale))
@@ -330,13 +325,6 @@ const handlers: Omit<IDEApi, "onEvent"> = {
   listDevOpsKubeContexts: query => {
     requireKubeconfig(query);
     return listDevOpsKubeContexts(query.kubeconfig, app.getPath("userData"), tools);
-  },
-  devopsTunnel: async (id, action) => {
-    const profile = settings.devops?.environments?.find(value => value.id === id);
-    if (!profile?.tunnel) throw new Error("DEVOPS_TUNNEL_INPUT");
-    if (action === "start") return tunnels.start(id, profile.tunnel, tools, app.getPath("userData"));
-    if (action === "stop") tunnels.stop(id);
-    return tunnels.status(id);
   },
   testDevOpsKubeConnection: query => {
     requireKubeconfig(query);
@@ -577,7 +565,6 @@ app.whenReady().then(async () => {
   // Electron skips window-all-closed when quit is requested directly. The
   // window's closed event also runs then, after any unsaved-edits prompt.
   window.on("closed", closeTerminal);
-  window.on("closed", () => tunnels.close());
   window.setMenuBarVisibility(false);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-frame-navigate", event => event.preventDefault());

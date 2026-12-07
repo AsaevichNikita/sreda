@@ -18,7 +18,6 @@ export const toolNames: ToolName[] = [
   "lldb-dap",
   "codelldb",
   "git",
-  "ssh",
   "python",
   "java",
   "javac",

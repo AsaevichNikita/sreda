@@ -84,10 +84,6 @@ const messages: Record<string, [string, string]> = {
     "В каталоге чарта не найден Chart.yaml. Укажите путь от корня связанного проекта.",
     "The chart directory has no Chart.yaml. Enter a path relative to the linked project root.",
   ],
-  DEVOPS_TUNNEL_INPUT: [
-    "Проверьте SSH-сервер, адрес Kubernetes со стороны SSH-сервера и номера портов от 1 до 65535.",
-    "Check the SSH server, the Kubernetes host as seen from it, and port numbers from 1 to 65535.",
-  ],
 };
 export function actionError(error: unknown, locale: "ru" | "en") {
   const message = errorMessage(error),

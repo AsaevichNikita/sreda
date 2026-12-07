@@ -14,7 +14,6 @@ const methods = [
   "devopsTopology",
   "devopsConfiguration",
   "chooseDevOpsKubeconfig",
-  "devopsTunnel",
   "listDevOpsKubeContexts",
   "testDevOpsKubeConnection",
   "openDevOpsSource",

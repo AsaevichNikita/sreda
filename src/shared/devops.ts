@@ -45,19 +45,7 @@ export interface DevOpsEnvironment {
   release?: string;
   valuesFiles: string[];
   overlay?: string;
-  tunnel?: DevOpsTunnel;
 }
-
-export interface DevOpsTunnel {
-  destination: string;
-  sshPort: number;
-  localPort: number;
-  remoteHost: string;
-  remotePort: number;
-}
-
-export type DevOpsTunnelStatus = "stopped" | "starting" | "listening" |
-  "host-key" | "authentication" | "port-in-use" | "connection-failed";
 
 export type DevOpsKubeconfig = {
   file: string;
