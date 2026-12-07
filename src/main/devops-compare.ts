@@ -30,6 +30,20 @@ async function contextNamespace(kube: Awaited<ReturnType<typeof comparisonKube>>
   const namespace = value.trim();
   return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(namespace) ? namespace : "default";
 }
+const clusterRender = (config: DevOpsConfigQuery, namespace: string): DevOpsConfigQuery =>
+  config.kind === "local" && config.workspace ? { ...config, releaseNamespace: namespace } : config;
+
+export async function renderConfigurationForCluster(
+  config: DevOpsConfigQuery,
+  query: DevOpsQuery,
+  root: string | undefined,
+  cwd: string,
+  tools: ToolRegistry,
+) {
+  checkDevOpsQuery(query);
+  const command = await comparisonKube(query, cwd, tools);
+  return devopsConfiguration(clusterRender(config, await contextNamespace(command, query)), root, tools);
+}
 
 export async function compareConfiguration(
   config: DevOpsConfigQuery,
@@ -40,13 +54,16 @@ export async function compareConfiguration(
   tools: ToolRegistry,
 ) {
   checkDevOpsQuery(query);
+  const cmd = await comparisonKube(query, cwd, tools);
+  const namespace = await contextNamespace(cmd, query);
   let desired: Record<string, any> | undefined;
-  await devopsConfiguration(config, root, tools, (key, doc) => {
+  await devopsConfiguration(clusterRender(config, namespace), root, tools, (key, doc) => {
     if (key === id && !desired) desired = doc;
   });
   if (!desired) throw new Error("Missing Kubernetes declaration");
-  const cmd = await comparisonKube(query, cwd, tools);
-  const { scope, type, name } = identity(id, desired, await contextNamespace(cmd, query));
+  const { scope, type, name } = identity(id, desired, namespace);
+  if (config.kind === "local" && config.workspace && query.namespace && scope !== query.namespace)
+    throw new Error("DEVOPS_PROFILE_NAMESPACE " + scope);
   const result = await cmd([
     "get",
     type,
@@ -90,13 +107,15 @@ export async function compareConfigurationMap(
   tools: ToolRegistry,
 ) {
   checkDevOpsQuery(query);
+  const cmd = await comparisonKube(query, cwd, tools);
+  const namespace = await contextNamespace(cmd, query);
   const resolvedScopes = new Map<string, string>();
   const declarations = new Map<string, Record<string, any>>();
   const groups = new Map<
     string,
     { scope: string; type: string; kind: string; nodes: { id: string; name: string }[] }
   >();
-  const graph = await devopsConfiguration(config, root, tools, (id, doc) => {
+  const graph = await devopsConfiguration(clusterRender(config, namespace), root, tools, (id, doc) => {
     if (!declarations.has(id)) declarations.set(id, doc);
   });
   if (!declarations.size)
@@ -109,9 +128,8 @@ export async function compareConfigurationMap(
               .join(", ")
         : "DEVOPS_NO_DECLARATIONS",
     );
-  const cmd = await comparisonKube(query, cwd, tools);
-  const namespace = await contextNamespace(cmd, query);
   const added: string[] = [],
+    matched: string[] = [],
     unverified: string[] = [];
   const workloadContainers: NonNullable<NonNullable<DevOpsSnapshot["comparison"]>["workloadContainers"]> = [];
   const settings: KubernetesSettingsPreview[] = [];
@@ -152,6 +170,7 @@ export async function compareConfigurationMap(
           for (const { name } of g.nodes) counts.set(name, (counts.get(name) ?? 0) + 1);
           for (const node of g.nodes) {
             if (!names.has(node.name)) added.push(node.id);
+            else if (counts.get(node.name) === 1) matched.push(node.id);
             const live = rows.get(node.name), desired = declarations.get(node.id);
             if (!live || !desired || counts.get(node.name) !== 1) continue;
             if (withContainers.has(node.id)) workloadContainers.push({
@@ -180,6 +199,6 @@ export async function compareConfigurationMap(
     graph.nodes = graph.nodes.filter(node => resolvedScopes.has(node.id));
     graph.links = graph.links.filter(link => resolvedScopes.has(link.from) && resolvedScopes.has(link.to));
   }
-  graph.comparison = { baseline: "cluster", added, unverified, workloadContainers, kubernetesSettings: settings };
+  graph.comparison = { baseline: "cluster", added, matched, unverified, workloadContainers, kubernetesSettings: settings };
   return graph;
 }

@@ -1,4 +1,5 @@
 import { renderOverlay } from "./devops-overlay";
+import { execute } from "./process";
 import path from "node:path";
 import { isMap, LineCounter, parseAllDocuments, type YAMLMap } from "yaml";
 import type {
@@ -178,6 +179,7 @@ export function configurationGraph(
       name,
       scope: space,
       resourceKind: kind,
+      apiGroup: api.includes("/") ? api.split("/")[0] : "",
       containers: workload ? kubeContainers(pod) : undefined,
       images: workload
         ? array(pod.containers)
@@ -620,6 +622,16 @@ export async function devopsConfiguration(
   if (query?.kind !== "local" && query?.kind !== "github")
     throw new Error("DEVOPS_CONFIG_INPUT");
   if (query.kind === "local" && !root) throw new Error("DEVOPS_CONFIG_PROJECT");
+  if (query.kind === "local" && query.workspace) {
+    if (!root || path.relative(root, query.workspace.root) !== "")
+      throw new Error("DEVOPS_PROFILE_WORKSPACE");
+    if (query.workspace.branch) {
+      const git = await tools.require("git");
+      const branch = await execute(git, ["symbolic-ref", "--quiet", "--short", "HEAD"], root);
+      if (branch.code || branch.stdout.trim() !== query.workspace.branch)
+        throw new Error("DEVOPS_PROFILE_BRANCH " + query.workspace.branch);
+    }
+  }
   const inventory =
     query.kind === "local"
       ? await readProjectConfigs(
@@ -632,13 +644,18 @@ export async function devopsConfiguration(
       ?.trim()
       .replaceAll("\\", "/")
       .replace(/^(?:\.\/)+/, "");
-  const valuesFile = inputPath(query.valuesFile),
-    overlay = inputPath(query.overlay);
-  if (
-    valuesFile &&
-    !inventory.files.some((file) => file.relativePath === valuesFile)
-  )
+  const valuesFiles = [query.valuesFile, ...(query.valuesFiles ?? [])].flatMap(value => {
+    const file = inputPath(value);
+    return file ? [file] : [];
+  });
+  const overlay = inputPath(query.overlay);
+  const chart = inputPath(query.chart)?.replace(/\/+$/, "");
+  const release = query.release?.trim(), releaseNamespace = query.releaseNamespace?.trim();
+  if (valuesFiles.some(value => !inventory.files.some(file => file.relativePath === value)))
     throw new Error("DEVOPS_VALUES");
+  if ((release && !/^[a-z0-9](?:[a-z0-9.-]{0,51}[a-z0-9])?$/.test(release)) ||
+      (releaseNamespace && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(releaseNamespace)) ||
+      (overlay && (chart || release || valuesFiles.length))) throw new Error("DEVOPS_PROFILE_INPUT");
   const build = async (input: ConfigInventory, callback?: typeof capture) => {
     if (overlay) {
       const rendered = await renderOverlay(input, overlay, tools);
@@ -652,7 +669,7 @@ export async function devopsConfiguration(
     const { rendered, notices } = await renderConfigurationCharts(
       input,
       tools,
-      valuesFile,
+      { valuesFiles, chart, release, releaseNamespace },
     );
     return configurationGraph(input, rendered, notices, callback);
   };

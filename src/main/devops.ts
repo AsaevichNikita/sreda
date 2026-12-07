@@ -529,6 +529,7 @@ export async function collectKubernetes(
     let actual = item,
       located = [] as DevOpsNode["sources"],
       owner: string | undefined,
+      ownerApiGroup: string | undefined,
       sourceMatch: DevOpsNode["sourceMatch"],
       sourceIssue: DevOpsNode["sourceIssue"];
     while (!visited.has(actual.metadata.uid)) {
@@ -584,6 +585,7 @@ export async function collectKubernetes(
       const ref = ownerOf(ancestor);
       if (!ref) break;
       owner = ref.kind + "/" + ref.name;
+      ownerApiGroup = apiGroup(ref.apiVersion ?? "");
       const next = objects.get(ref.uid);
       if (!next || namespace(next) !== namespace(item) ||
           next.kind !== ref.kind || next.metadata.name !== ref.name) break;
@@ -593,7 +595,7 @@ export async function collectKubernetes(
       }
       ancestor = next;
     }
-    return { sources: located, owner, revisionContainers, sourceMatch,
+    return { sources: located, owner, ownerApiGroup, revisionContainers, sourceMatch,
       sourceIssue: located.length ? undefined : !root ? "no-project" as const :
         sourceIssue ?? (sources.limited ? "index-limit" as const : "no-match" as const) };
   }
@@ -665,6 +667,7 @@ export async function collectKubernetes(
       addresses,
       host: item.spec?.nodeName,
       resourceKind: item.kind,
+      apiGroup: apiGroup(item.apiVersion ?? ""),
       createdAt: item.metadata.creationTimestamp,
       managedBy: item.metadata.labels?.["app.kubernetes.io/managed-by"] ??
         (item.metadata.annotations?.["meta.helm.sh/release-name"] ? "Helm" : undefined),

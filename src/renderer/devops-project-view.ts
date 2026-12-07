@@ -39,6 +39,26 @@ function containerChanges(
 const resourceKey = (node: DevOpsNode) =>
   JSON.stringify([node.scope ?? "default", node.resourceKind ?? (node.kind === "pod" ? "Pod" : node.kind === "service" ? "Service" : ""), node.name]);
 
+export function profileSourceMatches(live: DevOpsNode[], plan: DevOpsSnapshot | null) {
+  const verified = new Set(plan?.comparison?.matched);
+  const resources = new Map<string, DevOpsNode | null>();
+  const key = (scope: string | undefined, group: string | undefined, kind: string | undefined, name: string) =>
+    JSON.stringify([scope || "default", group || "", kind, name]);
+  for (const candidate of plan?.nodes ?? []) {
+    if (!verified.has(candidate.id)) continue;
+    const identity = key(candidate.scope, candidate.apiGroup, candidate.resourceKind, candidate.name);
+    resources.set(identity, resources.has(identity) ? null : candidate);
+  }
+  const result = new Map<string, DevOpsNode>();
+  for (const node of live) {
+    const [ownerKind, ownerName] = node.owner?.split("/", 2) ?? [];
+    const candidate = resources.get(key(node.scope, node.apiGroup, node.resourceKind, node.name)) ??
+      (ownerName ? resources.get(key(node.scope, node.ownerApiGroup, ownerKind, ownerName)) : undefined);
+    if (candidate) result.set(node.id, candidate);
+  }
+  return result;
+}
+
 export function workloadContainerPreviews(live: DevOpsNode[], plan: DevOpsSnapshot | null) {
   const result = new Map<string, ContainerPreview>();
   const verified = plan?.comparison?.workloadContainers;

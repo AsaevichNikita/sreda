@@ -227,6 +227,25 @@ svg {
 }
 .workbench-modes button { min-height: 28px; padding: 3px 8px; color: var(--muted); white-space: nowrap; }
 .workbench-modes button[aria-pressed="true"] { background: var(--accent-bg); color: var(--text); box-shadow: inset 0 -2px var(--accent); }
+.devops-workspace, .devops-environment-view { display:flex; flex:1; min-height:0; flex-direction:column; }
+.devops-workspace[hidden], .devops-environment-view[hidden] { display:none; }
+.devops-environment-bar { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; padding:4px 16px;
+  background:var(--side); border-bottom:1px solid var(--line); }
+.devops-environment-bar [role="tablist"] { flex:0 1 auto; min-width:0; display:flex; gap:2px; overflow-x:auto; }
+.devops-environment-bar [role="tab"] { display:block; white-space:nowrap; max-width:210px;
+  overflow:hidden; text-overflow:ellipsis; border-radius:3px; }
+.devops-environment-bar [role="tab"][aria-selected="true"] { background:var(--accent-bg);
+  color:var(--text); box-shadow:inset 0 -2px var(--accent); }
+.devops-environment-bar :is(button):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.devops-environment-dialog { width:min(580px, calc(100vw - 32px)); max-height:calc(100vh - 40px); overflow:auto; }
+.devops-profile-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.devops-profile-kubeconfig { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+.devops-profile-kubeconfig label { flex:1 1 200px; min-width:0; }
+.devops-environment-dialog :is(input:not([type="checkbox"]),textarea) { width:100%; min-width:0; }
+.devops-environment-dialog textarea { resize:vertical; }
+.devops-environment-dialog label.devops-profile-tunnel-toggle { display:flex; flex-direction:row; align-items:center; }
+.devops-tunnel button { min-height:25px; padding-block:2px; }
+.devops-profile-remove { margin-inline-end:auto; }
 .devops-view { display: flex; flex: 1; min-height: 0; flex-direction: column; background: var(--editor); }
 .devops-heading, .devops-controls, .devops-tools, .devops-feedback, .devops-legend {
   padding: 9px 22px; border-bottom: 1px solid var(--line); background: var(--side);

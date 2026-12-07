@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseDocument } from "yaml";
-import type { DevOpsSnapshot } from "../shared/devops";
+import type { DevOpsConfigQuery, DevOpsSnapshot } from "../shared/devops";
 import type { ToolRegistry } from "./tools";
 import { devopsCommand } from "./devops";
 import type { ConfigFile, ConfigInventory } from "./devops-config-files";
@@ -27,15 +27,17 @@ export const portableFile = (file: string) =>
 export async function renderConfigurationCharts(
   inventory: ConfigInventory,
   tools: ToolRegistry,
-  valuesFile?: string,
+  options: Pick<DevOpsConfigQuery, "valuesFiles" | "chart" | "release" | "releaseNamespace"> = {},
 ) {
   const rendered: RenderedChart[] = [],
     notices: DevOpsSnapshot["notices"] = [];
   const charts = inventory.files.filter(
     (file) =>
       descriptor.test(file.relativePath) &&
-      !/(?:^|\/)charts\//.test(file.relativePath),
+      !/(?:^|\/)charts\//.test(file.relativePath) &&
+      (!options.chart || path.posix.dirname(file.relativePath) === options.chart),
   );
+  if (!charts.length && options.chart) throw new Error("DEVOPS_PROFILE_CHART");
   if (!charts.length) return { rendered, notices };
   const helm = await tools.find("helm");
   if (!helm)
@@ -74,20 +76,22 @@ export async function renderConfigurationCharts(
         await fs.mkdir(path.dirname(destination), { recursive: true });
         await fs.writeFile(destination, file.text);
       }
-      const namespace = "default";
+      const namespace = options.releaseNamespace || "default";
       try {
         const command = devopsCommand(helm, temp, process.env);
-        const values = valuesFile
-          ? inventory.files.find((f) => f.relativePath === valuesFile)
-          : undefined;
-        if (valuesFile && !values) throw new Error("Missing values file");
-        const valuesPath = path.join(temp, "values-" + index + ".yaml");
-        if (values) await fs.writeFile(valuesPath, values.text);
+        const valuesArgs: string[] = [];
+        for (const [layer, file] of (options.valuesFiles ?? []).entries()) {
+          const values = inventory.files.find(f => f.relativePath === file);
+          if (!values) throw new Error("Missing values file");
+          const valuesPath = path.join(temp, `values-${index}-${layer}.yaml`);
+          await fs.writeFile(valuesPath, values.text);
+          valuesArgs.push("--values", valuesPath);
+        }
         const output = await command([
           "template",
-          name,
+          options.release || name,
           directoryPath,
-          ...(values ? ["--values", valuesPath] : []),
+          ...valuesArgs,
           "--namespace=" + namespace,
           "--dry-run=client",
           "--include-crds",

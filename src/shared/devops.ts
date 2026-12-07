@@ -29,8 +29,35 @@ export interface DevOpsQuery {
 
 export interface DevOpsPreferences {
   runtime: DevOpsRuntime;
-  kubernetes?: Pick<DevOpsQuery, "context" | "namespace" | "kubeconfig">;
+  kubernetes?: KubernetesConnection;
+  environments?: DevOpsEnvironment[];
+  activeEnvironment?: string;
 }
+
+export type KubernetesConnection = Pick<DevOpsQuery, "context" | "namespace" | "kubeconfig">;
+
+export interface DevOpsEnvironment {
+  id: string;
+  name: string;
+  connection: KubernetesConnection;
+  workspace?: { root: string; branch: string };
+  chart?: string;
+  release?: string;
+  valuesFiles: string[];
+  overlay?: string;
+  tunnel?: DevOpsTunnel;
+}
+
+export interface DevOpsTunnel {
+  destination: string;
+  sshPort: number;
+  localPort: number;
+  remoteHost: string;
+  remotePort: number;
+}
+
+export type DevOpsTunnelStatus = "stopped" | "starting" | "listening" |
+  "host-key" | "authentication" | "port-in-use" | "connection-failed";
 
 export type DevOpsKubeconfig = {
   file: string;
@@ -76,8 +103,15 @@ export interface DevOpsDraft {
   content: string;
 }
 
-export type DevOpsConfigQuery = { valuesFile?: string; overlay?: string } & (
-  | { kind: "local"; drafts: DevOpsDraft[] }
+export type DevOpsConfigQuery = {
+  valuesFile?: string;
+  valuesFiles?: string[];
+  overlay?: string;
+  chart?: string;
+  release?: string;
+  releaseNamespace?: string;
+} & (
+  | { kind: "local"; drafts: DevOpsDraft[]; workspace?: DevOpsEnvironment["workspace"] }
   | { kind: "github"; repository: string; ref: string; folder: string }
 );
 
@@ -103,9 +137,11 @@ export interface DevOpsNode {
   owner?: string;
   host?: string;
   resourceKind?: string;
+  apiGroup?: string;
+  ownerApiGroup?: string;
   createdAt?: string;
   managedBy?: string;
-  sourceMatch?: "declared-link" | "helm-release" | "workspace";
+  sourceMatch?: "declared-link" | "helm-release" | "workspace" | "profile-render";
   sourceIssue?: "no-project" | "linked-file-missing" | "helm-missing" | "helm-metadata" |
     "helm-read" | "helm-template" | "helm-limit" | "index-limit" | "no-match";
   sources: DeploymentSource[];
@@ -142,6 +178,7 @@ export interface DevOpsSnapshot {
     baseline: "disk" | "cluster";
     added: string[];
     unverified: string[];
+    matched?: string[];
     workloadContainers?: { id: string; containers: KubeContainer[] }[];
     kubernetesSettings?: KubernetesSettingsPreview[];
   };

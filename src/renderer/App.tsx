@@ -93,7 +93,7 @@ import { diagnosticHelp } from "../shared/diagnostic-help";
 import { diagnosticExample } from "../shared/diagnostic-example";
 import { javaTemplate } from "../shared/project-options";
 import { DiagnosticExplanation } from "./DiagnosticExplanation";
-import { DevOpsView } from "./DevOpsView";
+import { DevOpsWorkspace } from "./DevOpsWorkspace";
 import { WorkbenchDialog } from "./WorkbenchDialog";
 import appIcon from "../../resources/sreda-icon.png";
 import { version as appVersion } from "../../package.json";
@@ -1123,13 +1123,14 @@ export function App() {
         </div>
       </header>
       <AssistantChat key={workspace?.root??""} open={chatOpen} ru={settings.locale==="ru"} file={file} map={mode==="devops"?chatMap:null} onClose={()=>setChatOpen(false)} onPreview={p=>{if(p.path!==file?.path||file.content!==p.original){setNotification(settings.locale==="ru"?"Откройте исходную версию файла или запросите новую правку.":"Open the original file or request a fresh edit.");return;}setMode("developer");setChatOpen(false);setDiff({...p,assistant:true,staged:true,baseline:settings.locale==="ru"?"В редакторе → Предложение ИИ":"Editor → AI proposal"});}}/>
-      {settingsReady && <DevOpsView preferences={settings.devops}
-      onOpenProject={() => guard(() => safely(async () => activate(await api.openWorkspace())))}
+      {settingsReady && <DevOpsWorkspace preferences={settings.devops}
+      workspaceRoot={workspace?.root} branch={git.branch.replace(/^(?:No commits yet on|Initial commit on)\s+/, "")}
+      onOpenProject={path => guard(() => safely(async () => activate(await api.openWorkspace(path))))}
       onToolSettings={openToolSettings}
       onRemember={async devops => {
         const updated = await api.settings({ devops });
         setSettings(current => ({ ...current, devops: updated.devops }));
-      }} onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} hasProject={!!workspace} drafts={devOpsDrafts} onOpen={source=>safely(async()=>{
+      }} onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} drafts={devOpsDrafts} onOpen={source=>safely(async()=>{
         if(source.path===undefined){await api.openDevOpsSource(source.url);return;}
         setMode("developer");
         setSide("project");

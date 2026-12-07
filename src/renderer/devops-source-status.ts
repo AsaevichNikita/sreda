@@ -53,6 +53,10 @@ const evidence: Record<NonNullable<DevOpsNode["sourceMatch"]>, Record<Locale, st
     ru: "Совпадение с файлом рабочего проекта. Версия поставки пока неизвестна.",
     en: "A matching declaration in the working project. The deployed revision is unknown.",
   },
+  "profile-render": {
+    ru: "Совпадение с рендером выбранного профиля. SHA поставки ещё не подтверждён.",
+    en: "Match from the selected profile render. The deployed SHA is unverified.",
+  },
 };
 
 export function sourceExplanation(node: DevOpsNode, locale: Locale) {

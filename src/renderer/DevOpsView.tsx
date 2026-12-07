@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type {
   DeploymentSource,
+  DevOpsEnvironment,
   DevOpsLink,
   DevOpsNode,
   DevOpsPreferences,
@@ -38,7 +39,7 @@ import {
   mapLayout,
   workloadKey,
 } from "./devops-layout";
-import { kubernetesSettingsPreviews, plannedMap, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
+import { kubernetesSettingsPreviews, plannedMap, profileSourceMatches, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
 import { sourceExplanation } from "./devops-source-status";
 import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
 import { kindHue } from "./kind-hue";
@@ -228,8 +229,10 @@ export function DevOpsView({
   onSnapshot,
   preferences,
   onRemember,
+  environment,
 }: {
   preferences?: DevOpsPreferences;
+  environment?: DevOpsEnvironment;
   onRemember: (preferences: DevOpsPreferences) => Promise<void>;
   onSnapshot?:(snapshot:DevOpsSnapshot|null)=>void;
   compareFile: { path: string; line: number } | null;
@@ -288,7 +291,9 @@ export function DevOpsView({
     [overlay, setOverlay] = useState("");
   const configInput = (kind: "local" | "github") =>
     kind === "local"
-      ? ({ kind, drafts, valuesFile, overlay } as const)
+      ? environment ? ({ kind, drafts, workspace: environment.workspace, valuesFiles: environment.valuesFiles,
+          chart: environment.chart, release: environment.release, overlay: environment.overlay } as const)
+        : ({ kind, drafts, valuesFile, overlay } as const)
       : ({ kind, repository: repo, ref, folder, valuesFile, overlay } as const);
   const [owner, setOwner] = useState(""),
     [connection, setConnection] = useState("");
@@ -310,15 +315,8 @@ export function DevOpsView({
     setComparing(true);
     setFailure("");
     try {
-      const result = await window.sreda.compareDevOpsConfig(
-        configInput(source),
-        {
-          ...query,
-          runtime: "kubernetes",
-          context: query.runtime === "kubernetes" ? query.context : "",
-        },
-        node.id,
-      );
+      const target = comparisonTarget();
+      const result = await window.sreda.compareDevOpsConfig(configInput(source), target, node.id);
       if (id === pickRevision.current) {
         setPicker(null);
         onCompare(
@@ -326,7 +324,7 @@ export function DevOpsView({
           result,
           (ru ? "Кластер" : "Cluster") +
             " (" +
-            ((query.runtime === "kubernetes" && query.context) || t.current) +
+            (environment?.name || target.context || t.current) +
             ") → " +
             (source === "github"
               ? "GitHub"
@@ -341,6 +339,10 @@ export function DevOpsView({
       if (id === pickRevision.current) setComparing(false);
     }
   }
+  function comparisonTarget(): DevOpsQuery {
+    const selected = applied ?? query;
+    return { ...selected, runtime: "kubernetes", context: selected.runtime === "kubernetes" ? selected.context : "" };
+  }
   async function compareMap() {
     const source = origin === "github" ? "github" : "local";
     const id = ++request.current;
@@ -349,11 +351,7 @@ export function DevOpsView({
     setOnlyObserved(false);
     setAuto(false);
     try {
-      const result = await window.sreda.compareDevOpsMap(configInput(source), {
-        ...query,
-        runtime: "kubernetes",
-        context: query.runtime === "kubernetes" ? query.context : "",
-      });
+      const result = await window.sreda.compareDevOpsMap(configInput(source), comparisonTarget());
       if (id === request.current) {
         setOrigin(source);
         setSnapshot(result);
@@ -373,9 +371,8 @@ export function DevOpsView({
     setComparing(true);
     setPicker(null);
     try {
-      const inventory = await window.sreda.devopsConfiguration(
-        configInput("local"),
-      );
+      const target = environment || query.runtime === "kubernetes" ? comparisonTarget() : undefined;
+      const inventory = await window.sreda.devopsConfiguration(configInput("local"), target);
       if (id !== pickRevision.current) return;
       const options = inventory.nodes.filter(
         (n) =>
@@ -493,9 +490,8 @@ export function DevOpsView({
     setBusy(true);
     setFailure("");
     try {
-      const result = await window.sreda.devopsConfiguration(
-        configInput(source),
-      );
+      const target = source === "local" && environment ? comparisonTarget() : undefined;
+      const result = await window.sreda.devopsConfiguration(configInput(source), target);
       if (id === request.current) {
         setSnapshot(result);
         setSelected("");
@@ -533,6 +529,23 @@ export function DevOpsView({
     }).catch(() => { /* The map reports connection errors. */ });
     return () => { active = false; };
   }, [visible, origin, query.runtime, query.kubeconfig]);
+  useEffect(() => {
+    if (!environment) return;
+    const selected = environment.connection, previous = remembered.current?.kubernetes;
+    if (previous?.kubeconfig === selected.kubeconfig &&
+        previous?.context === selected.context && previous?.namespace === selected.namespace) return;
+    remembered.current = { runtime: "kubernetes", kubernetes: selected };
+    const next = { ...initial, ...selected, runtime: "kubernetes" as const };
+    invalidate();
+    namespaceList.current = [];
+    setContexts([]);
+    setCustomContext(false);
+    setCustomNamespace(false);
+    setObservations("off");
+    setOrigin("live");
+    setQuery(next);
+    if (visible && initialized.current) void refresh(next);
+  }, [environment?.connection.kubeconfig, environment?.connection.context, environment?.connection.namespace]);
   function remember(next: DevOpsQuery) {
     const kubernetes = next.runtime === "kubernetes"
       ? { context: next.context.trim(), namespace: next.namespace.trim(), kubeconfig: next.kubeconfig }
@@ -558,7 +571,7 @@ export function DevOpsView({
     setBusy(true);
     setFailure("");
     try {
-      const result = await window.sreda.devopsTopology(next);
+      const result = await window.sreda.devopsTopology(next, hasProject);
       if (request.current !== revision) return;
       if (next.runtime === "kubernetes")
         namespaceList.current = [
@@ -630,7 +643,7 @@ export function DevOpsView({
         applied?.runtime !== "kubernetes") return;
     let active = true;
     const timer = setTimeout(() => {
-      void window.sreda.compareDevOpsMap({ kind: "local", drafts, valuesFile, overlay }, applied)
+      void window.sreda.compareDevOpsMap(configInput("local"), applied)
         .then(snapshot => {
           if (active) {
             setPlan({ query: applied, snapshot });
@@ -647,7 +660,7 @@ export function DevOpsView({
       active = false;
       clearTimeout(timer);
     };
-  }, [visible, origin, applied, snapshot?.sampledAt, hasProject, drafts, overlay, valuesFile, locale]);
+  }, [visible, origin, applied, snapshot?.sampledAt, hasProject, drafts, overlay, valuesFile, locale, environment]);
   function apply(event: React.FormEvent) {
     event.preventDefault();
     const relay = observations === "hubble" ? query.relay.trim() : "";
@@ -670,9 +683,15 @@ export function DevOpsView({
     void refresh(next);
   }
   useEffect(()=>{onSnapshot?.(snapshot);},[snapshot,onSnapshot]);
-  const inventory = snapshot?.nodes ?? emptyNodes;
+  const rawInventory = snapshot?.nodes ?? emptyNodes;
   const clusterView = origin === "live" && applied?.runtime === "kubernetes";
   const planSnapshot = clusterView && plan?.query === applied ? plan.snapshot : null;
+  const profileMatches = useMemo(() => profileSourceMatches(rawInventory, environment ? planSnapshot : null),
+    [rawInventory, environment, planSnapshot]);
+  const inventory = useMemo(() => !profileMatches.size ? rawInventory : rawInventory.map(node => {
+    const match = profileMatches.get(node.id);
+    return match && !node.sources.length ? { ...node, sources: match.sources, sourceMatch: "profile-render" as const, sourceIssue: undefined } : node;
+  }), [rawInventory, profileMatches]);
   const preview = useMemo(() => plannedMap(inventory, applied?.worker ? null : planSnapshot), [inventory, planSnapshot, applied?.worker]);
   const containerPreviews = useMemo(() => workloadContainerPreviews(inventory, planSnapshot), [inventory, planSnapshot]);
   const settingsPlan = planSnapshot ?? (snapshot?.comparison?.baseline === "cluster" ? snapshot : null);
@@ -708,7 +727,7 @@ export function DevOpsView({
     );
   const selectedContainers = node && containerPreviews.get(node.id);
   const selectedSettings = node && settings.byNode.get(node.id);
-  const compareNode = selectedSettings?.manifest ?? selectedContainers?.manifest ??
+  const compareNode = selectedSettings?.manifest ?? selectedContainers?.manifest ?? (node && profileMatches.get(node.id)) ??
     (node?.id.startsWith('["k8s"') && (origin !== "live" || preview.planned.has(node.id)) ? node : undefined);
   const found = search.trim().toLowerCase(),
     seenByTraffic = onlyObserved
@@ -977,7 +996,7 @@ export function DevOpsView({
             </label>
           </>
         )}
-        {origin !== "live" && (
+        {origin !== "live" && (!environment || origin === "github") && (
           <details>
             <summary>Helm / Kustomize</summary>
             <label>
@@ -1035,7 +1054,7 @@ export function DevOpsView({
                 void refresh(next);
               }}
             >
-              <option value="docker">Docker</option>
+              {!environment && <option value="docker">Docker</option>}
               <option value="kubernetes">Kubernetes</option>
             </select>
           </label>

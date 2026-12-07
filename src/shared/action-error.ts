@@ -72,10 +72,36 @@ const messages: Record<string, [string, string]> = {
     "API кластера не вернул версию Kubernetes. Проверьте адрес сервера и выбранный контекст.",
     "No Kubernetes version returned. Check the server address and context.",
   ],
+  DEVOPS_PROFILE_INPUT: [
+    "Проверьте название профиля, имя Helm-релиза и пути рендера. Выберите Helm или Kustomize для одного профиля.",
+    "Check the profile name, Helm release name, and render paths. Use either Helm or Kustomize for this profile.",
+  ],
+  DEVOPS_PROFILE_WORKSPACE: [
+    "Откройте папку проекта, связанную с этим профилем, чтобы сравнить декларации с кластером.",
+    "Open the project folder linked to this profile to compare its declarations with the cluster.",
+  ],
+  DEVOPS_PROFILE_CHART: [
+    "В каталоге чарта не найден Chart.yaml. Укажите путь от корня связанного проекта.",
+    "The chart directory has no Chart.yaml. Enter a path relative to the linked project root.",
+  ],
+  DEVOPS_TUNNEL_INPUT: [
+    "Проверьте SSH-сервер, адрес Kubernetes со стороны SSH-сервера и номера портов от 1 до 65535.",
+    "Check the SSH server, the Kubernetes host as seen from it, and port numbers from 1 to 65535.",
+  ],
 };
 export function actionError(error: unknown, locale: "ru" | "en") {
   const message = errorMessage(error),
     ru = locale === "ru";
+  if (message.startsWith("DEVOPS_PROFILE_BRANCH ")) {
+    const branch = message.slice("DEVOPS_PROFILE_BRANCH ".length);
+    return ru ? `Откройте рабочую копию ветки «${branch}», указанной в профиле.`
+      : `Open the working copy of the profile branch “${branch}”.`;
+  }
+  if (message.startsWith("DEVOPS_PROFILE_NAMESPACE ")) {
+    const scope = message.slice("DEVOPS_PROFILE_NAMESPACE ".length);
+    return ru ? `Манифест относится к namespace «${scope}». Выберите его в профиле для сравнения.`
+      : `The manifest belongs to namespace “${scope}”. Select it in the profile to compare.`;
+  }
   if (message.startsWith("DEVOPS_INVALID_YAML "))
     return (
       (ru

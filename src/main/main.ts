@@ -45,9 +45,10 @@ import {inspectPod} from "./devops-inspector";
 import { IssueReports,githubReportRequest,hasGitHubSession } from "./issue-report";
 import { ReportDiagnostics } from "./report-diagnostics";
 import { captureReportImage } from "./report-screenshot";
-import {compareConfiguration,compareConfigurationMap} from "./devops-compare";
+import {compareConfiguration,compareConfigurationMap,renderConfigurationForCluster} from "./devops-compare";
+import { DevOpsTunnels, validatedTunnel } from "./devops-tunnels";
 import { inspectDevOpsKubeconfig, listDevOpsKubeContexts, testDevOpsKubeConnection } from "./devops-kube-connection";
-import type { DevOpsPreferences, DevOpsQuery } from "../shared/devops";
+import type { DevOpsEnvironment, DevOpsPreferences, DevOpsQuery, KubernetesConnection } from "../shared/devops";
 import type { IDEApi, IDEEvent, Settings, Workspace } from "../shared/types";
 
 if (process.env.SREDA_USER_DATA)
@@ -175,26 +176,54 @@ async function runInspection<T>(work:(signal:AbortSignal)=>Promise<T>){
 }
 
 const selectedKubeconfigs = new Set<string>();
+const tunnels = new DevOpsTunnels();
 function requireKubeconfig(query: DevOpsQuery) {
   if (query?.kubeconfig !== undefined && !selectedKubeconfigs.has(query.kubeconfig))
     throw new Error("DEVOPS_KUBE_CONFIG_UNSELECTED");
 }
 
 function devOpsPreferences(value: DevOpsPreferences, restoring = false): DevOpsPreferences {
-  const { runtime, kubernetes } = value;
+  const { runtime, kubernetes, environments, activeEnvironment } = value;
   if (runtime !== "docker" && runtime !== "kubernetes")
     throw new Error("Invalid DevOps connection settings");
-  if (!kubernetes) return { runtime };
-  const { context, namespace, kubeconfig } = kubernetes;
-  const query = { runtime: "kubernetes", context, namespace, kubeconfig, relay: "", observations: false } as const;
-  checkDevOpsQuery(query);
-  if (kubeconfig !== undefined) {
-    if (typeof kubeconfig !== "string" || !path.isAbsolute(kubeconfig) || kubeconfig.includes("\0"))
-      throw new Error("DEVOPS_KUBE_CONFIG_UNSELECTED");
-    if (restoring) selectedKubeconfigs.add(kubeconfig);
-    else requireKubeconfig(query);
+  const connections = new Set<string>();
+  const connection = ({ context, namespace, kubeconfig }: KubernetesConnection): KubernetesConnection => {
+    const query = { runtime: "kubernetes", context, namespace, kubeconfig, relay: "", observations: false } as const;
+    checkDevOpsQuery(query);
+    if (kubeconfig !== undefined) {
+      if (typeof kubeconfig !== "string" || !path.isAbsolute(kubeconfig) || kubeconfig.includes("\0"))
+        throw new Error("DEVOPS_KUBE_CONFIG_UNSELECTED");
+      if (restoring) connections.add(kubeconfig);
+      else requireKubeconfig(query);
+    }
+    return { context, namespace, kubeconfig };
+  };
+  const preferences: DevOpsPreferences = { runtime, ...(kubernetes && { kubernetes: connection(kubernetes) }) };
+  if (environments !== undefined) {
+    const valid = (text: unknown, length: number): text is string =>
+      typeof text === "string" && text.length <= length && !/[\x00-\x1f]/.test(text);
+    const ids = new Set<string>();
+    if (!Array.isArray(environments)) throw new Error("DEVOPS_PROFILE_INPUT");
+    const profiles: DevOpsEnvironment[] = [];
+    for (const profile of environments) {
+      const { id, name, workspace, chart, release, valuesFiles, overlay, tunnel } = profile;
+      if (!valid(id, 64) || !/^[a-z0-9-]+$/.test(id) || ids.has(id) ||
+          !valid(name, 100) || !name.trim() ||
+          !Array.isArray(valuesFiles) || valuesFiles.some(file => !valid(file, 1000)) ||
+          [chart, release, overlay].some(field => field !== undefined && !valid(field, 1000)) ||
+          (workspace && (!valid(workspace.root, 4000) || !path.isAbsolute(workspace.root) || !valid(workspace.branch, 255)))) {
+        throw new Error("DEVOPS_PROFILE_INPUT");
+      }
+      ids.add(id);
+      profiles.push({ id, name: name.trim(), connection: connection(profile.connection),
+        workspace: workspace ? { root: workspace.root, branch: workspace.branch } : undefined,
+        chart, release, valuesFiles: [...valuesFiles], overlay, tunnel: tunnel ? validatedTunnel(tunnel) : undefined });
+    }
+    if (profiles.length) preferences.environments = profiles;
+    if (activeEnvironment && ids.has(activeEnvironment)) preferences.activeEnvironment = activeEnvironment;
   }
-  return { runtime, kubernetes: { context, namespace, kubeconfig } };
+  for (const file of connections) selectedKubeconfigs.add(file);
+  return preferences;
 }
 
 const handlers: Omit<IDEApi, "onEvent"> = {
@@ -227,7 +256,10 @@ const handlers: Omit<IDEApi, "onEvent"> = {
     unavailableWorkspace,
   }),
   settings: async (patch) => {
-    if (patch.devops !== undefined) settings.devops = devOpsPreferences(patch.devops);
+    if (patch.devops !== undefined) {
+      settings.devops = devOpsPreferences(patch.devops);
+      tunnels.reconcile(settings.devops.environments ?? []);
+    }
     if (patch.theme && ["system", "dark", "light"].includes(patch.theme))
       settings.theme = patch.theme;
     if (patch.locale && ["ru", "en"].includes(patch.locale))
@@ -276,14 +308,20 @@ const handlers: Omit<IDEApi, "onEvent"> = {
     return openWorkspace(directory);
   },
   tree: (directory) => fileTree(root(), directory),
-  devopsTopology: query => {
+  devopsTopology: (query, useProject) => {
     requireKubeconfig(query);
-    return devopsTopology(query,project?.workspace.root,project?.workspace.root ?? app.getPath("userData"),tools);
+    const root = useProject === false ? undefined : project?.workspace.root;
+    return devopsTopology(query,root,root ?? app.getPath("userData"),tools);
   },
-  devopsConfiguration: query => devopsConfiguration(query,project?.workspace.root,tools),
+  devopsConfiguration: (query, target) => {
+    if (!target) return devopsConfiguration(query,project?.workspace.root,tools);
+    requireKubeconfig(target);
+    return renderConfigurationForCluster(query,target,project?.workspace.root,app.getPath("userData"),tools);
+  },
   chooseDevOpsKubeconfig: async () => {
     const result = await dialog.showOpenDialog(window,{title:"Выбрать kubeconfig / Select kubeconfig",properties:["openFile"],
-      defaultPath:settings.devops?.kubernetes?.kubeconfig ?? process.env.KUBECONFIG?.split(path.delimiter)[0] ?? path.join(app.getPath("home"),".kube","config")});
+      defaultPath:settings.devops?.environments?.find(profile => profile.id === settings.devops?.activeEnvironment)?.connection.kubeconfig
+        ?? settings.devops?.kubernetes?.kubeconfig ?? process.env.KUBECONFIG?.split(path.delimiter)[0] ?? path.join(app.getPath("home"),".kube","config")});
     if(result.canceled || !result.filePaths[0]) return null;
     const value = await inspectDevOpsKubeconfig(result.filePaths[0],app.getPath("userData"),tools);
     selectedKubeconfigs.add(value.file);
@@ -292,6 +330,13 @@ const handlers: Omit<IDEApi, "onEvent"> = {
   listDevOpsKubeContexts: query => {
     requireKubeconfig(query);
     return listDevOpsKubeContexts(query.kubeconfig, app.getPath("userData"), tools);
+  },
+  devopsTunnel: async (id, action) => {
+    const profile = settings.devops?.environments?.find(value => value.id === id);
+    if (!profile?.tunnel) throw new Error("DEVOPS_TUNNEL_INPUT");
+    if (action === "start") return tunnels.start(id, profile.tunnel, tools, app.getPath("userData"));
+    if (action === "stop") tunnels.stop(id);
+    return tunnels.status(id);
   },
   testDevOpsKubeConnection: query => {
     requireKubeconfig(query);
@@ -532,6 +577,7 @@ app.whenReady().then(async () => {
   // Electron skips window-all-closed when quit is requested directly. The
   // window's closed event also runs then, after any unsaved-edits prompt.
   window.on("closed", closeTerminal);
+  window.on("closed", () => tunnels.close());
   window.setMenuBarVisibility(false);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-frame-navigate", event => event.preventDefault());
