@@ -337,6 +337,10 @@ export function App() {
     );
   }
   const safely = (action: () => Promise<unknown>) => void action().catch(error);
+  const openToolSettings = () => {
+    setModal("settings");
+    safely(async () => setToolStatus(await api.tools()));
+  };
   async function showQuickFixes() {
     const editor = handle.current.editor;
     const model=editor?.getModel();
@@ -785,10 +789,7 @@ export function App() {
       label: "settings",
       icon: Settings2,
       shortcut: "Ctrl+Alt+S",
-      action: () => {
-        setModal("settings");
-        safely(async () => setToolStatus(await api.tools()));
-      },
+      action: openToolSettings,
     },
     {
       id: "shortcuts",
@@ -1124,7 +1125,7 @@ export function App() {
       <AssistantChat key={workspace?.root??""} open={chatOpen} ru={settings.locale==="ru"} file={file} map={mode==="devops"?chatMap:null} onClose={()=>setChatOpen(false)} onPreview={p=>{if(p.path!==file?.path||file.content!==p.original){setNotification(settings.locale==="ru"?"Откройте исходную версию файла или запросите новую правку.":"Open the original file or request a fresh edit.");return;}setMode("developer");setChatOpen(false);setDiff({...p,assistant:true,staged:true,baseline:settings.locale==="ru"?"В редакторе → Предложение ИИ":"Editor → AI proposal"});}}/>
       {settingsReady && <DevOpsView preferences={settings.devops}
       onOpenProject={() => guard(() => safely(async () => activate(await api.openWorkspace())))}
-      onToolSettings={() => setModal("settings")}
+      onToolSettings={openToolSettings}
       onRemember={async devops => {
         const updated = await api.settings({ devops });
         setSettings(current => ({ ...current, devops: updated.devops }));

@@ -12,7 +12,11 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
   test.skip(!await tools.find("kubectl"), "requires kubectl to exercise the loopback Kubernetes API");
   const workspace = info.outputPath("project");
   const profile = info.outputPath("profile");
-  await Promise.all([fs.mkdir(workspace, { recursive: true }), fs.mkdir(profile, { recursive: true })]);
+  const toolDirectory = info.outputPath("tools");
+  await Promise.all([fs.mkdir(path.join(workspace, "chart"), { recursive: true }),
+    fs.mkdir(profile, { recursive: true }), fs.mkdir(toolDirectory, { recursive: true })]);
+  await fs.writeFile(path.join(workspace, "chart", "Chart.yaml"),
+    "apiVersion: v2\nname: test-chart\nversion: 0.1.0\n");
   const namespace = "map-lab";
   const deployment = (name: string, image: string) => ({
     apiVersion: "apps/v1",
@@ -111,7 +115,8 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
   try {
     app = await electron.launch({
       executablePath: exe, args: exe ? [] : ["."],
-      env: { ...terminalTestEnvironment(), KUBECONFIG: kubeconfig, SREDA_WORKSPACE: workspace, SREDA_USER_DATA: profile },
+      env: { ...terminalTestEnvironment(), KUBECONFIG: kubeconfig, SREDA_WORKSPACE: workspace,
+        SREDA_USER_DATA: profile, SREDA_TOOLS: toolDirectory },
     });
     const page = await app.firstWindow();
     const invalidSchemeErrors: string[] = [];
@@ -180,6 +185,21 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await button("Обновить").click();
     await expect(button("Pod manual-job").locator(".map-live-added-sign")).toHaveAttribute("aria-label", "Впервые в этом снимке");
     await sourceFilter.selectOption("all");
+    const helmMissing = await page.evaluate(async () =>
+      (await window.sreda.tools()).some(tool => tool.name === "helm" && !tool.path));
+    if (helmMissing) {
+      await button("Настроить Helm").click();
+      const settings = page.locator(".settings-modal");
+      const input = settings.locator(".tool-setting").filter({ hasText: /^helm(?!_)/ }).locator("input");
+      await expect(input).toBeVisible();
+      const helmPath = path.join(toolDirectory, process.platform === "win32" ? "helm.exe" : "helm");
+      await input.fill(helmPath);
+      await input.press("Tab");
+      await expect.poll(async () => JSON.parse(await fs.readFile(path.join(profile, "settings.json"), "utf8")).tools?.helm)
+        .toBe(helmPath);
+      await page.keyboard.press("Escape");
+      await expect(settings).toHaveCount(0);
+    }
     await redis.click();
     await expect(card).toContainText("Не развёрнут");
     await expect(card.getByText("Логи и причины")).toHaveCount(0);
