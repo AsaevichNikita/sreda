@@ -71,7 +71,9 @@ test("K3s on a dual-role node and Kubernetes connection preferences survive rest
       JSON.stringify(
         url.pathname === "/version"
           ? { gitVersion: "v1.35.5+k3s1" }
-          : { items: rows[url.pathname.split("/").at(-1)!] ?? [] },
+          : { items: (rows[url.pathname.split("/").at(-1)!] ?? []).filter(item =>
+              !url.pathname.includes("/namespaces/") || !url.pathname.endsWith("/pods") ||
+              (item as { metadata: { namespace: string } }).metadata.namespace === namespace) },
       ),
     );
   });
@@ -138,7 +140,7 @@ test("K3s on a dual-role node and Kubernetes connection preferences survive rest
     await page.getByLabel("Имя namespace").fill(namespace);
     await button("Обновить").click();
     const cards = page.locator(".devops-node");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(9);
     await expect(cards.first()).toContainText(host);
     await expect(
       page.getByLabel("Рабочая нода").locator("option").last(),
@@ -167,7 +169,7 @@ test("K3s on a dual-role node and Kubernetes connection preferences survive rest
     await runtime.selectOption("docker");
     await expect.poll(settings).toEqual({ runtime: "docker", kubernetes: { kubeconfig, context: "team-reader", namespace } });
     await runtime.selectOption("kubernetes");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(9);
     await expect.poll(settings).toMatchObject({ runtime: "kubernetes" });
 
     await app.close();

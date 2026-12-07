@@ -50,7 +50,8 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
   const pod = (name: string, scope: string, owner?: string) => ({
     metadata: { uid: name, name, namespace: scope, ownerReferences: owner ? [{
       apiVersion: "apps/v1", kind: "Deployment", name: owner, uid: "deployment-" + owner, controller: true,
-    }] : [] },
+    }] : [], creationTimestamp: "2026-12-07T04:22:13Z",
+      labels: name === "unrelated" ? { "app.kubernetes.io/managed-by": "ArgoCD" } : undefined },
     spec: { nodeName: "desktop-worker", containers: owner === "api"
       ? [{ name: "api", image: podUpdated ? "nginx:1.28" : "nginx:1.26" }, ...(podUpdated ? [sidecar] : [])]
       : [] },
@@ -59,6 +60,7 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
   const groupVersion = { groupVersion: "apps/v1", version: "v1" };
   const methods: string[] = [];
   let denyDeploymentListing = false;
+  let newInSnapshot = false;
   const server = createServer((request, response) => {
     methods.push(request.method ?? "");
     response.setHeader("Content-Type", "application/json");
@@ -75,6 +77,7 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
         pod("api-123", namespace, "api"), pod("unrelated", namespace),
         pod("local-path-provisioner-123", "local-path-storage", "local-path-provisioner"),
         pod("dns", "kube-system"),
+        ...(newInSnapshot ? [pod("manual-job", namespace)] : []),
       ]),
       "/apis/apps/v1/deployments": list([live], "DeploymentList", "apps/v1"),
       [`/apis/apps/v1/namespaces/${namespace}/deployments`]: list([live, { ...idle, spec: { ...idle.spec, replicas: 0 } }], "DeploymentList", "apps/v1"),
@@ -160,13 +163,23 @@ test("the Kubernetes map previews project drafts and compares declared YAML with
     await diff.getByRole("button", { name: "×" }).click();
     await button("DevOps").click();
     await expect(redis).toHaveAttribute("data-added", "true");
-    await expect(button("Pod unrelated")).toHaveCount(0);
-    await expect(button("Pod local-path-provisioner-123")).toHaveCount(0);
-    await button("Настройки карты").click();
-    await page.getByRole("checkbox", { name: "Только ресурсы проекта" }).uncheck();
-    await page.keyboard.press("Escape");
     await expect(button("Pod unrelated")).toBeVisible();
-    await expect(button("Pod local-path-provisioner-123")).toHaveCount(0);
+    await expect(button("Pod local-path-provisioner-123")).toBeVisible();
+    await expect(button("Pod dns")).toBeVisible();
+    const sourceFilter = page.getByLabel("Сопоставление", { exact: false });
+    await sourceFilter.selectOption("matched");
+    await expect(button("Pod unrelated")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Скрыто" })).toBeVisible();
+    await sourceFilter.selectOption("unmatched");
+    await expect(api).toHaveCount(0);
+    await button("Pod unrelated").click();
+    await expect(card).toContainText("Источник не установлен");
+    await expect(card).toContainText("ArgoCD");
+    await expect(card.locator("time")).toHaveAttribute("datetime", "2026-12-07T04:22:13Z");
+    newInSnapshot = true;
+    await button("Обновить").click();
+    await expect(button("Pod manual-job").locator(".map-live-added-sign")).toHaveAttribute("aria-label", "Впервые в этом снимке");
+    await sourceFilter.selectOption("all");
     await redis.click();
     await expect(card).toContainText("Не развёрнут");
     await expect(card.getByText("Логи и причины")).toHaveCount(0);

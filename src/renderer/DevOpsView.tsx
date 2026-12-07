@@ -10,6 +10,7 @@ import {
   Code2,
   ChevronDown,
   FileCode2,
+  FileQuestion,
   FolderOpen,
   GitCompare,
   Network,
@@ -37,7 +38,8 @@ import {
   mapLayout,
   workloadKey,
 } from "./devops-layout";
-import { kubernetesSettingsPreviews, plannedMap, platformNode, projectNode, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
+import { kubernetesSettingsPreviews, plannedMap, workloadContainerPreviews, type ContainerChange } from "./devops-project-view";
+import { sourceExplanation } from "./devops-source-status";
 import { containerKey, type KubeContainer } from "../shared/kubernetes-containers";
 import { kindHue } from "./kind-hue";
 import { PodInspector } from "./PodInspector";
@@ -108,6 +110,8 @@ const text = {
       observations: "Данные наблюдения доступны частично.",
       limit: "Загружена часть ресурсов среды.",
       helm: "Часть сохранённых манифестов Helm недоступна.",
+      "helm-missing": "В проекте есть Helm-чарты. Укажите путь к Helm в настройках инструментов.",
+      "inventory-coverage": "Карта загружает поддерживаемые типы и CRD из проекта. EndpointSlice показаны связями. Secret доступны отдельно в карточке Pod.",
     },
   },
   en: {
@@ -175,6 +179,8 @@ const text = {
       observations: "Observation coverage is partial.",
       limit: "Only part of this runtime was loaded.",
       helm: "Some stored Helm manifests could not be read.",
+      "helm-missing": "The project contains Helm charts. Configure the Helm executable in Tools.",
+      "inventory-coverage": "The map loads supported kinds and CRDs declared in the project. EndpointSlices appear as links. Secrets are available separately in Pod details.",
     },
   },
 };
@@ -212,6 +218,8 @@ export function DevOpsView({
   visible,
   locale,
   onOpen,
+  onOpenProject,
+  onToolSettings,
   drafts,
   hasProject,
   onCompare,
@@ -236,6 +244,8 @@ export function DevOpsView({
   visible: boolean;
   locale: Locale;
   onOpen: (source: DeploymentSource) => void;
+  onOpenProject: () => void;
+  onToolSettings: () => void;
 }) {
   const t = text[locale],
     ru = locale === "ru";
@@ -282,7 +292,9 @@ export function DevOpsView({
       : ({ kind, repository: repo, ref, folder, valuesFile, overlay } as const);
   const [owner, setOwner] = useState(""),
     [connection, setConnection] = useState("");
-  const [projectOnly, setProjectOnly] = useState(true);
+  const [sourceFilter, setSourceFilter] = useState<"all" | "matched" | "unmatched" | "changed">("all");
+  const lastInventory = useRef<{ key: string; ids: Set<string> } | null>(null);
+  const [newResources, setNewResources] = useState<Set<string>>(() => new Set());
   const [plan, setPlan] = useState<{ query: DevOpsQuery; snapshot: DevOpsSnapshot } | null>(null);
   const [planError, setPlanError] = useState("");
   const [picker, setPicker] = useState<DevOpsNode[] | null>(null);
@@ -290,6 +302,7 @@ export function DevOpsView({
   const pickRevision = useRef(0);
   const [comparing, setComparing] = useState(false);
   const namespaceList = useRef<string[]>([]);
+  const namespaceControl = useRef<HTMLSelectElement>(null);
   const [customNamespace, setCustomNamespace] = useState(false);
   const connectionRevision = useRef(0);
   async function compare(node: DevOpsNode, source: "local" | "github") {
@@ -418,6 +431,9 @@ export function DevOpsView({
     connectionRevision.current++;
     setConnection("");
     setSnapshot(null);
+    lastInventory.current = null;
+    setNewResources(new Set());
+    setSourceFilter("all");
     setPlan(null);
     setPlanError("");
     setBusy(false);
@@ -548,7 +564,7 @@ export function DevOpsView({
         namespaceList.current = [
           ...new Set([
             ...namespaceList.current,
-            ...result.nodes.filter(n => !platformNode(n)).map(n => n.scope).filter((v): v is string => !!v),
+            ...result.nodes.map(n => n.scope).filter((v): v is string => !!v),
             ...(next.namespace ? [next.namespace] : []),
           ]),
         ].sort();
@@ -564,6 +580,17 @@ export function DevOpsView({
         setOwner((current) =>
           result.nodes.some((n) => workloadKey(n) === current) ? current : "",
         );
+      if (next.runtime === "kubernetes") {
+        const key = JSON.stringify([next.kubeconfig, next.context, next.namespace, next.worker]);
+        const previous = lastInventory.current;
+        const ids = new Set(result.nodes.map(node => node.id));
+        setNewResources(previous?.key === key
+          ? new Set([...ids].filter(id => !previous.ids.has(id))) : new Set());
+        lastInventory.current = { key, ids };
+      } else {
+        setNewResources(new Set());
+        lastInventory.current = null;
+      }
       setSnapshot(result);
       setApplied(next);
       if (!next.observations) setOnlyObserved(false);
@@ -653,24 +680,23 @@ export function DevOpsView({
     () => kubernetesSettingsPreviews(inventory, settingsPlan, !!planSnapshot && !applied?.worker),
     [inventory, settingsPlan, planSnapshot, applied?.worker],
   );
-  const canScopeToProject = clusterView && (inventory.some(node => projectNode(node) || settings.byNode.has(node.id)) ||
-    preview.nodes.length > 0 || settings.unrepresented.length > 0);
-  const projectScope = projectOnly && canScopeToProject;
   const allLinks = useMemo(() => preview.links.length
     ? [...(snapshot?.links ?? emptyLinks), ...preview.links]
     : snapshot?.links ?? emptyLinks, [snapshot, preview]);
-  const nodes = useMemo(() => {
-    if (!clusterView) return inventory;
-    const projectIds = new Set([...inventory.filter(node => projectNode(node) || settings.byNode.has(node.id)),
-      ...preview.nodes].map(node => node.id));
-    const related = new Set(projectIds);
-    for (const link of allLinks) {
-      if (projectIds.has(link.from)) related.add(link.to);
-      if (projectIds.has(link.to)) related.add(link.from);
-    }
-    return [...inventory.filter(node => !platformNode(node) && (!projectScope || related.has(node.id))),
-      ...preview.nodes, ...settings.unrepresented];
-  }, [inventory, clusterView, projectScope, preview, allLinks, settings]);
+  const nodes = useMemo(() => clusterView
+    ? [...inventory, ...preview.nodes, ...settings.unrepresented] : inventory,
+  [inventory, clusterView, preview, settings]);
+  const sourceStatus = (item: DevOpsNode) => {
+    if (preview.planned.has(item.id)) return "planned";
+    if (settings.byNode.has(item.id) || containerPreviews.get(item.id)?.local.length) return "changed";
+    return item.sources.length ? "matched" : "unmatched";
+  };
+  const sourceState = {
+    planned: ru ? "Не развёрнут" : "Not deployed",
+    changed: ru ? "Отличается от декларации" : "Differs from declaration",
+    matched: ru ? "Исходник сопоставлен" : "Source matched",
+    unmatched: ru ? "Источник не установлен" : "Source unresolved",
+  };
   const byId = useMemo(
     () => new Map(nodes.map((node) => [node.id, node])),
     [nodes],
@@ -704,6 +730,8 @@ export function DevOpsView({
       }
     const shown = nodes.filter(
       (item) =>
+        (!clusterView || sourceFilter === "all" ||
+          (sourceFilter === "matched" ? ["matched", "changed"].includes(sourceStatus(item)) : sourceStatus(item) === sourceFilter)) &&
         (!owner || members.has(item.id) || neighbors.has(item.id)) &&
         (!seenByTraffic || seenByTraffic.has(item.id)) &&
         (!found ||
@@ -713,6 +741,7 @@ export function DevOpsView({
             item.host,
             item.owner,
             item.resourceKind,
+            item.managedBy,
             ...(item.images ?? []),
             ...(item.containers ?? []).map(container => container.name),
             ...[
@@ -727,7 +756,7 @@ export function DevOpsView({
       (l) => shownIds.has(l.from) && shownIds.has(l.to),
     );
     return { shown, links, graph: mapLayout(shown, links, size.w) };
-  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved, containerPreviews, settings]);
+  }, [nodes, allLinks, liveLinks, found, owner, size.w, onlyObserved, containerPreviews, settings, clusterView, sourceFilter, preview]);
   const padX = Math.max(800,window.innerWidth),
     padY = Math.max(600,window.innerHeight);
   function frame(scale: number, center: boolean) {
@@ -761,6 +790,8 @@ export function DevOpsView({
     [padX, padY, zoom],
   );
   const comparison = planSnapshot?.comparison ?? snapshot?.comparison;
+  const missingHelm = snapshot?.notices.some(notice => notice.code === "helm-missing");
+  const mapNotices = snapshot?.notices.filter(notice => notice.code !== "helm-missing") ?? [];
   const added = useMemo(
     () => planSnapshot ? preview.planned : new Set(comparison?.added),
     [planSnapshot, preview, comparison],
@@ -1077,6 +1108,7 @@ export function DevOpsView({
             <label>
               {t.scope}
               <select
+                ref={namespaceControl}
                 aria-label={t.scope}
                 value={customNamespace ? "@custom" : query.namespace}
                 onChange={(e) => {
@@ -1182,16 +1214,6 @@ export function DevOpsView({
               {ru ? "Применить наблюдение" : "Apply observation settings"}
             </button>
           )}
-          {canScopeToProject && (
-            <label className="devops-auto">
-              <input type="checkbox" checked={projectOnly} onChange={(event) => {
-                setProjectOnly(event.target.checked);
-                setOwner("");
-                setSelected("");
-              }} />
-              {ru ? "Только ресурсы проекта" : "Project resources only"}
-            </label>
-          )}
           <label className="devops-auto">
             <input
               type="checkbox"
@@ -1231,6 +1253,18 @@ export function DevOpsView({
       )}
       </div>
       <div className="devops-tools">
+        {clusterView && <label>
+          {ru ? "Сопоставление" : "Source matching"}{" "}
+          <select value={sourceFilter} onChange={event => {
+            setSourceFilter(event.target.value as typeof sourceFilter);
+            setSelected("");
+          }}>
+            <option value="all">{ru ? "Все ресурсы" : "All resources"}</option>
+            <option value="unmatched">{ru ? "Несопоставленные" : "Unmatched"}</option>
+            <option value="matched">{ru ? "Только сопоставленные" : "Matched only"}</option>
+            <option value="changed">{ru ? "Отличаются от YAML" : "Differ from YAML"}</option>
+          </select>
+        </label>}
         {origin === "live" && query.runtime === "kubernetes" && (
           <label>
             {ru ? "Рабочая нода" : "Worker node"}{" "}
@@ -1327,9 +1361,10 @@ export function DevOpsView({
             {t.denied} ({snapshot.observation.deniedReaders})
           </span>
         )}
-        <span className="devops-total">
-          {projectScope && (ru ? "Проект · " : "Project · ")}
+        <span className="devops-total" role="status" aria-atomic="true">
           {t.inventory} {shown.length}/{nodes.length}
+          {clusterView && shown.length < nodes.length
+            ? ` · ${ru ? "Скрыто" : "Hidden"} ${nodes.length - shown.length}` : ""}
         </span>
       </div>
       {comparison && (!planSnapshot || added.size > 0 || comparison.unverified.length > 0) && (
@@ -1426,11 +1461,20 @@ export function DevOpsView({
           </span>
         </div>
       )}
-      {!!snapshot?.notices.length && (
-        <details className="devops-notices"><summary>{ru?"Примечания к карте":"Map notices"} · {snapshot.notices.length}</summary>
-          {snapshot.notices.map((notice, index) => (
+      {missingHelm && (
+        <div className="devops-feedback" role="status">
+          <span>{t.notices["helm-missing"]}</span>
+          <button type="button" onClick={onToolSettings}>{ru ? "Настроить Helm" : "Configure Helm"}</button>
+        </div>
+      )}
+      {!!mapNotices.length && (
+        <details className="devops-notices"><summary>{ru?"Примечания к карте":"Map notices"} · {mapNotices.length}</summary>
+          {mapNotices.map((notice, index) => (
             <span key={index}>
               {t.notices[notice.code]} {notice.detail}
+              {notice.code === "limit" && clusterView && <button type="button" onClick={() => namespaceControl.current?.focus()}>
+                {ru ? "Выбрать namespace" : "Choose namespace"}
+              </button>}
             </span>
           ))}
         </details>
@@ -1633,6 +1677,9 @@ export function DevOpsView({
                   {shown.map((item) => {
                     const { x, y } = graph.positions.get(item.id)!,
                       Icon = icons[item.kind];
+                    const match = clusterView ? sourceStatus(item) : undefined;
+                    const discovered = clusterView && newResources.has(item.id);
+                    const discoveryLabel = discovered ? (ru ? "Впервые в этом снимке" : "First seen in this snapshot") : "";
                     const pending = containerPreviews.get(item.id);
                     const fieldChanges = settings.byNode.get(item.id)?.change.fields ?? [];
                     const fieldSummary = [...new Set(fieldChanges.map(field => fieldLabel(field.kind)))].join(" · ");
@@ -1663,9 +1710,9 @@ export function DevOpsView({
                         className={`devops-node ${selected === item.id ? "selected" : ""}`}
                         style={{ left: x, top: y, width, height, "--kind-hue":kindHue(item.resourceKind??item.kind) } as React.CSSProperties}
                         aria-label={`${item.resourceKind ?? t.kinds[item.kind]} ${item.name}`}
-                        aria-description={containerDescription}
+                        aria-description={[match && sourceState[match], containerDescription, discoveryLabel].filter(Boolean).join(" · ")}
                         aria-pressed={selected === item.id}
-                        title={containerDescription ? item.name + "\n" + containerDescription : item.name}
+                        title={[item.name, match && sourceState[match], containerDescription, discoveryLabel].filter(Boolean).join("\n")}
                         onClick={() => setSelected(item.id)}
                         onDoubleClick={() => open(item)}
                       >
@@ -1676,6 +1723,9 @@ export function DevOpsView({
                           >
                             +
                           </b>
+                        )}
+                        {discovered && (
+                          <b className="map-live-added-sign" aria-label={discoveryLabel}>+</b>
                         )}
                         <Icon size={20} />
                         <span>
@@ -1696,9 +1746,9 @@ export function DevOpsView({
                             </small>
                           )}
                         </span>
-                        {!!item.sources.length && (
-                          <Code2 size={14} className="devops-source-marker" />
-                        )}
+                        {match === "changed" ? <GitCompare size={14} className="devops-source-marker" data-match={match} />
+                          : match === "unmatched" ? <FileQuestion size={14} className="devops-source-marker" data-match={match} />
+                          : !!item.sources.length && <Code2 size={14} className="devops-source-marker" />}
                       </button>
                     );
                   })}
@@ -1755,6 +1805,21 @@ export function DevOpsView({
                 <p>{[node.scope, node.host].filter(Boolean).join(" · ")}</p>
               )}
               {node.owner && <p>{node.owner}</p>}
+              {clusterView && (node.createdAt || node.managedBy || newResources.has(node.id)) && (
+                <dl className="devops-resource-metadata">
+                  {node.createdAt && Number.isFinite(Date.parse(node.createdAt)) && <>
+                    <dt>{ru ? "Создан" : "Created"}</dt>
+                    <dd><time dateTime={node.createdAt}>{new Date(node.createdAt).toLocaleString(locale)}</time></dd>
+                  </>}
+                  {node.managedBy && <>
+                    <dt>{ru ? "Управление" : "Managed by"}</dt><dd>{node.managedBy}</dd>
+                  </>}
+                  {newResources.has(node.id) && <>
+                    <dt>{ru ? "Обнаружен" : "Discovered"}</dt>
+                    <dd>{ru ? "В этом снимке" : "In this snapshot"}</dd>
+                  </>}
+                </dl>
+              )}
               {!!node.addresses?.length && (
                 <code>{node.addresses.join(", ")}</code>
               )}
@@ -1810,6 +1875,22 @@ export function DevOpsView({
               )}
               <div className="devops-detail-block" ref={sourcesRef}>
                 <h3>{t.original}</h3>
+                {clusterView && !preview.planned.has(node.id) && <>
+                  <p><strong>{sourceState[sourceStatus(node)]}</strong></p>
+                  {(node.sourceMatch || !node.sources.length) && <p>{sourceExplanation(node, locale)}</p>}
+                  {node.sourceIssue === "helm-missing" && <button type="button" onClick={onToolSettings}>
+                    {ru ? "Настроить Helm" : "Configure Helm"}
+                  </button>}
+                  {node.sourceIssue === "helm-read" && <button type="button" disabled={busy} onClick={() => applied && void refresh(applied)}>
+                    {ru ? "Повторить чтение" : "Retry reading"}
+                  </button>}
+                  {node.sourceIssue === "helm-limit" && <button type="button" onClick={() => namespaceControl.current?.focus()}>
+                    {ru ? "Выбрать namespace" : "Choose namespace"}
+                  </button>}
+                  {node.sourceIssue && ["no-project", "linked-file-missing", "helm-template", "index-limit", "no-match"].includes(node.sourceIssue) && (
+                    <button type="button" onClick={onOpenProject}>{ru ? "Открыть папку проекта" : "Open project folder"}</button>
+                  )}
+                </>}
                 {node.sources.length > 1 && <p>{t.multiple}</p>}
                 {node.sources.length ? (
                   node.sources.map((source) => (
@@ -1828,7 +1909,7 @@ export function DevOpsView({
                       </span>
                     </button>
                   ))
-                ) : (
+                ) : !clusterView && (
                   <p>{t.noSource}</p>
                 )}
               </div>

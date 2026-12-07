@@ -121,9 +121,8 @@ test("Kubernetes follows live UIDs and maps Service endpoints to the exact conta
     pod.sources.map((source) => [source.relativePath, source.line]),
     [["base/web.yaml", 10]],
   );
-  assert.ok(
-    snapshot.workers === 1 && snapshot.nodes.every(node=>node.kind==="pod"||node.kind==="service"),
-  );
+  assert.equal(snapshot.workers, 1);
+  assert.ok(snapshot.nodes.some(node => node.resourceKind === "Deployment"));
   assert.ok(
     snapshot.links.every(link=>link.kind!=="owner"),
   );
@@ -207,14 +206,9 @@ test("Kubernetes reads namespaced custom resources declared in the workspace", a
     root,
     query,
   );
-  assert.equal(
-    snapshot.nodes.some((node) => node.id === "r"),
-    false,
-  );
-  assert.equal(
-    snapshot.nodes.length,
-    0,
-  );
+  assert.equal(snapshot.nodes.length, 1);
+  assert.equal(snapshot.nodes[0].id, "r");
+  assert.equal(snapshot.nodes[0].sources[0]?.relativePath, "service.yaml");
   assert.ok(
     commands.some(
       (args) =>
@@ -225,6 +219,43 @@ test("Kubernetes reads namespaced custom resources declared in the workspace", a
   assert.ok(
     commands.every((args) => args[1] !== "secret" && args[1] !== "secrets"),
   );
+});
+
+test("cluster overview keeps pending, system and manually installed resources visible", async (t) => {
+  const root = await workspace(t, { "chart/Chart.yaml": "apiVersion: v2\nname: api\nversion: 0.1.0\n" });
+  const rows: Record<string, unknown[]> = {
+    pods: [
+      { metadata: object("pending", "pending"), status: { phase: "Pending" } },
+      { metadata: object("dns", "dns", { namespace: "kube-system" }) },
+    ],
+    services: [{ metadata: object("orphan", "manual-service", { creationTimestamp: "2026-12-07T04:22:13Z" }) }],
+    "deployments.apps": [{
+      metadata: object("helm", "helm-app", {
+        labels: { "app.kubernetes.io/managed-by": "Helm" },
+        annotations: { "meta.helm.sh/release-name": "stage", "meta.helm.sh/release-namespace": "dev" },
+      }),
+    }],
+    configmaps: [{ metadata: object("config", "config") }],
+  };
+  const requests: string[] = [];
+  const snapshot = await collectKubernetes(async ([command, resource]) => {
+    if (command === "config") return "lab";
+    assert.equal(command, "get");
+    requests.push(resource);
+    if (resource === "roles.rbac.authorization.k8s.io") throw new Error("Forbidden");
+    return JSON.stringify({ items: rows[resource] ?? [] });
+  }, root, { ...query, namespace: "" });
+  const byId = new Map(snapshot.nodes.map(node => [node.id, node]));
+  assert.equal(byId.get("pending")?.state, "Pending");
+  assert.equal(byId.get("dns")?.scope, "kube-system");
+  assert.equal(byId.get("orphan")?.createdAt, "2026-12-07T04:22:13Z");
+  assert.equal(byId.get("orphan")?.sourceIssue, "no-match");
+  assert.equal(byId.get("config")?.resourceKind, "ConfigMap");
+  assert.equal(byId.get("helm")?.managedBy, "Helm");
+  assert.equal(byId.get("helm")?.sourceIssue, "helm-missing");
+  assert.ok(snapshot.notices.some(notice => notice.code === "helm-missing"));
+  assert.ok(snapshot.notices.some(notice => notice.code === "owners" && notice.detail === "Role"));
+  assert.ok(!requests.some(type => type.startsWith("secret")));
 });
 
 test("Helm release comments preserve the template and prefer a literal container name over the document header", async (t) => {

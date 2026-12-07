@@ -212,6 +212,7 @@ interface KubeObject {
     uid: string;
     name: string;
     namespace?: string;
+    creationTimestamp?: string;
     ownerReferences?: Owner[];
     annotations?: Record<string, string>;
     labels?: Record<string, string>;
@@ -393,7 +394,10 @@ export async function collectKubernetes(
     sampledAt: Date.now(),
     notices,
   };
-  if (!services || !slices) notices.push({ code: "endpoints" });
+  if (!services || !slices) notices.push({ code: "endpoints", detail: [
+    !services && "Service", !slices && "EndpointSlice",
+  ].filter(Boolean).join(", ") });
+  notices.push({ code: "inventory-coverage" });
   const workerPods: KubeObject[] = [];
   const workers = new Set<string>();
   for (const pod of allPods) {
@@ -416,14 +420,18 @@ export async function collectKubernetes(
     notices.push({ code: "worker-access" });
   }
   snapshot.workerNames = [...workers].sort();
-  const pods = workerPods.slice(0, 400),
+  const pods = (query.worker ? workerPods : allPods).slice(0, 400),
     serviceItems = (services ?? []).slice(0, 300),
     sliceItems = (slices ?? []).slice(0, 600);
   const resources: KubeObject[] = [];
-  let limited =
-    workerPods.length > pods.length ||
-    (services?.length ?? 0) > serviceItems.length ||
-    (slices?.length ?? 0) > sliceItems.length;
+  const limits: string[] = [];
+  for (const [kind, total, shown] of [
+    ["Pod", (query.worker ? workerPods : allPods).length, pods.length],
+    ["Service", services?.length ?? 0, serviceItems.length],
+    ["EndpointSlice", slices?.length ?? 0, sliceItems.length],
+  ] as const) {
+    if (total > shown) limits.push(`${kind}: ${shown} (+${total - shown}…)`);
+  }
   const standardTypes = new Set([
     ...catalog.map(([, kind, version]) => typeKey(kind, version)),
     "EndpointSlice/discovery.k8s.io",
@@ -439,31 +447,27 @@ export async function collectKubernetes(
       return [];
     return [[kind.toLowerCase() + "." + group, kind, apiVersion] as const];
   });
-  const requests = [
-    ...catalog.filter(([, kind]) => controllerKinds.has(kind)),
-    ...additional.slice(0, 12),
-  ];
-  limited ||= additional.length > 12;
-  let partial = false;
+  const requests = [...(query.worker ? catalog.filter(([, kind]) => controllerKinds.has(kind)) : catalog),
+    ...additional.slice(0, 12)];
+  if (additional.length > 12) limits.push(...additional.slice(12).map(([, kind]) => kind));
+  const unavailable: string[] = [];
   for (let i = 0; i < requests.length; i += 4) {
+    const batch = requests.slice(i, i + 4);
     const results = await Promise.all(
-      requests
-        .slice(i, i + 4)
-        .map(([resource, kind, api]) =>
-          get(resource, kind, api).catch(() => null),
-        ),
+      batch.map(([resource, kind, api]) => get(resource, kind, api).catch(() => null)),
     );
-    for (const result of results) {
+    for (const [index, result] of results.entries()) {
+      const [, kind] = batch[index];
       if (!result) {
-        partial = true;
+        unavailable.push(kind);
         continue;
       }
       resources.push(...result.slice(0, 150));
-      limited ||= result.length > 150;
+      if (result.length > 150) limits.push(`${kind}: 150 (+${result.length - 150}…)`);
     }
   }
-  if (partial) notices.push({ code: "owners" });
-  if (limited) notices.push({ code: "limit" });
+  if (unavailable.length) notices.push({ code: "owners", detail: unavailable.join(", ") });
+  if (limits.length) notices.push({ code: "limit", detail: limits.join("; ") });
   const objects = new Map(
     [...pods, ...serviceItems, ...resources, ...sliceItems].map((item) => [
       item.metadata.uid,
@@ -471,25 +475,26 @@ export async function collectKubernetes(
     ]),
   );
   if (sources.limited) notices.push({ code: "sources" });
+  if (sources.hasCharts && !helm) notices.push({ code: "helm-missing" });
   const releases = new Map<
     string,
     ReturnType<typeof sources.helmManifest> | null
   >();
-  async function helmSource(item: KubeObject, containers: string[]) {
+  async function helmSource(item: KubeObject, containers: string[]): Promise<{
+    matches: DevOpsNode["sources"]; issue?: DevOpsNode["sourceIssue"];
+  }> {
     const annotations = item.metadata.annotations;
     const release = annotations?.["meta.helm.sh/release-name"],
       space = annotations?.["meta.helm.sh/release-namespace"];
-    if (
-      !sources.hasCharts ||
-      !helm ||
-      !release ||
-      !space ||
-      !podName.test(release) ||
-      !podName.test(space)
-    )
-      return [];
+    if (!release && item.metadata.labels?.["app.kubernetes.io/managed-by"]?.toLowerCase() !== "helm")
+      return { matches: [] };
+    if (!release || !space || !podName.test(release) || !podName.test(space))
+      return { matches: [], issue: "helm-metadata" };
+    if (!sources.hasCharts) return { matches: [], issue: "helm-template" };
+    if (!helm) return { matches: [], issue: "helm-missing" };
     const id = JSON.stringify([space, release]);
-    if (!releases.has(id) && releases.size < 10) {
+    if (!releases.has(id)) {
+      if (releases.size >= 10) return { matches: [], issue: "helm-limit" };
       const manifest = await helm([
         "get",
         "manifest",
@@ -506,7 +511,10 @@ export async function collectKubernetes(
       )
         notices.push({ code: "helm" });
     }
-    return (await releases.get(id)?.(kubeRef(item), containers)) ?? [];
+    const releaseSource = releases.get(id);
+    if (!releaseSource) return { matches: [], issue: "helm-read" };
+    const matches = await releaseSource(kubeRef(item), containers);
+    return { matches, issue: matches.length ? undefined : "helm-template" };
   }
   let overlayIndex: Promise<Map<string, DevOpsNode["sources"]>> | undefined;
   const ownerOf = (item: KubeObject) => {
@@ -520,21 +528,33 @@ export async function collectKubernetes(
     const visited = new Set<string>();
     let actual = item,
       located = [] as DevOpsNode["sources"],
-      owner: string | undefined;
+      owner: string | undefined,
+      sourceMatch: DevOpsNode["sourceMatch"],
+      sourceIssue: DevOpsNode["sourceIssue"];
     while (!visited.has(actual.metadata.uid)) {
       visited.add(actual.metadata.uid);
-      located = await sources.explicit(
-        actual.metadata.annotations?.["sreda.dev/source"],
-      );
+      const link = actual.metadata.annotations?.["sreda.dev/source"];
+      located = await sources.explicit(link);
+      if (located.length) sourceMatch = "declared-link";
+      else if (link) sourceIssue ??= "linked-file-missing";
       const ref = kubeRef(actual);
-      if (!located.length) located = await helmSource(actual, containers);
-      if (!located.length) located = sources.workload(ref, containers);
+      if (!located.length) {
+        const { matches, issue } = await helmSource(actual, containers);
+        located = matches;
+        sourceIssue ??= issue;
+        if (located.length) sourceMatch = "helm-release";
+      }
+      if (!located.length) {
+        located = sources.workload(ref, containers);
+        if (located.length) sourceMatch = "workspace";
+      }
       if (!located.length && buildOverlayIndex && sources.overlays.length) {
         overlayIndex ??= buildOverlayIndex(sources.overlays);
         located =
           (await overlayIndex).get(
             JSON.stringify([ref.kind, ref.namespace, ref.name]),
           ) ?? [];
+        if (located.length) sourceMatch = "workspace";
       }
       if (located.length) break;
       const parent = ownerOf(actual);
@@ -551,6 +571,7 @@ export async function collectKubernetes(
           { ...parent, namespace: namespace(item) },
           containers,
         );
+        if (located.length) sourceMatch = "workspace";
         break;
       }
       actual = live;
@@ -572,7 +593,9 @@ export async function collectKubernetes(
       }
       ancestor = next;
     }
-    return { sources: located, owner, revisionContainers };
+    return { sources: located, owner, revisionContainers, sourceMatch,
+      sourceIssue: located.length ? undefined : !root ? "no-project" as const :
+        sourceIssue ?? (sources.limited ? "index-limit" as const : "no-match" as const) };
   }
   const serviceIds = new Map<string, string>();
   const podIds = new Set(pods.map((item) => item.metadata.uid));
@@ -642,6 +665,9 @@ export async function collectKubernetes(
       addresses,
       host: item.spec?.nodeName,
       resourceKind: item.kind,
+      createdAt: item.metadata.creationTimestamp,
+      managedBy: item.metadata.labels?.["app.kubernetes.io/managed-by"] ??
+        (item.metadata.annotations?.["meta.helm.sh/release-name"] ? "Helm" : undefined),
       images: pod ? containers.flatMap(c => c.image ? [c.image] : []) : undefined,
       containers: pod ? containers : undefined,
       ...source,
@@ -651,10 +677,16 @@ export async function collectKubernetes(
   };
   for (const item of pods) await add(item, "pod");
   for (const item of serviceItems)
-    if (
-      visibleServices.has(JSON.stringify([namespace(item), item.metadata.name]))
-    )
+    if (!query.worker || visibleServices.has(JSON.stringify([namespace(item), item.metadata.name])))
       await add(item, "service");
+  if (!query.worker) {
+    const displayed = new Set(nodes.map(node => node.id));
+    for (const item of resources) {
+      if (displayed.has(item.metadata.uid)) continue;
+      displayed.add(item.metadata.uid);
+      await add(item, "resource");
+    }
+  }
   const seen = new Set<string>();
   for (const slice of sliceItems) {
     const from = serviceIds.get(
@@ -701,7 +733,7 @@ export async function collectKubernetes(
       notices.push({ code: "observations", detail: (error as Error).message });
     }
   } else if (query.observations) {
-    const eligible = pods.filter(
+    const eligible = workerPods.slice(0, 400).filter(
       (pod) =>
         pod.status?.phase === "Running" &&
         !pod.spec?.hostNetwork &&
@@ -771,10 +803,9 @@ export function pagedInventory(command: Command): Command {
       const selectors = args
         .filter((flag) => flag.startsWith("--field-selector="))
         .map((flag) => flag.slice("--field-selector=".length));
-      if (!space && type === "pods")
-        selectors.push(
-          "metadata.namespace!=kube-system,metadata.namespace!=kube-public,metadata.namespace!=kube-node-lease",
-        );
+      if (!space && type === "pods" && selectors.some(selector => selector.startsWith("spec.nodeName="))) {
+        selectors.push("metadata.namespace!=kube-system,metadata.namespace!=kube-public,metadata.namespace!=kube-node-lease");
+      }
       if (selectors.length) params.set("fieldSelector", selectors.join(","));
       if (cursor) params.set("continue", cursor);
       const page = JSON.parse(

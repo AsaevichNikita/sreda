@@ -1122,7 +1122,10 @@ export function App() {
         </div>
       </header>
       <AssistantChat key={workspace?.root??""} open={chatOpen} ru={settings.locale==="ru"} file={file} map={mode==="devops"?chatMap:null} onClose={()=>setChatOpen(false)} onPreview={p=>{if(p.path!==file?.path||file.content!==p.original){setNotification(settings.locale==="ru"?"Откройте исходную версию файла или запросите новую правку.":"Open the original file or request a fresh edit.");return;}setMode("developer");setChatOpen(false);setDiff({...p,assistant:true,staged:true,baseline:settings.locale==="ru"?"В редакторе → Предложение ИИ":"Editor → AI proposal"});}}/>
-      {settingsReady && <DevOpsView preferences={settings.devops} onRemember={async devops => {
+      {settingsReady && <DevOpsView preferences={settings.devops}
+      onOpenProject={() => guard(() => safely(async () => activate(await api.openWorkspace())))}
+      onToolSettings={() => setModal("settings")}
+      onRemember={async devops => {
         const updated = await api.settings({ devops });
         setSettings(current => ({ ...current, devops: updated.devops }));
       }} onSnapshot={setChatMap} compareFile={compareFile} consumeCompareFile={()=>setCompareFile(null)} key={workspace?.root??""} visible={mode==="devops"} onCompare={(path,d,baseline)=>{setMode("developer");setDiff({path,staged:true,baseline,...d});}} locale={settings.locale} hasProject={!!workspace} drafts={devOpsDrafts} onOpen={source=>safely(async()=>{

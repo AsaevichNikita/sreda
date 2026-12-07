@@ -39,17 +39,6 @@ function containerChanges(
 const resourceKey = (node: DevOpsNode) =>
   JSON.stringify([node.scope ?? "default", node.resourceKind ?? (node.kind === "pod" ? "Pod" : node.kind === "service" ? "Service" : ""), node.name]);
 
-export function projectNode(node: DevOpsNode) {
-  return node.sources.some(source => !!source.path);
-}
-
-export function platformNode(node: DevOpsNode) {
-  return ["kube-system", "kube-public", "kube-node-lease"].includes(node.scope ?? "") ||
-    (node.scope === "local-path-storage" &&
-      (node.owner === "Deployment/local-path-provisioner" || /^local-path-provisioner(?:-|$)/.test(node.name))) ||
-    (node.scope === "default" && node.resourceKind === "Service" && node.name === "kubernetes");
-}
-
 export function workloadContainerPreviews(live: DevOpsNode[], plan: DevOpsSnapshot | null) {
   const result = new Map<string, ContainerPreview>();
   const verified = plan?.comparison?.workloadContainers;
@@ -61,19 +50,19 @@ export function workloadContainerPreviews(live: DevOpsNode[], plan: DevOpsSnapsh
     const key = workloadKey(manifest) || resourceKey(manifest);
     declared.set(key, declared.has(key) ? undefined : manifest);
   }
-  for (const pod of live) {
-    if (pod.kind !== "pod") continue;
-    const manifest = declared.get(workloadKey(pod) || resourceKey(pod));
+  for (const node of live) {
+    if (node.kind !== "pod" && (node.kind !== "resource" || node.owner)) continue;
+    const manifest = declared.get(workloadKey(node) || resourceKey(node));
     if (!manifest) continue;
     const template = templateById.get(manifest.id)!;
     const local = containerChanges(template, manifest.containers ?? []);
     // Only the owning revision can verify a removal during rollout. A Pod may
     // also contain admission-injected containers absent from every template.
-    const verifiedRemovals = new Set((pod.revisionContainers ?? []).map(containerKey));
-    const inTemplate = pod.containers
-      ? containerChanges(pod.containers, template, verifiedRemovals)
+    const verifiedRemovals = new Set((node.revisionContainers ?? []).map(containerKey));
+    const inTemplate = node.kind === "pod" && node.containers
+      ? containerChanges(node.containers, template, verifiedRemovals)
       : [];
-    if (local.length || inTemplate.length) result.set(pod.id, { manifest, local, template: inTemplate });
+    if (local.length || inTemplate.length) result.set(node.id, { manifest, local, template: inTemplate });
   }
   return result;
 }
@@ -88,7 +77,7 @@ export function kubernetesSettingsPreviews(live: DevOpsNode[], plan: DevOpsSnaps
   const unrepresented: DevOpsNode[] = [];
   for (const change of plan?.comparison?.kubernetesSettings ?? []) {
     const manifest = declarations.get(change.id);
-    if (!manifest || platformNode(manifest)) continue;
+    if (!manifest) continue;
     const preview = { manifest, change }, key = workloadKey(manifest);
     (key ? byWorkload : byResource).set(key || resourceKey(manifest), preview);
   }
@@ -115,7 +104,7 @@ export function kubernetesSettingsPreviews(live: DevOpsNode[], plan: DevOpsSnaps
 
 export function plannedMap(live: DevOpsNode[], plan: DevOpsSnapshot | null) {
   const added = new Set(plan?.comparison?.added);
-  const nodes = (plan?.nodes ?? []).filter(node => added.has(node.id) && !platformNode(node));
+  const nodes = (plan?.nodes ?? []).filter(node => added.has(node.id));
   const planned = new Set(nodes.map(node => node.id));
   const liveResources = new Map(live.map(node => [resourceKey(node), node.id]));
   const liveWorkloads = new Map<string, string | undefined>();

@@ -103,6 +103,11 @@ export interface DevOpsNode {
   owner?: string;
   host?: string;
   resourceKind?: string;
+  createdAt?: string;
+  managedBy?: string;
+  sourceMatch?: "declared-link" | "helm-release" | "workspace";
+  sourceIssue?: "no-project" | "linked-file-missing" | "helm-missing" | "helm-metadata" |
+    "helm-read" | "helm-template" | "helm-limit" | "index-limit" | "no-match";
   sources: DeploymentSource[];
 }
 
@@ -148,6 +153,8 @@ export interface DevOpsSnapshot {
       | "observations"
       | "limit"
       | "helm"
+      | "helm-missing"
+      | "inventory-coverage"
       | "config-yaml"
       | "config-helm"
       | "config-compose"

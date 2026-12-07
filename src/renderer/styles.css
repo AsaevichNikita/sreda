@@ -315,6 +315,12 @@ svg {
 .devops-node[data-added] { background:color-mix(in srgb,var(--green) 15%,var(--raised)); border-color:color-mix(in srgb,var(--green) 46%,var(--line)); }
 .map-added-key,.map-added-sign { color:var(--green); font-weight:650; }
 .map-added-sign { position:absolute; right:5px; top:0; }
+.map-live-added-sign { position:absolute; right:5px; top:0; color:var(--accent); }
+.devops-node .devops-source-marker[data-match="changed"] { color:var(--accent); }
+.devops-node .devops-source-marker[data-match="unmatched"] { color:var(--muted); }
+.devops-resource-metadata { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:5px 12px; }
+.devops-resource-metadata dt { color:var(--muted); }
+.devops-resource-metadata dd { margin:0; overflow-wrap:anywhere; }
 .devops-node.selected { background: var(--selected); border-color: var(--accent); }
 .devops-detail { overflow: auto; border-left: 1px solid var(--line); background: var(--side); padding: 18px 15px; }
 .devops-detail h2 { margin: 4px 0 9px; font-size: 17px; overflow-wrap: anywhere; }
