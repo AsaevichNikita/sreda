@@ -5,7 +5,7 @@ inputs:
     description: Path to the installer built for this runner.
     required: true
   security-policy:
-    description: Include the renderer security test for new builds.
+    description: Include renderer security, editor save and built-in assistant tests for new builds.
     default: 'false'
     required: false
 runs:
@@ -49,14 +49,14 @@ runs:
         cd "$RUNNER_TEMP"
         "$installer" --appimage-extract >/dev/null
         echo "SREDA_PACKAGED_EXE=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
-    - name: Open editor and infrastructure map
+    - name: Check editor, infrastructure map and assistant
       shell: bash
       env:
         TEST_SECURITY_POLICY: ${{ inputs.security-policy }}
       run: |
         specs=(tests/e2e/assistant.spec.ts)
         if [ "$TEST_SECURITY_POLICY" = true ]; then
-          specs+=(tests/e2e/renderer-policy.spec.ts tests/e2e/rapid-save.spec.ts)
+          specs+=(tests/e2e/renderer-policy.spec.ts tests/e2e/rapid-save.spec.ts tests/e2e/builtin-assistant.spec.ts)
         fi
         if [ "$RUNNER_OS" = Linux ]; then
           xvfb-run -a pnpm exec playwright test "${specs[@]}"

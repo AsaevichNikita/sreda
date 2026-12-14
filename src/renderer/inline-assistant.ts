@@ -8,7 +8,7 @@ export function requestInlineAssistant(editor: monaco.editor.IStandaloneCodeEdit
 }
 
 export function enableInlineAssistant(
-  connection: Pick<AssistantRequest, "endpoint" | "key" | "model" | "mcp">,
+  connection: Pick<AssistantRequest, "provider" | "endpoint" | "key" | "model" | "mcp">,
   onError: (e: unknown) => void,
 ) {
   let active = "",

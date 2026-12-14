@@ -54,14 +54,32 @@ test("chat sends selected MCP resources, previews code, supports undo and works 
       .getByText("sample.py", { exact: true })
       .click();
     await button("ИИ-чат").click();
-    await page.locator(".assistant-chat summary").click();
+    const summary = page.locator(".assistant-chat summary");
+    const mode = page.getByRole("combobox", { name: "Обработка запросов" });
+    // The installed-release workflow can also run against a historical tag.
+    const legacy = packaged && await app.evaluate(({ app }) => {
+      const [major, minor, patch] = app.getVersion().split(".").map(Number);
+      return major === 0 && (minor < 5 || (minor === 5 && patch < 31));
+    });
+    await summary.click();
+    await page.getByLabel("Сообщение модели").fill("Выведи 2");
+    await expect(button("Отправить")).toBeEnabled();
+    if (!legacy) {
+      await expect(summary).toContainText("Локальный ИИ");
+      await expect(mode).toHaveValue("builtin");
+      await expect(page.getByLabel("API URL")).toHaveCount(0);
+      await expect(page.getByLabel("Модель", { exact: true })).toHaveCount(0);
+      await mode.selectOption("custom");
+      await expect(button("Отправить")).toBeDisabled();
+    }
     await page
       .getByLabel("API URL")
       .fill(
         "http://127.0.0.1:" + (provider.address() as AddressInfo).port + "/v1",
       );
+    await page.getByLabel("Модель", { exact: true }).fill("test-code");
+    await page.getByLabel("API-ключ (на сеанс)").fill("temporary-key");
     await page.getByLabel("Предложить правку файла").check();
-    await page.getByLabel("Сообщение модели").fill("Выведи 2");
     await button("Отправить").click();
     await button("Посмотреть правку").click();
     await expect(page.locator(".diff-after")).toContainText("Предложение ИИ");
@@ -74,6 +92,7 @@ test("chat sends selected MCP resources, previews code, supports undo and works 
     await page.keyboard.press(process.platform==="darwin"?"Meta+z":"Control+z");
     await expect(page.locator(".dirty-dot")).toHaveCount(0);
     expect(calls[0]).toContain("sreda://editor/active");
+    expect(JSON.parse(calls[0]).model).toBe("test-code");
     expect(calls[0]).not.toContain("sreda://infra/topology");
     await button("DevOps").click();
     await page.getByLabel("Источник карты").selectOption("local");
@@ -88,6 +107,24 @@ test("chat sends selected MCP resources, previews code, supports undo and works 
     expect(calls[1]).toContain("sreda://infra/topology");
     expect(calls[1]).toContain("frontend");
     expect(calls[1]).not.toContain("sreda://editor/active");
+    if (legacy) return;
+    await expect(page.locator(".assistant-transcript")).not.toContainText("test-code");
+    await summary.click();
+    await page.getByLabel("Приложить внешний ресурс MCP").check();
+    await page.getByLabel("Дополнять код при наборе").check();
+    await mode.selectOption("builtin");
+    await expect(page.locator(".assistant-transcript article")).toHaveCount(0);
+    await expect(page.getByLabel("Приложить ресурсы и связи карты")).not.toBeChecked();
+    await expect(page.getByLabel("Приложить внешний ресурс MCP")).not.toBeChecked();
+    await expect(page.getByLabel("Дополнять код при наборе")).not.toBeChecked();
+    await expect(page.getByLabel("API URL")).toHaveCount(0);
+    await mode.selectOption("custom");
+    await expect(page.getByLabel("API-ключ (на сеанс)")).toHaveValue("");
+    await mode.selectOption("builtin");
+    await page.reload();
+    await button("ИИ-чат").click();
+    await expect(summary).toContainText("Локальный ИИ");
+    expect(calls).toHaveLength(2);
   } finally {
     await app.close();
     provider.closeAllConnections();

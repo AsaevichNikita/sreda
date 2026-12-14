@@ -1,4 +1,5 @@
 import { askAssistant, cancelAssistant } from "./assistant";
+import { LocalAssistant } from "./local-assistant";
 import { app, BrowserWindow, clipboard, ClipboardItem, dialog, ipcMain, nativeImage, nativeTheme, shell as electronShell } from "electron";
 import { documentationUrls } from "../shared/diagnostic-help";
 import { diagnosticExampleUrls } from "../shared/diagnostic-example";
@@ -54,6 +55,12 @@ if (process.env.SREDA_USER_DATA)
   app.setPath("userData", process.env.SREDA_USER_DATA);
 process.env.SREDA_APP_PATH = app.getAppPath();
 process.env.SREDA_STATE_PATH = app.getPath("userData");
+const localAssistant = new LocalAssistant(path.join(
+  app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), ".sreda"),
+  "local-ai",
+));
+app.on("will-quit", () => localAssistant.stop());
+process.on("exit", () => localAssistant.stop());
 let window: BrowserWindow;
 let settings: Settings = {
   theme: "system",
@@ -225,7 +232,8 @@ function devOpsPreferences(value: DevOpsPreferences, restoring = false): DevOpsP
 }
 
 const handlers: Omit<IDEApi, "onEvent"> = {
-  askAssistant, cancelAssistant:async id=>cancelAssistant(id),
+  askAssistant: request => askAssistant(request, localAssistant),
+  cancelAssistant:async id=>cancelAssistant(id),
   prepareIssueReport:async mode=>{
     const [image,direct]=await Promise.all([captureReportImage(window),hasGitHubSession()]);
     return {...reports.prepare(image,app.getVersion(),mode==="devops"?"devops":"developer",reportErrors.snapshot()),direct};
@@ -565,6 +573,7 @@ app.whenReady().then(async () => {
   // Electron skips window-all-closed when quit is requested directly. The
   // window's closed event also runs then, after any unsaved-edits prompt.
   window.on("closed", closeTerminal);
+  window.on("closed", () => localAssistant.stop());
   window.setMenuBarVisibility(false);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-frame-navigate", event => event.preventDefault());

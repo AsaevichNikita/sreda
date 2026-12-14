@@ -29,6 +29,122 @@ function Publish-File([string]$Temporary, [string]$Target) {
     } else { [IO.File]::Move($Temporary, $Target) }
 }
 
+function Get-UnpackedPaths([string]$Archive, [string]$ExpectedVersion) {
+    # Unpacked dependencies can change between versions. Use that build's own manifest.
+    $read = @'
+const asar = require('@electron/asar');
+const path = require('node:path');
+const [file, version] = process.argv.slice(1);
+const pkg = JSON.parse(asar.extractFile(file, 'package.json'));
+if (pkg.name !== 'sreda-ide' || pkg.version !== version) process.exit(1);
+const paths = new Set();
+for (const item of asar.listPackage(file, { isPack: true })) {
+    const prefix = 'unpack : ' + path.sep;
+    if (!item.startsWith(prefix)) continue;
+    let relative = item.slice(prefix.length);
+    while (relative !== '.' && !paths.has(relative)) {
+        paths.add(relative);
+        relative = path.dirname(relative);
+    }
+}
+console.log(JSON.stringify([...paths]));
+'@
+    $data = & node -e $read $Archive $ExpectedVersion
+    if ($LASTEXITCODE -ne 0) { throw "Unrecognized Sreda package: $Archive" }
+    $paths = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    foreach ($entry in ($data | ConvertFrom-Json)) { [void]$paths.Add($entry) }
+    return ,$paths
+}
+
+function Remove-OldBuild([IO.DirectoryInfo]$Candidate, [string]$OldVersion, [bool]$DesktopBuild) {
+    $folder = $Candidate.FullName
+    $prefix = $folder + '\'
+    if ($source.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -or
+        $setup.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) -or
+        $source -eq $folder -or $destination -eq $folder) { return }
+    $program = if ($DesktopBuild) { $folder } else { Join-Path $folder 'win-unpacked' }
+    $extra = @('.icon-ico', '.icon-ico\icon.ico', 'builder-debug.yml', 'builder-effective-config.yaml',
+        'latest.yml', "Sreda Setup $OldVersion.exe", "Sreda Setup $OldVersion.exe.blockmap")
+
+    # Check every entry before opening the archive or deleting anything. Never descend into links.
+    $directories = [Collections.Generic.List[IO.DirectoryInfo]]::new()
+    $files = [Collections.Generic.List[string]]::new()
+    $dependencies = [Collections.Generic.List[string]]::new()
+    $directories.Add($Candidate)
+    for ($i = 0; $i -lt $directories.Count; $i++) {
+        foreach ($entry in $directories[$i].EnumerateFileSystemInfos()) {
+            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { return }
+            $isDirectory = $entry -is [IO.DirectoryInfo]
+            if (!$isDirectory -and ($entry.Attributes -band [IO.FileAttributes]::ReadOnly)) { return }
+            if ($isDirectory) { $directories.Add($entry) } else { $files.Add($entry.FullName) }
+            if ($entry.FullName -eq $program -and $isDirectory) { continue }
+            if (!$entry.FullName.StartsWith($program + '\', [StringComparison]::OrdinalIgnoreCase)) {
+                $relative = $entry.FullName.Substring($prefix.Length)
+                if ($relative -notin $extra -or $isDirectory -ne ($relative -eq '.icon-ico')) { return }
+                continue
+            }
+            $relative = $entry.FullName.Substring($program.Length + 1)
+            # electron-builder omits the update manifest on --dir / --prepackaged builds.
+            if (!$isDirectory -and $relative -eq 'resources\app-update.yml') {
+                if ($entry.Length -gt 4096 -or
+                    [IO.File]::ReadAllText($entry.FullName) -notmatch '(?m)^updaterCacheDirName: sreda-ide-updater\r?$') { return }
+                continue
+            }
+            $unpackedPrefix = 'resources\app.asar.unpacked\'
+            if ($relative.StartsWith($unpackedPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+                $dependencies.Add($relative.Substring($unpackedPrefix.Length))
+                continue
+            }
+            $reference = [IO.Path]::Combine($source, $relative)
+            if ($isDirectory) {
+                if (![IO.Directory]::Exists($reference)) { return }
+            } elseif (![IO.File]::Exists($reference)) { return }
+        }
+    }
+    $oldExe = Join-Path $program 'Sreda.exe'
+    $oldArchive = Join-Path $program 'resources\app.asar'
+    if (![IO.File]::Exists($oldExe) -or ![IO.File]::Exists($oldArchive)) { return }
+    $manifest = Get-UnpackedPaths $oldArchive $OldVersion
+    foreach ($dependency in $dependencies) {
+        if (!$manifest.Contains($dependency)) { return }
+    }
+    foreach ($process in Get-Process -Name 'Sreda','llama-server' -ErrorAction SilentlyContinue) {
+        if (!$process.Path -or $process.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { return }
+    }
+    # A locked installer or resource must leave the entire build available for a later retry.
+    foreach ($file in $files) {
+        [IO.File]::Open($file, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::None).Dispose()
+    }
+    # Delete the executable first. An active Windows image blocks deletion before its files change.
+    [IO.File]::Delete($oldExe)
+    foreach ($file in $files) {
+        if ($file -ne $oldExe) { [IO.File]::Delete($file) }
+    }
+    # Non-recursive removal leaves files that appeared after inspection alone.
+    for ($i = $directories.Count - 1; $i -ge 0; $i--) {
+        [IO.Directory]::Delete($directories[$i].FullName)
+    }
+    Write-Output "Removed previous local Sreda build: $folder"
+}
+
+function Remove-SupersededBuilds([string]$Parent, [bool]$DesktopBuild) {
+    $base = Get-Item -LiteralPath $Parent -Force
+    for ($ancestor = $base; $ancestor; $ancestor = $ancestor.Parent) {
+        if ($ancestor.Attributes -band [IO.FileAttributes]::ReparsePoint) { return }
+    }
+    $pattern = if ($DesktopBuild) { '^(\d+\.\d+\.\d+)-[0-9a-f]{12}$' } else { '^release-(\d+\.\d+\.\d+)$' }
+    foreach ($candidate in $base.EnumerateDirectories()) {
+        if ($candidate.Name -notmatch $pattern -or $candidate.Parent.FullName -ne $base.FullName -or
+            ($candidate.Attributes -band [IO.FileAttributes]::ReparsePoint)) { continue }
+        $oldVersion = $Matches[1]
+        try {
+            if ([version]$oldVersion -gt [version]$version) { continue }
+            if (!$DesktopBuild -and [version]$oldVersion -eq [version]$version) { continue }
+            Remove-OldBuild $candidate $oldVersion $DesktopBuild
+        } catch { Write-Warning "Skipped cleanup of $($candidate.FullName): $_" }
+    }
+}
+
 $mutex = New-Object Threading.Mutex($false, 'Local\SredaDesktopPublish')
 try {
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
@@ -77,6 +193,16 @@ try {
         [IO.File]::WriteAllText((Join-Path $repo '.sreda/publish-desktop.enabled'), '')
     }
     Write-Output "Published Sreda $version to $root"
+    try {
+        if ((Get-Item -LiteralPath $destination -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'The current build is a link.'
+        }
+        Push-Location -LiteralPath $repo
+        try {
+            Remove-SupersededBuilds $repo $false
+            Remove-SupersededBuilds $builds $true
+        } finally { Pop-Location }
+    } catch { Write-Warning "Skipping local build cleanup: $_" }
 } finally {
     if ($locked) { $mutex.ReleaseMutex() }
     $mutex.Dispose()

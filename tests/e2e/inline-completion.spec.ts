@@ -75,6 +75,12 @@ test("opt-in inline suggestion reads MCP context and Tab accepts its insertion",
   try {
     const page = await app.firstWindow(),
       editor = page.getByRole("textbox", { name: "Code editor" });
+    // Existing profiles from before provider selection stored only these two values.
+    await page.evaluate((endpoint) => {
+      localStorage.setItem("assistant.endpoint", endpoint);
+      localStorage.setItem("assistant.model", "test-inline");
+    }, root + "/v1");
+    await page.reload();
     await page
       .locator(".tree-item")
       .getByText("Editor.cs", { exact: true })
@@ -83,7 +89,9 @@ test("opt-in inline suggestion reads MCP context and Tab accepts its insertion",
     await page.keyboard.press("ControlOrMeta+End");
     await page.getByRole("button", { name: "ИИ-чат", exact: true }).click();
     await page.locator(".assistant-chat summary").click();
-    await page.getByLabel("API URL").fill(root + "/v1");
+    await expect(page.getByRole("combobox", { name: "Обработка запросов" })).toHaveValue("custom");
+    await expect(page.getByLabel("API URL")).toHaveValue(root + "/v1");
+    await expect(page.getByLabel("Модель", { exact: true })).toHaveValue("test-inline");
     await page.getByLabel("Приложить внешний ресурс MCP").check();
     await page.getByLabel("MCP URL").fill(root + "/mcp");
     await page.getByLabel("Resource URI").fill("docs://style");

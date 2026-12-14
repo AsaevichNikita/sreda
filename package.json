@@ -1,6 +1,6 @@
 {
   "name": "sreda-ide",
-  "version": "0.5.30",
+  "version": "0.5.31",
   "private": true,
   "description": "Personal cross-platform programming workbench",
   "author": "Sreda",
@@ -9,6 +9,7 @@
   "main": "dist/main.cjs",
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "prepare:ai": "node scripts/prepare-local-ai.cjs",
     "build": "tsc --noEmit && node scripts/build.mjs",
     "start": "electron .",
     "test": "tsx --test tests/*.test.ts",
@@ -23,10 +24,14 @@
     "appId": "local.sreda.ide",
     "productName": "Sreda",
     "icon": "resources/sreda-icon.png",
+    "beforePack": "./scripts/prepare-local-ai.cjs",
+    "extraResources": [
+      { "from": ".sreda/local-ai", "to": "local-ai" }
+    ],
     "afterPack": "./scripts/verify-packaged-resources.cjs",
     "afterAllArtifactBuild": "./scripts/after-desktop-build.cjs",
     "directories": {
-      "output": "release-0.5.30"
+      "output": "release-0.5.31"
     },
     "files": [
       "dist/**/*",

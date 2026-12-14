@@ -4,6 +4,7 @@ export type ChatTurn = { role: "user" | "assistant"; content: string };
 export type AssistantFile = { name: string; language: string; content: string };
 export interface AssistantRequest {
   id: string;
+  provider?: "builtin" | "custom";
   endpoint: string;
   model: string;
   key: string;
