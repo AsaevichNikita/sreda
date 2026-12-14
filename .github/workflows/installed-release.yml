@@ -19,7 +19,7 @@ jobs:
         include:
           - { os: windows-2025, suffix: win-x64.exe }
           - { os: ubuntu-24.04, suffix: linux-x64.AppImage }
-          - { os: macos-15, suffix: mac-arm64.dmg }
+          - { os: macos-26, suffix: mac-arm64.dmg }
           - { os: macos-15-intel, suffix: mac-x64.dmg }
     steps:
       - uses: actions/checkout@v4
